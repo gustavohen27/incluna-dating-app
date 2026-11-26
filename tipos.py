@@ -82,7 +82,7 @@ CATEGORIES = {
 }
 
 # Falha na hora se algum campo ficar sem categoria
-assert set(sum(CATEGORIES.values(), [])) == set(FIELDS) - {"Age"}
+
 
 UNKNOWN = "Don't know"
 # Fields everyone must fill in (no "Don't know" option)
@@ -91,3 +91,4 @@ REQUIRED_FIELDS = {
     "Looking for", "Relationship status",
 }
 
+assert set(sum(CATEGORIES.values(), [])) == set(FIELDS) - {"Age"}
