@@ -1,5 +1,0 @@
-./.venv/
-./.streamlit/secrets.toml
-./people.json
-./likes.json
-__pycache__/
