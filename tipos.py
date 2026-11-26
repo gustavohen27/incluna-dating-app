@@ -35,17 +35,59 @@ FIELDS = {
     "Big 5 Openness": LEVELS,
     "Age": range(18, 100),
     "City": ["Brasília", "Washington", "Moscow", "Beijing", "Tokyo", "Sydney", "Paris", "Berlin", "Ciudad De Mexico", "Toronto"],
-    "Hair": ["black", "brown", "dark-brown", "blonde", "ginger", "grayish"],
-    "Looking for": ["life partner", "marriage", "dating", "friendship"],
+    "Hair color": ["black", "brown", "dark-brown", "blonde", "ginger", "grayish", "other"],
+    "Hair type": ["1A", "1B", "1C", "2A", "2B", "2C", "3A", "3B", "3C", "4A", "4B", "4C"],
+    "Body type": ["Ectomorph", "Mesomorph", "Endomorph"],
+    "Body shape": ["Hourglass", "Pear", "Apple", "Rectangle", "Inverted Triangle"],
+    "Nose type": ["Aquiline", "Greek",
+                  "Hooked", "Upturned",
+                  "Button", "Bulbous",
+                  "Fleshy", "Nubian",
+                  "Flat", "Crooked"],
+    "Gym": ["never", "almost never", "sometimes", "every day"],
+    "Children": ["I don't want", "I'd like to have", "I have no kids", "I have one kid", "I have more than one kid"],
+    "Religion": [ "Catholic", "Protestant",
+                  "Islam", "Hinduism",
+                 "Buddhism", "Sikhism", "Judaism",
+                 "Baháʼí Faith", "Jainism", "Shinto",
+                 "Taoism", "Confucianism",
+                 "Zoroastrianism", "Spiritism",
+                 "Afro-diasporic", "Indigenous",
+                 "Wiccan", "Neopagan",
+                 "No religion", "Agnostic", "Atheist",
+                 "Other"],
+    "Education level": ["elementary Education", "high School", "undergraduate", "postgraduate", "technical education", "homeschooling", "none", "other"],
+    "Drink": ["never", "often", "sometimes", "sober", "trying to stop", "socially"],
+    "Smoke": ["never", "often", "sometimes", "trying to stop", "socially"],
+    "Zodiac": ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"],
+    "Eye shape": ["almond", "round", "hooded", "monolid", "upturned", "downturned", "deep-set", "protruding"],
+    "Eye color": ["brown", "blue", "hazel", "amber", "gray", "green", "violet", "red"],
+    "Face shape": ["oval", "round", "square", "heart", "diamond", "Oblong"],
+    "Looking for": ["life partner", "marriage", "dating", "friendship", 'mutual connection'],
     "Relationship status": ["single", "widowed", "married", "dating someone", "divorced"],
     "Gender": ["man", "woman", "other"],
     "Interested in": ["man", "woman", "other", "all"]
 }
 
+CATEGORIES = {
+    "Basics": ["City", "Looking for", "Relationship status", "Gender", "Interested in"],
+    "Personality": ["MBTI", "Enneagram", "Socionics", "Alignment", "Instinctual Variant",
+                    "Tritype", "Temperaments", "Big 5 (SLOAN)", "Classic Jungian",
+                    "Big 5 Extraversion", "Big 5 Neuroticism", "Big 5 Conscientiousness",
+                    "Big 5 Agreeableness", "Big 5 Openness"],
+    "Appearance": ["Hair color", "Hair type", "Body type", "Body shape", "Nose type",
+                   "Eye shape", "Eye color", "Face shape"],
+    "Lifestyle": ["Gym", "Children", "Religion", "Education level", "Drink",
+                  "Smoke", "Zodiac"],
+}
+
+# Falha na hora se algum campo ficar sem categoria
+assert set(sum(CATEGORIES.values(), [])) == set(FIELDS) - {"Age"}
+
 UNKNOWN = "Don't know"
 # Fields everyone must fill in (no "Don't know" option)
 REQUIRED_FIELDS = {
     "Age", "Gender", "Interested in", "City",
-    "Looking for", "Relationship status", "Hair",
+    "Looking for", "Relationship status",
 }
 

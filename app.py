@@ -4,7 +4,7 @@ import streamlit as st
 from db import (load_registered, save_person, like, get_matches,
                 sign_in, sign_up, sign_out, get_my_profile, delete_my_profile, get_relations)
 from main import ranked_search, generate_people
-from tipos import FIELDS, REQUIRED_FIELDS, UNKNOWN
+from tipos import FIELDS, REQUIRED_FIELDS, UNKNOWN, CATEGORIES
 
 st.set_page_config(page_title="Ino Dating", layout="wide")
 # ---------- Login ----------
@@ -49,16 +49,16 @@ if my_profile is None:
         name = st.text_input("Name")
         age = st.number_input("Age (18+)", 18, 100, 25)
         profile = {"Name": name, "Age": age}
-        for field, options in FIELDS.items():
-            if field == "Age":
-                continue
-            if field in REQUIRED_FIELDS:
-                profile[field] = st.selectbox(field, options)
-            else:
-                profile[field] = st.selectbox(
-                    field, [UNKNOWN, *options],
-                    help="Not sure? Keep 'Don't know'.",
-                )
+        for category, fields in CATEGORIES.items():
+            with st.expander(category, expanded=(category == "Basics")):
+                for field in fields:
+                    if field in REQUIRED_FIELDS:
+                        profile[field] = st.selectbox(field, FIELDS[field], key=f"reg_{field}")
+                    else:
+                        profile[field] = st.selectbox(
+                            field, [UNKNOWN, *FIELDS[field]], key=f"reg_{field}",
+                            help="Not sure? Keep 'Don't know'.",
+                        )
         submitted = st.form_submit_button("Create profile")
 
     if submitted:
@@ -90,13 +90,13 @@ if "people" not in st.session_state:
 age_range = st.sidebar.slider("Idade", 18, 100, (18, 40))
 
 required, wanted = {}, {}
-for field, options in FIELDS.items():
-    if field == "Age":
-        continue
-    selected = st.sidebar.multiselect(field, options)
-    if selected:
-        must = st.sidebar.checkbox("Obrigatório", key=f"must_{field}")
-        (required if must else wanted)[field] = selected
+for category, fields in CATEGORIES.items():
+    with st.sidebar.expander(category):
+        for field in fields:
+            selected = st.multiselect(field, FIELDS[field], key=f"filter_{field}")
+            if selected:
+                must = st.checkbox("Obrigatório", key=f"must_{field}")
+                (required if must else wanted)[field] = selected
 
 min_match = st.sidebar.slider("Compatibilidade mínima (%)", 0, 100, 0) / 100
 source = st.sidebar.radio("Dados", ["Fake", "Cadastrados"])
