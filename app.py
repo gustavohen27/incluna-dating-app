@@ -58,7 +58,7 @@ if my_profile is None:
         try:
             save_person(profile)
         except Exception as e:
-            st.error(str(e))
+            st.error(f"Could not save profile: {e}")
         else:
             st.rerun()
 else:
