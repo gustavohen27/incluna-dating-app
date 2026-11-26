@@ -39,6 +39,6 @@ FIELDS = {
     "Looking for": ["life partner", "marriage", "dating", "friendship"],
     "Relationship status": ["single", "widowed", "married", "dating someone", "divorced"],
     "Gender": ["man", "woman", "other"],
-    "interested in": ["man", "woman", "other", "all"]
+    "Interested in": ["man", "woman", "other", "all"]
 }
 
