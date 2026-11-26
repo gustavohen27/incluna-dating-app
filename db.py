@@ -10,6 +10,12 @@ def get_my_profile():
         return str(rows[0]["id"]), rows[0]["data"]
     return None, None
 
+def get_relations(me_id):
+    likes = load_likes()
+    mine = set(likes.get(str(me_id), []))
+    received = {uid for uid, targets in likes.items() if str(me_id) in targets}
+    # matches = curtidas nos dois sentidos; pending = curtiram você, você ainda não
+    return mine & received, received - mine
 
 def delete_my_profile():
     get_client().table("people").delete().eq(
