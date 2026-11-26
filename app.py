@@ -1,7 +1,8 @@
 import pandas as pd
 import streamlit as st
 
-from main import generate_people, search, save_person, load_registered, ranked_search
+from main import (generate_people, search, save_person, load_registered,
+                  ranked_search, like, get_matches)
 from tipos import FIELDS
 
 def new_people():
@@ -52,6 +53,22 @@ me_id = st.sidebar.selectbox(
     else people[i].get("Name", f"Pessoa {i}"),
 )
 results = ranked_search(people, required, wanted, age_range, min_match, me_id)
+
+if me_id is not None and results:
+    target = st.selectbox(
+        "Curtir quem?", list(results.keys()),
+        format_func=lambda i: results[i].get("Name", f"Pessoa {i}"),
+    )
+    if st.button("Curtir"):
+        if like(me_id, target):
+            st.success("Deu match!")
+        else:
+            st.info("Curtida enviada.")
+
+if me_id is not None:
+    st.subheader("Meus matches")
+    for other in get_matches(me_id):
+        st.write(people.get(other, {}).get("Name", other))
 
 st.write(f"{len(results)} pessoas encontradas")
 st.data_editor(pd.DataFrame.from_dict(results, orient="index"))

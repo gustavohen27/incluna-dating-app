@@ -4,7 +4,27 @@ import json
 from pathlib import Path
 
 FILE = Path("people.json")
+LIKES_FILE = Path("likes.json")
 
+def load_likes():
+    if LIKES_FILE.exists():
+        return json.loads(LIKES_FILE.read_text(encoding="utf-8"))
+    return {}
+
+def like(me_id, other_id):
+    likes = load_likes()
+    mine = likes.setdefault(str(me_id), [])
+    if str(other_id) not in mine:
+        mine.append(str(other_id))
+    LIKES_FILE.write_text(json.dumps(likes, ensure_ascii=False, indent=2),
+                          encoding="utf-8")
+    # True = a outra pessoa já tinha curtido de volta
+    return str(me_id) in likes.get(str(other_id), [])
+
+def get_matches(me_id):
+    likes = load_likes()
+    mine = likes.get(str(me_id), [])
+    return [other for other in mine if str(me_id) in likes.get(other, [])]
 
 def generate_people(how_many):
     return {i: {name: choice(values) for name, values in FIELDS.items()}
