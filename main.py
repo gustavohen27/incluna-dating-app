@@ -25,8 +25,9 @@ def ranked_search(people, required, wanted, age_range, min_match=1.0, me_id=None
         if me is not None and (id_ == me_id or not is_mutual(me, data)):
             continue
         # Obrigatórios: se falhar em um, a pessoa é descartada
-        if not all(data[field] in values for field, values in required.items()):
+        if not all(data.get(field, UNKNOWN) in values for field, values in required.items()):
             continue
+        matched = sum(field_score(data.get(field, UNKNOWN), values) for field, values in wanted.items())
         # Desejáveis: contam só para a porcentagem
         matched = sum(field_score(data[field], values) for field, values in wanted.items())
         ratio = matched / len(wanted) if wanted else 1
