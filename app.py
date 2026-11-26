@@ -139,6 +139,3 @@ def show_matches(me_id):
 
 if me_id is not None:
     show_matches(me_id)
-
-if me_id is not None:
-    show_matches(me_id)
