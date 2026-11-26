@@ -3,7 +3,7 @@ import streamlit as st
 
 from db import (load_registered, save_person, like, get_matches,
                 sign_in, sign_up, sign_out, get_my_profile, delete_my_profile, get_relations)
-from main import ranked_search, generate_people
+from main import ranked_search, generate_people, default_filters
 from tipos import FIELDS, REQUIRED_FIELDS, UNKNOWN, CATEGORIES
 
 st.set_page_config(page_title="Ino Dating", layout="wide")
@@ -89,13 +89,20 @@ if "people" not in st.session_state:
 # ---------- Search filters ----------
 age_range = st.sidebar.slider("Idade", 18, 100, (18, 40))
 
+only_interested_in_me = st.sidebar.checkbox("Only people interested in me", value=True)
+
+defaults = default_filters(my_profile)
 required, wanted = {}, {}
 for category, fields in CATEGORIES.items():
-    with st.sidebar.expander(category):
+    with st.sidebar.expander(category, expanded=(category == "Basics")):
         for field in fields:
-            selected = st.multiselect(field, FIELDS[field], key=f"filter_{field}")
+            selected = st.multiselect(
+                field, FIELDS[field],
+                default=defaults.get(field, []), key=f"filter_{field}",
+            )
             if selected:
-                must = st.checkbox("Obrigatório", key=f"must_{field}")
+                must = st.checkbox("Obrigatório", value=field in defaults,
+                                   key=f"must_{field}")
                 (required if must else wanted)[field] = selected
 
 min_match = st.sidebar.slider("Compatibilidade mínima (%)", 0, 100, 0) / 100
@@ -107,7 +114,8 @@ people = st.session_state.people if source == "Fake" else load_registered()
 me_id = my_id if source == "Cadastrados" else None
 
 # ---------- Results ----------
-results = ranked_search(people, required, wanted, age_range, min_match, me_id)
+results = ranked_search(people, required, wanted, age_range, min_match,
+                        me_id, only_interested_in_me)
 st.write(f"{len(results)} pessoas encontradas")
 st.data_editor(pd.DataFrame.from_dict(results, orient="index"))
 

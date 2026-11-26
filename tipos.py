@@ -45,7 +45,7 @@ FIELDS = {
                   "Fleshy", "Nubian",
                   "Flat", "Crooked"],
     "Gym": ["never", "almost never", "sometimes", "every day"],
-    "Children": ["I don't want", "I'd like to have", "I have no kids", "I have one kid", "I have more than one kid"],
+    "Children": ["I have no kids", "I don't want", "I'd like to have", "I have kids and I want more", "I have kids and I don't want more"],
     "Religion": [ "Catholic", "Protestant",
                   "Islam", "Hinduism",
                  "Buddhism", "Sikhism", "Judaism",

@@ -18,18 +18,26 @@ def field_score(value, wanted_values):
         return 0.5
     return 1 if value in wanted_values else 0
 
-def ranked_search(people, required, wanted, age_range, min_match=1.0, me_id=None):
+def default_filters(profile):
+    interested = profile["Interested in"]
+    genders = FIELDS["Gender"] if interested == "all" else [interested]
+    return {"Gender": genders}
+
+def ranked_search(people, required, wanted, age_range, min_match=1.0,
+                  me_id=None, only_interested_in_me=True):
     me = people.get(me_id) if me_id is not None else None
     results = {}
     for id_, data in people.items():
-        if me is not None and (id_ == me_id or not is_mutual(me, data)):
+        if id_ == me_id:
             continue
-        # Obrigatórios: se falhar em um, a pessoa é descartada
+        if me is not None and only_interested_in_me and not is_interested(data, me):
+            continue
+        if not age_range[0] <= data["Age"] <= age_range[1]:
+            continue
         if not all(data.get(field, UNKNOWN) in values for field, values in required.items()):
             continue
-        matched = sum(field_score(data.get(field, UNKNOWN), values) for field, values in wanted.items())
-        # Desejáveis: contam só para a porcentagem
-        matched = sum(field_score(data[field], values) for field, values in wanted.items())
+        matched = sum(field_score(data.get(field, UNKNOWN), values)
+                      for field, values in wanted.items())
         ratio = matched / len(wanted) if wanted else 1
         if ratio >= min_match:
             results[id_] = {**data, "Match %": round(ratio * 100)}
@@ -39,10 +47,3 @@ def ranked_search(people, required, wanted, age_range, min_match=1.0, me_id=None
 def is_interested(person, other):
     wanted = person["Interested in"]
     return wanted == "all" or wanted == other["Gender"]
-
-def is_mutual(a, b):
-    return is_interested(a, b) and is_interested(b, a)
-
-if __name__ == "__main__":
-    test_data1 = generate_people(100)
-    test_search1 = search(test_data1)
