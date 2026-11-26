@@ -1,10 +1,9 @@
 import pandas as pd
 import streamlit as st
-import db
 
 from db import (load_registered, save_person,
                 like, get_matches, sign_in,
-                sign_up, sign_out)
+                sign_up, sign_out, get_my_profile, delete_my_profile)
 from main import ranked_search, generate_people
 from tipos import FIELDS, REQUIRED_FIELDS, UNKNOWN
 
@@ -34,8 +33,20 @@ if "user" not in st.session_state:
                 st.error("Could not create the account.")
     st.stop()
 
+my_id, my_profile = get_my_profile()
+
+st.header("My profile")
+if my_profile is None:
+    pass
+else:
+    st.write(f"Profile: {my_profile.get('Name', '')}")
+    if st.button("Delete my profile"):
+        delete_my_profile()
+        st.rerun()
+
 st.sidebar.write(f"Logged in as {st.session_state.user.email}")
 st.sidebar.button("Log out", on_click=sign_out)
+
 
 def new_people():
     st.session_state.people = generate_people(200)
@@ -65,6 +76,7 @@ with st.form("register"):
 if submitted and name:
     save_person(profile)
     st.success("Cadastrado!")
+    st.rerun()
 
 age_range = st.sidebar.slider("Idade", 18, 100, (18, 40))
 
@@ -81,12 +93,7 @@ for field, options in FIELDS.items():
 min_match = st.sidebar.slider("Compatibilidade mínima (%)", 0, 100, 0) / 100
 source = st.sidebar.radio("Dados", ["Fake", "Cadastrados"])
 people = st.session_state.people if source == "Fake" else load_registered()
-me_id = st.sidebar.selectbox(
-    "Buscar como",
-    [None] + list(people.keys()),
-    format_func=lambda i: "Ninguém" if i is None
-    else people[i].get("Name", f"Pessoa {i}"),
-)
+me_id = my_id if source == "Cadastrados" else None
 st.write("Total people:", len(people))
 results = ranked_search(people, required, wanted, age_range, min_match, me_id)
 st.write("Results:", len(results))
