@@ -1,6 +1,21 @@
 import streamlit as st
 from supabase import create_client
 
+def get_my_profile():
+    rows = (
+        get_client().table("people").select("id, data")
+        .eq("user_id", st.session_state.user.id).execute().data
+    )
+    if rows:
+        return str(rows[0]["id"]), rows[0]["data"]
+    return None, None
+
+
+def delete_my_profile():
+    get_client().table("people").delete().eq(
+        "user_id", st.session_state.user.id
+    ).execute()
+
 def get_client():
     if "client" not in st.session_state:
         st.session_state.client = create_client(
@@ -38,9 +53,9 @@ def load_likes():
 
 def like(me_id, other_id):
     get_client().table("likes").upsert(
-        {"from_id": int(me_id), "to_id": int(other_id)}
+        {"from_id": int(me_id), "to_id": int(other_id)},
+        ignore_duplicates=True,
     ).execute()
-    # True = a outra pessoa já tinha curtido de volta
     return str(me_id) in load_likes().get(str(other_id), [])
 
 def get_matches(me_id):
