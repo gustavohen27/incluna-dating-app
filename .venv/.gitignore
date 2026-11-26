@@ -1,3 +1,5 @@
-https://github.com/gustavohen27/dating-app-prototype/blob/18598475ee9a246c460352e288cb67a079edae62/people.json
-https://github.com/gustavohen27/dating-app-prototype/blob/9f6ae3b252083b71da8e645e78ce09541db9e85f/.streamlit/secrets.toml
+./.venv/
+./.streamlit/secrets.toml
+./people.json
+./likes.json
 __pycache__/
