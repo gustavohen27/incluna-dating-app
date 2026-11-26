@@ -45,7 +45,13 @@ for field, options in FIELDS.items():
 min_match = st.sidebar.slider("Compatibilidade mínima (%)", 0, 100, 100) / 100
 source = st.sidebar.radio("Dados", ["Fake", "Cadastrados"])
 people = st.session_state.people if source == "Fake" else load_registered()
-results = ranked_search(people, required, wanted, age_range, min_match)
+me_id = st.sidebar.selectbox(
+    "Buscar como",
+    [None] + list(people.keys()),
+    format_func=lambda i: "Ninguém" if i is None
+    else people[i].get("Name", f"Pessoa {i}"),
+)
+results = ranked_search(people, required, wanted, age_range, min_match, me_id)
 
 st.write(f"{len(results)} pessoas encontradas")
 st.data_editor(pd.DataFrame.from_dict(results, orient="index"))

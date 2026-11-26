@@ -27,10 +27,11 @@ def save_person(person):
     FILE.write_text(json.dumps(people, ensure_ascii=False, indent=2),
                     encoding="utf-8")
 
-def ranked_search(people, required, wanted, age_range, min_match=1.0):
+def ranked_search(people, required, wanted, age_range, min_match=1.0, me_id=None):
+    me = people.get(me_id) if me_id is not None else None
     results = {}
     for id_, data in people.items():
-        if not age_range[0] <= data["Age"] <= age_range[1]:
+        if me is not None and (id_ == me_id or not is_mutual(me, data)):
             continue
         # Obrigatórios: se falhar em um, a pessoa é descartada
         if not all(data[field] in values for field, values in required.items()):
@@ -42,6 +43,13 @@ def ranked_search(people, required, wanted, age_range, min_match=1.0):
             results[id_] = {**data, "Match %": round(ratio * 100)}
     return dict(sorted(results.items(),
                        key=lambda item: item[1]["Match %"], reverse=True))
+
+def is_interested(person, other):
+    wanted = person["Interested in"]
+    return wanted == "all" or wanted == other["Gender"]
+
+def is_mutual(a, b):
+    return is_interested(a, b) and is_interested(b, a)
 
 if __name__ == "__main__":
     test_data1 = generate_people(100)
