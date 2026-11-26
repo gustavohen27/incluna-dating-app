@@ -36,8 +36,27 @@ if "user" not in st.session_state:
 my_id, my_profile = get_my_profile()
 
 st.header("My profile")
+st.header("My profile")
 if my_profile is None:
-    pass
+    with st.form("register"):
+        name = st.text_input("Name")
+        age = st.number_input("Age", 18, 100, 25)
+        profile = {"Name": name, "Age": age}
+        for field, options in FIELDS.items():
+            if field == "Age":
+                continue
+            if field in REQUIRED_FIELDS:
+                profile[field] = st.selectbox(field, options)
+            else:
+                profile[field] = st.selectbox(
+                    field, [UNKNOWN, *options],
+                    help="Not sure? Keep 'Don't know'.",
+                )
+        submitted = st.form_submit_button("Register")
+
+    if submitted and name:
+        save_person(profile)
+        st.rerun()
 else:
     st.write(f"Profile: {my_profile.get('Name', '')}")
     if st.button("Delete my profile"):
