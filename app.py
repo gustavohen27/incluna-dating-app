@@ -33,17 +33,19 @@ st.button("Generate People", on_click=new_people)
 age_range = st.sidebar.slider("Idade", 18, 100, (18, 40))
 
 filters = {}
+required, wanted = {}, {}
 for field, options in FIELDS.items():
     if field == "Age":
         continue
     selected = st.sidebar.multiselect(field, options)
     if selected:
-        filters[field] = selected
+        must = st.sidebar.checkbox("Obrigatório", key=f"must_{field}")
+        (required if must else wanted)[field] = selected
 
 min_match = st.sidebar.slider("Compatibilidade mínima (%)", 0, 100, 100) / 100
 source = st.sidebar.radio("Dados", ["Fake", "Cadastrados"])
 people = st.session_state.people if source == "Fake" else load_registered()
-results = ranked_search(people, filters, age_range, min_match)
+results = ranked_search(people, required, wanted, age_range, min_match)
 
 st.write(f"{len(results)} pessoas encontradas")
 st.data_editor(pd.DataFrame.from_dict(results, orient="index"))

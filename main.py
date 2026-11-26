@@ -27,13 +27,17 @@ def save_person(person):
     FILE.write_text(json.dumps(people, ensure_ascii=False, indent=2),
                     encoding="utf-8")
 
-def ranked_search(people, filters, age_range, min_match=1.0):
+def ranked_search(people, required, wanted, age_range, min_match=1.0):
     results = {}
     for id_, data in people.items():
         if not age_range[0] <= data["Age"] <= age_range[1]:
             continue
-        matched = sum(data[field] in wanted for field, wanted in filters.items())
-        ratio = matched / len(filters) if filters else 1
+        # Obrigatórios: se falhar em um, a pessoa é descartada
+        if not all(data[field] in values for field, values in required.items()):
+            continue
+        # Desejáveis: contam só para a porcentagem
+        matched = sum(data[field] in values for field, values in wanted.items())
+        ratio = matched / len(wanted) if wanted else 1
         if ratio >= min_match:
             results[id_] = {**data, "Match %": round(ratio * 100)}
     return dict(sorted(results.items(),
