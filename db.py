@@ -1,5 +1,34 @@
 import streamlit as st
+import io
+import uuid
+from PIL import Image, ImageOps
 from supabase import create_client
+
+BUCKET = "photos"
+
+def upload_photo(uploaded_file):
+    user_id = st.session_state.user.id
+    image = ImageOps.exif_transpose(Image.open(uploaded_file)).convert("RGB")
+    image.thumbnail((1080, 1080))
+    buffer = io.BytesIO()
+    image.save(buffer, format="JPEG", quality=85)  # sem EXIF: remove o GPS
+    path = f"{user_id}/{uuid.uuid4().hex}.jpg"
+    get_client().storage.from_(BUCKET).upload(
+        path, buffer.getvalue(), {"content-type": "image/jpeg"}
+    )
+    return path
+
+def photo_urls(paths):
+    if not paths:
+        return []
+    items = get_client().storage.from_(BUCKET).create_signed_urls(list(paths), 3600)
+    base = st.secrets["SUPABASE_URL"] + "/storage/v1"
+    urls = []
+    for item in items:
+        url = item.get("signedURL") or item.get("signedUrl")
+        if url:
+            urls.append(base + url if url.startswith("/") else url)
+    return urls
 
 def get_my_profile():
     rows = (
@@ -18,6 +47,10 @@ def get_relations(me_id):
     return mine & received, received - mine
 
 def delete_my_profile():
+    _, profile = get_my_profile()
+    paths = (profile or {}).get("Photos", [])
+    if paths:
+        get_client().storage.from_(BUCKET).remove(paths)
     get_client().table("people").delete().eq(
         "user_id", st.session_state.user.id
     ).execute()

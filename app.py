@@ -1,8 +1,10 @@
 import pandas as pd
 import streamlit as st
-
+from datetime import datetime, timezone
 from db import (load_registered, save_person, like, get_matches,
-                sign_in, sign_up, sign_out, get_my_profile, delete_my_profile, get_relations)
+                sign_in, sign_up, sign_out, get_my_profile,
+                delete_my_profile, get_relations, upload_photo, photo_urls)
+from legal import TERMS_TEXT, TERMS_VERSION
 from main import ranked_search, generate_people, default_filters
 from tipos import FIELDS, REQUIRED_FIELDS, UNKNOWN, CATEGORIES
 
@@ -37,14 +39,17 @@ if "user" not in st.session_state:
 st.sidebar.write(f"Logged in as {st.session_state.user.email}")
 st.sidebar.button("Log out", on_click=sign_out)
 
-st.warning("Versão de demonstração: não digite dados pessoais reais.")
+st.warning("Demo version: upload only photos of yourself, or avatars.")
 
 # ---------- Onboarding / My profile ----------
 my_id, my_profile = get_my_profile()
 
 if my_profile is None:
-    st.title("Welcome to Ino Dating")
+    st.title("Welcome to Inno")
     st.subheader("Create your profile to get started")
+    with st.expander("Terms of Use and Privacy Policy (draft)"):
+        st.markdown(TERMS_TEXT)
+
     with st.form("register"):
         name = st.text_input("Name")
         age = st.number_input("Age (18+)", 18, 100, 25)
@@ -53,19 +58,39 @@ if my_profile is None:
             with st.expander(category, expanded=(category == "Basics")):
                 for field in fields:
                     if field in REQUIRED_FIELDS:
-                        profile[field] = st.selectbox(field, FIELDS[field], key=f"reg_{field}")
+                        profile[field] = st.selectbox(field, FIELDS[field],
+                                                      key=f"reg_{field}")
                     else:
                         profile[field] = st.selectbox(
                             field, [UNKNOWN, *FIELDS[field]], key=f"reg_{field}",
                             help="Not sure? Keep 'Don't know'.",
                         )
+        files = st.file_uploader(
+            "Photos (up to 6)", type=["jpg", "jpeg", "png", "webp"],
+            accept_multiple_files=True,
+        )
+        is_adult = st.checkbox("I am 18 years old or older.")
+        accepts_terms = st.checkbox(
+            "I have read and accept the Terms of Use and the Privacy Policy.")
+        accepts_sensitive = st.checkbox(
+            "I consent to the processing of my sensitive data (such as religion "
+            "and who I am interested in) so my profile can be shown to other users.")
         submitted = st.form_submit_button("Create profile")
 
     if submitted:
         if not name.strip():
             st.error("Please enter your name.")
+        elif not (is_adult and accepts_terms and accepts_sensitive):
+            st.error("You need to accept all three statements to continue.")
+        elif len(files) > 6:
+            st.error("Please upload at most 6 photos.")
         else:
             try:
+                profile["Photos"] = [upload_photo(f) for f in files]
+                profile["Consent"] = {
+                    "terms_version": TERMS_VERSION,
+                    "accepted_at": datetime.now(timezone.utc).isoformat(),
+                }
                 save_person(profile)
             except Exception as e:
                 st.error(f"Could not save profile: {e}")
@@ -75,6 +100,10 @@ if my_profile is None:
 
 with st.sidebar.expander("My profile"):
     st.write(my_profile.get("Name", ""))
+    urls = photo_urls(my_profile.get("Photos", []))
+    if urls:
+        st.image(urls, width=80)
+    st.caption("Deleting your profile also deletes your photos.")
     if st.button("Delete my profile"):
         delete_my_profile()
         st.rerun()
@@ -117,7 +146,8 @@ me_id = my_id if source == "Cadastrados" else None
 results = ranked_search(people, required, wanted, age_range, min_match,
                         me_id, only_interested_in_me)
 st.write(f"{len(results)} pessoas encontradas")
-st.data_editor(pd.DataFrame.from_dict(results, orient="index"))
+st.data_editor(pd.DataFrame.from_dict(results, orient="index")
+               .drop(columns=["Photos", "Consent"], errors="ignore"))
 
 if me_id is not None and results:
     target = st.selectbox(
