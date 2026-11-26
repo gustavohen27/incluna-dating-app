@@ -1,0 +1,44 @@
+from random import choice
+from tipos import FIELDS
+import json
+from pathlib import Path
+
+FILE = Path("people.json")
+
+
+def generate_people(how_many):
+    return {i: {name: choice(values) for name, values in FIELDS.items()}
+            for i in range(how_many)}
+
+def search(people, fields=FIELDS, age_range=(18, 100)):
+        return ({id_: data for id_, data in people.items()
+                 if all(data[field] in value for field, value in fields.items()) and
+                 age_range[0] <= data['Age'] <= age_range[1]})
+
+def load_registered():
+    if FILE.exists():
+        return json.loads(FILE.read_text(encoding="utf-8"))
+    return {}
+
+def save_person(person):
+    people = load_registered()
+    new_id = str(max(map(int, people), default=-1) + 1)
+    people[new_id] = person
+    FILE.write_text(json.dumps(people, ensure_ascii=False, indent=2),
+                    encoding="utf-8")
+
+def ranked_search(people, filters, age_range, min_match=1.0):
+    results = {}
+    for id_, data in people.items():
+        if not age_range[0] <= data["Age"] <= age_range[1]:
+            continue
+        matched = sum(data[field] in wanted for field, wanted in filters.items())
+        ratio = matched / len(filters) if filters else 1
+        if ratio >= min_match:
+            results[id_] = {**data, "Match %": round(ratio * 100)}
+    return dict(sorted(results.items(),
+                       key=lambda item: item[1]["Match %"], reverse=True))
+
+if __name__ == "__main__":
+    test_data1 = generate_people(100)
+    test_search1 = search(test_data1)

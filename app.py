@@ -1,0 +1,49 @@
+import pandas as pd
+import streamlit as st
+
+from main import generate_people, search, save_person, load_registered, ranked_search
+from tipos import FIELDS
+
+def new_people():
+    st.session_state.people = generate_people(1000)
+
+st.warning("Versão de demonstração: não digite dados pessoais reais.")
+
+st.header("Cadastro")
+with st.form("register"):
+    name = st.text_input("Name")
+    age = st.number_input("Age", 18, 100, 25)
+    profile = {"Name": name, "Age": age}
+    for field, options in FIELDS.items():
+        if field != "Age":
+            profile[field] = st.selectbox(field, options)
+    submitted = st.form_submit_button("Register")
+
+if submitted and name:
+    save_person(profile)
+    st.success("Cadastrado!")
+
+# Gera na primeira vez que a página abre
+if "people" not in st.session_state:
+    new_people()
+
+# Sem parênteses: passa a função, não o resultado dela
+st.button("Generate People", on_click=new_people)
+
+age_range = st.sidebar.slider("Idade", 18, 100, (18, 40))
+
+filters = {}
+for field, options in FIELDS.items():
+    if field == "Age":
+        continue
+    selected = st.sidebar.multiselect(field, options)
+    if selected:
+        filters[field] = selected
+
+min_match = st.sidebar.slider("Compatibilidade mínima (%)", 0, 100, 100) / 100
+source = st.sidebar.radio("Dados", ["Fake", "Cadastrados"])
+people = st.session_state.people if source == "Fake" else load_registered()
+results = ranked_search(people, filters, age_range, min_match)
+
+st.write(f"{len(results)} pessoas encontradas")
+st.data_editor(pd.DataFrame.from_dict(results, orient="index"))
