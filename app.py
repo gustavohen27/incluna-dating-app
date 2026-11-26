@@ -2,7 +2,7 @@ import pandas as pd
 import streamlit as st
 
 from db import (load_registered, save_person, like, get_matches,
-                sign_in, sign_up, sign_out, get_my_profile, delete_my_profile)
+                sign_in, sign_up, sign_out, get_my_profile, delete_my_profile, get_relations)
 from main import ranked_search, generate_people
 from tipos import FIELDS, REQUIRED_FIELDS, UNKNOWN
 
@@ -115,7 +115,15 @@ if me_id is not None and results:
         else:
             st.info("Curtida enviada.")
 
-if me_id is not None:
+@st.fragment(run_every="10s")
+def show_matches(me_id):
+    matches, pending = get_relations(me_id)
+    if pending:
+        st.info(f"{len(pending)} pessoa(s) curtiram você. Procure por elas na busca!")
     st.subheader("Meus matches")
-    for other in get_matches(me_id):
-        st.write(people.get(other, {}).get("Name", other))
+    names = load_registered()
+    for other in matches:
+        st.write(names.get(other, {}).get("Name", other))
+
+if me_id is not None:
+    show_matches(me_id)
