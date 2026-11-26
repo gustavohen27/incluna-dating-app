@@ -6,6 +6,7 @@ from db import (load_registered, save_person, like, get_matches,
 from main import ranked_search, generate_people
 from tipos import FIELDS, REQUIRED_FIELDS, UNKNOWN
 
+st.set_page_config(page_title="Ino Dating", layout="wide")
 # ---------- Login ----------
 if "user" not in st.session_state:
     st.title("Ino Dating")
@@ -38,14 +39,15 @@ st.sidebar.button("Log out", on_click=sign_out)
 
 st.warning("Versão de demonstração: não digite dados pessoais reais.")
 
-# ---------- My profile ----------
+# ---------- Onboarding / My profile ----------
 my_id, my_profile = get_my_profile()
 
-st.header("My profile")
 if my_profile is None:
+    st.title("Welcome to Ino Dating")
+    st.subheader("Create your profile to get started")
     with st.form("register"):
         name = st.text_input("Name")
-        age = st.number_input("Age", 18, 100, 25)
+        age = st.number_input("Age (18+)", 18, 100, 25)
         profile = {"Name": name, "Age": age}
         for field, options in FIELDS.items():
             if field == "Age":
@@ -57,17 +59,22 @@ if my_profile is None:
                     field, [UNKNOWN, *options],
                     help="Not sure? Keep 'Don't know'.",
                 )
-        submitted = st.form_submit_button("Register")
+        submitted = st.form_submit_button("Create profile")
 
-    if submitted and name:
-        try:
-            save_person(profile)
-        except Exception as e:
-            st.error(f"Could not save profile: {e}")
+    if submitted:
+        if not name.strip():
+            st.error("Please enter your name.")
         else:
-            st.rerun()
-else:
-    st.write(f"Profile: {my_profile.get('Name', '')}")
+            try:
+                save_person(profile)
+            except Exception as e:
+                st.error(f"Could not save profile: {e}")
+            else:
+                st.rerun()
+    st.stop()
+
+with st.sidebar.expander("My profile"):
+    st.write(my_profile.get("Name", ""))
     if st.button("Delete my profile"):
         delete_my_profile()
         st.rerun()
