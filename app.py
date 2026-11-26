@@ -36,7 +36,6 @@ if "user" not in st.session_state:
 my_id, my_profile = get_my_profile()
 
 st.header("My profile")
-st.header("My profile")
 if my_profile is None:
     with st.form("register"):
         name = st.text_input("Name")
