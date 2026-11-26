@@ -34,7 +34,7 @@ FIELDS = {
     "Big 5 Agreeableness": LEVELS,
     "Big 5 Openness": LEVELS,
     "Age": range(18, 100),
-    "City": ["São Paulo", "Rio de Janeiro", "Indaiatuba", "Salvador"],
+    "City": ["Brasília", "Washington", "Moscow", "Beijing", "Tokyo", "Sydney", "Paris", "Berlin", "Ciudad De Mexico", "Toronto"],
     "Hair": ["black", "brown", "dark-brown", "blonde", "ginger", "grayish"],
     "Looking for": ["life partner", "marriage", "dating", "friendship"],
     "Relationship status": ["single", "widowed", "married", "dating someone", "divorced"],
