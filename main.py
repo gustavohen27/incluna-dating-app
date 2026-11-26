@@ -18,12 +18,6 @@ def field_score(value, wanted_values):
         return 0.5
     return 1 if value in wanted_values else 0
 
-def search(people, fields=FIELDS, age_range=(18, 100)):
-        return ({id_: data for id_, data in people.items()
-                 if all(data[field] in value for field, value in fields.items()) and
-                 age_range[0] <= data['Age'] <= age_range[1]})
-
-
 def ranked_search(people, required, wanted, age_range, min_match=1.0, me_id=None):
     me = people.get(me_id) if me_id is not None else None
     results = {}
