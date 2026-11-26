@@ -55,8 +55,12 @@ if my_profile is None:
         submitted = st.form_submit_button("Register")
 
     if submitted and name:
-        save_person(profile)
-        st.rerun()
+        try:
+            save_person(profile)
+        except Exception as e:
+            st.error(str(e))
+        else:
+            st.rerun()
 else:
     st.write(f"Profile: {my_profile.get('Name', '')}")
     if st.button("Delete my profile"):
