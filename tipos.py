@@ -4,7 +4,7 @@ LEVELS = ["Low", "Medium", "High"]
 
 FIELDS = {
     "MBTI": ["INTJ", "INTP", "ENTJ", "ENTP", "INFJ", "INFP", "ENFJ", "ENFP",
-             "ISTJ", "ISFJ", "ESTJ", "ESFJ", "ISTP", "ISFP", "ESTP", "ESFP"],
+             "ISTJ", "ISFJ", "ESTJ", "ESFJ", "ISTP", "ISFP", "ESTP", "ESFP",],
 
     "Enneagram": ["1w9", "1w2", "2w1", "2w3", "3w2", "3w4", "4w3", "4w5", "5w4",
                   "5w6", "6w5", "6w7", "7w6", "7w8", "8w7", "8w9", "9w8", "9w1"],
@@ -40,5 +40,12 @@ FIELDS = {
     "Relationship status": ["single", "widowed", "married", "dating someone", "divorced"],
     "Gender": ["man", "woman", "other"],
     "Interested in": ["man", "woman", "other", "all"]
+}
+
+UNKNOWN = "Don't know"
+# Fields everyone must fill in (no "Don't know" option)
+REQUIRED_FIELDS = {
+    "Age", "Gender", "Interested in", "City",
+    "Looking for", "Relationship status", "Hair",
 }
 
