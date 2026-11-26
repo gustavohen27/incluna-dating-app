@@ -1,9 +1,26 @@
 import streamlit as st
 from supabase import create_client
 
-@st.cache_resource
 def get_client():
-    return create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
+    if "client" not in st.session_state:
+        st.session_state.client = create_client(
+            st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"]
+        )
+    return st.session_state.client
+
+def sign_up(email, password):
+    get_client().auth.sign_up({"email": email, "password": password})
+
+def sign_in(email, password):
+    response = get_client().auth.sign_in_with_password(
+        {"email": email, "password": password}
+    )
+    st.session_state.user = response.user
+
+def sign_out():
+    get_client().auth.sign_out()
+    st.session_state.pop("user", None)
+    st.session_state.pop("client", None)
 
 def load_registered():
     rows = get_client().table("people").select("id, data").execute().data
