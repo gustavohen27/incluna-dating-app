@@ -118,12 +118,27 @@ if me_id is not None and results:
 @st.fragment(run_every="10s")
 def show_matches(me_id):
     matches, pending = get_relations(me_id)
-    if pending:
-        st.info(f"{len(pending)} pessoa(s) curtiram você. Procure por elas na busca!")
-    st.subheader("Meus matches")
     names = load_registered()
+
+    st.subheader("Liked you")
+    if not pending:
+        st.caption("No one yet.")
+    for other in pending:
+        person = names.get(other, {})
+        col_name, col_btn = st.columns([3, 1])
+        col_name.write(f"{person.get('Name', other)}, {person.get('Age', '')}")
+        if col_btn.button("Like back", key=f"back_{other}"):
+            like(me_id, other)
+            st.rerun()
+
+    st.subheader("My matches")
+    if not matches:
+        st.caption("No matches yet.")
     for other in matches:
         st.write(names.get(other, {}).get("Name", other))
+
+if me_id is not None:
+    show_matches(me_id)
 
 if me_id is not None:
     show_matches(me_id)
