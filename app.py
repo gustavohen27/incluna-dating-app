@@ -2,9 +2,40 @@ import pandas as pd
 import streamlit as st
 import db
 
-from db import load_registered, save_person, like, get_matches
+from db import (load_registered, save_person,
+                like, get_matches, sign_in,
+                sign_up, sign_out)
 from main import ranked_search, generate_people
 from tipos import FIELDS, REQUIRED_FIELDS, UNKNOWN
+
+if "user" not in st.session_state:
+    st.title("Ino Dating")
+    tab_login, tab_signup = st.tabs(["Log in", "Sign up"])
+
+    with tab_login:
+        email = st.text_input("Email", key="login_email")
+        password = st.text_input("Password", type="password", key="login_password")
+        if st.button("Log in"):
+            try:
+                sign_in(email, password)
+                st.rerun()
+            except Exception:
+                st.error("Login failed. Check your email and password.")
+
+    with tab_signup:
+        email = st.text_input("Email", key="signup_email")
+        password = st.text_input("Password (6+ characters)", type="password",
+                                 key="signup_password")
+        if st.button("Create account"):
+            try:
+                sign_up(email, password)
+                st.success("Account created. Now log in.")
+            except Exception:
+                st.error("Could not create the account.")
+    st.stop()
+
+st.sidebar.write(f"Logged in as {st.session_state.user.email}")
+st.sidebar.button("Log out", on_click=sign_out)
 
 def new_people():
     st.session_state.people = generate_people(200)
