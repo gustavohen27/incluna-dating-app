@@ -10,6 +10,7 @@ from tipos import CATEGORIES, FIELDS, REQUIRED_FIELDS
 
 
 PROFILE_SCHEMA_VERSION = 1
+DEFAULT_FIELD_VISIBILITY = "private"
 # Matching does not unlock profile information. Visibility is independent
 # from likes and matches.
 VISIBILITY_LEVELS = frozenset({"public", "private"})
@@ -17,6 +18,7 @@ VISIBILITY_LEVELS = frozenset({"public", "private"})
 # IDs are persisted identifiers. Do not derive them from display labels at
 # runtime: changing a label must not silently change the stored field ID.
 FIELD_IDS = {
+    "Name": "basics.display_name",
     "MBTI": "personality.mbti",
     "Enneagram": "personality.enneagram",
     "Socionics": "personality.socionics",
@@ -76,6 +78,15 @@ def get_field_registry():
                 required=label in REQUIRED_FIELDS,
             )
 
+    # Name is required by the current onboarding form, but its public
+    # visibility is optional and defaults to private.
+    registry[FIELD_IDS["Name"]] = FieldDefinition(
+        field_id=FIELD_IDS["Name"],
+        label="Name",
+        category="Basics",
+        required=True,
+    )
+
     # Age is deliberately outside CATEGORIES in the current project.
     registry[FIELD_IDS["Age"]] = FieldDefinition(
         field_id=FIELD_IDS["Age"],
@@ -84,6 +95,14 @@ def get_field_registry():
         required=True,
     )
     return registry
+
+
+def default_visibility_settings():
+    """Return private visibility for every known profile field."""
+    return {
+        field_id: DEFAULT_FIELD_VISIBILITY
+        for field_id in FIELD_IDS.values()
+    }
 
 
 def validate_visibility(value):
