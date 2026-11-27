@@ -8,10 +8,10 @@ from legal import TERMS_TEXT, TERMS_VERSION
 from main import ranked_search, generate_people, default_filters
 from tipos import FIELDS, REQUIRED_FIELDS, UNKNOWN, CATEGORIES
 
-st.set_page_config(page_title="Ino Dating", layout="wide")
+st.set_page_config(page_title="Incluna", layout="wide")
 # ---------- Login ----------
 if "user" not in st.session_state:
-    st.title("Ino Dating")
+    st.title("Incluna")
     tab_login, tab_signup = st.tabs(["Log in", "Sign up"])
 
     with tab_login:
