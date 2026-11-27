@@ -27,12 +27,15 @@ class ProfileSchemaTests(unittest.TestCase):
         self.assertFalse(registry["personality.mbti"].required)
 
     def test_visibility_accepts_supported_values(self):
+        self.assertEqual(VISIBILITY_LEVELS, {"public", "private"})
         for value in VISIBILITY_LEVELS:
             self.assertEqual(validate_visibility(value), value)
 
     def test_visibility_rejects_unknown_value(self):
-        with self.assertRaises(ValueError):
-            validate_visibility("everyone_except_me")
+        for value in ("matches", "everyone_except_me", "friends"):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    validate_visibility(value)
 
     def test_custom_fields_use_a_separate_namespace(self):
         self.assertEqual(custom_field_id("question-123"), "custom.question-123")
