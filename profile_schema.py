@@ -5,14 +5,14 @@ people.data JSON format or the application's read/write behavior yet.
 """
 
 from dataclasses import dataclass
-import re
-import unicodedata
 
 from tipos import CATEGORIES, FIELDS, REQUIRED_FIELDS
 
 
 PROFILE_SCHEMA_VERSION = 1
-VISIBILITY_LEVELS = frozenset({"public", "matches", "private"})
+# Matching does not unlock profile information. Visibility is independent
+# from likes and matches.
+VISIBILITY_LEVELS = frozenset({"public", "private"})
 
 # IDs are persisted identifiers. Do not derive them from display labels at
 # runtime: changing a label must not silently change the stored field ID.
@@ -87,7 +87,10 @@ def get_field_registry():
 
 
 def validate_visibility(value):
-    """Raise ValueError unless value is a supported visibility level."""
+    """Raise ValueError unless value is public or private.
+
+    A match does not change which profile fields another user can see.
+    """
     if value not in VISIBILITY_LEVELS:
         raise ValueError(f"Unsupported visibility level: {value!r}")
     return value
