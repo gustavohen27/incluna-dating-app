@@ -71,3 +71,4 @@ def public_row(person):
         row["Balanced %"] = round(sum(categories.values()) / len(categories))
     for category, value in categories.items():
         row[f"{category} %"] = value
+    return row
