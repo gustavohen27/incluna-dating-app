@@ -13,12 +13,22 @@ logic read those labels directly.
 - Stable, namespaced IDs for every existing profile field.
 - A field registry containing the stable ID, current display label, category,
   and required/optional status.
-- The supported visibility vocabulary: `public`, `matches`, and `private`.
+- Two field-visibility levels: `public` and `private`.
 - A reserved `custom.<immutable-id>` namespace for future user-created
   questions.
 
 The IDs are explicit constants. Do not regenerate them from labels or change
 an existing ID just because its display label is renamed or translated.
+
+## Visibility and matching
+
+Profile-field visibility is independent from likes and matches:
+
+- `public`: the field may be shown to other users who are allowed to view the
+  profile.
+- `private`: the field is visible only to the profile owner.
+- A mutual match does not automatically reveal additional profile fields.
+  The match's purpose is to enable chat when that feature is implemented.
 
 ## Important: no data migration yet
 
