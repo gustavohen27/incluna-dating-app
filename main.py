@@ -1,6 +1,7 @@
 from random import choice, random
 from tipos import FIELDS, REQUIRED_FIELDS, UNKNOWN, CATEGORIES, ESSENTIAL_FIELDS
 
+
 def generate_people(how_many):
     people = {}
     for i in range(how_many):
@@ -13,59 +14,120 @@ def generate_people(how_many):
         people[i] = person
     return people
 
+
 def field_score(value, wanted_values):
+    """Score an explicit answer; missing fields are handled before this call."""
     if value == UNKNOWN:
         return 0.5
     return 1 if value in wanted_values else 0
 
+
 def default_filters(profile):
-    interested = profile["Interested in"]
+    """Build defaults from the viewer's own profile without assuming old fields exist."""
+    interested = (profile or {}).get("Interested in")
+    if not interested:
+        return {}
     genders = FIELDS["Gender"] if interested == "all" else [interested]
     return {"Gender": genders}
 
+
 def ranked_search(people, required, wanted, age_range, min_match=1.0,
-                  me_id=None, only_interested_in_me=True):
-    me = people.get(me_id) if me_id is not None else None
+                  me_id=None, only_interested_in_me=True, viewer_profile=None):
+    """Rank only answers present in the supplied data (for discovery: public answers).
+
+    A missing field is not the same as the explicit UNKNOWN answer. Missing values
+    are not used to filter or score a profile.
+    """
+    me = viewer_profile or (people.get(me_id) if me_id is not None else None)
     results = {}
+
     for id_, data in people.items():
         if id_ == me_id:
             continue
-        if me is not None and only_interested_in_me and not is_interested(data, me):
+
+        if me is not None and only_interested_in_me:
+            interest_result = is_interested(data, me)
+            # If either public answer is unavailable, do not infer or filter.
+            if interest_result is False:
+                continue
+
+        # Age is used only when it is actually present in the supplied profile.
+        # Private/absent ages cannot be used to include or exclude someone.
+        if "Age" in data and not age_range[0] <= data["Age"] <= age_range[1]:
             continue
-        if not age_range[0] <= data["Age"] <= age_range[1]:
+
+        # Apply a selected filter only when the candidate made that field available.
+        if any(
+            field in data and data[field] not in values
+            for field, values in required.items()
+        ):
             continue
-        if not all(data.get(field, UNKNOWN) in values for field, values in required.items()):
-            continue
-        matched = sum(field_score(data.get(field, UNKNOWN), values)
-                      for field, values in wanted.items())
-        ratio = matched / len(wanted) if wanted else 1
-        if ratio >= min_match:
-            results[id_] = {**data, "Match %": round(ratio * 100),
-                            "By category": category_scores(data, required, wanted)}
-    return dict(sorted(results.items(),
-                       key=lambda item: item[1]["Match %"], reverse=True))
+
+        available_wanted = {
+            field: values for field, values in wanted.items() if field in data
+        }
+        if available_wanted:
+            matched = sum(
+                field_score(data[field], values)
+                for field, values in available_wanted.items()
+            )
+            ratio = matched / len(available_wanted)
+            if ratio < min_match:
+                continue
+            match_percent = round(ratio * 100)
+        else:
+            # No public answers to score: show no compatibility percentage.
+            if min_match > 0:
+                continue
+            match_percent = None
+
+        results[id_] = {
+            **data,
+            "Match %": match_percent,
+            "By category": category_scores(data, required, wanted),
+        }
+
+    return dict(sorted(
+        results.items(),
+        key=lambda item: (
+            item[1]["Match %"] is None,
+            -(item[1]["Match %"] or 0),
+        ),
+    ))
+
 
 def is_interested(person, other):
-    wanted = person["Interested in"]
-    return wanted == "all" or wanted == other["Gender"]
+    """Return True/False when both relevant answers exist, otherwise None."""
+    wanted = person.get("Interested in")
+    gender = (other or {}).get("Gender")
+    if wanted is None or gender is None:
+        return None
+    return wanted == "all" or wanted == gender
+
 
 def category_scores(data, required, wanted):
-    """Compatibility per category (0-100), using only the criteria the searcher set."""
+    """Compatibility per category, using only criteria with available answers."""
     criteria = {**required, **wanted}
     scores = {}
     for category, fields in CATEGORIES.items():
-        used = [f for f in fields if f in criteria]
+        used = [field for field in fields
+                if field in criteria and field in data]
         if used:
-            points = sum(field_score(data.get(f, UNKNOWN), criteria[f]) for f in used)
+            points = sum(
+                field_score(data[field], criteria[field]) for field in used
+            )
             scores[category] = round(points / len(used) * 100)
     return scores
 
+
 def public_row(person):
-    """Only what other users are allowed to see in the results table."""
-    row = {"Name": person.get("Name", ""), "Age": person.get("Age")}
-    for field in ESSENTIAL_FIELDS:
-        row[field] = person.get(field, UNKNOWN)
-    row["Match %"] = person["Match %"]
+    """Prepare only fields already present in the public projection."""
+    row = {
+        field: person[field]
+        for field in ("Name", "Age", *ESSENTIAL_FIELDS)
+        if field in person
+    }
+    row["Match %"] = person.get("Match %")
     categories = person.get("By category", {})
     if categories:
         row["Balanced %"] = round(sum(categories.values()) / len(categories))
