@@ -4,7 +4,8 @@ from datetime import datetime, timezone
 from db import (load_registered, save_person, like, get_matches,
                 sign_in, sign_up, sign_out, get_my_profile,
                 delete_my_profile, get_relations, upload_photo, photo_urls,
-                report_person, block_person, unblock_person, get_hidden_ids, get_my_blocks)
+                report_person, block_person, unblock_person, get_hidden_ids,
+                get_my_blocks)
 from legal import (TERMS_TEXT, PRIVACY_TEXT, TERMS_VERSION, CONSENT_ADULT,
                    CONSENT_TERMS, CONSENT_SENSITIVE, CONSENT_PHOTOS,
                    unfilled_placeholders)
@@ -196,7 +197,7 @@ results = ranked_search(people, required, wanted, age_range, min_match,
 st.write(f"{len(results)} pessoas encontradas")
 rows = {id_: public_row(person) for id_, person in results.items()}
 df = pd.DataFrame.from_dict(rows, orient="index")
-pct_columns = [c for c in df.columns if c.endswith("%")]
+pct_columns = [c for c in df.columns if str(c).endswith("%")]
 st.dataframe(
     df,
     column_config={
