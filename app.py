@@ -4,7 +4,9 @@ from datetime import datetime, timezone
 from db import (load_registered, save_person, like, get_matches,
                 sign_in, sign_up, sign_out, get_my_profile,
                 delete_my_profile, get_relations, upload_photo, photo_urls)
-from legal import TERMS_TEXT, TERMS_VERSION
+from legal import (TERMS_TEXT, PRIVACY_TEXT, TERMS_VERSION, CONSENT_ADULT,
+                   CONSENT_TERMS, CONSENT_SENSITIVE, CONSENT_PHOTOS,
+                   unfilled_placeholders)
 from main import ranked_search, generate_people, default_filters
 from tipos import FIELDS, REQUIRED_FIELDS, UNKNOWN, CATEGORIES
 
@@ -12,6 +14,9 @@ st.set_page_config(page_title="Incluna", layout="wide")
 # ---------- Login ----------
 if "user" not in st.session_state:
     st.title("Incluna")
+    with st.expander("Termos de Uso e Política de Privacidade"):
+        st.markdown(TERMS_TEXT)
+        st.markdown(PRIVACY_TEXT)
     tab_login, tab_signup = st.tabs(["Log in", "Sign up"])
 
     with tab_login:
@@ -46,6 +51,16 @@ if "user" not in st.session_state:
 st.sidebar.write(f"Logged in as {st.session_state.user.email}")
 st.sidebar.button("Log out", on_click=sign_out)
 
+with st.sidebar.expander("Termos e Privacidade"):
+    st.markdown("**Termos de Uso**")
+    st.markdown(TERMS_TEXT)
+    st.markdown("**Política de Privacidade**")
+    st.markdown(PRIVACY_TEXT)
+
+if st.secrets.get("DEV_MODE", False) and unfilled_placeholders():
+    st.sidebar.warning("Campos jurídicos a preencher: "
+                       + ", ".join(unfilled_placeholders()))
+
 st.warning("Demo version: upload only photos of yourself, or avatars.")
 
 # ---------- Onboarding / My profile ----------
@@ -54,8 +69,10 @@ my_id, my_profile = get_my_profile()
 if my_profile is None:
     st.title("Welcome to Inno")
     st.subheader("Create your profile to get started")
-    with st.expander("Terms of Use and Privacy Policy (draft)"):
+    with st.expander("Termos de Uso"):
         st.markdown(TERMS_TEXT)
+    with st.expander("Política de Privacidade"):
+        st.markdown(PRIVACY_TEXT)
 
     with st.form("register"):
         name = st.text_input("Name")
@@ -76,39 +93,38 @@ if my_profile is None:
             "Photos (up to 6)", type=["jpg", "jpeg", "png", "webp"],
             accept_multiple_files=True,
         )
-        is_adult = st.checkbox("I am 18 years old or older.")
-        accepts_terms = st.checkbox(
-            "I have read and accept the Terms of Use and the Privacy Policy.")
-        accepts_sensitive = st.checkbox(
-            "I specifically and explicitly consent to the processing of"
-            " my sensitive data (such as religion and the gender I am"
-            " interested in, which may indicate sexual orientation)"
-            " so that my profile appears to other users and the search"
-            " function works. I may revoke this consent at any time by"
-            " deleting my profile or requesting it via email.")
-        accepts_photos = st.checkbox("I hereby declare that the photos I submitted are mine and show only me.")
+        is_adult = st.checkbox(CONSENT_ADULT)
+        accepts_terms = st.checkbox(CONSENT_TERMS)
+        accepts_sensitive = st.checkbox(CONSENT_SENSITIVE)
+        accepts_photos = st.checkbox(CONSENT_PHOTOS)
         submitted = st.form_submit_button("Create profile")
 
     if submitted:
         if not name.strip():
-            st.error("Please enter your name.")
+            st.error("Digite seu nome.")
         elif not (is_adult and accepts_terms and accepts_sensitive):
-            st.error("You need to accept all three statements to continue.")
+            st.error("Marque as três primeiras caixas para continuar.")
+        elif files and not accepts_photos:
+            st.error("Marque a caixa sobre as fotos para enviá-las.")
         elif len(files) > 6:
-            st.error("Please upload at most 6 photos.")
+            st.error("Envie no máximo 6 fotos.")
         else:
             try:
                 profile["Photos"] = [upload_photo(f) for f in files]
                 profile["Consent"] = {
                     "terms_version": TERMS_VERSION,
                     "accepted_at": datetime.now(timezone.utc).isoformat(),
+                    "adult_declaration": True,
+                    "terms": True,
+                    "sensitive_data": True,
+                    "photos": bool(files),
                 }
                 save_person(profile)
             except Exception as e:
                 st.error(f"Could not save profile: {e}")
             else:
                 st.rerun()
-    st.stop()
+        st.stop()
 
 with st.sidebar.expander("My profile"):
     st.write(my_profile.get("Name", ""))
