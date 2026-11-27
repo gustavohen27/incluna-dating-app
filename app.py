@@ -7,7 +7,7 @@ from db import (load_registered, save_person, like, get_matches,
 from legal import (TERMS_TEXT, PRIVACY_TEXT, TERMS_VERSION, CONSENT_ADULT,
                    CONSENT_TERMS, CONSENT_SENSITIVE, CONSENT_PHOTOS,
                    unfilled_placeholders)
-from main import ranked_search, generate_people, default_filters
+from main import ranked_search, generate_people, default_filters, public_row
 from tipos import FIELDS, REQUIRED_FIELDS, UNKNOWN, CATEGORIES
 
 st.set_page_config(page_title="Incluna", layout="wide")
@@ -52,7 +52,7 @@ if "user" not in st.session_state:
 my_id, my_profile = get_my_profile()
 
 if my_profile is None:
-    st.title("Welcome to Ino Dating")
+    st.title("Welcome to Incluna")
     st.button("Log out", on_click=sign_out)
     st.subheader("Create your profile to get started")
 
@@ -177,8 +177,8 @@ me_id = my_id if source == "Cadastrados" else None
 results = ranked_search(people, required, wanted, age_range, min_match,
                         me_id, only_interested_in_me)
 st.write(f"{len(results)} pessoas encontradas")
-st.data_editor(pd.DataFrame.from_dict(results, orient="index")
-               .drop(columns=["Photos", "Consent"], errors="ignore"))
+rows = {id_: public_row(person) for id_, person in results.items()}
+st.dataframe(pd.DataFrame.from_dict(rows, orient="index"))
 
 if me_id is not None and results:
     target = st.selectbox(

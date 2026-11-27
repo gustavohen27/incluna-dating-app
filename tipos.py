@@ -65,12 +65,13 @@ FIELDS = {
     "Face shape": ["oval", "round", "square", "heart", "diamond", "Oblong"],
     "Looking for": ["life partner", "marriage", "dating", "friendship", 'mutual connection'],
     "Relationship status": ["single", "widowed", "married", "dating someone", "divorced"],
+    "Relationship type": ["monogamous", "open-relationship", "polygamous"],
     "Gender": ["man", "woman", "other"],
     "Interested in": ["man", "woman", "other", "all"]
 }
 
 CATEGORIES = {
-    "Basics": ["City", "Looking for", "Relationship status", "Gender", "Interested in"],
+    "Basics": ["City", "Looking for", "Relationship status", "Relationship type", "Gender", "Interested in"],
     "Personality": ["MBTI", "Enneagram", "Socionics", "Alignment", "Instinctual Variant",
                     "Tritype", "Temperaments", "Big 5 (SLOAN)", "Classic Jungian",
                     "Big 5 Extraversion", "Big 5 Neuroticism", "Big 5 Conscientiousness",
@@ -90,5 +91,7 @@ REQUIRED_FIELDS = {
     "Age", "Gender", "Interested in", "City",
     "Looking for", "Relationship status",
 }
+
+ESSENTIAL_FIELDS = ["Gender", "City", "Looking for", "Relationship status"]
 
 assert set(sum(CATEGORIES.values(), [])) == set(FIELDS) - {"Age"}
