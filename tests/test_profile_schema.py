@@ -27,7 +27,7 @@ class ProfileSchemaTests(unittest.TestCase):
         for label, field_id in FIELD_IDS.items():
             definition = registry[field_id]
             self.assertEqual(definition.label, label)
-            self.assertEqual(definition.options, tuple(FIELDS.get(label, ()))
+            self.assertEqual(definition.options, tuple(FIELDS.get(label, ())))
 
     def test_every_non_age_field_has_exactly_one_category(self):
         categorized = [label for labels in CATEGORIES.values() for label in labels]
