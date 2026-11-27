@@ -148,6 +148,7 @@ if "people" not in st.session_state:
 
 # ---------- Search filters ----------
 age_range = st.sidebar.slider("Idade", 18, 100, (18, 40))
+min_match = st.sidebar.slider("Compatibilidade mínima (%)", 0, 100, 0) / 100
 
 only_interested_in_me = st.sidebar.checkbox("Only people interested in me", value=True)
 
@@ -165,7 +166,7 @@ for category, fields in CATEGORIES.items():
                                    key=f"must_{field}")
                 (required if must else wanted)[field] = selected
 
-min_match = st.sidebar.slider("Compatibilidade mínima (%)", 0, 100, 0) / 100
+
 source = st.sidebar.radio("Dados", ["Fake", "Cadastrados"])
 if source == "Fake":
     st.sidebar.button("Generate People", on_click=new_people)
@@ -178,8 +179,15 @@ results = ranked_search(people, required, wanted, age_range, min_match,
                         me_id, only_interested_in_me)
 st.write(f"{len(results)} pessoas encontradas")
 rows = {id_: public_row(person) for id_, person in results.items()}
-st.dataframe(pd.DataFrame.from_dict(rows, orient="index"))
-
+df = pd.DataFrame.from_dict(rows, orient="index")
+pct_columns = [c for c in df.columns if c.endswith("%")]
+st.dataframe(
+    df,
+    column_config={
+        c: st.column_config.ProgressColumn(c, min_value=0, max_value=100, format="%d%%")
+        for c in pct_columns
+    },
+)
 if me_id is not None and results:
     target = st.selectbox(
         "Curtir quem?", list(results.keys()),
