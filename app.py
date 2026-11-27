@@ -3,12 +3,13 @@ import streamlit as st
 from datetime import datetime, timezone
 from db import (load_registered, save_person, like, get_matches,
                 sign_in, sign_up, sign_out, get_my_profile,
-                delete_my_profile, get_relations, upload_photo, photo_urls)
+                delete_my_profile, get_relations, upload_photo, photo_urls,
+                report_person, block_person, unblock_person, get_hidden_ids, get_my_blocks)
 from legal import (TERMS_TEXT, PRIVACY_TEXT, TERMS_VERSION, CONSENT_ADULT,
                    CONSENT_TERMS, CONSENT_SENSITIVE, CONSENT_PHOTOS,
                    unfilled_placeholders)
 from main import ranked_search, generate_people, default_filters, public_row
-from tipos import FIELDS, REQUIRED_FIELDS, UNKNOWN, CATEGORIES
+from tipos import FIELDS, REQUIRED_FIELDS, UNKNOWN, CATEGORIES, REPORT_REASONS
 
 st.set_page_config(page_title="Incluna", layout="wide")
 # ---------- Login ----------
@@ -139,6 +140,15 @@ with st.sidebar.expander("My profile"):
         delete_my_profile()
         st.rerun()
 
+with st.sidebar.expander("Blocked people"):
+    blocked = get_my_blocks()
+    if not blocked:
+        st.caption("No one blocked.")
+    for other, name in blocked.items():
+        if st.button(f"Unblock {name or other}", key=f"unblock_{other}"):
+            unblock_person(my_id, other)
+            st.rerun()
+
 # ---------- Fake data ----------
 def new_people():
     st.session_state.people = generate_people(200)
@@ -171,8 +181,14 @@ source = st.sidebar.radio("Dados", ["Fake", "Cadastrados"])
 if source == "Fake":
     st.sidebar.button("Generate People", on_click=new_people)
 
-people = st.session_state.people if source == "Fake" else load_registered()
 me_id = my_id if source == "Cadastrados" else None
+people = st.session_state.people if source == "Fake" else load_registered()
+if me_id is not None:
+    hidden = get_hidden_ids()
+    people = {k: v for k, v in people.items() if k not in hidden}
+
+if "notice" in st.session_state:
+    st.success(st.session_state.pop("notice"))
 
 # ---------- Results ----------
 results = ranked_search(people, required, wanted, age_range, min_match,
@@ -193,15 +209,33 @@ if me_id is not None and results:
         "Curtir quem?", list(results.keys()),
         format_func=lambda i: results[i].get("Name", f"Pessoa {i}"),
     )
+
     if st.button("Curtir"):
         if like(me_id, target):
             st.success("Deu match!")
         else:
             st.info("Curtida enviada.")
 
+    with st.expander("Report or block this person"):
+        reason = st.selectbox("Reason", REPORT_REASONS)
+        details = st.text_area("Details (optional)", max_chars=500)
+        col_report, col_block = st.columns(2)
+        if col_report.button("Report and block"):
+            report_person(me_id, target, reason, details,
+                          results[target].get("Name", ""))
+            block_person(me_id, target)
+            st.session_state.notice = "Thank you. We will review your report."
+            st.rerun()
+        if col_block.button("Block only"):
+            block_person(me_id, target)
+            st.session_state.notice = "Person blocked."
+            st.rerun()
+
 @st.fragment(run_every="10s")
 def show_matches(me_id):
     matches, pending = get_relations(me_id)
+    hidden = get_hidden_ids()
+    matches, pending = matches - hidden, pending - hidden
     names = load_registered()
 
     st.subheader("Liked you")

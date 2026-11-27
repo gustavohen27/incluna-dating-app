@@ -82,6 +82,15 @@ CATEGORIES = {
                   "Smoke", "Zodiac"],
 }
 
+REPORT_REASONS = [
+    "Fake profile or not the person in the photos",
+    "Harassment or offensive behavior",
+    "Scam or asking for money",
+    "Inappropriate photos",
+    "Seems to be under 18",
+    "Other",
+]
+
 # Falha na hora se algum campo ficar sem categoria
 
 

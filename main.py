@@ -66,6 +66,8 @@ def public_row(person):
     for field in ESSENTIAL_FIELDS:
         row[field] = person.get(field, UNKNOWN)
     row["Match %"] = person["Match %"]
-    for category, value in person.get("By category", {}).items():
+    categories = person.get("By category", {})
+    if categories:
+        row["Balanced %"] = round(sum(categories.values()) / len(categories))
+    for category, value in categories.items():
         row[f"{category} %"] = value
-    return row
