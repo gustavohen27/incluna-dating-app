@@ -28,12 +28,16 @@ if "user" not in st.session_state:
         email = st.text_input("Email", key="signup_email")
         password = st.text_input("Password (6+ characters)", type="password",
                                  key="signup_password")
+        invite = st.text_input("Invite code", key="signup_invite")
         if st.button("Create account"):
-            try:
-                sign_up(email, password)
-                st.success("Account created. Now log in.")
-            except Exception:
-                st.error("Could not create the account.")
+            if invite != st.secrets["INVITE_CODE"]:
+                st.error("Invalid invite code.")
+            else:
+                try:
+                    sign_up(email, password)
+                    st.success("Account created. Now log in.")
+                except Exception:
+                    st.error("Could not create the account.")
     st.stop()
 
 st.sidebar.write(f"Logged in as {st.session_state.user.email}")
@@ -73,8 +77,13 @@ if my_profile is None:
         accepts_terms = st.checkbox(
             "I have read and accept the Terms of Use and the Privacy Policy.")
         accepts_sensitive = st.checkbox(
-            "I consent to the processing of my sensitive data (such as religion "
-            "and who I am interested in) so my profile can be shown to other users.")
+            "I specifically and explicitly consent to the processing of"
+            " my sensitive data (such as religion and the gender I am"
+            " interested in, which may indicate sexual orientation)"
+            " so that my profile appears to other users and the search"
+            " function works. I may revoke this consent at any time by"
+            " deleting my profile or requesting it via email.")
+        accepts_photos = st.checkbox("I hereby declare that the photos I submitted are mine and show only me.")
         submitted = st.form_submit_button("Create profile")
 
     if submitted:
