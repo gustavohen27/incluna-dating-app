@@ -48,26 +48,12 @@ if "user" not in st.session_state:
                     st.error("Could not create the account.")
     st.stop()
 
-st.sidebar.write(f"Logged in as {st.session_state.user.email}")
-st.sidebar.button("Log out", on_click=sign_out)
-
-with st.sidebar.expander("Termos e Privacidade"):
-    st.markdown("**Termos de Uso**")
-    st.markdown(TERMS_TEXT)
-    st.markdown("**Política de Privacidade**")
-    st.markdown(PRIVACY_TEXT)
-
-if st.secrets.get("DEV_MODE", False) and unfilled_placeholders():
-    st.sidebar.warning("Campos jurídicos a preencher: "
-                       + ", ".join(unfilled_placeholders()))
-
-st.warning("Demo version: upload only photos of yourself, or avatars.")
-
 # ---------- Onboarding ----------
 my_id, my_profile = get_my_profile()
 
 if my_profile is None:
     st.title("Welcome to Ino Dating")
+    st.button("Log out", on_click=sign_out)
     st.subheader("Create your profile to get started")
 
     with st.expander("Termos de Uso"):
@@ -94,17 +80,18 @@ if my_profile is None:
             "Photos (up to 6)", type=["jpg", "jpeg", "png", "webp"],
             accept_multiple_files=True,
         )
+        accepts_photos = st.checkbox(
+            CONSENT_PHOTOS + " (obrigatório só se você enviar fotos)")
         is_adult = st.checkbox(CONSENT_ADULT)
         accepts_terms = st.checkbox(CONSENT_TERMS)
         accepts_sensitive = st.checkbox(CONSENT_SENSITIVE)
-        accepts_photos = st.checkbox(CONSENT_PHOTOS)
         submitted = st.form_submit_button("Create profile")
 
     if submitted:
         if not name.strip():
             st.error("Digite seu nome.")
         elif not (is_adult and accepts_terms and accepts_sensitive):
-            st.error("Marque as três primeiras caixas para continuar.")
+            st.error("Marque as caixas de idade, termos e dados sensíveis para continuar.")
         elif files and not accepts_photos:
             st.error("Marque a caixa sobre as fotos para enviá-las.")
         elif len(files) > 6:
@@ -126,6 +113,21 @@ if my_profile is None:
             else:
                 st.rerun()
     st.stop()
+
+st.sidebar.write(f"Logged in as {st.session_state.user.email}")
+st.sidebar.button("Log out", on_click=sign_out)
+
+with st.sidebar.expander("Termos e Privacidade"):
+    st.markdown("**Termos de Uso**")
+    st.markdown(TERMS_TEXT)
+    st.markdown("**Política de Privacidade**")
+    st.markdown(PRIVACY_TEXT)
+
+if st.secrets.get("DEV_MODE", False) and unfilled_placeholders():
+    st.sidebar.warning("Campos jurídicos a preencher: "
+                       + ", ".join(unfilled_placeholders()))
+
+st.warning("Demo version: upload only photos of yourself, or avatars.")
 
 with st.sidebar.expander("My profile"):
     st.write(my_profile.get("Name", ""))
