@@ -63,12 +63,13 @@ if st.secrets.get("DEV_MODE", False) and unfilled_placeholders():
 
 st.warning("Demo version: upload only photos of yourself, or avatars.")
 
-# ---------- Onboarding / My profile ----------
+# ---------- Onboarding ----------
 my_id, my_profile = get_my_profile()
 
 if my_profile is None:
-    st.title("Welcome to Inno")
+    st.title("Welcome to Ino Dating")
     st.subheader("Create your profile to get started")
+
     with st.expander("Termos de Uso"):
         st.markdown(TERMS_TEXT)
     with st.expander("Política de Privacidade"):
@@ -82,8 +83,8 @@ if my_profile is None:
             with st.expander(category, expanded=(category == "Basics")):
                 for field in fields:
                     if field in REQUIRED_FIELDS:
-                        profile[field] = st.selectbox(field, FIELDS[field],
-                                                      key=f"reg_{field}")
+                        profile[field] = st.selectbox(
+                            field, FIELDS[field], key=f"reg_{field}")
                     else:
                         profile[field] = st.selectbox(
                             field, [UNKNOWN, *FIELDS[field]], key=f"reg_{field}",
@@ -93,11 +94,11 @@ if my_profile is None:
             "Photos (up to 6)", type=["jpg", "jpeg", "png", "webp"],
             accept_multiple_files=True,
         )
-    is_adult = st.checkbox(CONSENT_ADULT)
-    accepts_terms = st.checkbox(CONSENT_TERMS)
-    accepts_sensitive = st.checkbox(CONSENT_SENSITIVE)
-    accepts_photos = st.checkbox(CONSENT_PHOTOS)
-    submitted = st.form_submit_button("Create profile")
+        is_adult = st.checkbox(CONSENT_ADULT)
+        accepts_terms = st.checkbox(CONSENT_TERMS)
+        accepts_sensitive = st.checkbox(CONSENT_SENSITIVE)
+        accepts_photos = st.checkbox(CONSENT_PHOTOS)
+        submitted = st.form_submit_button("Create profile")
 
     if submitted:
         if not name.strip():
@@ -124,7 +125,7 @@ if my_profile is None:
                 st.error(f"Could not save profile: {e}")
             else:
                 st.rerun()
-        st.stop()
+    st.stop()
 
 with st.sidebar.expander("My profile"):
     st.write(my_profile.get("Name", ""))
