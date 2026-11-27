@@ -2,17 +2,40 @@
 
 ## Current storage
 
-Profile answers are currently stored in the `people.data` JSONB column as a
-flat object keyed by the English labels in `tipos.py`. The application still
-has legacy code that reads other users' complete profile JSON. That behavior
-must be removed before the broad SELECT policy is replaced.
+Profile answers are stored in the `people.data` JSONB column as a flat
+object keyed by the English labels in `tipos.py`. The stable-ID registry
+does not change this storage format.
+
+## Field registry and adding fields
+
+`tipos.py` remains the source for field labels, selectable options, and
+categories. `profile_schema.py` combines those definitions with stable IDs,
+required status, and an explicit discovery allowlist into one metadata
+registry.
+
+When adding a field:
+
+1. Add its label and options to `FIELDS` in `tipos.py`.
+2. Add it to exactly one appropriate entry in `CATEGORIES` (except the
+   separately handled `Age` field).
+3. Add a permanent, unique ID to `FIELD_IDS` in `profile_schema.py`.
+   Never derive an ID from a label or change an existing ID when renaming a
+   label.
+4. Keep it out of `DISCOVERY_FIELD_IDS` by default. Only add it after a
+   privacy review and after deliberately adding the same field to the SQL
+   allowlist in `discover_profiles()`.
+5. Add or update tests and the relevant onboarding/display code.
+
+The registry validates that every field has one category and one stable ID,
+that IDs are unique, and that discovery IDs refer to registered fields.
+A new field therefore fails tests if its metadata is incomplete. New fields
+do not become publicly discoverable automatically.
 
 ## Stable field identifiers
 
-`profile_schema.py` maps each existing field label to a stable ID. IDs must
-not be regenerated from labels or changed when a display label is renamed or
-translated. The display name uses `basics.display_name`; age uses
-`basics.age`.
+IDs are persisted identifiers. The display name uses
+`basics.display_name`; age uses `basics.age`. Labels can be translated or
+renamed without changing IDs.
 
 ## Visibility rules
 
@@ -58,6 +81,6 @@ tests have passed. Do not expose the service-role key to the application.
 
 ## Migration status
 
-The stable-ID registry and private-by-default helper are groundwork only.
-They do not yet alter database rows, RLS policies, RPCs, Storage policies, or
-the Streamlit UI. Existing profile data remains unchanged.
+The field registry and private-by-default helper are metadata foundations.
+They do not themselves alter database rows, RLS policies, RPCs, Storage
+policies, or the Streamlit UI. Existing profile data remains unchanged.
