@@ -1,7 +1,7 @@
 import pandas as pd
 import streamlit as st
 from datetime import datetime, timezone
-from db import (load_registered, save_person, like, get_matches,
+from db import (discover_profiles, save_person, like, get_matches,
                 sign_in, sign_up, sign_out, get_my_profile,
                 delete_my_profile, get_relations, upload_photo, photo_urls,
                 report_person, block_person, unblock_person, get_hidden_ids,
@@ -183,7 +183,7 @@ if source == "Fake":
     st.sidebar.button("Generate People", on_click=new_people)
 
 me_id = my_id if source == "Cadastrados" else None
-people = st.session_state.people if source == "Fake" else load_registered()
+people = st.session_state.people if source == "Fake" else discover_profiles()
 if me_id is not None:
     hidden = get_hidden_ids()
     people = {k: v for k, v in people.items() if k not in hidden}
@@ -192,8 +192,11 @@ if "notice" in st.session_state:
     st.success(st.session_state.pop("notice"))
 
 # ---------- Results ----------
-results = ranked_search(people, required, wanted, age_range, min_match,
-                        me_id, only_interested_in_me)
+results = ranked_search(
+    people, required, wanted, age_range, min_match,
+    me_id, only_interested_in_me,
+    viewer_profile=my_profile if me_id is not None else None,
+)
 st.write(f"{len(results)} pessoas encontradas")
 rows = {id_: public_row(person) for id_, person in results.items()}
 df = pd.DataFrame.from_dict(rows, orient="index")
@@ -237,15 +240,20 @@ def show_matches(me_id):
     matches, pending = get_relations(me_id)
     hidden = get_hidden_ids()
     matches, pending = matches - hidden, pending - hidden
-    names = load_registered()
+    # Match status does not grant access to private profile fields.
+    # This RPC returns only fields each person has made public.
+    public_profiles = discover_profiles()
 
     st.subheader("Liked you")
     if not pending:
         st.caption("No one yet.")
     for other in pending:
-        person = names.get(other, {})
+        person = public_profiles.get(str(other), {})
+        display_name = person.get("Name") or "Perfil"
+        age = person.get("Age")
+        age_text = f", {age}" if age is not None else ""
         col_name, col_btn = st.columns([3, 1])
-        col_name.write(f"{person.get('Name', other)}, {person.get('Age', '')}")
+        col_name.write(f"{display_name}{age_text}")
         if col_btn.button("Like back", key=f"back_{other}"):
             like(me_id, other)
             st.rerun()
@@ -254,7 +262,8 @@ def show_matches(me_id):
     if not matches:
         st.caption("No matches yet.")
     for other in matches:
-        st.write(names.get(other, {}).get("Name", other))
+        person = public_profiles.get(str(other), {})
+        st.write(person.get("Name") or "Perfil")
 
 if me_id is not None:
     show_matches(me_id)
