@@ -29,8 +29,11 @@ if "user" not in st.session_state:
         password = st.text_input("Password (6+ characters)", type="password",
                                  key="signup_password")
         invite = st.text_input("Invite code", key="signup_invite")
+        invite_code = st.secrets.get("INVITE_CODE", "")
         if st.button("Create account"):
-            if invite != st.secrets["INVITE_CODE"]:
+            if not invite_code:
+                st.error("Sign-ups are closed.")
+            elif invite != invite_code:
                 st.error("Invalid invite code.")
             else:
                 try:
