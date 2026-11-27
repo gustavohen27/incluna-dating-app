@@ -77,8 +77,21 @@ def sign_out():
     st.session_state.pop("client", None)
 
 def load_registered():
+    """LEGACY: reads complete profiles; do not use for other users."""
     rows = get_client().table("people").select("id, data").execute().data
     return {str(r["id"]): r["data"] for r in rows}
+
+def discover_profiles():
+    """Return only the public profile projection produced by the database RPC."""
+    rows = get_client().rpc("discover_profiles").execute().data or []
+    profiles = {}
+    for row in rows:
+        profile_id = row.get("profile_id")
+        public_data = row.get("public_data")
+        if profile_id is None or not isinstance(public_data, dict) or not public_data:
+            continue
+        profiles[str(profile_id)] = public_data
+    return profiles
 
 def save_person(person):
     get_client().table("people").insert({"data": person}).execute()
@@ -123,9 +136,6 @@ def get_hidden_ids():
     return {str(next(iter(r.values())) if isinstance(r, dict) else r) for r in rows}
 
 def get_my_blocks():
-    rows = get_client().table("blocks").select("blocked_id").execute().data
-    ids = [r["blocked_id"] for r in rows]
-    if not ids:
-        return {}
-    people = get_client().table("people").select("id, data").in_("id", ids).execute().data
-    return {str(p["id"]): p["data"].get("Name", "") for p in people}
+    rows = get_client().table("blocks").select("blocked_id").execute().data or []
+    # Não consultamos people.data de terceiros para obter nomes privados.
+    return {str(row["blocked_id"]): "" for row in rows}
