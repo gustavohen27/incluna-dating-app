@@ -93,11 +93,11 @@ if my_profile is None:
             "Photos (up to 6)", type=["jpg", "jpeg", "png", "webp"],
             accept_multiple_files=True,
         )
-        is_adult = st.checkbox(CONSENT_ADULT)
-        accepts_terms = st.checkbox(CONSENT_TERMS)
-        accepts_sensitive = st.checkbox(CONSENT_SENSITIVE)
-        accepts_photos = st.checkbox(CONSENT_PHOTOS)
-        submitted = st.form_submit_button("Create profile")
+    is_adult = st.checkbox(CONSENT_ADULT)
+    accepts_terms = st.checkbox(CONSENT_TERMS)
+    accepts_sensitive = st.checkbox(CONSENT_SENSITIVE)
+    accepts_photos = st.checkbox(CONSENT_PHOTOS)
+    submitted = st.form_submit_button("Create profile")
 
     if submitted:
         if not name.strip():
