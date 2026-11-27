@@ -1,5 +1,5 @@
 from random import choice, random
-from tipos import FIELDS, REQUIRED_FIELDS, UNKNOWN
+from tipos import FIELDS, REQUIRED_FIELDS, UNKNOWN, CATEGORIES, ESSENTIAL_FIELDS
 
 def generate_people(how_many):
     people = {}
@@ -40,10 +40,32 @@ def ranked_search(people, required, wanted, age_range, min_match=1.0,
                       for field, values in wanted.items())
         ratio = matched / len(wanted) if wanted else 1
         if ratio >= min_match:
-            results[id_] = {**data, "Match %": round(ratio * 100)}
+            results[id_] = {**data, "Match %": round(ratio * 100),
+                            "By category": category_scores(data, required, wanted)}
     return dict(sorted(results.items(),
                        key=lambda item: item[1]["Match %"], reverse=True))
 
 def is_interested(person, other):
     wanted = person["Interested in"]
     return wanted == "all" or wanted == other["Gender"]
+
+def category_scores(data, required, wanted):
+    """Compatibility per category (0-100), using only the criteria the searcher set."""
+    criteria = {**required, **wanted}
+    scores = {}
+    for category, fields in CATEGORIES.items():
+        used = [f for f in fields if f in criteria]
+        if used:
+            points = sum(field_score(data.get(f, UNKNOWN), criteria[f]) for f in used)
+            scores[category] = round(points / len(used) * 100)
+    return scores
+
+def public_row(person):
+    """Only what other users are allowed to see in the results table."""
+    row = {"Name": person.get("Name", ""), "Age": person.get("Age")}
+    for field in ESSENTIAL_FIELDS:
+        row[field] = person.get(field, UNKNOWN)
+    row["Match %"] = person["Match %"]
+    for category, value in person.get("By category", {}).items():
+        row[f"{category} %"] = value
+    return row
