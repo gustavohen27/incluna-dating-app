@@ -101,3 +101,31 @@ def get_matches(me_id):
     likes = load_likes()
     mine = likes.get(str(me_id), [])
     return [other for other in mine if str(me_id) in likes.get(other, [])]
+
+def report_person(me_id, other_id, reason, details, name):
+    get_client().table("reports").insert({
+        "reporter_id": int(me_id), "reported_id": int(other_id),
+        "reported_name": name, "reason": reason, "details": details[:1000],
+    }).execute()
+
+def block_person(me_id, other_id):
+    get_client().table("blocks").upsert(
+        {"blocker_id": int(me_id), "blocked_id": int(other_id)},
+        ignore_duplicates=True,
+    ).execute()
+
+def unblock_person(me_id, other_id):
+    get_client().table("blocks").delete().eq(
+        "blocker_id", int(me_id)).eq("blocked_id", int(other_id)).execute()
+
+def get_hidden_ids():
+    rows = get_client().rpc("hidden_ids").execute().data or []
+    return {str(next(iter(r.values())) if isinstance(r, dict) else r) for r in rows}
+
+def get_my_blocks():
+    rows = get_client().table("blocks").select("blocked_id").execute().data
+    ids = [r["blocked_id"] for r in rows]
+    if not ids:
+        return {}
+    people = get_client().table("people").select("id, data").in_("id", ids).execute().data
+    return {str(p["id"]): p["data"].get("Name", "") for p in people}

@@ -1,7 +1,7 @@
 import re
 
 # Change this value every time the Terms or the Privacy Policy change
-TERMS_VERSION = "2026-11-draft-2"
+TERMS_VERSION = "2026-11-draft-3"
 
 TERMS_TEXT = """
 ### 1. Quem somos e aceitação
@@ -40,7 +40,7 @@ Um match acontece quando duas pessoas se curtem. Recursos de mensagens, quando e
 
 ### 7. Denúncias, moderação e suspensão
 
-Você pode denunciar perfis ou condutas que violem estes Termos pelo e-mail incluna@protonmail.com. Podemos remover conteúdo, suspender ou excluir contas que violem os Termos ou a lei.
+Você pode denunciar perfis ou condutas que violem estes Termos pelo botão de denúncia no app ou pelo e-mail incluna@protonmail.com. Podemos remover conteúdo, suspender ou excluir contas que violem os Termos ou a lei.
 
 ### 8. Gratuidade e mudanças
 
