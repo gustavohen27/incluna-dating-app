@@ -2,6 +2,7 @@ import unittest
 
 from profile_schema import (
     DEFAULT_FIELD_VISIBILITY,
+    DISCOVERY_FIELD_IDS,
     FIELD_IDS,
     VISIBILITY_LEVELS,
     custom_field_id,
@@ -9,7 +10,7 @@ from profile_schema import (
     get_field_registry,
     validate_visibility,
 )
-from tipos import CATEGORIES, FIELDS
+from tipos import CATEGORIES, FIELDS, REQUIRED_FIELDS
 
 
 class ProfileSchemaTests(unittest.TestCase):
@@ -17,17 +18,35 @@ class ProfileSchemaTests(unittest.TestCase):
         self.assertEqual(set(FIELD_IDS), set(FIELDS) | {"Name"})
         self.assertEqual(len(set(FIELD_IDS.values())), len(FIELD_IDS))
 
-    def test_registry_covers_categorized_fields_age_and_name(self):
+    def test_registry_covers_all_fields_and_metadata(self):
         registry = get_field_registry()
-        expected = set(sum(CATEGORIES.values(), [])) | {"Age", "Name"}
+        expected = set(FIELDS) | {"Name"}
         self.assertEqual({item.label for item in registry.values()}, expected)
+        self.assertEqual(set(registry), set(FIELD_IDS.values()))
+
+        for label, field_id in FIELD_IDS.items():
+            definition = registry[field_id]
+            self.assertEqual(definition.label, label)
+            self.assertEqual(definition.options, tuple(FIELDS.get(label, ()))
+
+    def test_every_non_age_field_has_exactly_one_category(self):
+        categorized = [label for labels in CATEGORIES.values() for label in labels]
+        self.assertEqual(len(categorized), len(set(categorized)))
+        self.assertEqual(set(categorized), set(FIELDS) - {"Age"})
 
     def test_registry_marks_required_fields(self):
         registry = get_field_registry()
-        self.assertTrue(registry["basics.age"].required)
-        self.assertTrue(registry["basics.gender"].required)
-        self.assertTrue(registry["basics.display_name"].required)
-        self.assertFalse(registry["personality.mbti"].required)
+        for label in REQUIRED_FIELDS | {"Name"}:
+            self.assertTrue(registry[FIELD_IDS[label]].required)
+        self.assertFalse(registry[FIELD_IDS["MBTI"]].required)
+
+    def test_discovery_allowlist_is_explicit_and_valid(self):
+        registry = get_field_registry()
+        self.assertTrue(DISCOVERY_FIELD_IDS)
+        self.assertTrue(DISCOVERY_FIELD_IDS.issubset(registry))
+        self.assertTrue(all(
+            registry[field_id].discoverable for field_id in DISCOVERY_FIELD_IDS
+        ))
 
     def test_all_known_fields_default_to_private(self):
         settings = default_visibility_settings()
