@@ -26,11 +26,13 @@ The product should help people discover compatible connections through personali
 
 ## 3. Initial discovery-page layout
 
-The first product layout is the reference for the discovery experience. Keep its overall structure when redesigning the Streamlit interface.
+The discovery page uses a persistent, full-height search sidebar on the left and a vertically organized discovery workspace on the right. The intended hierarchy is: recommended profiles at the top, the main swipe/discovery interface in the center, and Matches and Liked You at the bottom.
 
 ### Desktop structure
 
-1. **Left sidebar — search and filters**
+1. **Left sidebar — full-height search and filters**
+   - Occupies the full available height of the application viewport.
+   - Search and filters remain in this sidebar while the user browses.
    - Age range.
    - Personality.
    - Appearance.
@@ -38,45 +40,54 @@ The first product layout is the reference for the discovery experience. Keep its
    - Other relevant discovery filters.
    - Filters must operate only on information the viewer is authorized to use.
 
-2. **Central area — profile discovery**
+2. **Top of the main area — recommended profiles carousel**
+   - A horizontal carousel of recommended or interesting profiles.
+   - Positioned at the top of the main content area, above the swipe interface.
+   - It is supplementary to the main discovery flow and follows the same visibility and privacy rules.
+
+3. **Center of the main area — swipe/discovery interface**
+   - Preserve the large profile-photo card and swipe-oriented interaction.
    - Large primary profile photo is the visual focus.
    - The bottom of the photo/card may show only the person's display name and age, and only when each field is public and the person has enabled its display.
    - Compatibility indicators appear over the lower central area of the photo, using subtle/transparent backgrounds and icons.
    - Main actions include dismissing/skipping and liking.
    - Do not overlay unrelated profile details on the main photo.
 
-3. **Matches and “Liked You”**
-   - Compact profile thumbnails.
+4. **Bottom of the main area — Matches and Liked You**
+   - Two distinct horizontal sections, stacked vertically rather than placed side by side.
+   - Matches occupies one row; Liked You occupies the other row.
+   - Each section uses compact profile thumbnails.
    - Show at most display name and age, subject to the same visibility rules.
    - A mutual match does not reveal any additional profile fields.
-
-4. **Interesting profiles carousel**
-   - A supplementary discovery area for profiles worth exploring.
-   - It must follow the same visibility and privacy rules as the main discovery area.
 
 ### Discovery layout sketch
 
 ```text
-+----------------------+--------------------------------------+
-| SEARCH / FILTERS     | DISCOVERY                            |
-|                      |                                      |
-| Age                  |       +----------------------+       |
-| Personality          |       |                      |       |
-| Appearance           |       |   LARGE PROFILE      |       |
-| Lifestyle            |       |   PHOTO              |       |
-|                      |       |                      |       |
-|                      |       | Compatibility        |       |
-|                      |       | indicators           |       |
-|                      |       +----------------------+       |
-|                      |       Name, age (if public)           |
-|                      |       Skip              Like          |
-+----------------------+--------------------------------------+
-| MATCHES / LIKED YOU / INTERESTING PROFILES                  |
-| [thumbnail] [thumbnail] [thumbnail] [profile carousel ...]  |
-+-------------------------------------------------------------+
++----------------------+----------------------------------------------+
+|                      | RECOMMENDED PROFILES                         |
+|                      | [profile] [profile] [profile] [profile]  >   |
+|                      +----------------------------------------------+
+| SEARCH / FILTERS     |                                              |
+|                      |             +----------------------+         |
+| Age                  |             |                      |         |
+| Personality          |             |   LARGE PROFILE      |         |
+| Appearance           |             |   PHOTO              |         |
+| Lifestyle            |             |                      |         |
+| Other filters        |             | Compatibility        |         |
+|                      |             | indicators           |         |
+|                      |             +----------------------+         |
+|                      |              Name, age (if public)           |
+|                      |              Skip              Like          |
+|                      +----------------------------------------------+
+|                      | MATCHES                                      |
+|                      | [thumbnail] [thumbnail] [thumbnail]  >       |
+|                      +----------------------------------------------+
+|                      | LIKED YOU                                    |
+|                      | [thumbnail] [thumbnail] [thumbnail]  >       |
++----------------------+----------------------------------------------+
 ```
 
-This sketch documents information hierarchy, not final dimensions, colors, or exact component styling.
+The sidebar spans the full vertical height. The recommended carousel sits above the main swipe card. Matches and Liked You are separate sections at the bottom, stacked one above the other. This sketch defines the intended information hierarchy, not final dimensions, colors, or exact component styling. Responsive behavior for smaller screens remains to be designed.
 
 ## 4. Profile page — planned dedicated destination
 
