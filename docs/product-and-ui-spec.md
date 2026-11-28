@@ -1,0 +1,183 @@
+# Incluna — Product and UI specification
+
+**Status:** working specification  
+**Repository branch:** `security/profile-privacy-foundation`  
+**Last updated:** 2026-11-27
+
+This document preserves product decisions and the initial discovery-page layout so they remain available across conversations and contributors. It is a living specification: confirmed decisions are separated from planned ideas and unresolved implementation details.
+
+## 1. Product identity
+
+Incluna is a platform for meaningful human connections. Friendship and romantic relationships are equally valid goals from the beginning; this is not a dating-only product with friendship added later.
+
+The product should help people discover compatible connections through personality, values, interests, lifestyle, and preferences while respecting privacy and individual choice.
+
+## 2. Product principles
+
+- Friendship and romantic connection have equal importance.
+- One general compatibility system is used. Connection goals can guide filters and recommendations, but do not create separate compatibility scores.
+- Personality, values, interests, lifestyle, and preferences are central to compatibility.
+- Big Five is the more empirically established personality framework. MBTI, Enneagram, Socionics, Tritype, and similar systems may complement it, but must not be presented as scientifically equivalent.
+- Physical appearance can be used as a filter, but must not increase or decrease the general compatibility score.
+- No public beauty rankings.
+- No public exposure of a person's information without their permission.
+- Monetization should be sustainable without exploiting users or interfering with finding a connection.
+- A match establishes mutual interest and may unlock chat in the future. A match does not unlock private profile information or special viewing privileges.
+
+## 3. Initial discovery-page layout
+
+The first product layout is the reference for the discovery experience. Keep its overall structure when redesigning the Streamlit interface.
+
+### Desktop structure
+
+1. **Left sidebar — search and filters**
+   - Age range.
+   - Personality.
+   - Appearance.
+   - Lifestyle.
+   - Other relevant discovery filters.
+   - Filters must operate only on information the viewer is authorized to use.
+
+2. **Central area — profile discovery**
+   - Large primary profile photo is the visual focus.
+   - The bottom of the photo/card may show only the person's display name and age, and only when each field is public and the person has enabled its display.
+   - Compatibility indicators appear over the lower central area of the photo, using subtle/transparent backgrounds and icons.
+   - Main actions include dismissing/skipping and liking.
+   - Do not overlay unrelated profile details on the main photo.
+
+3. **Matches and “Liked You”**
+   - Compact profile thumbnails.
+   - Show at most display name and age, subject to the same visibility rules.
+   - A mutual match does not reveal any additional profile fields.
+
+4. **Interesting profiles carousel**
+   - A supplementary discovery area for profiles worth exploring.
+   - It must follow the same visibility and privacy rules as the main discovery area.
+
+### Discovery layout sketch
+
+```text
++----------------------+--------------------------------------+
+| SEARCH / FILTERS     | DISCOVERY                            |
+|                      |                                      |
+| Age                  |       +----------------------+       |
+| Personality          |       |                      |       |
+| Appearance           |       |   LARGE PROFILE      |       |
+| Lifestyle            |       |   PHOTO              |       |
+|                      |       |                      |       |
+|                      |       | Compatibility        |       |
+|                      |       | indicators           |       |
+|                      |       +----------------------+       |
+|                      |       Name, age (if public)           |
+|                      |       Skip              Like          |
++----------------------+--------------------------------------+
+| MATCHES / LIKED YOU / INTERESTING PROFILES                  |
+| [thumbnail] [thumbnail] [thumbnail] [profile carousel ...]  |
++-------------------------------------------------------------+
+```
+
+This sketch documents information hierarchy, not final dimensions, colors, or exact component styling.
+
+## 4. Profile page — planned dedicated destination
+
+Profile editing should become a separate page dedicated to the user's own profile, rather than remaining inside sidebar expanders.
+
+Proposed sections:
+
+- **Basics:** name, age, city, gender, connection goals, and relationship preferences.
+- **Personality:** Big Five and complementary personality systems.
+- **Appearance:** physical characteristics.
+- **Lifestyle:** habits, interests, religion, and other lifestyle fields.
+- **Privacy:** individual public/private controls for each field.
+- **Photos:** photo management and photo-specific publication/access controls.
+
+The page should make it easy to understand and edit profile information without mixing profile management with discovery.
+
+This is a planned direction, not yet an implemented page. Exact navigation, layout, and save behavior should be designed before implementation. The existing profile data and stable field IDs should be preserved.
+
+## 5. Profile data and privacy
+
+- Profile fields have independent visibility settings: `public` or `private`.
+- All fields default to private, including existing profiles without an explicit visibility entry.
+- A public setting is necessary but not sufficient for discovery: the field must also be explicitly approved by the server-side discovery allowlist and have a stored value.
+- Missing or private fields must not participate in another user's filters, search results, or compatibility calculations.
+- Private values must not be inferable through result counts, filters, scores, or other indirect behavior.
+- Name and age may be required during registration while remaining optional to display.
+- A display preference may hide a public field; it must never reveal a private field.
+- Photos have separate privacy/publication rules. A field visibility setting does not authorize photo access.
+- Public profile projections must use an explicit server-side allowlist. Do not fetch complete profiles and hide private fields only in the UI.
+- Match status never changes field visibility.
+
+## 6. Compatibility
+
+- Use one overall compatibility model for friendship and romantic goals.
+- Use personality, values, interests, lifestyle, and preferences where the relevant answers are available and public to the viewer.
+- Do not treat missing/private answers as negative answers.
+- Physical appearance may be filterable but is excluded from the compatibility score.
+- Show compatibility category indicators only when enough authorized information exists to calculate them responsibly.
+- Avoid presenting unsupported precision or implying that personality typologies are definitive science.
+
+## 7. Profile schema and extensibility
+
+Current implementation stores profile answers in `people.data` as a JSON object keyed by existing field labels. Stable IDs are maintained separately in `profile_schema.py`.
+
+When adding a field:
+
+1. Add the label and options in `tipos.py`.
+2. Place it in exactly one category (except separately handled Age).
+3. Add a permanent unique ID to `FIELD_IDS`.
+4. Keep it private and out of discovery by default.
+5. Only add it to the Python discovery allowlist and SQL RPC projection after privacy review.
+6. Add/update tests and relevant UI code.
+
+Never derive persisted IDs from labels or change an existing ID just because a label is renamed or translated. Future custom questions should use a separate namespace and immutable question IDs.
+
+## 8. Safety, trust, and account controls
+
+- Users should be able to report and block other accounts.
+- Blocking should remove profiles from discovery in both directions where appropriate.
+- Reports should be private and accessible only to authorized parties.
+- Account deletion should remove the user's profile and associated photos according to the deletion policy.
+- Legal consent records and sensitive consent metadata must never be included in public profile projections.
+
+## 9. Monetization direction
+
+Monetization should support the service without exploiting users or obstructing the core goal of finding meaningful connections. Commerce or transactions inside the app are optional future ideas and must not interfere with discovery or matching.
+
+## 10. Current implementation notes
+
+The current prototype uses Python and Streamlit with Supabase Auth, Postgres, and Storage.
+
+Known security foundations in the current work branch include:
+
+- A dedicated `visibility` JSONB column with private-by-default behavior.
+- Stable profile field IDs and a registry.
+- A restricted `discover_profiles` RPC that projects explicitly public, allowlisted fields.
+- Application discovery and match displays use the public projection rather than loading complete third-party profiles.
+- The user has tested with two authenticated accounts: selected public fields appeared to the other account and private fields did not.
+
+Remaining security work includes:
+
+- Investigate the reported Zodiac field that did not appear despite being marked public. The field is in the current field registry and is intended to be in the discovery allowlist; verify that the source profile actually has a stored Zodiac value and that the SQL RPC projection matches the current code before changing policy.
+- Complete tests for filtering, compatibility, and matches with two accounts.
+- Restrict direct `people` SELECT to the owner's own row only after the RPC and application flow are fully validated; then remove the broad read policy.
+- Review Storage photo read policies separately before exposing profile photos in discovery.
+- Keep the public Streamlit deployment restricted until the security work is complete.
+
+## 11. Planned sequence
+
+1. Finish two-account privacy and discovery verification.
+2. Diagnose the Zodiac field discrepancy.
+3. Complete database row-level security and Storage photo policy work.
+4. Add automated tests around privacy persistence and public projections.
+5. Create the dedicated profile-management page.
+6. Remove Fake/demo profile data in a separate, controlled cleanup.
+7. Continue building discovery, compatibility, matching, and eventually chat.
+
+## 12. Open design decisions
+
+- Exact navigation mechanism for the dedicated profile page.
+- Whether profile editing uses one save action per section or one save action for the full page.
+- Final visual styling, spacing, and responsive behavior.
+- Exact photo publication controls and how other users are authorized to view photos.
+- Future custom questions and their impact on compatibility.
