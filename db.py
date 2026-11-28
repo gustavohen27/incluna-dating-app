@@ -187,44 +187,46 @@ def save_person(person):
     """Create a profile and register uploaded photos as private by default."""
     profile_data = dict(person)
     photo_paths = profile_data.pop("Photos", []) or []
-
-    response = (
-        get_client().table("people")
-        .insert({"data": profile_data})
-        .select("id")
-        .execute()
-    )
-    rows = response.data or []
-    if len(rows) != 1:
-        raise RuntimeError("Could not confirm the newly created profile")
-    profile_id = rows[0]["id"]
-
-    if not photo_paths:
-        return profile_id
-
-    photo_rows = [
-        {
-            "profile_id": profile_id,
-            "path": path,
-            "is_public": False,
-            "position": position,
-        }
-        for position, path in enumerate(photo_paths)
-    ]
+    profile_id = None
 
     try:
-        get_client().table("profile_photos").insert(photo_rows).execute()
+        response = (
+            get_client().table("people")
+            .insert({"data": profile_data})
+            .select("id")
+            .execute()
+        )
+        rows = response.data or []
+        if len(rows) != 1:
+            raise RuntimeError("Could not confirm the newly created profile")
+        profile_id = rows[0]["id"]
+
+        if photo_paths:
+            photo_rows = [
+                {
+                    "profile_id": profile_id,
+                    "path": path,
+                    "is_public": False,
+                    "position": position,
+                }
+                for position, path in enumerate(photo_paths)
+            ]
+            get_client().table("profile_photos").insert(photo_rows).execute()
+
     except Exception:
-        # Avoid leaving uploaded objects or an incomplete profile if metadata
-        # registration fails. Cleanup errors must not hide the original error.
-        try:
-            get_client().storage.from_(BUCKET).remove(photo_paths)
-        except Exception:
-            pass
-        try:
-            get_client().table("people").delete().eq("id", profile_id).execute()
-        except Exception:
-            pass
+        # Roll back uploaded objects and the profile row if registration fails.
+        if photo_paths:
+            try:
+                get_client().storage.from_(BUCKET).remove(photo_paths)
+            except Exception:
+                pass
+        if profile_id is not None:
+            try:
+                get_client().table("people").delete().eq(
+                    "id", profile_id
+                ).execute()
+            except Exception:
+                pass
         raise
 
     return profile_id
