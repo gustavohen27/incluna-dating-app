@@ -3,7 +3,8 @@ import streamlit as st
 from datetime import datetime, timezone
 from db import (discover_profiles, save_person, like, get_matches,
                 sign_in, sign_up, sign_out, get_my_profile,
-                delete_my_profile, get_relations, upload_photo, photo_urls,
+                delete_my_profile, get_relations, upload_photos, photo_urls,
+                get_my_photos, set_my_photo_visibility,
                 report_person, block_person, unblock_person, get_hidden_ids,
                 get_my_blocks, get_my_visibility, save_my_visibility)
 from legal import (TERMS_TEXT, PRIVACY_TEXT, TERMS_VERSION, CONSENT_ADULT,
@@ -101,7 +102,8 @@ if my_profile is None:
             st.error("Envie no máximo 6 fotos.")
         else:
             try:
-                profile["Photos"] = [upload_photo(f) for f in files]
+                if files:
+                    profile["Photos"] = upload_photos(files)
                 profile["Consent"] = {
                     "terms_version": TERMS_VERSION,
                     "accepted_at": datetime.now(timezone.utc).isoformat(),
@@ -173,10 +175,43 @@ with st.sidebar.expander("Privacy settings"):
 
 with st.sidebar.expander("My profile"):
     st.write(my_profile.get("Name", ""))
-    urls = photo_urls(my_profile.get("Photos", []))
-    if urls:
-        st.image(urls, width=80)
-    st.caption("Deleting your profile also deletes your photos.")
+
+    my_photos = get_my_photos(my_id)
+    if my_photos:
+        st.caption(
+            "Photos are private by default. Allow other signed-in users to "
+            "see each photo individually."
+        )
+        with st.form("photo_privacy_settings"):
+            photo_visibility = {}
+            for photo in my_photos:
+                urls = photo_urls([photo["path"]])
+                if urls:
+                    st.image(urls[0], width=100)
+                photo_visibility[photo["id"]] = st.checkbox(
+                    "Allow other users to see this photo",
+                    value=bool(photo["is_public"]),
+                    key=f"photo_public_{photo['id']}",
+                )
+            save_photo_privacy = st.form_submit_button("Save photo privacy")
+
+        if save_photo_privacy:
+            try:
+                for photo in my_photos:
+                    desired = photo_visibility[photo["id"]]
+                    if desired != bool(photo["is_public"]):
+                        set_my_photo_visibility(
+                            my_id, photo["id"], desired
+                        )
+            except Exception as exc:
+                st.error(f"Could not save photo privacy: {exc}")
+            else:
+                st.success("Photo privacy settings saved.")
+                st.rerun()
+    else:
+        st.caption("No profile photos uploaded.")
+
+    st.caption("Deleting your profile also deletes its photos.")
     if st.button("Delete my profile"):
         delete_my_profile()
         st.rerun()
