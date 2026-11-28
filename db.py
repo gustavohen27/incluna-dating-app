@@ -28,7 +28,10 @@ def upload_photos(uploaded_files):
             paths.append(upload_photo(uploaded_file))
     except Exception:
         if paths:
-            get_client().storage.from_(BUCKET).remove(paths)
+            try:
+                get_client().storage.from_(BUCKET).remove(paths)
+            except Exception:
+                pass
         raise
     return paths
 
