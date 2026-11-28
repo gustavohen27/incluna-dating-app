@@ -161,8 +161,12 @@ def get_client():
         )
     return st.session_state.client
 
-def sign_up(email, password):
-    get_client().auth.sign_up({"email": email, "password": password})
+def sign_up(email, password, invite_code):
+    get_client().auth.sign_up({
+        "email": email,
+        "password": password,
+        "options": {"data": {"invite_code": invite_code}},
+    })
 
 def sign_in(email, password):
     response = get_client().auth.sign_in_with_password(
