@@ -186,6 +186,19 @@ def discover_profiles():
         profiles[str(profile_id)] = public_data
     return profiles
 
+def discover_profile_photos():
+    """Return public photo paths only for profiles eligible for discovery."""
+    rows = get_client().rpc("discover_profile_photos").execute().data or []
+    photos = {}
+    for row in rows:
+        profile_id = row.get("profile_id")
+        photo_path = row.get("photo_path")
+        if profile_id is None or not isinstance(photo_path, str) or not photo_path:
+            continue
+        photos.setdefault(str(profile_id), []).append(photo_path)
+    return photos
+
+
 def save_person(person):
     """Create a profile and register uploaded photos as private by default."""
     profile_data = dict(person)
