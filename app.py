@@ -43,8 +43,8 @@ if "user" not in st.session_state:
             try:
                 sign_in(email, password)
                 st.rerun()
-            except Exception as exc:
-                st.error(f"Login error ({type(exc).__name__}): {exc}")
+            except Exception:
+                st.error("Não foi possível entrar. Confira seu e-mail e senha e tente novamente.")
 
     with tab_signup:
         email = st.text_input("Email", key="signup_email")
@@ -61,8 +61,8 @@ if "user" not in st.session_state:
                 try:
                     sign_up(email, password, invite)
                     st.success("Account created. Now log in.")
-                except Exception as exc:
-                    st.error(f"Sign-up error ({type(exc).__name__}): {exc}")
+                except Exception:
+                    st.error("Não foi possível criar a conta. Confira os dados e tente novamente mais tarde.")
     st.stop()
 
 # ---------- Onboarding ----------
@@ -126,8 +126,8 @@ if my_profile is None:
                     "photos": bool(files),
                 }
                 save_person(profile)
-            except Exception as e:
-                st.error(f"Could not save profile: {e}")
+            except Exception:
+                st.error("Não foi possível salvar o perfil. Verifique sua conexão e tente novamente.")
             else:
                 st.rerun()
     st.stop()
@@ -180,8 +180,8 @@ with st.sidebar.expander("Privacy settings"):
     if save_privacy:
         try:
             save_my_visibility(new_visibility)
-        except Exception as exc:
-            st.error(f"Could not save privacy settings: {exc}")
+        except Exception:
+            st.error("Não foi possível salvar as configurações de privacidade. Tente novamente.")
         else:
             st.success("Privacy settings saved.")
             st.rerun()
@@ -216,8 +216,8 @@ with st.sidebar.expander("My profile"):
                         set_my_photo_visibility(
                             my_id, photo["id"], desired
                         )
-            except Exception as exc:
-                st.error(f"Could not save photo privacy: {exc}")
+            except Exception:
+                st.error("Não foi possível salvar a privacidade das fotos. Tente novamente.")
             else:
                 st.success("Photo privacy settings saved.")
                 st.rerun()
