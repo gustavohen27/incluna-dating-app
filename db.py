@@ -161,6 +161,22 @@ def get_client():
         )
     return st.session_state.client
 
+def validate_session():
+    """Revalidate the cached login against the Supabase Auth session."""
+    if "user" not in st.session_state:
+        return False
+
+    session = get_client().auth.get_session()
+    if session is None or getattr(session, "user", None) is None:
+        st.session_state.pop("user", None)
+        st.session_state.pop("client", None)
+        return False
+
+    # get_session() checks expiry and refreshes only when necessary.
+    st.session_state.user = session.user
+    return True
+
+
 def sign_up(email, password, invite_code):
     get_client().auth.sign_up({
         "email": email,
