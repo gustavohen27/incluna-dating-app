@@ -39,6 +39,36 @@ def get_my_profile():
         return str(rows[0]["id"]), rows[0]["data"]
     return None, None
 
+
+def get_my_visibility():
+    """Read only the signed-in user's visibility settings."""
+    rows = (
+        get_client().table("people").select("visibility")
+        .eq("user_id", st.session_state.user.id).execute().data
+    )
+    if not rows or not isinstance(rows[0].get("visibility"), dict):
+        return {}
+    return rows[0]["visibility"]
+
+
+def save_my_visibility(settings):
+    """Update visibility for the signed-in user's own profile only."""
+    from profile_schema import FIELD_IDS, validate_visibility
+
+    allowed_ids = set(FIELD_IDS.values())
+    current = get_my_visibility()
+    updated = dict(current)
+
+    for field_id, value in settings.items():
+        if field_id not in allowed_ids and not str(field_id).startswith("custom."):
+            raise ValueError(f"Unknown profile field ID: {field_id}")
+        updated[field_id] = validate_visibility(value)
+
+    get_client().table("people").update(
+        {"visibility": updated}
+    ).eq("user_id", st.session_state.user.id).execute()
+    return updated
+
 def get_relations(me_id):
     likes = load_likes()
     mine = set(likes.get(str(me_id), []))
