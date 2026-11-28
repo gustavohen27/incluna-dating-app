@@ -1,5 +1,5 @@
 from random import choice, random
-from tipos import FIELDS, REQUIRED_FIELDS, UNKNOWN, CATEGORIES, ESSENTIAL_FIELDS
+from tipos import FIELDS, REQUIRED_FIELDS, UNKNOWN, CATEGORIES
 
 
 def generate_people(how_many):
@@ -121,10 +121,15 @@ def category_scores(data, required, wanted):
 
 
 def public_row(person):
-    """Prepare only fields already present in the public projection."""
+    """Display known profile fields present in the privacy-filtered projection.
+
+    The discovery RPC supplies only fields the profile owner marked public.
+    Keep this function restricted to the app's known profile fields so internal
+    metadata or unexpected keys are never displayed as profile information.
+    """
     row = {
         field: person[field]
-        for field in ("Name", "Age", *ESSENTIAL_FIELDS)
+        for field in ("Name", *FIELDS)
         if field in person
     }
     row["Match %"] = person.get("Match %")
