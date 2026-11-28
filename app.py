@@ -6,7 +6,8 @@ from db import (discover_profiles, discover_profile_photos, save_person,
                 delete_my_profile, get_relations, upload_photos, photo_urls,
                 get_my_photos, set_my_photo_visibility,
                 report_person, block_person, unblock_person, get_hidden_ids,
-                get_my_blocks, get_my_visibility, save_my_visibility)
+                get_my_blocks, get_my_visibility, save_my_visibility,
+                validate_session)
 from legal import (TERMS_TEXT, PRIVACY_TEXT, TERMS_VERSION, CONSENT_ADULT,
                    CONSENT_TERMS, CONSENT_SENSITIVE, CONSENT_PHOTOS,
                    unfilled_placeholders)
@@ -15,6 +16,18 @@ from tipos import FIELDS, REQUIRED_FIELDS, UNKNOWN, CATEGORIES, REPORT_REASONS
 from profile_schema import get_field_registry
 
 st.set_page_config(page_title="Incluna", layout="wide")
+
+# Revalidate an existing login before accessing profile data.
+if "user" in st.session_state:
+    try:
+        validate_session()
+    except Exception:
+        st.error(
+            "Não foi possível verificar sua sessão com segurança. "
+            "Verifique sua conexão e tente novamente."
+        )
+        st.stop()
+
 # ---------- Login ----------
 if "user" not in st.session_state:
     st.title("Incluna")
