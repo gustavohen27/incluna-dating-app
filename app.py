@@ -35,7 +35,7 @@ if "user" not in st.session_state:
 
     with tab_signup:
         email = st.text_input("Email", key="signup_email")
-        password = st.text_input("Password (6+ characters)", type="password",
+        password = st.text_input("Password (12+ characters)", type="password",
                                  key="signup_password")
         invite = st.text_input("Invite code", key="signup_invite")
         invite_code = st.secrets.get("INVITE_CODE", "")
@@ -46,7 +46,7 @@ if "user" not in st.session_state:
                 st.error("Invalid invite code.")
             else:
                 try:
-                    sign_up(email, password)
+                    sign_up(email, password, invite)
                     st.success("Account created. Now log in.")
                 except Exception as exc:
                     st.error(f"Sign-up error ({type(exc).__name__}): {exc}")
