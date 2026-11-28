@@ -5,12 +5,13 @@ from db import (discover_profiles, save_person, like, get_matches,
                 sign_in, sign_up, sign_out, get_my_profile,
                 delete_my_profile, get_relations, upload_photo, photo_urls,
                 report_person, block_person, unblock_person, get_hidden_ids,
-                get_my_blocks)
+                get_my_blocks, get_my_visibility, save_my_visibility)
 from legal import (TERMS_TEXT, PRIVACY_TEXT, TERMS_VERSION, CONSENT_ADULT,
                    CONSENT_TERMS, CONSENT_SENSITIVE, CONSENT_PHOTOS,
                    unfilled_placeholders)
 from main import ranked_search, generate_people, default_filters, public_row
 from tipos import FIELDS, REQUIRED_FIELDS, UNKNOWN, CATEGORIES, REPORT_REASONS
+from profile_schema import get_field_registry
 
 st.set_page_config(page_title="Incluna", layout="wide")
 # ---------- Login ----------
@@ -130,6 +131,45 @@ if st.secrets.get("DEV_MODE", False) and unfilled_placeholders():
                        + ", ".join(unfilled_placeholders()))
 
 st.warning("Demo version: upload only photos of yourself, or avatars.")
+
+# ---------- Profile privacy settings ----------
+with st.sidebar.expander("Privacy settings"):
+    st.caption(
+        "All fields start private. Only fields you mark as Public can appear "
+        "in discovery, filters, or compatibility."
+    )
+    current_visibility = get_my_visibility()
+    field_registry = get_field_registry()
+    fields_by_category = {"Basics": [], **{name: [] for name in CATEGORIES if name != "Basics"}}
+    for definition in field_registry.values():
+        fields_by_category.setdefault(definition.category, []).append(definition)
+
+    with st.form("privacy_settings"):
+        new_visibility = {}
+        for category, definitions in fields_by_category.items():
+            if not definitions:
+                continue
+            with st.expander(category, expanded=(category == "Basics")):
+                for definition in sorted(definitions, key=lambda item: item.label):
+                    is_public = st.checkbox(
+                        f"{definition.label} — Public",
+                        value=current_visibility.get(definition.field_id, "private") == "public",
+                        key=f"privacy_{definition.field_id}",
+                        help="When unchecked, this information is private.",
+                    )
+                    new_visibility[definition.field_id] = (
+                        "public" if is_public else "private"
+                    )
+        save_privacy = st.form_submit_button("Save privacy settings")
+
+    if save_privacy:
+        try:
+            save_my_visibility(new_visibility)
+        except Exception as exc:
+            st.error(f"Could not save privacy settings: {exc}")
+        else:
+            st.success("Privacy settings saved.")
+            st.rerun()
 
 with st.sidebar.expander("My profile"):
     st.write(my_profile.get("Name", ""))
