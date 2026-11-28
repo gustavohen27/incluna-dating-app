@@ -151,15 +151,15 @@ with st.sidebar.expander("Privacy settings"):
                 continue
             st.markdown(f"**{category}**")
             for definition in sorted(definitions, key=lambda item: item.label):
-                    is_public = st.checkbox(
-                        f"{definition.label} — Public",
-                        value=current_visibility.get(definition.field_id, "private") == "public",
-                        key=f"privacy_{definition.field_id}",
-                        help="When unchecked, this information is private.",
-                    )
-                    new_visibility[definition.field_id] = (
-                        "public" if is_public else "private"
-                    )
+                is_public = st.checkbox(
+                    f"{definition.label} — Public",
+                    value=current_visibility.get(definition.field_id, "private") == "public",
+                    key=f"privacy_{definition.field_id}",
+                    help="When unchecked, this information is private.",
+                )
+                new_visibility[definition.field_id] = (
+                    "public" if is_public else "private"
+                )
         save_privacy = st.form_submit_button("Save privacy settings")
 
     if save_privacy:
