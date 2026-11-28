@@ -150,8 +150,14 @@ def delete_my_profile():
 
 def get_client():
     if "client" not in st.session_state:
+        publishable_key = st.secrets["SUPABASE_PUBLISHABLE_KEY"]
+        if not publishable_key.startswith("sb_publishable_"):
+            raise ValueError(
+                "SUPABASE_PUBLISHABLE_KEY must be a Supabase publishable key "
+                "(sb_publishable_...). Do not use a secret/service_role key."
+            )
         st.session_state.client = create_client(
-            st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"]
+            st.secrets["SUPABASE_URL"], publishable_key
         )
     return st.session_state.client
 
