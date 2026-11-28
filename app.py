@@ -30,8 +30,8 @@ if "user" not in st.session_state:
             try:
                 sign_in(email, password)
                 st.rerun()
-            except Exception:
-                st.error("Login failed. Check your email and password.")
+            except Exception as exc:
+                st.error(f"Login error ({type(exc).__name__}): {exc}")
 
     with tab_signup:
         email = st.text_input("Email", key="signup_email")
@@ -48,8 +48,8 @@ if "user" not in st.session_state:
                 try:
                     sign_up(email, password)
                     st.success("Account created. Now log in.")
-                except Exception:
-                    st.error("Could not create the account.")
+                except Exception as exc:
+                    st.error(f"Sign-up error ({type(exc).__name__}): {exc}")
     st.stop()
 
 # ---------- Onboarding ----------
