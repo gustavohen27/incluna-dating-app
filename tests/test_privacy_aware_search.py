@@ -101,11 +101,35 @@ class PrivacyAwareSearchTests(unittest.TestCase):
         )
         self.assertEqual(scores, {"Personality": 100})
 
-    def test_public_row_does_not_invent_private_fields(self):
-        row = public_row({"Name": "Visible", "Match %": None})
+    def test_public_row_includes_public_fields_from_every_category(self):
+        row = public_row({
+            "Name": "Visible",
+            "Age": 25,
+            "MBTI": "INTP",
+            "Hair color": "brown",
+            "Religion": "Agnostic",
+            "Match %": 90,
+        })
         self.assertEqual(row["Name"], "Visible")
+        self.assertEqual(row["MBTI"], "INTP")
+        self.assertEqual(row["Hair color"], "brown")
+        self.assertEqual(row["Religion"], "Agnostic")
+        self.assertEqual(row["Match %"], 90)
+
+    def test_public_row_omits_fields_absent_from_public_projection(self):
+        row = public_row({
+            "Name": "Visible",
+            "MBTI": "INTP",
+            "Match %": None,
+            "By category": {},
+            "private_notes": "must not be displayed",
+        })
+        self.assertEqual(row["Name"], "Visible")
+        self.assertEqual(row["MBTI"], "INTP")
         self.assertNotIn("Age", row)
         self.assertNotIn("Gender", row)
+        self.assertNotIn("private_notes", row)
+        self.assertNotIn("By category", row)
         self.assertIsNone(row["Match %"])
 
 
