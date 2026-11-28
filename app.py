@@ -149,8 +149,8 @@ with st.sidebar.expander("Privacy settings"):
         for category, definitions in fields_by_category.items():
             if not definitions:
                 continue
-            with st.expander(category, expanded=(category == "Basics")):
-                for definition in sorted(definitions, key=lambda item: item.label):
+            st.markdown(f"**{category}**")
+            for definition in sorted(definitions, key=lambda item: item.label):
                     is_public = st.checkbox(
                         f"{definition.label} — Public",
                         value=current_visibility.get(definition.field_id, "private") == "public",
