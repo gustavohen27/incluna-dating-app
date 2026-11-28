@@ -1,8 +1,8 @@
 import pandas as pd
 import streamlit as st
 from datetime import datetime, timezone
-from db import (discover_profiles, save_person, like, get_matches,
-                sign_in, sign_up, sign_out, get_my_profile,
+from db import (discover_profiles, discover_profile_photos, save_person,
+                like, get_matches, sign_in, sign_up, sign_out, get_my_profile,
                 delete_my_profile, get_relations, upload_photos, photo_urls,
                 get_my_photos, set_my_photo_visibility,
                 report_person, block_person, unblock_person, get_hidden_ids,
@@ -284,10 +284,20 @@ st.dataframe(
     },
 )
 if me_id is not None and results:
+    # Load only paths authorized by the discovery RPC. Signed URLs are
+    # generated on demand for the profile currently selected by the viewer.
+    public_photo_paths = discover_profile_photos()
     target = st.selectbox(
         "Curtir quem?", list(results.keys()),
         format_func=lambda i: results[i].get("Name", f"Pessoa {i}"),
     )
+
+    selected_photo_paths = public_photo_paths.get(str(target), [])
+    selected_photo_urls = photo_urls(selected_photo_paths)
+    if selected_photo_urls:
+        st.image(selected_photo_urls, width=220)
+    else:
+        st.caption("This profile has no public photos.")
 
     if st.button("Curtir"):
         if like(me_id, target):
