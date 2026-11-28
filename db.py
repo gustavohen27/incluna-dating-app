@@ -7,6 +7,7 @@ from supabase import create_client
 BUCKET = "photos"
 
 def upload_photo(uploaded_file):
+    """Upload one normalized image into the signed-in user's Storage folder."""
     user_id = st.session_state.user.id
     image = ImageOps.exif_transpose(Image.open(uploaded_file)).convert("RGB")
     image.thumbnail((1080, 1080))
@@ -18,17 +19,67 @@ def upload_photo(uploaded_file):
     )
     return path
 
-def photo_urls(paths):
+
+def upload_photos(uploaded_files):
+    """Upload a batch and remove earlier uploads if any later upload fails."""
+    paths = []
+    try:
+        for uploaded_file in uploaded_files:
+            paths.append(upload_photo(uploaded_file))
+    except Exception:
+        if paths:
+            get_client().storage.from_(BUCKET).remove(paths)
+        raise
+    return paths
+
+
+def photo_urls(paths, expires_in=300):
+    """Create short-lived URLs for paths the current user is allowed to read."""
     if not paths:
         return []
-    items = get_client().storage.from_(BUCKET).create_signed_urls(list(paths), 3600)
-    base = st.secrets["SUPABASE_URL"] + "/storage/v1"
+    items = get_client().storage.from_(BUCKET).create_signed_urls(
+        list(paths), expires_in
+    )
+    base = st.secrets["SUPABASE_URL"].rstrip("/") + "/storage/v1"
     urls = []
     for item in items:
         url = item.get("signedURL") or item.get("signedUrl")
         if url:
             urls.append(base + url if url.startswith("/") else url)
     return urls
+
+
+def get_my_photos(profile_id):
+    """Return photo metadata for the signed-in user's own profile only."""
+    return (
+        get_client().table("profile_photos")
+        .select("id, path, is_public, position")
+        .eq("profile_id", int(profile_id))
+        .order("position")
+        .execute()
+        .data
+        or []
+    )
+
+
+def set_my_photo_visibility(profile_id, photo_id, is_public):
+    """Change publication only for a photo belonging to the signed-in user."""
+    if not isinstance(is_public, bool):
+        raise ValueError("is_public must be a boolean")
+
+    rows = (
+        get_client().table("profile_photos")
+        .update({"is_public": is_public})
+        .eq("id", int(photo_id))
+        .eq("profile_id", int(profile_id))
+        .select("id, is_public")
+        .execute()
+        .data
+        or []
+    )
+    if not rows:
+        raise PermissionError("Photo not found or not owned by this account")
+    return rows[0]
 
 def get_my_profile():
     rows = (
@@ -77,10 +128,19 @@ def get_relations(me_id):
     return mine & received, received - mine
 
 def delete_my_profile():
-    _, profile = get_my_profile()
-    paths = (profile or {}).get("Photos", [])
+    """Delete owned Storage objects before deleting the profile row."""
+    profile_id, profile = get_my_profile()
+    if profile_id is None:
+        return
+
+    # Read from the new table and include legacy JSON paths during migration.
+    photo_rows = get_my_photos(profile_id)
+    paths = {row["path"] for row in photo_rows if row.get("path")}
+    paths.update((profile or {}).get("Photos", []))
+
     if paths:
-        get_client().storage.from_(BUCKET).remove(paths)
+        get_client().storage.from_(BUCKET).remove(sorted(paths))
+
     get_client().table("people").delete().eq(
         "user_id", st.session_state.user.id
     ).execute()
@@ -124,7 +184,50 @@ def discover_profiles():
     return profiles
 
 def save_person(person):
-    get_client().table("people").insert({"data": person}).execute()
+    """Create a profile and register uploaded photos as private by default."""
+    profile_data = dict(person)
+    photo_paths = profile_data.pop("Photos", []) or []
+
+    response = (
+        get_client().table("people")
+        .insert({"data": profile_data})
+        .select("id")
+        .execute()
+    )
+    rows = response.data or []
+    if len(rows) != 1:
+        raise RuntimeError("Could not confirm the newly created profile")
+    profile_id = rows[0]["id"]
+
+    if not photo_paths:
+        return profile_id
+
+    photo_rows = [
+        {
+            "profile_id": profile_id,
+            "path": path,
+            "is_public": False,
+            "position": position,
+        }
+        for position, path in enumerate(photo_paths)
+    ]
+
+    try:
+        get_client().table("profile_photos").insert(photo_rows).execute()
+    except Exception:
+        # Avoid leaving uploaded objects or an incomplete profile if metadata
+        # registration fails. Cleanup errors must not hide the original error.
+        try:
+            get_client().storage.from_(BUCKET).remove(photo_paths)
+        except Exception:
+            pass
+        try:
+            get_client().table("people").delete().eq("id", profile_id).execute()
+        except Exception:
+            pass
+        raise
+
+    return profile_id
 
 def load_likes():
     rows = get_client().table("likes").select("from_id, to_id").execute().data
