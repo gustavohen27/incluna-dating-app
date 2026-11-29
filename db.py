@@ -5,6 +5,7 @@ from image_validation import normalize_profile_image
 from supabase import create_client
 
 BUCKET = "photos"
+MAX_PROFILE_PHOTOS = 6
 logger = logging.getLogger(__name__)
 
 
@@ -35,7 +36,11 @@ def upload_photo(uploaded_file):
 
 
 def upload_photos(uploaded_files):
-    """Upload a batch and remove earlier uploads if any later upload fails."""
+    """Upload up to the backend-enforced maximum and roll back partial batches."""
+    uploaded_files = list(uploaded_files or [])
+    if len(uploaded_files) > MAX_PROFILE_PHOTOS:
+        raise ValueError(f"A profile can have at most {MAX_PROFILE_PHOTOS} photos")
+
     paths = []
     try:
         for uploaded_file in uploaded_files:
@@ -251,6 +256,11 @@ def save_person(person):
     profile_id = None
 
     try:
+        if len(photo_paths) > MAX_PROFILE_PHOTOS:
+            raise ValueError(
+                f"A profile can have at most {MAX_PROFILE_PHOTOS} photos"
+            )
+
         response = (
             get_client().table("people")
             .insert({"data": profile_data})
