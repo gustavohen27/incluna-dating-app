@@ -122,3 +122,20 @@ Deno.test("rejects an invalid user folder identifier", async () => {
     "Invalid user folder",
   );
 });
+
+Deno.test("ignores Supabase empty folder placeholder objects", async () => {
+  const bucket: StorageBucketLister = {
+    async list() {
+      return {
+        data: [
+          { name: ".emptyFolderPlaceholder", id: "placeholder-object" },
+          { name: "real-photo.jpg", id: "real-photo" },
+        ],
+        error: null,
+      };
+    },
+  };
+
+  const actual = await listOwnedStoragePaths(bucket, "user-123");
+  assertEquals(actual, ["user-123/real-photo.jpg"], "inventory excludes placeholder");
+});
