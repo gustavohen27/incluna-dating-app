@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { listOwnedStoragePaths } from "./storage_inventory.ts";
+import { AccountDeletionError, deleteAccountData } from "./account_deletion.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -17,18 +18,6 @@ function jsonResponse(status: number, body: Record<string, unknown>) {
       "Cache-Control": "no-store",
     },
   });
-}
-
-function isSafeOwnedPath(path: unknown, userId: string): path is string {
-  if (typeof path !== "string" || !path.startsWith(userId + "/")) return false;
-  const segments = path.split("/");
-  return (
-    segments.length >= 2 &&
-    segments.every((segment) =>
-      segment.length > 0 && segment !== "." && segment !== ".."
-    ) &&
-    !path.startsWith("/")
-  );
 }
 
 Deno.serve(async (request: Request) => {
@@ -91,94 +80,59 @@ Deno.serve(async (request: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const userId = authData.user.id;
-  let stage = "profile_lookup";
-
   try {
-    const { data: profile, error: profileError } = await admin
-      .from("people")
-      .select("id, data")
-      .eq("user_id", userId)
-      .maybeSingle();
-
-    if (profileError) throw profileError;
-
-    const paths = new Set<string>();
-
-    if (profile) {
-      stage = "photo_records_lookup";
-      const { data: photoRows, error: photosError } = await admin
-        .from("profile_photos")
-        .select("path")
-        .eq("profile_id", profile.id);
-
-      if (photosError) throw photosError;
-
-      for (const row of photoRows ?? []) {
-        if (row.path) paths.add(row.path);
-      }
-
-      const legacyPhotos = profile.data?.Photos;
-      if (Array.isArray(legacyPhotos)) {
-        for (const path of legacyPhotos) {
-          if (path) paths.add(path);
-        }
-      }
-    }
-
-    // Inventory the user's entire Storage folder as well as database references.
-    // This also finds objects left behind by interrupted uploads or earlier cleanup failures.
-    stage = "storage_inventory";
-    const storagePaths = await listOwnedStoragePaths(
-      admin.storage.from("photos"),
-      userId,
-    );
-    for (const path of storagePaths) paths.add(path);
-
-    const allPaths = [...paths];
-    if (allPaths.some((path) => !isSafeOwnedPath(path, userId))) {
-      return jsonResponse(409, {
-        error:
-          "A photo path failed ownership validation; no account records were deleted",
-      });
-    }
-
-    stage = "storage_cleanup";
-    for (let index = 0; index < allPaths.length; index += 100) {
-      const batch = allPaths.slice(index, index + 100);
-      const { error: storageError } = await admin.storage
-        .from("photos")
-        .remove(batch);
-      if (storageError) throw storageError;
-    }
-
-    // people.user_id has no FK to auth.users, so remove the profile explicitly.
-    // Its declared foreign keys handle dependent likes, blocks, photos and reports.
-    if (profile) {
-      stage = "profile_delete";
-      const { error: profileDeleteError } = await admin
-        .from("people")
-        .delete()
-        .eq("id", profile.id);
-      if (profileDeleteError) throw profileDeleteError;
-    }
-
-    // If this step fails, a retry can still authenticate and finish: the profile
-    // may already be absent, which is intentionally treated as an idempotent state.
-    stage = "auth_delete";
-    const { error: authDeleteError } = await admin.auth.admin.deleteUser(
-      userId,
-    );
-    if (authDeleteError) throw authDeleteError;
+    await deleteAccountData(userId, {
+      async getProfile(id) {
+        const { data, error } = await admin
+          .from("people")
+          .select("id, data")
+          .eq("user_id", id)
+          .maybeSingle();
+        if (error) throw error;
+        return data;
+      },
+      async getPhotoPaths(profileId) {
+        const { data, error } = await admin
+          .from("profile_photos")
+          .select("path")
+          .eq("profile_id", profileId);
+        if (error) throw error;
+        return (data ?? []).map((row) => row.path).filter(
+          (path): path is string => typeof path === "string",
+        );
+      },
+      async listStoragePaths(id) {
+        return await listOwnedStoragePaths(admin.storage.from("photos"), id);
+      },
+      async removeStoragePaths(paths) {
+        const { error } = await admin.storage.from("photos").remove(paths);
+        if (error) throw error;
+      },
+      async deleteProfile(profileId) {
+        const { error } = await admin
+          .from("people")
+          .delete()
+          .eq("id", profileId);
+        if (error) throw error;
+      },
+      async deleteAuthUser(id) {
+        const { error } = await admin.auth.admin.deleteUser(id);
+        if (error) throw error;
+      },
+    });
 
     return jsonResponse(200, { success: true });
   } catch (error) {
+    const deletionError = error instanceof AccountDeletionError
+      ? error
+      : new AccountDeletionError("unknown", "Unexpected deletion failure");
     const details = error as {
       name?: unknown;
       code?: unknown;
       status?: unknown;
     };
     console.error("delete-account failed", {
-      stage,
+      stage: deletionError.stage,
       errorName: typeof details?.name === "string"
         ? details.name
         : "UnknownError",
@@ -186,10 +140,11 @@ Deno.serve(async (request: Request) => {
       errorStatus: typeof details?.status === "number" ? details.status : null,
     });
 
-    return jsonResponse(500, {
-      error:
-        "Account deletion could not be completed. Check server logs before retrying.",
-      stage,
+    return jsonResponse(deletionError.status, {
+      error: deletionError.status === 409
+        ? deletionError.message
+        : "Account deletion could not be completed. Check server logs before retrying.",
+      stage: deletionError.stage,
     });
   }
 });
