@@ -17,6 +17,7 @@ export class AccountDeletionError extends Error {
     readonly stage: string,
     message: string,
     readonly status = 500,
+    readonly originalError?: unknown,
   ) {
     super(message);
     this.name = "AccountDeletionError";
@@ -49,7 +50,12 @@ export async function deleteAccountData(
   try {
     profile = await dependencies.getProfile(userId);
   } catch (error) {
-    throw new AccountDeletionError("profile_lookup", "Profile lookup failed");
+    throw new AccountDeletionError(
+      "profile_lookup",
+      "Profile lookup failed",
+      500,
+      error,
+    );
   }
 
   const paths = new Set<string>();
@@ -58,10 +64,12 @@ export async function deleteAccountData(
     let photoPaths: string[];
     try {
       photoPaths = await dependencies.getPhotoPaths(profile.id);
-    } catch {
+    } catch (error) {
       throw new AccountDeletionError(
         "photo_records_lookup",
         "Photo records lookup failed",
+        500,
+        error,
       );
     }
     for (const path of photoPaths) paths.add(path);
@@ -77,8 +85,13 @@ export async function deleteAccountData(
   let storagePaths: string[];
   try {
     storagePaths = await dependencies.listStoragePaths(userId);
-  } catch {
-    throw new AccountDeletionError("storage_inventory", "Storage inventory failed");
+  } catch (error) {
+    throw new AccountDeletionError(
+      "storage_inventory",
+      "Storage inventory failed",
+      500,
+      error,
+    );
   }
   for (const path of storagePaths) paths.add(path);
 
@@ -95,22 +108,37 @@ export async function deleteAccountData(
     for (let index = 0; index < allPaths.length; index += 100) {
       await dependencies.removeStoragePaths(allPaths.slice(index, index + 100));
     }
-  } catch {
-    throw new AccountDeletionError("storage_cleanup", "Storage cleanup failed");
+  } catch (error) {
+    throw new AccountDeletionError(
+      "storage_cleanup",
+      "Storage cleanup failed",
+      500,
+      error,
+    );
   }
 
   if (profile) {
     try {
       await dependencies.deleteProfile(profile.id);
-    } catch {
-      throw new AccountDeletionError("profile_delete", "Profile deletion failed");
+    } catch (error) {
+      throw new AccountDeletionError(
+        "profile_delete",
+        "Profile deletion failed",
+        500,
+        error,
+      );
     }
   }
 
   try {
     // A missing profile is valid on retry after a previous partial Auth failure.
     await dependencies.deleteAuthUser(userId);
-  } catch {
-    throw new AccountDeletionError("auth_delete", "Auth deletion failed");
+  } catch (error) {
+    throw new AccountDeletionError(
+      "auth_delete",
+      "Auth deletion failed",
+      500,
+      error,
+    );
   }
 }
