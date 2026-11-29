@@ -33,6 +33,7 @@ function makeDependencies(
   events: string[] = [],
 ): AccountDeletionDependencies {
   return {
+    async beginDeletion() {},
     async getProfile() {
       events.push("getProfile");
       return { id: "profile-1", data: { Photos: ["user-1/legacy.jpg"] } };
@@ -57,6 +58,51 @@ function makeDependencies(
     ...overrides,
   };
 }
+
+
+Deno.test("deletion lock is acquired before profile lookup", async () => {
+  const events: string[] = [];
+  const dependencies = makeDependencies({
+    async beginDeletion() {
+      events.push("beginDeletion");
+    },
+    async getProfile() {
+      events.push("getProfile");
+      return null;
+    },
+    async listStoragePaths() {
+      events.push("listStoragePaths");
+      return [];
+    },
+  });
+
+  await deleteAccountData("user-1", dependencies);
+  assertEquals(
+    events,
+    ["beginDeletion", "getProfile", "listStoragePaths"],
+    "deletion lock must commit before inventory",
+  );
+});
+
+Deno.test("deletion lock failure stops before profile lookup or cleanup", async () => {
+  const events: string[] = [];
+  const dependencies = makeDependencies({
+    async beginDeletion() {
+      events.push("beginDeletion");
+      throw new Error("simulated deletion lock failure");
+    },
+    async getProfile() {
+      events.push("getProfile");
+      return null;
+    },
+  });
+
+  await assertStage(
+    () => deleteAccountData("user-1", dependencies),
+    "deletion_lock",
+  );
+  assertEquals(events, ["beginDeletion"], "no cleanup may run without the lock");
+});
 
 Deno.test("profile lookup failure stops before every later operation", async () => {
   const events: string[] = [];
@@ -251,6 +297,7 @@ Deno.test("recovers on retry after profile deletion succeeds but Auth deletion f
   let failFirstAuthDeletion = true;
 
   const dependencies: AccountDeletionDependencies = {
+    async beginDeletion() {},
     async getProfile() {
       events.push("getProfile");
       return profileExists
@@ -323,6 +370,7 @@ Deno.test("recovers on retry after Storage cleanup partially removes files and f
   const batchSizes: number[] = [];
 
   const dependencies: AccountDeletionDependencies = {
+    async beginDeletion() {},
     async getProfile() {
       events.push("getProfile");
       return profileExists ? { id: "profile-1", data: { Photos: [] } } : null;
@@ -383,6 +431,7 @@ Deno.test("recovers on retry after profile deletion fails and Storage paths are 
   let removalCalls = 0;
 
   const dependencies: AccountDeletionDependencies = {
+    async beginDeletion() {},
     async getProfile() {
       events.push("getProfile");
       return profileExists
