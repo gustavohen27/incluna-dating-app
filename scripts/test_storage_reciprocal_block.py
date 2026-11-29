@@ -10,7 +10,7 @@ Required environment variables:
   SUPABASE_URL
   SUPABASE_PUBLISHABLE_KEY
   SUPABASE_SERVICE_ROLE_KEY
-  SUPABASE_INVITE_CODE       (if the project's invite trigger requires it)
+  SUPABASE_INVITE_CODE       (required by the project's Auth trigger)
   CONFIRM_PRODUCTION_TESTS=YES
 
 Run:
@@ -48,7 +48,7 @@ def make_test_jpeg() -> bytes:
 
 
 def create_test_user(admin, public_key: str, email: str, password: str, invite_code: str, users: list[str]):
-    metadata = {"invite_code": invite_code} if invite_code else {}
+    metadata = {"invite_code": invite_code}
     response = admin.auth.admin.create_user(
         {
             "email": email,
@@ -142,7 +142,7 @@ def main() -> int:
     project_url = required_env("SUPABASE_URL").rstrip("/")
     public_key = required_env("SUPABASE_PUBLISHABLE_KEY")
     service_key = required_env("SUPABASE_SERVICE_ROLE_KEY")
-    invite_code = os.environ.get("SUPABASE_INVITE_CODE", "").strip()
+    invite_code = required_env("SUPABASE_INVITE_CODE")
 
     if project_url != EXPECTED_PROJECT_URL:
         raise RuntimeError(
