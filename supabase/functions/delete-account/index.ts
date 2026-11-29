@@ -10,7 +10,11 @@ const corsHeaders = {
 function jsonResponse(status: number, body: Record<string, unknown>) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: {
+      ...corsHeaders,
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
+    },
   });
 }
 
@@ -33,18 +37,27 @@ Deno.serve(async (request: Request) => {
   }
 
   const authorization = request.headers.get("Authorization") ?? "";
-  const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
+  const tokenMatch = authorization.match(/^Bearer\\s+(.+)$/i);
   if (!tokenMatch) {
     return jsonResponse(401, { error: "Authentication required" });
   }
 
-  let body: { confirmation?: unknown };
+  let parsedBody: unknown;
   try {
-    body = await request.json();
+    parsedBody = await request.json();
   } catch {
     return jsonResponse(400, { error: "Invalid JSON body" });
   }
 
+  if (
+    parsedBody === null ||
+    typeof parsedBody !== "object" ||
+    Array.isArray(parsedBody)
+  ) {
+    return jsonResponse(400, { error: "JSON body must be an object" });
+  }
+
+  const body = parsedBody as { confirmation?: unknown };
   const confirmation =
     typeof body.confirmation === "string" ? body.confirmation.trim().toLowerCase() : "";
   if (confirmation !== "delete" && confirmation !== "excluir") {
@@ -116,8 +129,8 @@ Deno.serve(async (request: Request) => {
       });
     }
 
-    // Remove Storage objects before deleting Auth. If Storage fails, Auth remains
-    // intact and the user can retry. Batches keep requests reasonably small.
+    // Storage remove accepts up to 1000 paths per request. Smaller batches
+    // keep each request manageable; retries can safely re-submit the same paths.
     for (let index = 0; index < allPaths.length; index += 100) {
       const batch = allPaths.slice(index, index + 100);
       const { error: storageError } = await admin.storage
