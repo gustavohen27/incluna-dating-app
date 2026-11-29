@@ -1,7 +1,7 @@
 import re
 
 # Change this value every time the Terms or the Privacy Policy change
-TERMS_VERSION = "2026-11-draft-3"
+TERMS_VERSION = "2026-11-draft-4"
 
 TERMS_TEXT = """
 ### 1. Quem somos e aceitação
@@ -40,7 +40,9 @@ Um match acontece quando duas pessoas se curtem. Recursos de mensagens, quando e
 
 ### 7. Denúncias, moderação e suspensão
 
-Você pode denunciar perfis ou condutas que violem estes Termos pelo botão de denúncia no app ou pelo e-mail incluna@protonmail.com. Podemos remover conteúdo, suspender ou excluir contas que violem os Termos ou a lei.
+Você pode denunciar perfis ou condutas que violem estes Termos pelo botão de denúncia no app ou pelo e-mail incluna@protonmail.com. As denúncias são tratadas de forma privada e seu acesso é limitado às pessoas autorizadas a realizar a análise de segurança e moderação. Podemos remover conteúdo, suspender ou excluir contas que violem os Termos ou a lei.
+
+As denúncias são, em regra, conservadas por até 180 dias contados do envio. Quando uma denúncia estiver relacionada a uma investigação de segurança ainda em andamento, sua conservação poderá continuar enquanto a investigação for necessária. Encerrada a investigação, a denúncia volta a seguir o procedimento normal de descarte, sem prejuízo de prazo maior exigido por lei ou ordem de autoridade competente.
 
 ### 8. Gratuidade e mudanças
 
@@ -56,7 +58,9 @@ O serviço é oferecido no estado em que se encontra e pode ter falhas ou interr
 
 ### 11. Encerramento
 
-Você pode excluir seu perfil a qualquer momento pelo próprio app, o que apaga seus dados e fotos (veja a Política de Privacidade). Podemos encerrar o serviço, avisando os usuários com antecedência razoável.
+Você pode solicitar a exclusão do seu perfil. O perfil e as fotos associadas serão excluídos conforme o procedimento técnico do serviço. A exclusão do perfil não apaga automaticamente denúncias que precisem ser preservadas para segurança: elas poderão ser mantidas por até 180 dias desde o envio ou, excepcionalmente, enquanto uma investigação de segurança relacionada estiver em andamento. Quando um perfil relacionado à denúncia for excluído, os vínculos com esse perfil serão removidos; o conteúdo da denúncia poderá permanecer durante o período de retenção aplicável. Outras hipóteses de conservação obrigatória por lei também poderão ser aplicadas. Consulte a Política de Privacidade para mais detalhes.
+
+Podemos encerrar o serviço, avisando os usuários com antecedência razoável.
 
 ### 12. Alterações, lei e foro
 
@@ -90,11 +94,16 @@ Não vendemos seus dados e não os usamos para publicidade de terceiros.
 
 - **Outros usuários logados** veem seu perfil e suas fotos conforme as buscas. Antes de preencher, considere que esses dados ficam visíveis a eles.
 - **Prestadores de serviço**, que tratam dados em nosso nome: Supabase (banco de dados, autenticação e armazenamento de fotos), Streamlit Community Cloud (hospedagem do app) e [PRESTADOR DE VERIFICAÇÃO DE IDADE, SE HOUVER]. Os servidores podem estar fora do Brasil, e adotamos prestadores que oferecem salvaguardas adequadas.
+- **Denúncias:** o conteúdo é acessível ao denunciante enquanto estiver vinculado à sua conta e às pessoas autorizadas a realizar a moderação e a segurança. Uma denúncia pode continuar armazenada após a exclusão de um dos perfis envolvidos, com os vínculos correspondentes removidos.
 - **Autoridades**, quando houver obrigação legal ou ordem judicial.
 
 ### 5. Por quanto tempo guardamos
 
-Guardamos seus dados enquanto sua conta existir. Ao excluir o perfil, apagamos o perfil, as fotos e as curtidas. Cópias de segurança podem permanecer por até 30 dias antes de serem eliminadas. Dados que a lei exigir que mantenhamos serão guardados pelo prazo legal.
+Guardamos os dados do perfil enquanto sua conta existir e pelo tempo técnico necessário para concluir a exclusão. Ao excluir o perfil, apagamos o perfil, as fotos e as relações de curtida associadas, conforme o funcionamento do banco de dados e do armazenamento.
+
+**Denúncias:** conservamos cada denúncia por até 180 dias contados do envio. Se ela estiver relacionada a uma investigação de segurança ainda em andamento, a conservação poderá ser estendida enquanto a investigação permanecer necessária. Quando a investigação terminar, a exceção será encerrada e a denúncia poderá ser eliminada pelo procedimento de descarte. A exclusão de uma conta não apaga automaticamente uma denúncia relacionada: os vínculos com o perfil excluído são removidos, mas o conteúdo da denúncia pode ser mantido pelo prazo aplicável. O acesso às denúncias é restrito ao denunciante enquanto houver vínculo com sua conta e às pessoas autorizadas para moderação e segurança.
+
+Cópias de segurança podem permanecer por até 30 dias antes de serem eliminadas. Dados que a lei exigir que mantenhamos serão guardados pelo prazo legal.
 
 ### 6. Seus direitos
 
