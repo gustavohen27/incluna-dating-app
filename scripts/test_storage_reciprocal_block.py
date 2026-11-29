@@ -1,0 +1,268 @@
+"""
+End-to-end test for reciprocal Storage photo blocking.
+
+This creates two short-lived test accounts in the configured Supabase project,
+uploads one public test photo for each account, and exercises authenticated
+Storage downloads through the real Storage API. All temporary data is removed
+in a finally block.
+
+Required environment variables:
+  SUPABASE_URL
+  SUPABASE_PUBLISHABLE_KEY
+  SUPABASE_SERVICE_ROLE_KEY
+  SUPABASE_INVITE_CODE       (if the project's invite trigger requires it)
+  CONFIRM_PRODUCTION_TESTS=YES
+
+Run:
+  python scripts/test_storage_reciprocal_block.py
+"""
+
+from __future__ import annotations
+
+import io
+import os
+import secrets
+import sys
+import uuid
+
+from PIL import Image
+from supabase import create_client
+
+
+EXPECTED_PROJECT_URL = "https://jgxkfuwucshbvfbexrtl.supabase.co"
+BUCKET = "photos"
+
+
+def required_env(name: str) -> str:
+    value = os.environ.get(name, "").strip()
+    if not value:
+        raise RuntimeError(f"Missing required environment variable: {name}")
+    return value
+
+
+def make_test_jpeg() -> bytes:
+    image = Image.new("RGB", (24, 24), (80, 140, 200))
+    buffer = io.BytesIO()
+    image.save(buffer, format="JPEG", quality=85)
+    return buffer.getvalue()
+
+
+def create_test_user(admin, public_key: str, email: str, password: str, invite_code: str):
+    metadata = {"invite_code": invite_code} if invite_code else {}
+    response = admin.auth.admin.create_user(
+        {
+            "email": email,
+            "password": password,
+            "email_confirm": True,
+            "user_metadata": metadata,
+        }
+    )
+    user = response.user
+    if user is None or not user.id:
+        raise RuntimeError(f"Supabase did not return the created user for {email}")
+
+    client = create_client(EXPECTED_PROJECT_URL, public_key)
+    signed_in = client.auth.sign_in_with_password(
+        {"email": email, "password": password}
+    )
+    if signed_in.user is None or signed_in.user.id != user.id:
+        raise RuntimeError(f"Could not authenticate temporary test user {email}")
+    return user, client
+
+
+def create_profile(client, label: str) -> int:
+    response = (
+        client.table("people")
+        .insert(
+            {
+                "data": {"Name": label},
+                "visibility": {"basics.display_name": "public"},
+            }
+        )
+        .select("id")
+        .execute()
+    )
+    rows = response.data or []
+    if len(rows) != 1:
+        raise RuntimeError(f"Could not create the temporary {label} profile")
+    return int(rows[0]["id"])
+
+
+def upload_public_photo(client, admin, user_id: str, profile_id: int, label: str, payload: bytes):
+    path = f"{user_id}/reciprocal-block-test-{uuid.uuid4().hex}.jpg"
+    client.storage.from_(BUCKET).upload(
+        path,
+        payload,
+        {"content-type": "image/jpeg"},
+    )
+    admin.table("profile_photos").insert(
+        {
+            "profile_id": profile_id,
+            "path": path,
+            "is_public": True,
+            "position": 0,
+        }
+    ).execute()
+    return path
+
+
+def assert_download_allowed(client, path: str, expected: bytes, description: str):
+    downloaded = client.storage.from_(BUCKET).download(path)
+    if downloaded != expected:
+        raise AssertionError(f"{description}: downloaded content did not match")
+    print(f"PASS: {description}")
+
+
+def assert_download_denied(client, path: str, description: str):
+    try:
+        client.storage.from_(BUCKET).download(path)
+    except Exception as exc:
+        print(f"PASS: {description} (Storage rejected request: {type(exc).__name__})")
+        return
+    raise AssertionError(f"{description}: Storage unexpectedly returned the photo")
+
+
+def add_block(client, blocker_id: int, blocked_id: int):
+    client.table("blocks").insert(
+        {"blocker_id": blocker_id, "blocked_id": blocked_id}
+    ).execute()
+
+
+def remove_block(admin, blocker_id: int, blocked_id: int):
+    admin.table("blocks").delete().eq("blocker_id", blocker_id).eq(
+        "blocked_id", blocked_id
+    ).execute()
+
+
+def main() -> int:
+    project_url = required_env("SUPABASE_URL").rstrip("/")
+    public_key = required_env("SUPABASE_PUBLISHABLE_KEY")
+    service_key = required_env("SUPABASE_SERVICE_ROLE_KEY")
+    invite_code = os.environ.get("SUPABASE_INVITE_CODE", "").strip()
+
+    if project_url != EXPECTED_PROJECT_URL:
+        raise RuntimeError(
+            "Safety stop: SUPABASE_URL must point exactly to the Incluna project "
+            f"{EXPECTED_PROJECT_URL}; received {project_url}"
+        )
+    if not public_key.startswith("sb_publishable_"):
+        raise RuntimeError(
+            "SUPABASE_PUBLISHABLE_KEY must be a publishable key (sb_publishable_...)."
+        )
+    if service_key == public_key or not service_key:
+        raise RuntimeError("A separate SUPABASE_SERVICE_ROLE_KEY is required.")
+    if required_env("CONFIRM_PRODUCTION_TESTS") != "YES":
+        raise RuntimeError(
+            "Safety stop: set CONFIRM_PRODUCTION_TESTS=YES to create temporary "
+            "test accounts in the production project."
+        )
+
+    admin = create_client(project_url, service_key)
+    suffix = uuid.uuid4().hex[:12]
+    password = secrets.token_urlsafe(24)
+    email_a = f"incluna-storage-a-{suffix}@example.com"
+    email_b = f"incluna-storage-b-{suffix}@example.com"
+
+    users = []
+    profile_ids: list[int] = []
+    storage_paths: list[str] = []
+    block_pairs: list[tuple[int, int]] = []
+
+    try:
+        user_a, client_a = create_test_user(
+            admin, public_key, email_a, password, invite_code
+        )
+        users.append(user_a.id)
+        user_b, client_b = create_test_user(
+            admin, public_key, email_b, password, invite_code
+        )
+        users.append(user_b.id)
+
+        profile_a = create_profile(client_a, "Storage Test A")
+        profile_ids.append(profile_a)
+        profile_b = create_profile(client_b, "Storage Test B")
+        profile_ids.append(profile_b)
+
+        photo_a = make_test_jpeg()
+        photo_b = make_test_jpeg()
+        path_a = upload_public_photo(
+            client_a, admin, user_a.id, profile_a, "A", photo_a
+        )
+        storage_paths.append(path_a)
+        path_b = upload_public_photo(
+            client_b, admin, user_b.id, profile_b, "B", photo_b
+        )
+        storage_paths.append(path_b)
+
+        print("\n1. Confirming public photos are readable before blocking")
+        assert_download_allowed(client_b, path_a, photo_a, "B can read A's public photo")
+        assert_download_allowed(client_a, path_b, photo_b, "A can read B's public photo")
+
+        print("\n2. A blocks B; both directions must lose access")
+        add_block(client_a, profile_a, profile_b)
+        block_pairs.append((profile_a, profile_b))
+        assert_download_denied(
+            client_b, path_a, "B cannot read A's photo after A blocks B"
+        )
+        assert_download_denied(
+            client_a, path_b, "A cannot read B's photo after A blocks B"
+        )
+
+        remove_block(admin, profile_a, profile_b)
+        block_pairs.remove((profile_a, profile_b))
+
+        print("\n3. B blocks A; both directions must lose access")
+        add_block(client_b, profile_b, profile_a)
+        block_pairs.append((profile_b, profile_a))
+        assert_download_denied(
+            client_a, path_b, "A cannot read B's photo after B blocks A"
+        )
+        assert_download_denied(
+            client_b, path_a, "B cannot read A's photo after B blocks A"
+        )
+
+        print("\nSUCCESS: authenticated Storage API enforced reciprocal blocking.")
+        return 0
+
+    finally:
+        # Best-effort cleanup; continue even if one cleanup operation fails.
+        for blocker_id, blocked_id in block_pairs:
+            try:
+                remove_block(admin, blocker_id, blocked_id)
+            except Exception as exc:
+                print(f"WARNING: could not clean test block: {exc}", file=sys.stderr)
+
+        if storage_paths:
+            try:
+                admin.storage.from_(BUCKET).remove(storage_paths)
+            except Exception as exc:
+                print(
+                    f"WARNING: could not clean test Storage objects {storage_paths}: {exc}",
+                    file=sys.stderr,
+                )
+
+        if profile_ids:
+            try:
+                admin.table("people").delete().in_("id", profile_ids).execute()
+            except Exception as exc:
+                print(
+                    f"WARNING: could not clean test profiles {profile_ids}: {exc}",
+                    file=sys.stderr,
+                )
+
+        for user_id in reversed(users):
+            try:
+                admin.auth.admin.delete_user(user_id)
+            except Exception as exc:
+                print(
+                    f"WARNING: could not delete temporary Auth user {user_id}: {exc}",
+                    file=sys.stderr,
+                )
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception as exc:
+        print(f"TEST FAILED: {type(exc).__name__}: {exc}", file=sys.stderr)
+        raise
