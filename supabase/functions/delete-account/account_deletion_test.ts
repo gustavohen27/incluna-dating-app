@@ -1,0 +1,172 @@
+import {
+  AccountDeletionError,
+  deleteAccountData,
+  type AccountDeletionDependencies,
+} from "./account_deletion.ts";
+
+function assertEquals<T>(actual: T, expected: T, message: string): void {
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+    throw new Error(
+      `${message}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`,
+    );
+  }
+}
+
+async function assertStage(
+  operation: () => Promise<void>,
+  expectedStage: string,
+  expectedStatus = 500,
+): Promise<void> {
+  try {
+    await operation();
+  } catch (error) {
+    if (!(error instanceof AccountDeletionError)) throw error;
+    assertEquals(error.stage, expectedStage, "failure stage");
+    assertEquals(error.status, expectedStatus, "failure status");
+    return;
+  }
+  throw new Error(`Expected failure at stage ${expectedStage}`);
+}
+
+function makeDependencies(
+  overrides: Partial<AccountDeletionDependencies> = {},
+  events: string[] = [],
+): AccountDeletionDependencies {
+  return {
+    async getProfile() {
+      events.push("getProfile");
+      return { id: "profile-1", data: { Photos: ["user-1/legacy.jpg"] } };
+    },
+    async getPhotoPaths() {
+      events.push("getPhotoPaths");
+      return ["user-1/registered.jpg"];
+    },
+    async listStoragePaths() {
+      events.push("listStoragePaths");
+      return ["user-1/orphan.jpg"];
+    },
+    async removeStoragePaths(paths) {
+      events.push(`removeStoragePaths:${paths.length}`);
+    },
+    async deleteProfile() {
+      events.push("deleteProfile");
+    },
+    async deleteAuthUser() {
+      events.push("deleteAuthUser");
+    },
+    ...overrides,
+  };
+}
+
+Deno.test("Storage inventory failure stops before any destructive operation", async () => {
+  const events: string[] = [];
+  const dependencies = makeDependencies({
+    async listStoragePaths() {
+      events.push("listStoragePaths");
+      throw new Error("simulated listing failure");
+    },
+  }, events);
+
+  await assertStage(() => deleteAccountData("user-1", dependencies), "storage_inventory");
+  assertEquals(events, ["getProfile", "getPhotoPaths", "listStoragePaths"], "operation order");
+});
+
+Deno.test("Storage removal failure prevents profile and Auth deletion", async () => {
+  const events: string[] = [];
+  const dependencies = makeDependencies({
+    async removeStoragePaths() {
+      events.push("removeStoragePaths");
+      throw new Error("simulated remove failure");
+    },
+  }, events);
+
+  await assertStage(() => deleteAccountData("user-1", dependencies), "storage_cleanup");
+  assertEquals(
+    events,
+    ["getProfile", "getPhotoPaths", "listStoragePaths", "removeStoragePaths"],
+    "operation order",
+  );
+});
+
+Deno.test("profile deletion failure stops before Auth deletion", async () => {
+  const events: string[] = [];
+  const dependencies = makeDependencies({
+    async deleteProfile() {
+      events.push("deleteProfile");
+      throw new Error("simulated profile failure");
+    },
+  }, events);
+
+  await assertStage(() => deleteAccountData("user-1", dependencies), "profile_delete");
+  assertEquals(events.at(-1), "deleteProfile", "last operation");
+  assertEquals(events.includes("deleteAuthUser"), false, "Auth must not be deleted");
+});
+
+Deno.test("Auth deletion failure is reported after profile and Storage cleanup", async () => {
+  const events: string[] = [];
+  const dependencies = makeDependencies({
+    async deleteAuthUser() {
+      events.push("deleteAuthUser");
+      throw new Error("simulated Auth failure");
+    },
+  }, events);
+
+  await assertStage(() => deleteAccountData("user-1", dependencies), "auth_delete");
+  assertEquals(events.at(-2), "deleteProfile", "profile deletion precedes Auth");
+  assertEquals(events.at(-1), "deleteAuthUser", "Auth deletion is last");
+});
+
+Deno.test("missing profile is idempotent and still inventories Storage before Auth deletion", async () => {
+  const events: string[] = [];
+  const dependencies = makeDependencies({
+    async getProfile() {
+      events.push("getProfile");
+      return null;
+    },
+  }, events);
+
+  await deleteAccountData("user-1", dependencies);
+  assertEquals(
+    events,
+    ["getProfile", "listStoragePaths", "removeStoragePaths:1", "deleteAuthUser"],
+    "retry operation order",
+  );
+});
+
+Deno.test("rejects paths outside the user's folder before destructive operations", async () => {
+  const events: string[] = [];
+  const dependencies = makeDependencies({
+    async listStoragePaths() {
+      events.push("listStoragePaths");
+      return ["another-user/private.jpg"];
+    },
+  }, events);
+
+  await assertStage(
+    () => deleteAccountData("user-1", dependencies),
+    "storage_path_validation",
+    409,
+  );
+  assertEquals(events.includes("removeStoragePaths"), false, "Storage must not be changed");
+  assertEquals(events.includes("deleteProfile"), false, "profile must not be deleted");
+  assertEquals(events.includes("deleteAuthUser"), false, "Auth must not be deleted");
+});
+
+Deno.test("removes more than 100 files in batches of at most 100", async () => {
+  const batchSizes: number[] = [];
+  const paths = Array.from({ length: 205 }, (_, index) => `user-1/${index}.jpg`);
+  const dependencies = makeDependencies({
+    async getPhotoPaths() {
+      return [];
+    },
+    async listStoragePaths() {
+      return paths;
+    },
+    async removeStoragePaths(batch) {
+      batchSizes.push(batch.length);
+    },
+  });
+
+  await deleteAccountData("user-1", dependencies);
+  assertEquals(batchSizes, [100, 100, 5], "Storage batch sizes");
+});
