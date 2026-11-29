@@ -2,7 +2,7 @@ import streamlit as st
 import io
 import uuid
 import logging
-from PIL import Image, ImageOps
+from image_validation import normalize_profile_image
 from supabase import create_client
 
 BUCKET = "photos"
@@ -22,14 +22,11 @@ def _remove_uploaded_photos(paths, stage):
 def upload_photo(uploaded_file):
     """Upload one normalized image into the signed-in user's Storage folder."""
     user_id = st.session_state.user.id
-    image = ImageOps.exif_transpose(Image.open(uploaded_file)).convert("RGB")
-    image.thumbnail((1080, 1080))
-    buffer = io.BytesIO()
-    image.save(buffer, format="JPEG", quality=85)  # sem EXIF: remove o GPS
+    normalized_image = normalize_profile_image(uploaded_file)
     path = f"{user_id}/{uuid.uuid4().hex}.jpg"
     try:
         get_client().storage.from_(BUCKET).upload(
-            path, buffer.getvalue(), {"content-type": "image/jpeg"}
+            path, normalized_image, {"content-type": "image/jpeg"}
         )
     except Exception:
         # The server may have stored the object even if the client lost the response.
