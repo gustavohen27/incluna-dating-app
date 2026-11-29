@@ -7,7 +7,7 @@ from db import (discover_profiles, discover_profile_photos, save_person,
                 get_my_photos, set_my_photo_visibility,
                 report_person, block_person, unblock_person, get_hidden_ids,
                 get_my_blocks, get_my_visibility, save_my_visibility,
-                validate_session, MAX_PROFILE_PHOTOS)
+                validate_session, MAX_PROFILE_PHOTOS, ProfilePhotoLimitError)
 from legal import (TERMS_TEXT, PRIVACY_TEXT, TERMS_VERSION, CONSENT_ADULT,
                    CONSENT_TERMS, CONSENT_SENSITIVE, CONSENT_PHOTOS,
                    unfilled_placeholders)
@@ -128,6 +128,8 @@ if my_profile is None:
                     "photos": bool(files),
                 }
                 save_person(profile)
+            except ProfilePhotoLimitError:
+                st.error("Você já atingiu o limite de 6 fotos. Remova uma foto antes de tentar novamente.")
             except Exception:
                 st.error("Não foi possível salvar o perfil. Verifique sua conexão e tente novamente.")
             else:
