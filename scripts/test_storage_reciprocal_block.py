@@ -163,15 +163,34 @@ def assert_download_denied(client, path: str, description: str):
 
 
 def add_block(client, blocker_id: int, blocked_id: int):
-    client.table("blocks").insert(
-        {"blocker_id": blocker_id, "blocked_id": blocked_id}
-    ).execute()
+    response = (
+        client.table("blocks")
+        .insert({"blocker_id": blocker_id, "blocked_id": blocked_id})
+        .select("blocker_id, blocked_id")
+        .execute()
+    )
+    rows = response.data or []
+    if len(rows) != 1:
+        raise RuntimeError("The authenticated user did not create the expected block row")
 
 
-def remove_block(admin, blocker_id: int, blocked_id: int):
-    admin.table("blocks").delete().eq("blocker_id", blocker_id).eq(
+def remove_block(client, blocker_id: int, blocked_id: int):
+    client.table("blocks").delete().eq("blocker_id", blocker_id).eq(
         "blocked_id", blocked_id
     ).execute()
+
+
+def assert_photo_visibility_rpc(client, path: str, expected: bool, description: str):
+    response = client.rpc(
+        "can_view_profile_photo", {"object_name": path}
+    ).execute()
+    actual = response.data
+    if actual is not expected:
+        raise AssertionError(
+            f"{description}: can_view_profile_photo returned {actual!r}, "
+            f"expected {expected!r}"
+        )
+    print(f"PASS: {description} (RPC returned {actual})")
 
 
 def main() -> int:
@@ -206,7 +225,7 @@ def main() -> int:
     users = []
     profile_ids: list[int] = []
     storage_paths: list[str] = []
-    block_pairs: list[tuple[int, int]] = []
+    block_pairs: list[tuple[object, int, int]] = []
 
     try:
         user_a, client_a = create_test_user(
@@ -236,7 +255,15 @@ def main() -> int:
 
         print("\n2. A blocks B; both directions must lose access")
         add_block(client_a, profile_a, profile_b)
-        block_pairs.append((profile_a, profile_b))
+        block_pairs.append((client_a, profile_a, profile_b))
+        assert_photo_visibility_rpc(
+            client_b, path_a, False,
+            "B's visibility check for A's photo is denied after A blocks B",
+        )
+        assert_photo_visibility_rpc(
+            client_a, path_b, False,
+            "A's visibility check for B's photo is denied after A blocks B",
+        )
         assert_download_denied(
             client_b, path_a, "B cannot read A's photo after A blocks B"
         )
@@ -244,12 +271,20 @@ def main() -> int:
             client_a, path_b, "A cannot read B's photo after A blocks B"
         )
 
-        remove_block(admin, profile_a, profile_b)
-        block_pairs.remove((profile_a, profile_b))
+        remove_block(client_a, profile_a, profile_b)
+        block_pairs.remove((client_a, profile_a, profile_b))
 
         print("\n3. B blocks A; both directions must lose access")
         add_block(client_b, profile_b, profile_a)
-        block_pairs.append((profile_b, profile_a))
+        block_pairs.append((client_b, profile_b, profile_a))
+        assert_photo_visibility_rpc(
+            client_a, path_b, False,
+            "A's visibility check for B's photo is denied after B blocks A",
+        )
+        assert_photo_visibility_rpc(
+            client_b, path_a, False,
+            "B's visibility check for A's photo is denied after B blocks A",
+        )
         assert_download_denied(
             client_a, path_b, "A cannot read B's photo after B blocks A"
         )
@@ -262,9 +297,9 @@ def main() -> int:
 
     finally:
         # Best-effort cleanup; continue even if one cleanup operation fails.
-        for blocker_id, blocked_id in block_pairs:
+        for blocker_client, blocker_id, blocked_id in block_pairs:
             try:
-                remove_block(admin, blocker_id, blocked_id)
+                remove_block(blocker_client, blocker_id, blocked_id)
             except Exception as exc:
                 print(f"WARNING: could not clean test block: {exc}", file=sys.stderr)
 
