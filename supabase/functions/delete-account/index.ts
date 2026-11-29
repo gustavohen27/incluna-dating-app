@@ -28,6 +28,59 @@ function isSafeOwnedPath(path: unknown, userId: string): path is string {
   );
 }
 
+async function listOwnedStoragePaths(
+  admin: ReturnType<typeof createClient>,
+  userId: string,
+): Promise<string[]> {
+  const paths = new Set<string>();
+  const visitedFolders = new Set<string>();
+  const bucket = admin.storage.from("photos");
+
+  async function walk(folderPath: string, depth: number): Promise<void> {
+    if (depth > 20) {
+      throw new Error("Storage folder nesting limit exceeded");
+    }
+    if (visitedFolders.has(folderPath)) return;
+    visitedFolders.add(folderPath);
+
+    let offset = 0;
+    while (true) {
+      const { data, error } = await bucket.list(folderPath, {
+        limit: 100,
+        offset,
+        sortBy: { column: "name", order: "asc" },
+      });
+      if (error) throw error;
+
+      const entries = data ?? [];
+      for (const entry of entries) {
+        if (
+          typeof entry.name !== "string" ||
+          entry.name.length === 0 ||
+          entry.name.includes("/") ||
+          entry.name === "." ||
+          entry.name === ".."
+        ) {
+          throw new Error("Storage listing returned an invalid entry name");
+        }
+
+        const entryPath = `${folderPath}/${entry.name}`;
+        if (entry.id === null) {
+          await walk(entryPath, depth + 1);
+        } else {
+          paths.add(entryPath);
+        }
+      }
+
+      if (entries.length < 100) break;
+      offset += entries.length;
+    }
+  }
+
+  await walk(userId, 0);
+  return [...paths];
+}
+
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -121,6 +174,12 @@ Deno.serve(async (request: Request) => {
         }
       }
     }
+
+    // Inventory the user's entire Storage folder as well as database references.
+    // This also finds objects left behind by interrupted uploads or earlier cleanup failures.
+    stage = "storage_inventory";
+    const storagePaths = await listOwnedStoragePaths(admin, userId);
+    for (const path of storagePaths) paths.add(path);
 
     const allPaths = [...paths];
     if (allPaths.some((path) => !isSafeOwnedPath(path, userId))) {
