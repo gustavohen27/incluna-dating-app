@@ -4,6 +4,7 @@ export interface AccountProfile {
 }
 
 export interface AccountDeletionDependencies {
+  beginDeletion(userId: string): Promise<void>;
   getProfile(userId: string): Promise<AccountProfile | null>;
   getPhotoPaths(profileId: string): Promise<string[]>;
   listStoragePaths(userId: string): Promise<string[]>;
@@ -45,6 +46,19 @@ export async function deleteAccountData(
   userId: string,
   dependencies: AccountDeletionDependencies,
 ): Promise<void> {
+  try {
+    // This must commit before inventory starts. It waits for Storage writes
+    // that already hold the account-state row lock and rejects later writes.
+    await dependencies.beginDeletion(userId);
+  } catch (error) {
+    throw new AccountDeletionError(
+      "deletion_lock",
+      "Could not lock the account for deletion",
+      500,
+      error,
+    );
+  }
+
   let profile: AccountProfile | null;
 
   try {
