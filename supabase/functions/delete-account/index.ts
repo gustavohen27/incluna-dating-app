@@ -37,7 +37,7 @@ Deno.serve(async (request: Request) => {
   }
 
   const authorization = request.headers.get("Authorization") ?? "";
-  const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
+  const tokenMatch = authorization.match(/^Bearer\\s+(.+)$/i);
   if (!tokenMatch) {
     return jsonResponse(401, { error: "Authentication required" });
   }
@@ -74,7 +74,6 @@ Deno.serve(async (request: Request) => {
     return jsonResponse(500, { error: "Server configuration is incomplete" });
   }
 
-  // Validate the caller's JWT with Supabase Auth. Never trust a user ID from the body.
   const authClient = createClient(supabaseUrl, publicKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -85,11 +84,11 @@ Deno.serve(async (request: Request) => {
     return jsonResponse(401, { error: "Invalid or expired session" });
   }
 
-  // Administrative credentials are used only inside this server-side function.
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const userId = authData.user.id;
+  let stage = "profile_lookup";
 
   try {
     const { data: profile, error: profileError } = await admin
@@ -98,17 +97,18 @@ Deno.serve(async (request: Request) => {
       .eq("user_id", userId)
       .maybeSingle();
 
-    if (profileError) throw new Error("Could not safely read the account profile");
+    if (profileError) throw profileError;
 
     const paths = new Set<string>();
 
     if (profile) {
+      stage = "photo_records_lookup";
       const { data: photoRows, error: photosError } = await admin
         .from("profile_photos")
         .select("path")
         .eq("profile_id", profile.id);
 
-      if (photosError) throw new Error("Could not safely read profile photo records");
+      if (photosError) throw photosError;
 
       for (const row of photoRows ?? []) {
         if (row.path) paths.add(row.path);
@@ -125,30 +125,53 @@ Deno.serve(async (request: Request) => {
     const allPaths = [...paths];
     if (allPaths.some((path) => !isSafeOwnedPath(path, userId))) {
       return jsonResponse(409, {
-        error: "A photo path failed ownership validation; no account was deleted",
+        error: "A photo path failed ownership validation; no account records were deleted",
       });
     }
 
-    // Storage remove accepts up to 1000 paths per request. Smaller batches
-    // keep each request manageable; retries can safely re-submit the same paths.
+    stage = "storage_cleanup";
     for (let index = 0; index < allPaths.length; index += 100) {
       const batch = allPaths.slice(index, index + 100);
       const { error: storageError } = await admin.storage
         .from("photos")
         .remove(batch);
-      if (storageError) {
-        throw new Error("Could not remove all account photos");
-      }
+      if (storageError) throw storageError;
     }
 
-    // Deleting the Auth identity triggers the configured people.user_id cascade.
-    const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
-    if (deleteError) throw new Error("Could not delete the authenticated account");
+    // people.user_id has no FK to auth.users, so remove the profile explicitly.
+    // Its declared foreign keys handle dependent likes, blocks, photos and reports.
+    if (profile) {
+      stage = "profile_delete";
+      const { error: profileDeleteError } = await admin
+        .from("people")
+        .delete()
+        .eq("id", profile.id);
+      if (profileDeleteError) throw profileDeleteError;
+    }
+
+    // If this step fails, a retry can still authenticate and finish: the profile
+    // may already be absent, which is intentionally treated as an idempotent state.
+    stage = "auth_delete";
+    const { error: authDeleteError } = await admin.auth.admin.deleteUser(userId);
+    if (authDeleteError) throw authDeleteError;
 
     return jsonResponse(200, { success: true });
-  } catch {
+  } catch (error) {
+    const details = error as {
+      name?: unknown;
+      code?: unknown;
+      status?: unknown;
+    };
+    console.error("delete-account failed", {
+      stage,
+      errorName: typeof details?.name === "string" ? details.name : "UnknownError",
+      errorCode: typeof details?.code === "string" ? details.code : null,
+      errorStatus: typeof details?.status === "number" ? details.status : null,
+    });
+
     return jsonResponse(500, {
-      error: "Account deletion could not be completed; the Auth identity was not confirmed deleted",
+      error: "Account deletion could not be completed. Check server logs before retrying.",
+      stage,
     });
   }
 });
