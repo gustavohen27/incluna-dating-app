@@ -82,6 +82,32 @@ Deno.serve(async (request: Request) => {
   const userId = authData.user.id;
   try {
     await deleteAccountData(userId, {
+      async beginDeletion(id) {
+        const { data, error } = await admin
+          .from("account_deletion_state")
+          .update({
+            status: "deleting",
+            deletion_started_at: new Date().toISOString(),
+          })
+          .eq("user_id", id)
+          .eq("status", "active")
+          .select("user_id")
+          .maybeSingle();
+
+        if (error) throw error;
+        if (data) return;
+
+        // A previous attempt may already have committed the deletion lock.
+        const { data: existing, error: lookupError } = await admin
+          .from("account_deletion_state")
+          .select("user_id, status")
+          .eq("user_id", id)
+          .maybeSingle();
+
+        if (lookupError) throw lookupError;
+        if (existing?.status === "deleting") return;
+        throw new Error("Account deletion state is missing or invalid");
+      },
       async getProfile(id) {
         const { data, error } = await admin
           .from("people")
