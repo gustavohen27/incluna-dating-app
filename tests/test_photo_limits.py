@@ -31,5 +31,35 @@ class ProfilePhotoLimitTests(unittest.TestCase):
         client.assert_not_called()
 
 
+    def test_storage_photo_limit_error_is_translated_and_cleanup_is_attempted(self):
+        class FakeStorageError(Exception):
+            status_code = 500
+            code = "DatabaseError"
+            message = "database error, code: 23514"
+
+        with patch("db.st.session_state") as session_state, \
+             patch("db.normalize_profile_image", return_value=b"jpeg"), \
+             patch("db.get_client") as get_client, \
+             patch("db._remove_uploaded_photos") as cleanup:
+            session_state.user.id = "test-user"
+            get_client.return_value.storage.from_.return_value.upload.side_effect = (
+                FakeStorageError("database error, code: 23514")
+            )
+
+            with self.assertRaises(db.ProfilePhotoLimitError):
+                db.upload_photo(object())
+
+        cleanup.assert_called_once()
+        self.assertEqual(cleanup.call_args.args[1], "single_upload_recovery")
+
+    def test_unrelated_storage_database_error_is_not_misclassified(self):
+        class FakeStorageError(Exception):
+            status_code = 500
+            code = "DatabaseError"
+            message = "database connection failed"
+
+        self.assertFalse(db._is_storage_photo_limit_error(FakeStorageError()))
+
+
 if __name__ == "__main__":
     unittest.main()
