@@ -24,11 +24,12 @@ function isSafeOwnedPath(path: unknown, userId: string): path is string {
   const segments = path.split("/");
   return (
     segments.length >= 2 &&
-    segments.every((segment) => segment.length > 0 && segment !== "." && segment !== "..") &&
+    segments.every((segment) =>
+      segment.length > 0 && segment !== "." && segment !== ".."
+    ) &&
     !path.startsWith("/")
   );
 }
-
 
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") {
@@ -60,15 +61,15 @@ Deno.serve(async (request: Request) => {
   }
 
   const body = parsedBody as { confirmation?: unknown };
-  const confirmation =
-    typeof body.confirmation === "string" ? body.confirmation.trim().toLowerCase() : "";
+  const confirmation = typeof body.confirmation === "string"
+    ? body.confirmation.trim().toLowerCase()
+    : "";
   if (confirmation !== "delete" && confirmation !== "excluir") {
     return jsonResponse(400, { error: "Deletion confirmation is required" });
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const publicKey =
-    Deno.env.get("SUPABASE_ANON_KEY") ??
+  const publicKey = Deno.env.get("SUPABASE_ANON_KEY") ??
     Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
@@ -127,13 +128,17 @@ Deno.serve(async (request: Request) => {
     // Inventory the user's entire Storage folder as well as database references.
     // This also finds objects left behind by interrupted uploads or earlier cleanup failures.
     stage = "storage_inventory";
-    const storagePaths = await listOwnedStoragePaths(admin, userId);
+    const storagePaths = await listOwnedStoragePaths(
+      admin.storage.from("photos"),
+      userId,
+    );
     for (const path of storagePaths) paths.add(path);
 
     const allPaths = [...paths];
     if (allPaths.some((path) => !isSafeOwnedPath(path, userId))) {
       return jsonResponse(409, {
-        error: "A photo path failed ownership validation; no account records were deleted",
+        error:
+          "A photo path failed ownership validation; no account records were deleted",
       });
     }
 
@@ -160,7 +165,9 @@ Deno.serve(async (request: Request) => {
     // If this step fails, a retry can still authenticate and finish: the profile
     // may already be absent, which is intentionally treated as an idempotent state.
     stage = "auth_delete";
-    const { error: authDeleteError } = await admin.auth.admin.deleteUser(userId);
+    const { error: authDeleteError } = await admin.auth.admin.deleteUser(
+      userId,
+    );
     if (authDeleteError) throw authDeleteError;
 
     return jsonResponse(200, { success: true });
@@ -172,13 +179,16 @@ Deno.serve(async (request: Request) => {
     };
     console.error("delete-account failed", {
       stage,
-      errorName: typeof details?.name === "string" ? details.name : "UnknownError",
+      errorName: typeof details?.name === "string"
+        ? details.name
+        : "UnknownError",
       errorCode: typeof details?.code === "string" ? details.code : null,
       errorStatus: typeof details?.status === "number" ? details.status : null,
     });
 
     return jsonResponse(500, {
-      error: "Account deletion could not be completed. Check server logs before retrying.",
+      error:
+        "Account deletion could not be completed. Check server logs before retrying.",
       stage,
     });
   }
