@@ -3,7 +3,7 @@ import streamlit as st
 from datetime import datetime, timezone
 from db import (discover_profiles, discover_profile_photos, save_person,
                 like, get_matches, sign_in, sign_up, sign_out, get_my_profile,
-                delete_my_profile, get_relations, upload_photos, photo_urls,
+                delete_my_account, get_relations, upload_photos, photo_urls,
                 get_my_photos, set_my_photo_visibility,
                 report_person, block_person, unblock_person, get_hidden_ids,
                 get_my_blocks, get_my_visibility, save_my_visibility,
@@ -31,6 +31,8 @@ if "user" in st.session_state:
 # ---------- Login ----------
 if "user" not in st.session_state:
     st.title("Incluna")
+    if st.session_state.pop("account_deleted_notice", False):
+        st.success("Your account deletion has been completed.")
     with st.expander("Termos de Uso e Política de Privacidade"):
         st.markdown(TERMS_TEXT)
         st.markdown(PRIVACY_TEXT)
@@ -224,10 +226,34 @@ with st.sidebar.expander("My profile"):
     else:
         st.caption("No profile photos uploaded.")
 
-    st.caption("Deleting your profile also deletes its photos.")
-    if st.button("Delete my profile"):
-        delete_my_profile()
-        st.rerun()
+    st.warning(
+        "Account deletion is permanent. It removes your sign-in identity, "
+        "profile, likes, blocks, and profile photos. Reports are retained "
+        "according to the safety-retention policy, with deleted profiles unlinked."
+    )
+    with st.form("delete_account_confirmation"):
+        st.caption("To confirm, type DELETE below.")
+        deletion_confirmation = st.text_input(
+            "Type DELETE to permanently delete your account",
+            key="delete_account_confirmation_text",
+        )
+        submit_deletion = st.form_submit_button("Permanently delete my account")
+
+    if submit_deletion:
+        if deletion_confirmation.strip().lower() != "delete":
+            st.error("The confirmation text does not match. Your account was not deleted.")
+        else:
+            try:
+                delete_my_account(deletion_confirmation)
+            except Exception:
+                st.error(
+                    "The request failed or its completion could not be confirmed. "
+                    "We will not assume the account was deleted. Check the account "
+                    "state in Supabase before attempting another deletion."
+                )
+            else:
+                st.session_state.account_deleted_notice = True
+                st.rerun()
 
 with st.sidebar.expander("Blocked people"):
     blocked = get_my_blocks()
