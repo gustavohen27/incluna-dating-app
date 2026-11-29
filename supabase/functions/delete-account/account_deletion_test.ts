@@ -310,3 +310,65 @@ Deno.test("recovers on retry after profile deletion succeeds but Auth deletion f
     "retry skips the missing profile and completes Auth deletion",
   );
 });
+
+Deno.test("recovers on retry after Storage cleanup partially removes files and fails", async () => {
+  const events: string[] = [];
+  let profileExists = true;
+  let authExists = true;
+  let storagePaths = Array.from(
+    { length: 205 },
+    (_, index) => `user-1/${index}.jpg`,
+  );
+  let failFirstRemoval = true;
+  const batchSizes: number[] = [];
+
+  const dependencies: AccountDeletionDependencies = {
+    async getProfile() {
+      events.push("getProfile");
+      return profileExists ? { id: "profile-1", data: { Photos: [] } } : null;
+    },
+    async getPhotoPaths() {
+      events.push("getPhotoPaths");
+      return [];
+    },
+    async listStoragePaths() {
+      events.push("listStoragePaths");
+      return [...storagePaths];
+    },
+    async removeStoragePaths(paths) {
+      events.push(`removeStoragePaths:${paths.length}`);
+      batchSizes.push(paths.length);
+      const requested = new Set(paths);
+      if (failFirstRemoval) {
+        failFirstRemoval = false;
+        const partiallyRemoved = paths.slice(0, 37);
+        const removed = new Set(partiallyRemoved);
+        storagePaths = storagePaths.filter((path) => !removed.has(path));
+        throw new Error("simulated partial Storage removal failure");
+      }
+      storagePaths = storagePaths.filter((path) => !requested.has(path));
+    },
+    async deleteProfile() {
+      events.push("deleteProfile");
+      profileExists = false;
+    },
+    async deleteAuthUser() {
+      events.push("deleteAuthUser");
+      authExists = false;
+    },
+  };
+
+  await assertStage(
+    () => deleteAccountData("user-1", dependencies),
+    "storage_cleanup",
+  );
+  assertEquals(storagePaths.length, 168, "some Storage files remain after failure");
+  assertEquals(profileExists, true, "profile remains after Storage failure");
+  assertEquals(authExists, true, "Auth remains after Storage failure");
+
+  await deleteAccountData("user-1", dependencies);
+  assertEquals(storagePaths, [], "retry removes all remaining Storage files");
+  assertEquals(profileExists, false, "profile is deleted after Storage cleanup");
+  assertEquals(authExists, false, "Auth is deleted last");
+  assertEquals(batchSizes, [100, 100, 68], "retry processes remaining files in batches");
+});
