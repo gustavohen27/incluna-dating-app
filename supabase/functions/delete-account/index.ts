@@ -126,7 +126,7 @@ Deno.serve(async (request: Request) => {
     const deletionError = error instanceof AccountDeletionError
       ? error
       : new AccountDeletionError("unknown", "Unexpected deletion failure");
-    const details = error as {
+    const details = (deletionError.originalError ?? error) as {
       name?: unknown;
       code?: unknown;
       status?: unknown;
