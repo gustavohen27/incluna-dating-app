@@ -9,6 +9,22 @@ MAX_PROFILE_PHOTOS = 6
 logger = logging.getLogger(__name__)
 
 
+class ProfilePhotoLimitError(ValueError):
+    """The backend rejected an upload because the account reached its photo limit."""
+
+
+def _is_storage_photo_limit_error(error):
+    """Recognize only the known Storage wrapper for PostgreSQL check violation."""
+    status_code = getattr(error, "status_code", None)
+    error_code = getattr(error, "code", None)
+    message = str(getattr(error, "message", error))
+    return (
+        status_code in (500, "500")
+        and error_code == "DatabaseError"
+        and "23514" in message
+    )
+
+
 def _remove_uploaded_photos(paths, stage):
     """Best-effort rollback that records cleanup failures for later investigation."""
     if not paths:
@@ -28,9 +44,13 @@ def upload_photo(uploaded_file):
         get_client().storage.from_(BUCKET).upload(
             path, normalized_image, {"content-type": "image/jpeg"}
         )
-    except Exception:
+    except Exception as error:
         # The server may have stored the object even if the client lost the response.
         _remove_uploaded_photos([path], "single_upload_recovery")
+        if _is_storage_photo_limit_error(error):
+            raise ProfilePhotoLimitError(
+                f"A profile can have at most {MAX_PROFILE_PHOTOS} photos"
+            ) from error
         raise
     return path
 
@@ -98,246 +118,3 @@ def set_my_photo_visibility(profile_id, photo_id, is_public):
     if not rows:
         raise PermissionError("Photo not found or not owned by this account")
     return rows[0]
-
-def get_my_profile():
-    rows = (
-        get_client().table("people").select("id, data")
-        .eq("user_id", st.session_state.user.id).execute().data
-    )
-    if rows:
-        return str(rows[0]["id"]), rows[0]["data"]
-    return None, None
-
-
-def get_my_visibility():
-    """Read only the signed-in user's visibility settings."""
-    rows = (
-        get_client().table("people").select("visibility")
-        .eq("user_id", st.session_state.user.id).execute().data
-    )
-    if not rows or not isinstance(rows[0].get("visibility"), dict):
-        return {}
-    return rows[0]["visibility"]
-
-
-def save_my_visibility(settings):
-    """Update visibility for the signed-in user's own profile only."""
-    from profile_schema import FIELD_IDS, validate_visibility
-
-    allowed_ids = set(FIELD_IDS.values())
-    current = get_my_visibility()
-    updated = dict(current)
-
-    for field_id, value in settings.items():
-        if field_id not in allowed_ids and not str(field_id).startswith("custom."):
-            raise ValueError(f"Unknown profile field ID: {field_id}")
-        updated[field_id] = validate_visibility(value)
-
-    get_client().table("people").update(
-        {"visibility": updated}
-    ).eq("user_id", st.session_state.user.id).execute()
-    return updated
-
-def get_relations(me_id):
-    likes = load_likes()
-    mine = set(likes.get(str(me_id), []))
-    received = {uid for uid, targets in likes.items() if str(me_id) in targets}
-    # matches = curtidas nos dois sentidos; pending = curtiram você, você ainda não
-    return mine & received, received - mine
-
-def delete_my_account(confirmation):
-    """Request complete account deletion through the authenticated Edge Function."""
-    if not isinstance(confirmation, str) or confirmation.strip().lower() not in {
-        "delete", "excluir"
-    }:
-        raise ValueError("A valid account-deletion confirmation is required")
-
-    session = get_client().auth.get_session()
-    if session is None or not getattr(session, "access_token", None):
-        raise PermissionError("No active authenticated session")
-
-    result = get_client().functions.invoke(
-        "delete-account",
-        {
-            "headers": {
-                "Authorization": f"Bearer {session.access_token}",
-            },
-            "body": {"confirmation": confirmation.strip()},
-        },
-    )
-
-    # The Edge Function has confirmed Auth deletion. Discard the local client
-    # and user state; do not attempt a second network sign-out for a deleted user.
-    st.session_state.pop("user", None)
-    st.session_state.pop("client", None)
-    return result
-
-def get_client():
-    if "client" not in st.session_state:
-        publishable_key = st.secrets["SUPABASE_PUBLISHABLE_KEY"]
-        if not publishable_key.startswith("sb_publishable_"):
-            raise ValueError(
-                "SUPABASE_PUBLISHABLE_KEY must be a Supabase publishable key "
-                "(sb_publishable_...). Do not use a secret/service_role key."
-            )
-        st.session_state.client = create_client(
-            st.secrets["SUPABASE_URL"], publishable_key
-        )
-    return st.session_state.client
-
-def validate_session():
-    """Revalidate the cached login against the Supabase Auth session."""
-    if "user" not in st.session_state:
-        return False
-
-    session = get_client().auth.get_session()
-    if session is None or getattr(session, "user", None) is None:
-        st.session_state.pop("user", None)
-        st.session_state.pop("client", None)
-        return False
-
-    # get_session() checks expiry and refreshes only when necessary.
-    st.session_state.user = session.user
-    return True
-
-
-def sign_up(email, password, invite_code):
-    get_client().auth.sign_up({
-        "email": email,
-        "password": password,
-        "options": {"data": {"invite_code": invite_code}},
-    })
-
-def sign_in(email, password):
-    response = get_client().auth.sign_in_with_password(
-        {"email": email, "password": password}
-    )
-    st.session_state.user = response.user
-
-def sign_out():
-    get_client().auth.sign_out()
-    st.session_state.pop("user", None)
-    st.session_state.pop("client", None)
-
-def load_registered():
-    """LEGACY: reads complete profiles; do not use for other users."""
-    rows = get_client().table("people").select("id, data").execute().data
-    return {str(r["id"]): r["data"] for r in rows}
-
-def discover_profiles():
-    """Return only the public profile projection produced by the database RPC."""
-    rows = get_client().rpc("discover_profiles").execute().data or []
-    profiles = {}
-    for row in rows:
-        profile_id = row.get("profile_id")
-        public_data = row.get("public_data")
-        if profile_id is None or not isinstance(public_data, dict) or not public_data:
-            continue
-        profiles[str(profile_id)] = public_data
-    return profiles
-
-def discover_profile_photos():
-    """Return public photo paths only for profiles eligible for discovery."""
-    rows = get_client().rpc("discover_profile_photos").execute().data or []
-    photos = {}
-    for row in rows:
-        profile_id = row.get("profile_id")
-        photo_path = row.get("photo_path")
-        if profile_id is None or not isinstance(photo_path, str) or not photo_path:
-            continue
-        photos.setdefault(str(profile_id), []).append(photo_path)
-    return photos
-
-
-def save_person(person):
-    """Create a profile and register uploaded photos as private by default."""
-    profile_data = dict(person)
-    photo_paths = profile_data.pop("Photos", []) or []
-    profile_id = None
-
-    try:
-        if len(photo_paths) > MAX_PROFILE_PHOTOS:
-            raise ValueError(
-                f"A profile can have at most {MAX_PROFILE_PHOTOS} photos"
-            )
-
-        response = (
-            get_client().table("people")
-            .insert({"data": profile_data})
-            .select("id")
-            .execute()
-        )
-        rows = response.data or []
-        if len(rows) != 1:
-            raise RuntimeError("Could not confirm the newly created profile")
-        profile_id = rows[0]["id"]
-
-        if photo_paths:
-            photo_rows = [
-                {
-                    "profile_id": profile_id,
-                    "path": path,
-                    "is_public": False,
-                    "position": position,
-                }
-                for position, path in enumerate(photo_paths)
-            ]
-            get_client().table("profile_photos").insert(photo_rows).execute()
-
-    except Exception:
-        # Roll back uploaded objects and the profile row if registration fails.
-        _remove_uploaded_photos(photo_paths, "profile_creation_rollback")
-        if profile_id is not None:
-            try:
-                get_client().table("people").delete().eq(
-                    "id", profile_id
-                ).execute()
-            except Exception:
-                logger.exception("Profile rollback failed after registration error")
-        raise
-
-    return profile_id
-
-def load_likes():
-    rows = get_client().table("likes").select("from_id, to_id").execute().data
-    likes = {}
-    for r in rows:
-        likes.setdefault(str(r["from_id"]), []).append(str(r["to_id"]))
-    return likes
-
-def like(me_id, other_id):
-    get_client().table("likes").upsert(
-        {"from_id": int(me_id), "to_id": int(other_id)},
-        ignore_duplicates=True,
-    ).execute()
-    return str(me_id) in load_likes().get(str(other_id), [])
-
-def get_matches(me_id):
-    likes = load_likes()
-    mine = likes.get(str(me_id), [])
-    return [other for other in mine if str(me_id) in likes.get(other, [])]
-
-def report_person(me_id, other_id, reason, details, name):
-    get_client().table("reports").insert({
-        "reporter_id": int(me_id), "reported_id": int(other_id),
-        "reported_name": name, "reason": reason, "details": details[:1000],
-    }).execute()
-
-def block_person(me_id, other_id):
-    get_client().table("blocks").upsert(
-        {"blocker_id": int(me_id), "blocked_id": int(other_id)},
-        ignore_duplicates=True,
-    ).execute()
-
-def unblock_person(me_id, other_id):
-    get_client().table("blocks").delete().eq(
-        "blocker_id", int(me_id)).eq("blocked_id", int(other_id)).execute()
-
-def get_hidden_ids():
-    rows = get_client().rpc("hidden_ids").execute().data or []
-    return {str(next(iter(r.values())) if isinstance(r, dict) else r) for r in rows}
-
-def get_my_blocks():
-    rows = get_client().table("blocks").select("blocked_id").execute().data or []
-    # Não consultamos people.data de terceiros para obter nomes privados.
-    return {str(row["blocked_id"]): "" for row in rows}
