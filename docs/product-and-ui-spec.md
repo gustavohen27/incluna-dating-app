@@ -151,6 +151,15 @@ Never derive persisted IDs from labels or change an existing ID just because a l
 - Account deletion should remove the user's profile and associated photos according to the deletion policy.
 - Legal consent records and sensitive consent metadata must never be included in public profile projections.
 
+## 9. Report retention and account deletion
+
+- Reports are normally retained for up to 180 days from submission.
+- A report connected to an active safety investigation may be retained beyond that period while the investigation remains ongoing and the hold is justified.
+- Once the investigation is concluded, the exceptional hold must be released; the report then becomes eligible for the normal administrative deletion process if its 180-day period has elapsed.
+- Deleting either the reporter's or the reported person's profile must not automatically delete the report. The corresponding profile relationship is set to NULL, while the report content remains subject to the retention rule.
+- Access to reports and retention-hold records must remain restricted. The application must never be allowed to create, modify, or release administrative retention holds.
+- Deletion is initially a controlled manual administrative process; no automatic cleanup job is enabled.
+
 ## 9. Monetization direction
 
 Monetization should support the service without exploiting users or obstructing the core goal of finding meaningful connections. Commerce or transactions inside the app are optional future ideas and must not interfere with discovery or matching.
