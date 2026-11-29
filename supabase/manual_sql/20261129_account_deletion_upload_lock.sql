@@ -1,7 +1,6 @@
--- Incluna: serialize authenticated writes against account deletion.
+-- Incluna: serialize Storage object creation against account deletion.
 -- REVIEW THIS SCRIPT BEFORE RUNNING IT IN SUPABASE SQL EDITOR.
--- It is intentionally stored outside supabase/migrations because this repository
--- currently has no migration history. Apply manually only after review.
+-- Stored outside supabase/migrations because this repository has no migration history.
 
 BEGIN;
 
@@ -27,35 +26,85 @@ ALTER TABLE public.account_deletion_state ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.account_deletion_state FROM PUBLIC, anon, authenticated;
 GRANT SELECT, UPDATE ON TABLE public.account_deletion_state TO service_role;
 
+-- Fast RLS gate. The row lock is deliberately acquired by the Storage trigger
+-- below, not here: Storage performs its RLS permission probe inside a savepoint.
 CREATE OR REPLACE FUNCTION public.account_can_write()
 RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $function$
+    SELECT
+        auth.uid() IS NOT NULL
+        AND EXISTS (
+            SELECT 1
+              FROM public.account_deletion_state AS state
+             WHERE state.user_id = auth.uid()
+               AND state.status = 'active'
+        );
+$function$;
+
+ALTER FUNCTION public.account_can_write() OWNER TO postgres;
+REVOKE ALL ON FUNCTION public.account_can_write()
+    FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.account_can_write() TO authenticated;
+
+-- This trigger runs again on Storage's real metadata INSERT, not only during
+-- its rolled-back permission probe. FOR SHARE is then held until that INSERT
+-- transaction commits, so the deletion UPDATE must wait for an in-flight write.
+CREATE OR REPLACE FUNCTION public.guard_photo_storage_insert()
+RETURNS trigger
 LANGUAGE plpgsql
-VOLATILE
 SECURITY DEFINER
 SET search_path = pg_catalog, public
 AS $function$
 DECLARE
-    current_status text;
+    owner_folder text;
+    owner_user_id uuid;
+    account_status text;
 BEGIN
-    IF auth.uid() IS NULL THEN
-        RETURN false;
+    IF NEW.bucket_id IS DISTINCT FROM 'photos' THEN
+        RETURN NEW;
     END IF;
 
-    -- Held until the surrounding Storage/PostgREST transaction ends.
-    -- The deletion UPDATE conflicts with this row-level SHARE lock.
+    owner_folder := split_part(NEW.name, '/', 1);
+
+    BEGIN
+        owner_user_id := owner_folder::uuid;
+    EXCEPTION
+        WHEN invalid_text_representation THEN
+            RAISE EXCEPTION 'Photo object path must start with an account UUID'
+                USING ERRCODE = '42501';
+    END;
+
     SELECT state.status
-      INTO current_status
+      INTO account_status
       FROM public.account_deletion_state AS state
-     WHERE state.user_id = auth.uid()
+     WHERE state.user_id = owner_user_id
      FOR SHARE;
 
-    RETURN COALESCE(current_status = 'active', false);
+    IF account_status IS DISTINCT FROM 'active' THEN
+        RAISE EXCEPTION 'Photo upload is not allowed for this account'
+            USING ERRCODE = '42501';
+    END IF;
+
+    RETURN NEW;
 END;
 $function$;
 
-ALTER FUNCTION public.account_can_write() OWNER TO postgres;
-REVOKE ALL ON FUNCTION public.account_can_write() FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.account_can_write() TO authenticated;
+ALTER FUNCTION public.guard_photo_storage_insert() OWNER TO postgres;
+REVOKE ALL ON FUNCTION public.guard_photo_storage_insert()
+    FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS guard_photo_upload_during_account_deletion
+    ON storage.objects;
+
+CREATE TRIGGER guard_photo_upload_during_account_deletion
+BEFORE INSERT ON storage.objects
+FOR EACH ROW
+WHEN (NEW.bucket_id = 'photos')
+EXECUTE FUNCTION public.guard_photo_storage_insert();
 
 CREATE OR REPLACE FUNCTION public.initialize_account_deletion_state()
 RETURNS trigger
@@ -90,8 +139,7 @@ SELECT users.id, 'active'
   FROM auth.users AS users
 ON CONFLICT (user_id) DO NOTHING;
 
--- Storage uploads: keep the existing ownership and bucket restrictions,
--- adding the account-state check.
+-- Storage RLS keeps ownership and adds an early account-state rejection.
 DROP POLICY IF EXISTS "upload own photos" ON storage.objects;
 
 CREATE POLICY "upload own photos"
