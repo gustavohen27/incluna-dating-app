@@ -204,3 +204,25 @@ Também foi confirmado após a aplicação:
 **Limitação:** a verificação transacional comprova o bloqueio pela camada SQL, mas ainda não substitui um teste HTTP real do Storage com JWT de uma conta de teste em estado `deleting`. Esse teste direto deve ser feito antes de considerar a correção totalmente validada ponta a ponta.
 
 Arquivo SQL aplicado e versionado: `supabase/manual_sql/20261129_active_viewer_photo_access.sql`.
+
+
+## Correção do processamento de imagens — implementada no código, aguardando execução dos testes
+
+Em 29/11/2026 foi adicionado `image_validation.py` e `db.upload_photo()` passou a usar `normalize_profile_image()` antes do upload.
+
+Controles adicionados:
+- Limite de entrada de 2 MB verificado antes de decodificar.
+- Formato real identificado pelo Pillow, sem confiar no nome ou MIME type enviado pelo cliente.
+- Apenas JPEG, PNG e WebP aceitos.
+- Arquivos corrompidos ou não identificáveis são rejeitados.
+- Dimensão máxima por lado de 12.000 pixels.
+- Limite de 20 milhões de pixels, verificado antes do carregamento completo.
+- Avisos/erros de decompression bomb tratados como rejeição.
+- Imagens animadas rejeitadas.
+- Verificação de integridade antes da decodificação completa.
+- Normalização para JPEG RGB, redimensionamento máximo 1080 × 1080 e remoção de metadados ao regravar.
+- Limite de 2 MB também aplicado ao resultado processado.
+
+Testes automatizados adicionados em `tests/test_image_validation.py` para imagem válida, redimensionamento, excesso de bytes, arquivo corrompido, formato falso e excesso de pixels.
+
+**Status de validação:** os arquivos e testes foram adicionados ao repositório, mas a suíte ainda não foi executada neste ambiente. Não considerar esta correção validada em runtime até executar `python -m unittest discover -s tests -v` no ambiente do projeto e confirmar o fluxo de upload no Streamlit. Nenhuma alteração no banco ou Storage foi necessária para esta etapa.
