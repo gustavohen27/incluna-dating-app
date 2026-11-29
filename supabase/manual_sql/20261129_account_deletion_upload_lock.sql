@@ -54,7 +54,7 @@ END;
 $function$;
 
 ALTER FUNCTION public.account_can_write() OWNER TO postgres;
-REVOKE ALL ON FUNCTION public.account_can_write() FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.account_can_write() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.account_can_write() TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.initialize_account_deletion_state()
