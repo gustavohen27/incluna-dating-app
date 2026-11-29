@@ -156,7 +156,15 @@ def authenticated_storage_get(client, path: str, expected_user_id: str):
             f"Test client identity mismatch: expected {expected_user_id}, got {actual}"
         )
 
-    url = f"{EXPECTED_PROJECT_URL}/storage/v1/object/{BUCKET}/{path}"
+    # Use the authenticated endpoint for private buckets. A unique cacheNonce
+    # forces a fresh origin authorization check; otherwise Storage/CDN may
+    # continue serving a previously authorized response for this JWT until it
+    # expires, even after the block row changes.
+    cache_nonce = uuid.uuid4().hex
+    url = (
+        f"{EXPECTED_PROJECT_URL}/storage/v1/object/authenticated/"
+        f"{BUCKET}/{path}?cacheNonce={cache_nonce}"
+    )
     request = Request(
         url,
         headers={
