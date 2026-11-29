@@ -121,7 +121,20 @@ def assert_download_denied(client, path: str, description: str):
     try:
         client.storage.from_(BUCKET).download(path)
     except Exception as exc:
-        print(f"PASS: {description} (Storage rejected request: {type(exc).__name__})")
+        status = getattr(exc, "status", None) or getattr(exc, "status_code", None)
+        response = getattr(exc, "response", None)
+        if status is None and response is not None:
+            status = getattr(response, "status_code", None)
+        try:
+            status = int(status)
+        except (TypeError, ValueError):
+            status = None
+        if status not in {400, 401, 403, 404}:
+            raise RuntimeError(
+                f"{description}: request failed for a reason other than an "
+                f"authorization/not-found response (HTTP status: {status})"
+            ) from exc
+        print(f"PASS: {description} (Storage rejected request with HTTP {status})")
         return
     raise AssertionError(f"{description}: Storage unexpectedly returned the photo")
 
