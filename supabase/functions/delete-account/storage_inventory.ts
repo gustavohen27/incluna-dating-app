@@ -62,6 +62,10 @@ export async function listOwnedStoragePaths(
           throw new Error("Storage listing returned an invalid entry name");
         }
 
+        // Supabase Storage may expose this zero-byte marker as an object when
+        // a folder is empty. It is not a user photo and must not enter cleanup.
+        if (entry.name === ".emptyFolderPlaceholder") continue;
+
         const entryPath = `${folderPath}/${entry.name}`;
         if (entry.id === null) {
           await walk(entryPath, depth + 1);
