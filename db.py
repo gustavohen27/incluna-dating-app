@@ -1,10 +1,23 @@
 import streamlit as st
 import io
 import uuid
+import logging
 from PIL import Image, ImageOps
 from supabase import create_client
 
 BUCKET = "photos"
+logger = logging.getLogger(__name__)
+
+
+def _remove_uploaded_photos(paths, stage):
+    """Best-effort rollback that records cleanup failures for later investigation."""
+    if not paths:
+        return
+    try:
+        get_client().storage.from_(BUCKET).remove(list(paths))
+    except Exception:
+        logger.exception("Photo cleanup failed during %s", stage)
+
 
 def upload_photo(uploaded_file):
     """Upload one normalized image into the signed-in user's Storage folder."""
@@ -14,9 +27,14 @@ def upload_photo(uploaded_file):
     buffer = io.BytesIO()
     image.save(buffer, format="JPEG", quality=85)  # sem EXIF: remove o GPS
     path = f"{user_id}/{uuid.uuid4().hex}.jpg"
-    get_client().storage.from_(BUCKET).upload(
-        path, buffer.getvalue(), {"content-type": "image/jpeg"}
-    )
+    try:
+        get_client().storage.from_(BUCKET).upload(
+            path, buffer.getvalue(), {"content-type": "image/jpeg"}
+        )
+    except Exception:
+        # The server may have stored the object even if the client lost the response.
+        _remove_uploaded_photos([path], "single_upload_recovery")
+        raise
     return path
 
 
@@ -27,11 +45,7 @@ def upload_photos(uploaded_files):
         for uploaded_file in uploaded_files:
             paths.append(upload_photo(uploaded_file))
     except Exception:
-        if paths:
-            try:
-                get_client().storage.from_(BUCKET).remove(paths)
-            except Exception:
-                pass
+        _remove_uploaded_photos(paths, "batch_upload_rollback")
         raise
     return paths
 
@@ -266,18 +280,14 @@ def save_person(person):
 
     except Exception:
         # Roll back uploaded objects and the profile row if registration fails.
-        if photo_paths:
-            try:
-                get_client().storage.from_(BUCKET).remove(photo_paths)
-            except Exception:
-                pass
+        _remove_uploaded_photos(photo_paths, "profile_creation_rollback")
         if profile_id is not None:
             try:
                 get_client().table("people").delete().eq(
                     "id", profile_id
                 ).execute()
             except Exception:
-                pass
+                logger.exception("Profile rollback failed after registration error")
         raise
 
     return profile_id
