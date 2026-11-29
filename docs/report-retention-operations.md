@@ -180,9 +180,9 @@ If any candidate is uncertain, do not delete it. Resolve the uncertainty or pres
 
 ### 6.2 Execute a fresh, transactional eligibility check
 
-The following transaction rechecks the 180-day threshold and active holds at deletion time. It also locks the hold table against concurrent administrative changes and locks each candidate report row. It returns the deleted report IDs and timestamps.
+The final operation rechecks the 180-day threshold and active holds at deletion time. It locks the hold table against concurrent administrative changes and locks each candidate report row. It returns the IDs and timestamps of reports deleted.
 
-Run it only after the preview has been approved and the backup is confirmed.
+Run this only after the preview has been approved and the backup is confirmed. This is a destructive operation: the transaction commits as part of the same execution. The returned rows are a record of what was deleted, not an approval checkpoint before commit.
 
 ```sql
 BEGIN;
@@ -213,14 +213,12 @@ SELECT id, created_at
 FROM deleted
 ORDER BY created_at ASC, id ASC;
 
--- Inspect the returned rows and row count in the SQL Editor.
--- If anything is unexpected, execute ROLLBACK instead of COMMIT.
--- Only commit after confirming the deleted set is exactly the approved set.
-
 COMMIT;
 ```
 
-Important: the query performs the deletion before displaying the returned rows, but the transaction remains open until `COMMIT`. If the result is unexpected, run `ROLLBACK` in the same SQL Editor transaction/session instead of committing. Do not start another transaction or close the session before deciding. If the SQL Editor does not preserve an open transaction across result display, use a controlled database client/session that does; never split the transaction into separate sessions.
+The SQL Editor executes the transaction through `COMMIT`; you cannot inspect the returned rows and then decide to roll back within this same script. Therefore, the separate preview and backup in section 6.1 are mandatory. The final statement independently rechecks eligibility and active holds, so reports that are no longer eligible will not be deleted.
+
+If the returned set or count is unexpected, stop further cleanup, preserve the execution output, and follow the recovery procedure in section 7. Do not assume a rollback is still possible after the script has completed.
 
 The deletion cascades to the corresponding `report_retention_holds` row. That is expected because the report itself no longer exists. The procedure does not delete unrelated reports or profiles.
 
