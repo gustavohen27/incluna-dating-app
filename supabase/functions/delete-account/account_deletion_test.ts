@@ -156,6 +156,9 @@ Deno.test("removes more than 100 files in batches of at most 100", async () => {
   const batchSizes: number[] = [];
   const paths = Array.from({ length: 205 }, (_, index) => `user-1/${index}.jpg`);
   const dependencies = makeDependencies({
+    async getProfile() {
+      return { id: "profile-1", data: { Photos: [] } };
+    },
     async getPhotoPaths() {
       return [];
     },
