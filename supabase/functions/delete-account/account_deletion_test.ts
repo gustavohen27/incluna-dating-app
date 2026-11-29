@@ -58,6 +58,75 @@ function makeDependencies(
   };
 }
 
+Deno.test("profile lookup failure stops before every later operation", async () => {
+  const events: string[] = [];
+  const originalError = new Error("simulated profile lookup failure");
+  const dependencies = makeDependencies({
+    async getProfile() {
+      events.push("getProfile");
+      throw originalError;
+    },
+  }, events);
+
+  try {
+    await deleteAccountData("user-1", dependencies);
+    throw new Error("Expected profile lookup failure");
+  } catch (error) {
+    if (!(error instanceof AccountDeletionError)) throw error;
+    assertEquals(error.stage, "profile_lookup", "failure stage");
+    assertEquals(error.originalError, originalError, "original error identity");
+  }
+  assertEquals(events, ["getProfile"], "no later operation may run");
+});
+
+Deno.test("photo records lookup failure stops before Storage inventory and deletion", async () => {
+  const events: string[] = [];
+  const dependencies = makeDependencies({
+    async getPhotoPaths() {
+      events.push("getPhotoPaths");
+      throw new Error("simulated photo records failure");
+    },
+  }, events);
+
+  await assertStage(
+    () => deleteAccountData("user-1", dependencies),
+    "photo_records_lookup",
+  );
+  assertEquals(events, ["getProfile", "getPhotoPaths"], "operation order");
+});
+
+Deno.test("rejects an unsafe legacy photo path before destructive operations", async () => {
+  const events: string[] = [];
+  const dependencies = makeDependencies({
+    async getProfile() {
+      events.push("getProfile");
+      return {
+        id: "profile-1",
+        data: { Photos: ["another-user/legacy.jpg"] },
+      };
+    },
+    async getPhotoPaths() {
+      events.push("getPhotoPaths");
+      return [];
+    },
+    async listStoragePaths() {
+      events.push("listStoragePaths");
+      return ["user-1/owned.jpg"];
+    },
+  }, events);
+
+  await assertStage(
+    () => deleteAccountData("user-1", dependencies),
+    "storage_path_validation",
+    409,
+  );
+  assertEquals(
+    events,
+    ["getProfile", "getPhotoPaths", "listStoragePaths"],
+    "validation must precede destructive operations",
+  );
+});
+
 Deno.test("Storage inventory failure stops before any destructive operation", async () => {
   const events: string[] = [];
   const dependencies = makeDependencies({
