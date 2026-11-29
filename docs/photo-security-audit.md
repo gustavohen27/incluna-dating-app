@@ -1,0 +1,179 @@
+# Auditoria de segurança do sistema de fotos — Incluna
+
+Data: 29/11/2026  
+Escopo: aplicação Streamlit, módulo `db.py`, políticas RLS, funções SQL de descoberta/visibilidade, bucket Storage `photos` e fluxo de exclusão de contas.  
+Ambiente: projeto Supabase de produção ligado ao repositório.  
+Estado: auditoria inicial, somente leitura. Nenhum código, política, dado ou configuração foi alterado durante esta auditoria.
+
+## Resumo executivo
+
+A base atual já contém controles importantes: bucket privado, limite de 2 MiB por objeto, MIME types permitidos, fotos privadas por padrão, publicação individual, remoção de EXIF durante a normalização, URLs assinadas curtas, RLS, bloqueio recíproco e proteção de upload concorrente com exclusão.
+
+A auditoria encontrou dois problemas que devem ser corrigidos antes de ampliar o uso do sistema:
+
+1. **P1 — A autorização de leitura não verifica se o próprio usuário autenticado ainda está ativo.** As funções de descoberta e leitura verificam o estado da conta proprietária da foto, mas não verificam o estado da conta que está tentando visualizar. Isso é especialmente relevante porque tokens JWT existentes não são automaticamente invalidados no instante em que uma conta é excluída.
+2. **P1 — O processamento de imagens não limita o tamanho/dimensões do arquivo de entrada antes de decodificá-lo.** O limite de 2 MiB do Storage protege o objeto final, mas a imagem original é aberta e decodificada no servidor Streamlit antes do upload. Um arquivo enorme ou uma imagem com dimensões abusivas pode consumir memória e CPU.
+
+Também há controles que existem somente na interface e, portanto, podem ser contornados por chamadas diretas à API.
+
+## Achados priorizados
+
+### P1 — Falta validar o estado da conta do visualizador
+
+**Evidência**
+
+- `public.can_view_profile_photo(text)` exige `auth.uid() IS NOT NULL`, mas não exige que exista uma linha correspondente a `account_deletion_state` com estado `active` para esse `auth.uid()`.
+- `public.discover_profiles()` verifica que os perfis proprietários estão ativos, mas não verifica se a conta do usuário que chama a função está ativa.
+- `public.discover_profile_photos()` depende de `discover_profiles()` e também não adiciona uma validação independente do estado do visualizador.
+- A exclusão de um usuário não invalida imediatamente todos os JWTs já emitidos. Um token ainda válido pode continuar autenticando requisições até expirar.
+
+**Risco**
+
+Uma conta em processo de exclusão — ou um usuário com token ainda válido após a exclusão — pode continuar consultando perfis e fotos públicas de outras pessoas durante a validade restante do token. O estado `deleting` já bloqueia a descoberta do perfil proprietário, mas atualmente não bloqueia o usuário que está tentando visualizar.
+
+**Correção recomendada**
+
+- Criar uma verificação central e consistente de que `auth.uid()` possui estado `active`.
+- Aplicá-la a `can_view_profile_photo` e às RPCs de descoberta.
+- Negar acesso quando o visualizador não tiver uma conta ativa, inclusive quando não existir perfil próprio.
+- Preservar as regras atuais de bloqueio recíproco e estado ativo do proprietário.
+
+**Testes necessários**
+
+- Usuário ativo consegue ver uma foto pública autorizada.
+- Usuário com estado `deleting` não consegue descobrir perfis nem ler fotos de terceiros.
+- JWT ainda válido de conta excluída não consegue descobrir perfis nem ler fotos.
+- Usuário autenticado sem estado de conta válido não consegue acessar a descoberta.
+- Bloqueio recíproco continua negando os dois sentidos.
+
+### P1 — Imagem é decodificada antes de limites de entrada
+
+**Evidência**
+
+Em `db.py`, `upload_photo()` executa `Image.open(uploaded_file)`, aplica `ImageOps.exif_transpose` e converte a imagem para RGB antes de validar tamanho em bytes ou dimensões máximas. O limite de 2 MiB configurado no bucket vale para o arquivo final enviado ao Storage, não para o arquivo original recebido pelo Streamlit.
+
+**Risco**
+
+Um arquivo de entrada muito grande ou com dimensões extremamente altas pode consumir memória e CPU durante a decodificação, mesmo que a imagem resultante seja reduzida para 1080 × 1080 e enviada com menos de 2 MiB.
+
+**Correção recomendada**
+
+- Rejeitar arquivos de entrada acima de um limite de bytes antes de abrir a imagem.
+- Verificar dimensões e quantidade total de pixels antes da conversão.
+- Tratar explicitamente imagens inválidas e avisos/erros de decompression bomb do Pillow.
+- Considerar validar o arquivo e depois reabri-lo para processamento, sem confiar na extensão enviada pelo navegador.
+- Manter a normalização atual, a remoção de EXIF e a conversão para JPEG.
+
+**Testes necessários**
+
+- Arquivo acima do limite de bytes é rejeitado antes da decodificação.
+- Imagem com dimensões/pixels acima do limite é rejeitada.
+- Arquivo corrompido ou com conteúdo que não é imagem é rejeitado.
+- JPEG, PNG e WebP válidos continuam funcionando.
+- EXIF/GPS continua ausente no arquivo normalizado.
+
+### P2 — Limite de seis fotos existe apenas na interface
+
+**Evidência**
+
+O onboarding verifica `len(files) > 6` no `app.py`. As políticas atuais de Storage permitem que uma conta ativa autenticada envie objetos para sua própria pasta, respeitando o bucket e o estado da conta. A política de INSERT em `profile_photos` verifica propriedade, caminho e estado privado inicial, mas não impõe uma quantidade máxima de fotos por perfil.
+
+**Risco**
+
+Uma pessoa pode contornar o limite da tela e chamar diretamente a API autenticada para enviar mais arquivos e registrar mais fotos. O limite por arquivo de 2 MiB não é um limite de quantidade ou de armazenamento total por conta.
+
+**Correção recomendada**
+
+Definir o limite de fotos e aplicá-lo no backend, não somente no Streamlit. A implementação deve considerar concorrência para impedir que uploads simultâneos ultrapassem o limite. Reutilizar `upload_photo()` e a proteção de concorrência existente; não criar um segundo fluxo de upload.
+
+**Decisão de produto pendente**
+
+Confirmar se seis fotos continuará sendo o limite definitivo ou se o produto terá limites diferentes por plano/conta. Não implementar monetização ou planos agora.
+
+### P2 — URLs assinadas e cache precisam de teste de ciclo de vida
+
+**Evidência**
+
+- `photo_urls()` cria URLs assinadas com validade padrão de 300 segundos.
+- O teste real já confirmou bloqueio de novas requisições autenticadas diretas após bloqueio recíproco.
+- O teste documentado não valida a revogação de URLs assinadas emitidas antes do bloqueio, nem o comportamento de cache do navegador/CDN.
+- Um objeto marcador vazio observado no bucket tinha metadado `cacheControl: max-age=3600`; esse marcador não é uma foto e não comprova sozinho o cache de imagens reais.
+
+**Risco**
+
+Uma URL assinada previamente emitida pode continuar funcionando até expirar. Além disso, bytes já baixados ou armazenados em cache não podem ser recolhidos. O comportamento de cache de imagens reais precisa ser conhecido para definir a expectativa de revogação.
+
+**Correção/revisão recomendada**
+
+- Testar uma foto real com URL assinada antes e depois de bloquear, tornar privada e excluir.
+- Inspecionar os cabeçalhos Cache-Control reais.
+- Manter URLs curtas, não registrá-las em logs e não persistir URLs assinadas no banco.
+- Se o produto exigir revogação praticamente imediata, avaliar um endpoint/proxy de mídia que revalide autorização a cada requisição; isso tem custo e complexidade maiores e não deve ser adotado sem necessidade demonstrada.
+
+### P2 — Moderação e abuso de imagens ainda não fazem parte do fluxo
+
+**Evidência**
+
+A interface mostra um aviso para enviar apenas fotos próprias ou avatares, mas não existe no fluxo atual uma verificação automática ou revisão de conteúdo antes de tornar uma foto pública. Há mecanismos de denúncia e bloqueio, mas isso não substitui prevenção e resposta a abuso de imagens.
+
+**Risco**
+
+Fotos não consensuais, impersonação, conteúdo sexual explícito, imagens de menores ou material ilegal podem ser enviados e publicados por usuários.
+
+**Recomendação**
+
+Antes de abrir o app ao público, definir regras de conteúdo, fluxo de denúncia, remoção rápida, revisão administrativa e tratamento de reincidência. Avaliar moderação proporcional ao orçamento. Não contratar serviços pagos nesta etapa sem comparar alternativas.
+
+### P3 — Marcador de pasta vazia órfão no Storage
+
+**Evidência**
+
+A consulta de somente leitura encontrou um único objeto `.emptyFolderPlaceholder` de tamanho zero no bucket `photos`, sem registro de foto correspondente. É um marcador de pasta vazia associado a uma pasta de conta de teste já removida.
+
+**Impacto**
+
+Não contém bytes de uma foto e não representa exposição de imagem. É resíduo de organização do Storage, não uma vulnerabilidade crítica.
+
+**Recomendação**
+
+Incluir marcadores vazios órfãos no procedimento de limpeza de Storage, se isso puder ser feito sem prejudicar o inventário e a idempotência já testados. Não alterar agora a função de inventário: ela ignora esses marcadores intencionalmente para não tratá-los como fotos.
+
+## Controles positivos confirmados
+
+- Bucket `photos` está privado.
+- Limite do bucket: 2 MiB por objeto.
+- MIME types permitidos no bucket: JPEG, PNG e WebP.
+- Fotos são registradas como privadas por padrão.
+- A publicação de cada foto é uma escolha separada do usuário.
+- O processamento atual aplica orientação EXIF, reduz a imagem para no máximo 1080 × 1080, converte para JPEG e remove metadados EXIF do arquivo final.
+- Caminhos de upload usam UUID da conta e nome aleatório.
+- RLS está habilitada nas tabelas relevantes e em `storage.objects`.
+- Políticas de leitura de fotos públicas chamam `can_view_profile_photo`.
+- O bloqueio recíproco foi validado por teste real da API autenticada do Storage.
+- Upload concorrente com exclusão de conta e bloqueio de upload após estado `deleting` foram testados anteriormente.
+- URLs assinadas têm validade padrão de cinco minutos no helper atual.
+
+## Estado observado durante esta auditoria
+
+- Perfis: 0.
+- Registros em `profile_photos`: 0.
+- Objetos no bucket: 1 marcador de pasta vazia com zero bytes; nenhum objeto de imagem foi identificado.
+- O bucket continua privado.
+
+Esses números descrevem o instante da consulta e podem mudar.
+
+## Plano de correção sugerido
+
+1. Corrigir a autorização do visualizador ativo nas funções de descoberta e leitura.
+2. Adicionar limites de bytes e pixels antes da decodificação de imagens.
+3. Definir e impor no backend o limite de fotos por perfil, com proteção contra concorrência.
+4. Testar URLs assinadas, bloqueio, privacidade, exclusão e cache usando imagens reais temporárias.
+5. Planejar moderação e resposta a abuso antes da abertura pública.
+6. Avaliar limpeza de marcadores vazios órfãos sem alterar o comportamento de inventário validado.
+
+## Limites desta auditoria
+
+- Esta é uma revisão inicial de código e configuração, não um pentest externo.
+- Não foram executadas requisições maliciosas nem testes de carga.
+- Não foram alterados código, banco, Storage, políticas ou contas.
+- A auditoria não certifica a segurança integral do projeto; os achados devem ser corrigidos e testados individualmente.
