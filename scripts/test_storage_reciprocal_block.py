@@ -90,7 +90,7 @@ def create_profile(client, label: str) -> int:
     return int(rows[0]["id"])
 
 
-def upload_public_photo(client, admin, user_id: str, profile_id: int, label: str, payload: bytes, storage_paths: list[str]):
+def upload_public_photo(client, user_id: str, profile_id: int, payload: bytes, storage_paths: list[str]):
     path = f"{user_id}/reciprocal-block-test-{uuid.uuid4().hex}.jpg"
     # Track the path before upload: the server may store it even if the client times out.
     storage_paths.append(path)
@@ -99,14 +99,37 @@ def upload_public_photo(client, admin, user_id: str, profile_id: int, label: str
         payload,
         {"content-type": "image/jpeg"},
     )
-    admin.table("profile_photos").insert(
-        {
-            "profile_id": profile_id,
-            "path": path,
-            "is_public": True,
-            "position": 0,
-        }
-    ).execute()
+
+    # Follow the real app flow: users insert photos as private, then publish
+    # their own photo through the authenticated UPDATE policy. Do not grant
+    # service_role extra table privileges just for this test.
+    inserted = (
+        client.table("profile_photos")
+        .insert(
+            {
+                "profile_id": profile_id,
+                "path": path,
+                "is_public": False,
+                "position": 0,
+            }
+        )
+        .select("id")
+        .execute()
+    )
+    rows = inserted.data or []
+    if len(rows) != 1:
+        raise RuntimeError("Could not register the temporary private photo")
+
+    updated = (
+        client.table("profile_photos")
+        .update({"is_public": True})
+        .eq("id", rows[0]["id"])
+        .eq("profile_id", profile_id)
+        .select("id, is_public")
+        .execute()
+    )
+    if not updated.data or updated.data[0].get("is_public") is not True:
+        raise RuntimeError("Could not publish the temporary photo as its owner")
     return path
 
 
@@ -201,10 +224,10 @@ def main() -> int:
         photo_a = make_test_jpeg()
         photo_b = make_test_jpeg()
         path_a = upload_public_photo(
-            client_a, admin, user_a.id, profile_a, "A", photo_a, storage_paths
+            client_a, user_a.id, profile_a, photo_a, storage_paths
         )
         path_b = upload_public_photo(
-            client_b, admin, user_b.id, profile_b, "B", photo_b, storage_paths
+            client_b, user_b.id, profile_b, photo_b, storage_paths
         )
 
         print("\n1. Confirming public photos are readable before blocking")
