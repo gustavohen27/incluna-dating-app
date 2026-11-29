@@ -7,7 +7,7 @@ Ele verifica:
 - Quando A bloqueia B, B não consegue baixar a foto de A e A não consegue baixar a foto de B.
 - Quando B bloqueia A, a mesma negação acontece nos dois sentidos.
 
-O teste não usa URLs assinadas: elas são credenciais temporárias e podem continuar funcionando até expirar mesmo após um bloqueio. O teste exercita o acesso autenticado direto ao Storage, que é o caminho protegido pela policy RLS.
+O teste não usa URLs assinadas: elas são credenciais temporárias e podem continuar funcionando até expirar mesmo após um bloqueio. O teste exercita o acesso autenticado direto ao Storage, que é o caminho protegido pela policy RLS. As requisições usam o endpoint `/object/authenticated/` e um `cacheNonce` único para evitar que uma resposta anteriormente autorizada seja reutilizada pelo cache durante a verificação do bloqueio.
 
 ## Pré-requisitos
 
@@ -34,12 +34,16 @@ Não coloque a service role key no código, no Git, no Streamlit, nem a envie pe
 
 ## Resultado esperado
 
-O terminal deve mostrar seis linhas PASS: duas leituras iniciais permitidas e quatro leituras negadas após os bloqueios em cada direção. Ao final, deve aparecer:
+O terminal deve mostrar dez linhas PASS: duas leituras iniciais permitidas, quatro verificações RPC negadas e quatro leituras HTTP negadas após os bloqueios em cada direção. Ao final, deve aparecer:
 
 `SUCCESS: authenticated Storage API enforced reciprocal blocking.`
 
 Se ocorrer falha, o script tenta remover objetos, bloqueios, perfis e usuários temporários no bloco `finally`. Se aparecer `WARNING` de limpeza, não execute novamente antes de conferir o item indicado no Supabase.
 
+## Resultado validado
+
+Em 29/11/2026, o teste end-to-end foi executado com sucesso no projeto de produção. As duas leituras antes dos bloqueios retornaram HTTP 200; após cada bloqueio, as verificações RPC retornaram `False` e as quatro tentativas de download foram rejeitadas pelo Storage com HTTP 400. A limpeza foi conferida no banco: nenhuma conta, perfil, foto, bloqueio ou objeto Storage temporário permaneceu.
+
 ## Limite do teste
 
-O teste valida requisições autenticadas diretas ao Storage. Não valida a revogação de URLs assinadas que já tenham sido emitidas; por isso, o app deve continuar usando URLs assinadas de curta duração e evitar compartilhá-las fora do fluxo previsto.
+O teste valida novas requisições autenticadas diretas ao Storage. Não valida a revogação de URLs assinadas que já tenham sido emitidas; por isso, o app deve continuar usando URLs assinadas de curta duração e evitar compartilhá-las fora do fluxo previsto. O teste também não prova que bytes já baixados ou respostas já armazenadas em cache por terceiros possam ser recolhidos.
