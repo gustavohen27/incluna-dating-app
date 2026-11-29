@@ -1,5 +1,4 @@
 import streamlit as st
-import io
 import uuid
 import logging
 from image_validation import normalize_profile_image
