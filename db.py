@@ -130,23 +130,32 @@ def get_relations(me_id):
     # matches = curtidas nos dois sentidos; pending = curtiram você, você ainda não
     return mine & received, received - mine
 
-def delete_my_profile():
-    """Delete owned Storage objects before deleting the profile row."""
-    profile_id, profile = get_my_profile()
-    if profile_id is None:
-        return
+def delete_my_account(confirmation):
+    """Request complete account deletion through the authenticated Edge Function."""
+    if not isinstance(confirmation, str) or confirmation.strip().lower() not in {
+        "delete", "excluir"
+    }:
+        raise ValueError("A valid account-deletion confirmation is required")
 
-    # Read from the new table and include legacy JSON paths during migration.
-    photo_rows = get_my_photos(profile_id)
-    paths = {row["path"] for row in photo_rows if row.get("path")}
-    paths.update((profile or {}).get("Photos", []))
+    session = get_client().auth.get_session()
+    if session is None or not getattr(session, "access_token", None):
+        raise PermissionError("No active authenticated session")
 
-    if paths:
-        get_client().storage.from_(BUCKET).remove(sorted(paths))
+    result = get_client().functions.invoke(
+        "delete-account",
+        {
+            "headers": {
+                "Authorization": f"Bearer {session.access_token}",
+            },
+            "body": {"confirmation": confirmation.strip()},
+        },
+    )
 
-    get_client().table("people").delete().eq(
-        "user_id", st.session_state.user.id
-    ).execute()
+    # The Edge Function has confirmed Auth deletion. Discard the local client
+    # and user state; do not attempt a second network sign-out for a deleted user.
+    st.session_state.pop("user", None)
+    st.session_state.pop("client", None)
+    return result
 
 def get_client():
     if "client" not in st.session_state:
