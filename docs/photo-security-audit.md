@@ -177,3 +177,30 @@ Esses números descrevem o instante da consulta e podem mudar.
 - Não foram executadas requisições maliciosas nem testes de carga.
 - Não foram alterados código, banco, Storage, políticas ou contas.
 - A auditoria não certifica a segurança integral do projeto; os achados devem ser corrigidos e testados individualmente.
+
+
+## Correção do achado P1 — concluída em 29/11/2026
+
+**Status: aplicada em produção e verificada transacionalmente.**
+
+As funções `public.can_view_profile_photo(text)` e `public.discover_profiles()` agora exigem que o usuário autenticado tenha uma linha em `public.account_deletion_state` com `status = 'active'`.
+
+Consequências:
+- Contas em estado `deleting` não podem descobrir perfis.
+- Contas em estado `deleting` não podem autorizar a leitura de fotos públicas pelo Storage.
+- Tokens JWT ainda válidos de contas cujo estado permaneça `deleting` não recuperam esse acesso.
+- Contas sem uma linha de estado ativa também recebem negação.
+- `discover_profile_photos()` herda a restrição porque depende de `discover_profiles()`.
+- As verificações existentes do proprietário ativo, bloqueio recíproco, caminho de Storage e foto pública foram preservadas.
+
+**Verificação realizada:** dentro de uma transação revertida, foi selecionada uma conta de teste existente, o JWT foi simulado no contexto SQL e o estado foi alternado temporariamente para `deleting`. A descoberta retornou zero linhas e `can_view_profile_photo()` retornou `false`. A transação foi revertida, sem alteração persistente da conta.
+
+Também foi confirmado após a aplicação:
+- Ambas as funções continuam `SECURITY DEFINER`.
+- O `search_path` continua restrito a `pg_catalog, public`.
+- O papel `authenticated` mantém permissão de execução.
+- Os nomes e tipos de retorno das funções foram preservados.
+
+**Limitação:** a verificação transacional comprova o bloqueio pela camada SQL, mas ainda não substitui um teste HTTP real do Storage com JWT de uma conta de teste em estado `deleting`. Esse teste direto deve ser feito antes de considerar a correção totalmente validada ponta a ponta.
+
+Arquivo SQL aplicado e versionado: `supabase/manual_sql/20261129_active_viewer_photo_access.sql`.
