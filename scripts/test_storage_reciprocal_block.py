@@ -24,6 +24,8 @@ import os
 import secrets
 import sys
 import uuid
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
 from PIL import Image
 from supabase import create_client
@@ -133,33 +135,62 @@ def upload_public_photo(client, user_id: str, profile_id: int, payload: bytes, s
     return path
 
 
-def assert_download_allowed(client, path: str, expected: bytes, description: str):
-    downloaded = client.storage.from_(BUCKET).download(path)
+def authenticated_storage_get(client, path: str, expected_user_id: str):
+    # Send the access token explicitly. This avoids relying on whether the
+    # installed supabase-py version refreshed Storage's Authorization header
+    # after sign_in_with_password().
+    session_response = client.auth.get_session()
+    session = session_response if hasattr(session_response, "access_token") else getattr(session_response, "session", None)
+    if session is None:
+        session = getattr(getattr(session_response, "data", None), "session", None)
+    if session is None or not getattr(session, "access_token", None):
+        raise RuntimeError("Authenticated test client has no active access token")
+
+    user_response = client.auth.get_user()
+    authenticated_user = getattr(user_response, "user", None)
+    if authenticated_user is None:
+        authenticated_user = getattr(getattr(user_response, "data", None), "user", None)
+    if authenticated_user is None or authenticated_user.id != expected_user_id:
+        actual = getattr(authenticated_user, "id", None)
+        raise RuntimeError(
+            f"Test client identity mismatch: expected {expected_user_id}, got {actual}"
+        )
+
+    url = f"{EXPECTED_PROJECT_URL}/storage/v1/object/{BUCKET}/{path}"
+    request = Request(
+        url,
+        headers={
+            "apikey": required_env("SUPABASE_PUBLISHABLE_KEY"),
+            "Authorization": f"Bearer {session.access_token}",
+        },
+        method="GET",
+    )
+    try:
+        with urlopen(request, timeout=30) as response:
+            return response.status, response.read()
+    except HTTPError as exc:
+        return exc.code, exc.read()
+    except URLError as exc:
+        raise RuntimeError(f"Storage HTTP request failed: {exc.reason}") from exc
+
+
+def assert_download_allowed(client, user_id: str, path: str, expected: bytes, description: str):
+    status, downloaded = authenticated_storage_get(client, path, user_id)
+    if status != 200:
+        raise AssertionError(f"{description}: expected HTTP 200, received HTTP {status}: {downloaded[:300]!r}")
     if downloaded != expected:
         raise AssertionError(f"{description}: downloaded content did not match")
-    print(f"PASS: {description}")
+    print(f"PASS: {description} (HTTP 200; authenticated user verified)")
 
 
-def assert_download_denied(client, path: str, description: str):
-    try:
-        client.storage.from_(BUCKET).download(path)
-    except Exception as exc:
-        status = getattr(exc, "status", None) or getattr(exc, "status_code", None)
-        response = getattr(exc, "response", None)
-        if status is None and response is not None:
-            status = getattr(response, "status_code", None)
-        try:
-            status = int(status)
-        except (TypeError, ValueError):
-            status = None
-        if status not in {400, 401, 403, 404}:
-            raise RuntimeError(
-                f"{description}: request failed for a reason other than an "
-                f"authorization/not-found response (HTTP status: {status})"
-            ) from exc
-        print(f"PASS: {description} (Storage rejected request with HTTP {status})")
-        return
-    raise AssertionError(f"{description}: Storage unexpectedly returned the photo")
+def assert_download_denied(client, user_id: str, path: str, description: str):
+    status, body = authenticated_storage_get(client, path, user_id)
+    if status not in {400, 401, 403, 404}:
+        raise AssertionError(
+            f"{description}: expected authorization/not-found response, "
+            f"received HTTP {status}: {body[:300]!r}"
+        )
+    print(f"PASS: {description} (Storage rejected request with HTTP {status})")
 
 
 def add_block(client, blocker_id: int, blocked_id: int):
@@ -250,8 +281,8 @@ def main() -> int:
         )
 
         print("\n1. Confirming public photos are readable before blocking")
-        assert_download_allowed(client_b, path_a, photo_a, "B can read A's public photo")
-        assert_download_allowed(client_a, path_b, photo_b, "A can read B's public photo")
+        assert_download_allowed(client_b, user_b.id, path_a, photo_a, "B can read A's public photo")
+        assert_download_allowed(client_a, user_a.id, path_b, photo_b, "A can read B's public photo")
 
         print("\n2. A blocks B; both directions must lose access")
         add_block(client_a, profile_a, profile_b)
@@ -265,10 +296,10 @@ def main() -> int:
             "A's visibility check for B's photo is denied after A blocks B",
         )
         assert_download_denied(
-            client_b, path_a, "B cannot read A's photo after A blocks B"
+            client_b, user_b.id, path_a, "B cannot read A's photo after A blocks B"
         )
         assert_download_denied(
-            client_a, path_b, "A cannot read B's photo after A blocks B"
+            client_a, user_a.id, path_b, "A cannot read B's photo after A blocks B"
         )
 
         remove_block(client_a, profile_a, profile_b)
@@ -286,10 +317,10 @@ def main() -> int:
             "B's visibility check for A's photo is denied after B blocks A",
         )
         assert_download_denied(
-            client_a, path_b, "A cannot read B's photo after B blocks A"
+            client_a, user_a.id, path_b, "A cannot read B's photo after B blocks A"
         )
         assert_download_denied(
-            client_b, path_a, "B cannot read A's photo after B blocks A"
+            client_b, user_b.id, path_a, "B cannot read A's photo after B blocks A"
         )
 
         print("\nSUCCESS: authenticated Storage API enforced reciprocal blocking.")
