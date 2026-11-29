@@ -242,3 +242,71 @@ Deno.test("removes more than 100 files in batches of at most 100", async () => {
   await deleteAccountData("user-1", dependencies);
   assertEquals(batchSizes, [100, 100, 5], "Storage batch sizes");
 });
+
+Deno.test("recovers on retry after profile deletion succeeds but Auth deletion fails", async () => {
+  const events: string[] = [];
+  let profileExists = true;
+  let authExists = true;
+  let storagePaths = ["user-1/photo.jpg"];
+  let failFirstAuthDeletion = true;
+
+  const dependencies: AccountDeletionDependencies = {
+    async getProfile() {
+      events.push("getProfile");
+      return profileExists
+        ? { id: "profile-1", data: { Photos: [] } }
+        : null;
+    },
+    async getPhotoPaths() {
+      events.push("getPhotoPaths");
+      return ["user-1/photo.jpg"];
+    },
+    async listStoragePaths() {
+      events.push("listStoragePaths");
+      return [...storagePaths];
+    },
+    async removeStoragePaths(paths) {
+      events.push(`removeStoragePaths:${paths.length}`);
+      const removed = new Set(paths);
+      storagePaths = storagePaths.filter((path) => !removed.has(path));
+    },
+    async deleteProfile() {
+      events.push("deleteProfile");
+      profileExists = false;
+    },
+    async deleteAuthUser() {
+      events.push("deleteAuthUser");
+      if (failFirstAuthDeletion) {
+        failFirstAuthDeletion = false;
+        throw new Error("simulated temporary Auth failure");
+      }
+      authExists = false;
+    },
+  };
+
+  await assertStage(
+    () => deleteAccountData("user-1", dependencies),
+    "auth_delete",
+  );
+  assertEquals(profileExists, false, "profile was deleted in first attempt");
+  assertEquals(storagePaths, [], "Storage was cleaned in first attempt");
+  assertEquals(authExists, true, "Auth remains after first attempt");
+
+  await deleteAccountData("user-1", dependencies);
+  assertEquals(authExists, false, "Auth is deleted on retry");
+  assertEquals(
+    events,
+    [
+      "getProfile",
+      "getPhotoPaths",
+      "listStoragePaths",
+      "removeStoragePaths:1",
+      "deleteProfile",
+      "deleteAuthUser",
+      "getProfile",
+      "listStoragePaths",
+      "deleteAuthUser",
+    ],
+    "retry skips the missing profile and completes Auth deletion",
+  );
+});
