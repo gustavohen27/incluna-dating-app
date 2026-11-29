@@ -37,7 +37,7 @@ Deno.serve(async (request: Request) => {
   }
 
   const authorization = request.headers.get("Authorization") ?? "";
-  const tokenMatch = authorization.match(/^Bearer\\s+(.+)$/i);
+  const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
   if (!tokenMatch) {
     return jsonResponse(401, { error: "Authentication required" });
   }
