@@ -47,7 +47,7 @@ def make_test_jpeg() -> bytes:
     return buffer.getvalue()
 
 
-def create_test_user(admin, public_key: str, email: str, password: str, invite_code: str):
+def create_test_user(admin, public_key: str, email: str, password: str, invite_code: str, users: list[str]):
     metadata = {"invite_code": invite_code} if invite_code else {}
     response = admin.auth.admin.create_user(
         {
@@ -61,6 +61,8 @@ def create_test_user(admin, public_key: str, email: str, password: str, invite_c
     if user is None or not user.id:
         raise RuntimeError(f"Supabase did not return the created user for {email}")
 
+    # Register immediately so cleanup still knows about the account if sign-in fails.
+    users.append(user.id)
     client = create_client(EXPECTED_PROJECT_URL, public_key)
     signed_in = client.auth.sign_in_with_password(
         {"email": email, "password": password}
@@ -88,8 +90,10 @@ def create_profile(client, label: str) -> int:
     return int(rows[0]["id"])
 
 
-def upload_public_photo(client, admin, user_id: str, profile_id: int, label: str, payload: bytes):
+def upload_public_photo(client, admin, user_id: str, profile_id: int, label: str, payload: bytes, storage_paths: list[str]):
     path = f"{user_id}/reciprocal-block-test-{uuid.uuid4().hex}.jpg"
+    # Track the path before upload: the server may store it even if the client times out.
+    storage_paths.append(path)
     client.storage.from_(BUCKET).upload(
         path,
         payload,
@@ -170,13 +174,11 @@ def main() -> int:
 
     try:
         user_a, client_a = create_test_user(
-            admin, public_key, email_a, password, invite_code
+            admin, public_key, email_a, password, invite_code, users
         )
-        users.append(user_a.id)
         user_b, client_b = create_test_user(
-            admin, public_key, email_b, password, invite_code
+            admin, public_key, email_b, password, invite_code, users
         )
-        users.append(user_b.id)
 
         profile_a = create_profile(client_a, "Storage Test A")
         profile_ids.append(profile_a)
@@ -186,13 +188,11 @@ def main() -> int:
         photo_a = make_test_jpeg()
         photo_b = make_test_jpeg()
         path_a = upload_public_photo(
-            client_a, admin, user_a.id, profile_a, "A", photo_a
+            client_a, admin, user_a.id, profile_a, "A", photo_a, storage_paths
         )
-        storage_paths.append(path_a)
         path_b = upload_public_photo(
-            client_b, admin, user_b.id, profile_b, "B", photo_b
+            client_b, admin, user_b.id, profile_b, "B", photo_b, storage_paths
         )
-        storage_paths.append(path_b)
 
         print("\n1. Confirming public photos are readable before blocking")
         assert_download_allowed(client_b, path_a, photo_a, "B can read A's public photo")
@@ -241,12 +241,21 @@ def main() -> int:
                     file=sys.stderr,
                 )
 
+        if users:
+            try:
+                admin.table("people").delete().in_("user_id", users).execute()
+            except Exception as exc:
+                print(
+                    f"WARNING: could not clean profiles for temporary users {users}: {exc}",
+                    file=sys.stderr,
+                )
+
         if profile_ids:
             try:
                 admin.table("people").delete().in_("id", profile_ids).execute()
             except Exception as exc:
                 print(
-                    f"WARNING: could not clean test profiles {profile_ids}: {exc}",
+                    f"WARNING: could not clean test profile IDs {profile_ids}: {exc}",
                     file=sys.stderr,
                 )
 
