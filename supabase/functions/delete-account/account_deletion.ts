@@ -1,0 +1,116 @@
+export interface AccountProfile {
+  id: string;
+  data?: { Photos?: unknown } | null;
+}
+
+export interface AccountDeletionDependencies {
+  getProfile(userId: string): Promise<AccountProfile | null>;
+  getPhotoPaths(profileId: string): Promise<string[]>;
+  listStoragePaths(userId: string): Promise<string[]>;
+  removeStoragePaths(paths: string[]): Promise<void>;
+  deleteProfile(profileId: string): Promise<void>;
+  deleteAuthUser(userId: string): Promise<void>;
+}
+
+export class AccountDeletionError extends Error {
+  constructor(
+    readonly stage: string,
+    message: string,
+    readonly status = 500,
+  ) {
+    super(message);
+    this.name = "AccountDeletionError";
+  }
+}
+
+function isSafeOwnedPath(path: unknown, userId: string): path is string {
+  if (typeof path !== "string" || !path.startsWith(userId + "/")) return false;
+  const segments = path.split("/");
+  return (
+    segments.length >= 2 &&
+    segments.every((segment) =>
+      segment.length > 0 && segment !== "." && segment !== ".."
+    ) &&
+    !path.startsWith("/")
+  );
+}
+
+/**
+ * Executes account cleanup in explicit stages.
+ * Dependencies are injected so partial failures can be tested without touching
+ * Supabase or real user accounts.
+ */
+export async function deleteAccountData(
+  userId: string,
+  dependencies: AccountDeletionDependencies,
+): Promise<void> {
+  let profile: AccountProfile | null;
+
+  try {
+    profile = await dependencies.getProfile(userId);
+  } catch (error) {
+    throw new AccountDeletionError("profile_lookup", "Profile lookup failed");
+  }
+
+  const paths = new Set<string>();
+
+  if (profile) {
+    let photoPaths: string[];
+    try {
+      photoPaths = await dependencies.getPhotoPaths(profile.id);
+    } catch {
+      throw new AccountDeletionError(
+        "photo_records_lookup",
+        "Photo records lookup failed",
+      );
+    }
+    for (const path of photoPaths) paths.add(path);
+
+    const legacyPhotos = profile.data?.Photos;
+    if (Array.isArray(legacyPhotos)) {
+      for (const path of legacyPhotos) {
+        if (path) paths.add(path);
+      }
+    }
+  }
+
+  let storagePaths: string[];
+  try {
+    storagePaths = await dependencies.listStoragePaths(userId);
+  } catch {
+    throw new AccountDeletionError("storage_inventory", "Storage inventory failed");
+  }
+  for (const path of storagePaths) paths.add(path);
+
+  const allPaths = [...paths];
+  if (allPaths.some((path) => !isSafeOwnedPath(path, userId))) {
+    throw new AccountDeletionError(
+      "storage_path_validation",
+      "A photo path failed ownership validation; no account records were deleted",
+      409,
+    );
+  }
+
+  try {
+    for (let index = 0; index < allPaths.length; index += 100) {
+      await dependencies.removeStoragePaths(allPaths.slice(index, index + 100));
+    }
+  } catch {
+    throw new AccountDeletionError("storage_cleanup", "Storage cleanup failed");
+  }
+
+  if (profile) {
+    try {
+      await dependencies.deleteProfile(profile.id);
+    } catch {
+      throw new AccountDeletionError("profile_delete", "Profile deletion failed");
+    }
+  }
+
+  try {
+    // A missing profile is valid on retry after a previous partial Auth failure.
+    await dependencies.deleteAuthUser(userId);
+  } catch {
+    throw new AccountDeletionError("auth_delete", "Auth deletion failed");
+  }
+}
