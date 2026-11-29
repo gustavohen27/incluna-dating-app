@@ -13,7 +13,7 @@ O teste não usa URLs assinadas: elas são credenciais temporárias e podem cont
 
 - Python e dependências do projeto instaladas: `pip install -r requirements.txt`
 - Uma chave publishable e a service role key do projeto Incluna.
-- Se o trigger de convite exigir um código válido, o código de convite de teste.
+- Um código de convite válido. O trigger atual do projeto exige esse código ao criar qualquer usuário e o remove dos metadados após validá-lo.
 - O teste deve ser executado somente quando for aceitável criar duas contas temporárias no projeto de produção. As contas e dados são removidos ao final.
 
 ## Windows PowerShell
@@ -24,7 +24,7 @@ Na raiz do repositório, configure as variáveis apenas na sessão atual do term
 $env:SUPABASE_URL = "https://jgxkfuwucshbvfbexrtl.supabase.co"
 $env:SUPABASE_PUBLISHABLE_KEY = "sb_publishable_..."
 $env:SUPABASE_SERVICE_ROLE_KEY = "..."
-$env:SUPABASE_INVITE_CODE = "..." # somente se o trigger exigir
+$env:SUPABASE_INVITE_CODE = "..." # código válido obrigatório
 $env:CONFIRM_PRODUCTION_TESTS = "YES"
 
 python scripts/test_storage_reciprocal_block.py
