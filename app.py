@@ -7,7 +7,7 @@ from db import (discover_profiles, discover_profile_photos, save_person,
                 get_my_photos, set_my_photo_visibility,
                 report_person, block_person, unblock_person, get_hidden_ids,
                 get_my_blocks, get_my_visibility, save_my_visibility,
-                validate_session)
+                validate_session, MAX_PROFILE_PHOTOS)
 from legal import (TERMS_TEXT, PRIVACY_TEXT, TERMS_VERSION, CONSENT_ADULT,
                    CONSENT_TERMS, CONSENT_SENSITIVE, CONSENT_PHOTOS,
                    unfilled_placeholders)
@@ -96,7 +96,7 @@ if my_profile is None:
                             help="Not sure? Keep 'Don't know'.",
                         )
         files = st.file_uploader(
-            "Photos (up to 6)", type=["jpg", "jpeg", "png", "webp"],
+            f"Photos (up to {MAX_PROFILE_PHOTOS})", type=["jpg", "jpeg", "png", "webp"],
             accept_multiple_files=True,
         )
         accepts_photos = st.checkbox(
@@ -113,8 +113,8 @@ if my_profile is None:
             st.error("Marque as caixas de idade, termos e dados sensíveis para continuar.")
         elif files and not accepts_photos:
             st.error("Marque a caixa sobre as fotos para enviá-las.")
-        elif len(files) > 6:
-            st.error("Envie no máximo 6 fotos.")
+        elif len(files) > MAX_PROFILE_PHOTOS:
+            st.error(f"Envie no máximo {MAX_PROFILE_PHOTOS} fotos.")
         else:
             try:
                 if files:
