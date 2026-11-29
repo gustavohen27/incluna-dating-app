@@ -226,3 +226,36 @@ Controles adicionados:
 Testes automatizados adicionados em `tests/test_image_validation.py` para imagem válida, redimensionamento, excesso de bytes, arquivo corrompido, formato falso e excesso de pixels.
 
 **Status de validação:** os arquivos e testes foram adicionados ao repositório, mas a suíte ainda não foi executada neste ambiente. Não considerar esta correção validada em runtime até executar `python -m unittest discover -s tests -v` no ambiente do projeto e confirmar o fluxo de upload no Streamlit. Nenhuma alteração no banco ou Storage foi necessária para esta etapa.
+
+
+## Correção P2 — limite máximo de seis fotos — aplicada e verificada em 29/11/2026
+
+**Status: controles aplicados no banco de produção e no código da aplicação.**
+
+O limite de seis fotos agora é imposto em duas camadas independentes do banco:
+
+- **Storage:** o trigger `guard_photo_storage_insert()` conta os objetos ativos da pasta da conta no bucket `photos` e rejeita a sétima imagem. Marcadores `.emptyFolderPlaceholder`, objetos arquivados e delete markers não consomem vagas.
+- **Metadados:** o trigger `guard_profile_photo_limit()` impede que a tabela `profile_photos` registre mais de seis fotos para a conta proprietária, mesmo que alguém tente inserir registros diretamente pela API.
+
+Os dois triggers bloqueiam a linha da conta em `account_deletion_state` com `FOR UPDATE` antes de contar. Isso serializa novas inserções da mesma conta e mantém a sincronização com a trava usada pelo processo de exclusão: se o upload obtiver a trava primeiro, a exclusão aguarda; se a exclusão mudar o estado primeiro, o upload encontra a conta inativa e é recusado.
+
+Na aplicação:
+- `MAX_PROFILE_PHOTOS = 6` é a constante compartilhada.
+- A interface usa essa constante para exibir e validar o limite.
+- `upload_photos()` rejeita lotes acima de seis antes de iniciar uploads.
+- `save_person()` também rejeita mais de seis caminhos e tenta remover os objetos enviados como rollback.
+- A proteção real continua sendo a do banco; validações Python e Streamlit são apenas defesa adicional e melhor experiência de uso.
+
+**Verificação SQL transacional:** usando a conta de teste `teste7@gmail.com` (UUID `db7d3a1d-2961-4828-a925-846de0936a6a`), com estado previamente confirmado como `active` e sem perfil, fotos ou objetos:
+- Seis inserções de objetos no Storage foram aceitas.
+- A sétima inserção de objeto foi rejeitada com `check_violation`.
+- Seis registros de metadados foram aceitos.
+- O sétimo registro de metadados foi rejeitado com `check_violation`.
+- A transação foi revertida.
+- Pós-verificação: conta continuou `active`, perfis 0, metadados de fotos 0 e objetos de foto 0.
+
+O Supabase Security Advisor não apontou os novos triggers como funções executáveis por usuários autenticados; os avisos retornados dizem respeito a funções SECURITY DEFINER anteriores e outros itens preexistentes.
+
+**Limitações restantes:** o teste acima executou os triggers dentro de uma transação SQL, não por requisições HTTP reais do Storage; também não foi executado um teste de carga com duas requisições concorrentes. A serialização foi implementada pelo bloqueio exclusivo da linha de estado da conta, mas o comportamento ponta a ponta deve ser validado novamente em testes de integração antes da abertura pública.
+
+Arquivo aplicado e versionado: `supabase/manual_sql/20261129_enforce_six_profile_photos.sql`.
