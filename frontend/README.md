@@ -16,7 +16,7 @@ O protótipo Streamlit continua separado e não foi removido. As regras de negó
 
 ## Requisitos
 
-- Node.js 20.9 ou superior
+- Node.js 22 ou superior
 - npm
 
 ## Executar localmente
