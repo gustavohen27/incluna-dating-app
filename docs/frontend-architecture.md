@@ -1,6 +1,6 @@
 # Arquitetura do frontend Incluna
 
-**Status:** fundação Next.js e primeiro fluxo de onboarding implementados; validação local e testes HTTP/JWT pendentes.  
+**Status:** Next.js, autenticação SSR, onboarding básico e página privada de perfil implementados; validação de lint/build e testes funcionais de perfil ainda pendentes.  
 **Branch:** `security/profile-photo-integration`  
 **Data:** 2026-11-30
 
@@ -18,21 +18,30 @@ O Streamlit permanece temporariamente disponível para validar fluxos existentes
 
 Nenhuma chave privilegiada/service-role pode ser incluída no navegador. A integração deve usar apenas credenciais públicas apropriadas e políticas/RPCs já revisadas.
 
-## Estado inicial
+## Estado implementado
 
-A pasta `frontend/` contém um esqueleto Next.js com TypeScript e uma primeira composição estática responsiva da página de descoberta. Não existe integração com Supabase, autenticação ou comportamento de produto nesta etapa. Os espaços de perfis, recomendações, matches e curtidas estão em estados vazios intencionais: o Incluna ainda não tem usuários e não foi lançado publicamente.
+- Clientes Supabase SSR separados para browser e servidor, middleware compatível com Next.js 15 e páginas de login/cadastro/callback.
+- A rota `/` exige sessão e perfil; sem sessão redireciona para `/login`, sem perfil para `/onboarding`.
+- O onboarding coleta Name, Age, City, Looking for e Relationship status. A Server Action valida os dados e insere somente `data` em `public.people`, deixando o vínculo da conta ao default `auth.uid()` e à RLS existente.
+- A rota privada `/perfil` lê somente a linha do próprio usuário e exibe os cinco campos básicos.
+- A alteração de visibilidade é enviada por Server Action à RPC existente `update_my_visibility`, com um único campo por chamada. A UI não atualiza diretamente a coluna `visibility`.
+- Os cinco campos básicos são tratados como privados quando não existe uma configuração explícita.
+- O botão Messages está presente na barra superior, desabilitado até a futura implementação do chat global.
+- A descoberta, recomendações, Matches e Curtiram você continuam vazios intencionalmente. O Incluna ainda não tem usuários e não foi lançado publicamente.
 
-A interface inicial valida a estrutura e a hierarquia visual. O layout aprovado em 2026-11-30 passa a ser o padrão de referência: tema escuro; navegação e preferências na barra lateral esquerda; seletor Amizade/Romance no topo à direita; botão Perfil imediatamente ao lado; acesso às Configurações imediatamente à direita de Perfil; visualizador compacto centralizado; informações do perfil abaixo; Matches e Curtiram você no final. Mudanças futuras devem preservar essa composição, salvo decisão explícita do usuário.
+Nenhuma alteração SQL ou de configuração remota foi feita para estas páginas.
+
+## Layout padrão aprovado
+
+O layout escuro é a referência padrão: preferências na barra lateral esquerda; seletor Amizade/Romance, Messages, Perfil e Configurações no topo à direita; visualizador compacto centralizado; informações abaixo; Matches e Curtiram você no final. Mudanças nessa composição exigem decisão explícita.
 
 ## Estratégia de migração
 
-1. Criar e validar a fundação visual independente do Streamlit.
-2. Mapear contratos atuais de Auth, perfil, privacidade, consentimento, fotos e exclusão — ver `docs/auth-and-onboarding-contracts.md`.
-3. Confirmar a proteção server-side do código de convite e a política de senha antes de habilitar cadastro no frontend.
-4. Definir e testar a camada de acesso a dados do frontend sem expor segredos ou contornar RLS.
-4. Migrar primeiro autenticação e onboarding, por etapas pequenas, com testes de autorização e isolamento. A primeira etapa do onboarding já está implementada com inserção autenticada sujeita à RLS existente.
-5. Migrar perfil, privacidade e fotos; depois conectar descoberta às projeções públicas.
-6. Manter o Streamlit como ferramenta temporária até que os fluxos equivalentes estejam validados no frontend.
+1. Validar localmente autenticação, onboarding, leitura do próprio perfil e alterações de visibilidade.
+2. Migrar campos opcionais com consentimentos individuais, preservando `record_profile_consent`.
+3. Migrar fotos em etapa própria, preservando titularidade, consentimento, limite de seis, bucket privado e publicação individual.
+4. Conectar descoberta somente às projeções públicas e RPCs autorizadas.
+5. Implementar mensagens depois de especificar autenticação, autorização entre participantes, bloqueios, denúncias, limites antiabuso e retenção.
 
 ## Restrições
 
@@ -41,3 +50,4 @@ A interface inicial valida a estrutura e a hierarquia visual. O layout aprovado 
 - Não adicionar dependências/serviços pagos sem necessidade concreta.
 - Não criar perfis fictícios que possam ser confundidos com usuários reais.
 - Não remover o protótipo Python/Streamlit durante a fase inicial.
+- Não habilitar cadastro público enquanto documentos legais, política server-side de senha e testes de segurança estiverem pendentes.
