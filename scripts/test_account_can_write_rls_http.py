@@ -156,8 +156,15 @@ def main():
         created_block = True
         print("PASS: owner INSERT into blocks is authorized.")
 
-        hidden_a = {int(row.get("hidden_ids", next(iter(row.values())))) for row in (a.rpc("hidden_ids").execute().data or [])}
-        hidden_b = {int(row.get("hidden_ids", next(iter(row.values())))) for row in (b.rpc("hidden_ids").execute().data or [])}
+        def normalize_ids(values):
+            result = set()
+            for value in values or []:
+                item = next(iter(value.values())) if isinstance(value, dict) else value
+                result.add(int(item))
+            return result
+
+        hidden_a = normalize_ids(a.rpc("hidden_ids").execute().data)
+        hidden_b = normalize_ids(b.rpc("hidden_ids").execute().data)
         if B_PROFILE_ID not in hidden_a or A_PROFILE_ID not in hidden_b:
             fail("hidden_ids did not return the outgoing and incoming block IDs.")
         print("PASS: hidden_ids returns both outgoing and incoming block relationships.")
@@ -187,14 +194,9 @@ def main():
         if cleanup_errors:
             fail("CRITICAL: temporary row cleanup needs attention: " + "; ".join(cleanup_errors))
 
-    remaining = rows(a, "likes", "from_id", from_id=A_PROFILE_ID) + rows(
-        a, "blocks", "blocker_id", blocker_id=A_PROFILE_ID
-    )
-    if any(
-        (r.get("from_id") == A_PROFILE_ID and r.get("to_id") == B_PROFILE_ID)
-        or (r.get("blocker_id") == A_PROFILE_ID and r.get("blocked_id") == B_PROFILE_ID)
-        for r in remaining
-    ):
+    remaining_likes = rows(a, "likes", "from_id, to_id", from_id=A_PROFILE_ID, to_id=B_PROFILE_ID)
+    remaining_blocks = rows(a, "blocks", "blocker_id, blocked_id", blocker_id=A_PROFILE_ID, blocked_id=B_PROFILE_ID)
+    if remaining_likes or remaining_blocks:
         fail("CRITICAL: temporary test rows remain after cleanup.")
 
     print("PASS: all temporary likes and blocks were removed.")
