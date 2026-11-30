@@ -51,7 +51,7 @@ export function ProfileFieldEditor({
             placeholder={field.type === "text" ? "Digite sua resposta" : undefined}
           />
         )}
-        <button className="profile-save-button" type="submit">Salvar</button>
+        <button className="profile-save-button" type="submit" disabled title="Aguardando a ativação segura do salvamento no banco">Salvar</button>
       </form>
       <div className="profile-field-privacy">
         <small>{currentVisibility === "public" ? "Visível no perfil público" : "Somente você pode ver"}</small>
