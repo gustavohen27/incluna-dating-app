@@ -178,13 +178,6 @@ Esta Política pode ser atualizada para refletir mudanças no serviço, na legis
 # Texts for the sign-up checkboxes
 CONSENT_ADULT = "Declaro que tenho 18 anos ou mais."
 CONSENT_TERMS = "Li e aceito os Termos de Uso e a Política de Privacidade."
-CONSENT_SENSITIVE = (
-    "Consinto, de forma específica e destacada, com o tratamento dos meus "
-    "dados sensíveis (como religião e o gênero pelo qual me interesso, que pode "
-    "indicar orientação sexual) para que meu perfil apareça a outros usuários e "
-    "a busca funcione. Posso revogar este consentimento a qualquer momento, "
-    "excluindo meu perfil ou pedindo por e-mail."
-)
 CONSENT_PHOTOS = "Declaro que as fotos enviadas são minhas e mostram apenas a mim."
 
 
