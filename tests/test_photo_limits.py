@@ -6,6 +6,18 @@ from db import MAX_PROFILE_PHOTOS
 
 
 class ProfilePhotoLimitTests(unittest.TestCase):
+    def test_single_upload_is_blocked_without_photo_consent(self):
+        with patch("db.st.session_state") as session_state, \
+             patch("db.get_my_photo_consent", return_value=False), \
+             patch("db.normalize_profile_image") as normalize, \
+             patch("db.get_client") as get_client:
+            session_state.user.id = "test-user"
+            with self.assertRaises(PermissionError):
+                db.upload_photo(object())
+
+        normalize.assert_not_called()
+        get_client.assert_not_called()
+
     def test_upload_batch_rejects_more_than_six_before_uploading(self):
         with patch("db.upload_photo") as upload:
             with self.assertRaises(ValueError):
