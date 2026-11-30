@@ -1,8 +1,7 @@
 -- Incluna profile-field editing contract.
 -- REVIEW ONLY: do not execute until the project owner explicitly approves.
 -- Updates one allowlisted field atomically under the authenticated user's row lock.
--- Sensitive consent fields (Gender, Interested in, Religion) remain excluded and
--- must continue using record_profile_consent.
+-- Gender, Interested in and Religion remain excluded: use record_profile_consent.
 
 create or replace function private.update_my_profile_field(
     p_field_id text,
@@ -18,7 +17,6 @@ declare
     field_name text;
     value_text text;
     value_number numeric;
-    profile_data jsonb;
     updated_data jsonb;
     required_field boolean := false;
     allowed_values text[];
@@ -72,12 +70,16 @@ begin
     end if;
 
     required_field := p_field_id in (
-        'basics.display_name', 'basics.age', 'basics.city',
-        'basics.looking_for', 'basics.relationship_status'
+        'basics.display_name',
+        'basics.age',
+        'basics.city',
+        'basics.looking_for',
+        'basics.relationship_status'
     );
 
-    if p_value is null or p_value = 'null'::jsonb
-       or (jsonb_typeof(p_value) = 'string' and p_value #>> '{}' = '') then
+    if p_value is null
+       or p_value = 'null'::jsonb
+       or (jsonb_typeof(p_value) = 'string' and btrim(p_value #>> '{}') = '') then
         if required_field then
             raise exception 'This profile field is required';
         end if;
@@ -85,23 +87,29 @@ begin
         if jsonb_typeof(p_value) <> 'number' then
             raise exception 'Age must be a number';
         end if;
+
         value_number := (p_value #>> '{}')::numeric;
-        if value_number <> trunc(value_number) or value_number < 18 or value_number > 100 then
+        if value_number <> trunc(value_number)
+           or value_number < 18
+           or value_number > 100 then
             raise exception 'Age must be an integer from 18 to 100';
         end if;
     else
         if jsonb_typeof(p_value) <> 'string' then
             raise exception 'Profile value must be text';
         end if;
+
         value_text := btrim(p_value #>> '{}');
 
         if required_field and value_text = '' then
             raise exception 'This profile field is required';
         end if;
 
-        if p_field_id = 'basics.display_name' and (char_length(value_text) < 2 or char_length(value_text) > 80) then
+        if p_field_id = 'basics.display_name'
+           and (char_length(value_text) < 2 or char_length(value_text) > 80) then
             raise exception 'Name must contain 2 to 80 characters';
-        elsif p_field_id = 'basics.city' and (char_length(value_text) < 2 or char_length(value_text) > 100) then
+        elsif p_field_id = 'basics.city'
+           and (char_length(value_text) < 2 or char_length(value_text) > 100) then
             raise exception 'City must contain 2 to 100 characters';
         end if;
 
@@ -140,10 +148,11 @@ begin
 
         if p_field_id = 'personality.big_five_sloan'
            and value_text <> 'Don''t know'
-           and value_text !~ '^[SR][LC][OU][AE][NI]
+           and value_text !~ '^[SR][LC][OU][AE][NI]$' then
             raise exception 'Invalid Big Five SLOAN value';
         elsif p_field_id = 'personality.tritype'
-           and value_text !~ '^([891][234][567]|[891][567][234]|[234][891][567]|[234][567][891]|[567][891][234]|[567][234][891]) then
+           and value_text <> 'Don''t know'
+           and value_text !~ '^([891][234][567]|[891][567][234]|[234][891][567]|[234][567][891]|[567][891][234]|[567][234][891])$' then
             raise exception 'Invalid Tritype value';
         elsif allowed_values is not null
            and value_text <> 'Don''t know'
@@ -152,7 +161,7 @@ begin
         end if;
     end if;
 
-    select data into profile_data
+    perform 1
       from public.people
      where user_id = current_user_id
      for update;
@@ -161,7 +170,8 @@ begin
         raise exception 'Profile not found';
     end if;
 
-    if p_value is null or p_value = 'null'::jsonb
+    if p_value is null
+       or p_value = 'null'::jsonb
        or (jsonb_typeof(p_value) = 'string' and btrim(p_value #>> '{}') = '') then
         update public.people
            set data = coalesce(data, '{}'::jsonb) - field_name,
@@ -173,205 +183,10 @@ begin
            set data = jsonb_set(
                coalesce(data, '{}'::jsonb),
                array[field_name],
-               case when p_field_id = 'basics.age' then p_value else to_jsonb(btrim(p_value #>> '{}')) end,
-               true
-           )
-         where user_id = current_user_id
-         returning data into updated_data;
-    end if;
-
-    return updated_data;
-end;
-$$;
-
-revoke all on function private.update_my_profile_field(text, jsonb)
-    from public, anon, authenticated;
-grant usage on schema private to authenticated;
-grant execute on function private.update_my_profile_field(text, jsonb)
-    to authenticated;
-
-create or replace function public.update_my_profile_field(
-    p_field_id text,
-    p_value jsonb
-)
-returns jsonb
-language plpgsql
-security invoker
-set search_path = pg_catalog
-as $$
-begin
-    return private.update_my_profile_field(p_field_id, p_value);
-end;
-$$;
-
-revoke all on function public.update_my_profile_field(text, jsonb)
-    from public, anon, authenticated;
-grant execute on function public.update_my_profile_field(text, jsonb)
-    to authenticated;
- then
-            raise exception 'Invalid Tritype value';
-        elsif allowed_values is not null
-           and value_text <> 'Don''t know'
-           and not (value_text = any(allowed_values)) then
-            raise exception 'Invalid option for profile field';
-        end if;
-    end if;
-
-    select data into profile_data
-      from public.people
-     where user_id = current_user_id
-     for update;
-
-    if not found then
-        raise exception 'Profile not found';
-    end if;
-
-    if p_value is null or p_value = 'null'::jsonb
-       or (jsonb_typeof(p_value) = 'string' and btrim(p_value #>> '{}') = '') then
-        update public.people
-           set data = coalesce(data, '{}'::jsonb) - field_name,
-               visibility = coalesce(visibility, '{}'::jsonb) || jsonb_build_object(p_field_id, 'private')
-         where user_id = current_user_id
-         returning data into updated_data;
-    else
-        update public.people
-           set data = jsonb_set(
-               coalesce(data, '{}'::jsonb),
-               array[field_name],
-               case when p_field_id = 'basics.age' then p_value else to_jsonb(btrim(p_value #>> '{}')) end,
-               true
-           )
-         where user_id = current_user_id
-         returning data into updated_data;
-    end if;
-
-    return updated_data;
-end;
-$$;
-
-revoke all on function private.update_my_profile_field(text, jsonb)
-    from public, anon, authenticated;
-grant usage on schema private to authenticated;
-grant execute on function private.update_my_profile_field(text, jsonb)
-    to authenticated;
-
-create or replace function public.update_my_profile_field(
-    p_field_id text,
-    p_value jsonb
-)
-returns jsonb
-language plpgsql
-security invoker
-set search_path = pg_catalog
-as $$
-begin
-    return private.update_my_profile_field(p_field_id, p_value);
-end;
-$$;
-
-revoke all on function public.update_my_profile_field(text, jsonb)
-    from public, anon, authenticated;
-grant execute on function public.update_my_profile_field(text, jsonb)
-    to authenticated;
- then
-            raise exception 'Invalid Big Five SLOAN value';
-        elsif p_field_id = 'personality.tritype'
-           and value_text !~ '^([891][234][567]|[891][567][234]|[234][891][567]|[234][567][891]|[567][891][234]|[567][234][891]) then
-            raise exception 'Invalid Tritype value';
-        elsif allowed_values is not null
-           and value_text <> 'Don''t know'
-           and not (value_text = any(allowed_values)) then
-            raise exception 'Invalid option for profile field';
-        end if;
-    end if;
-
-    select data into profile_data
-      from public.people
-     where user_id = current_user_id
-     for update;
-
-    if not found then
-        raise exception 'Profile not found';
-    end if;
-
-    if p_value is null or p_value = 'null'::jsonb
-       or (jsonb_typeof(p_value) = 'string' and btrim(p_value #>> '{}') = '') then
-        update public.people
-           set data = coalesce(data, '{}'::jsonb) - field_name,
-               visibility = coalesce(visibility, '{}'::jsonb) || jsonb_build_object(p_field_id, 'private')
-         where user_id = current_user_id
-         returning data into updated_data;
-    else
-        update public.people
-           set data = jsonb_set(
-               coalesce(data, '{}'::jsonb),
-               array[field_name],
-               case when p_field_id = 'basics.age' then p_value else to_jsonb(btrim(p_value #>> '{}')) end,
-               true
-           )
-         where user_id = current_user_id
-         returning data into updated_data;
-    end if;
-
-    return updated_data;
-end;
-$$;
-
-revoke all on function private.update_my_profile_field(text, jsonb)
-    from public, anon, authenticated;
-grant usage on schema private to authenticated;
-grant execute on function private.update_my_profile_field(text, jsonb)
-    to authenticated;
-
-create or replace function public.update_my_profile_field(
-    p_field_id text,
-    p_value jsonb
-)
-returns jsonb
-language plpgsql
-security invoker
-set search_path = pg_catalog
-as $$
-begin
-    return private.update_my_profile_field(p_field_id, p_value);
-end;
-$$;
-
-revoke all on function public.update_my_profile_field(text, jsonb)
-    from public, anon, authenticated;
-grant execute on function public.update_my_profile_field(text, jsonb)
-    to authenticated;
- then
-            raise exception 'Invalid Tritype value';
-        elsif allowed_values is not null
-           and value_text <> 'Don''t know'
-           and not (value_text = any(allowed_values)) then
-            raise exception 'Invalid option for profile field';
-        end if;
-    end if;
-
-    select data into profile_data
-      from public.people
-     where user_id = current_user_id
-     for update;
-
-    if not found then
-        raise exception 'Profile not found';
-    end if;
-
-    if p_value is null or p_value = 'null'::jsonb
-       or (jsonb_typeof(p_value) = 'string' and btrim(p_value #>> '{}') = '') then
-        update public.people
-           set data = coalesce(data, '{}'::jsonb) - field_name,
-               visibility = coalesce(visibility, '{}'::jsonb) || jsonb_build_object(p_field_id, 'private')
-         where user_id = current_user_id
-         returning data into updated_data;
-    else
-        update public.people
-           set data = jsonb_set(
-               coalesce(data, '{}'::jsonb),
-               array[field_name],
-               case when p_field_id = 'basics.age' then p_value else to_jsonb(btrim(p_value #>> '{}')) end,
+               case
+                   when p_field_id = 'basics.age' then p_value
+                   else to_jsonb(btrim(p_value #>> '{}'))
+               end,
                true
            )
          where user_id = current_user_id
