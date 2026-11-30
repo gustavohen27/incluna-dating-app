@@ -446,6 +446,15 @@ Para Gender, Interested in e Religion, a publicação (`public`) exige que o eve
 
 **Código do aplicativo:** `db.save_my_visibility()` agora compara o formulário com o estado atual e envia somente as chaves efetivamente alteradas à nova RPC. Isso evita reenviar escolhas antigas de um formulário aberto antes de uma revogação. O banco continua sendo a autoridade final para validar o consentimento.
 
-**Teste HTTP concorrente preparado, ainda não executado:** `scripts/test_visibility_concurrency_http.py` usa JWT real da conta de teste `capislocooficial@gmail.com`, altera temporariamente duas chaves comuns em chamadas simultâneas e restaura os valores originais no bloco `finally`. O script também verifica que uma tentativa de publicar Gender sem consentimento é recusada. A execução deve ser registrada somente após o usuário rodar o script e apresentar o resultado.
+**Teste HTTP concorrente — aprovado (30/11/2026):** o usuário executou localmente `scripts/test_visibility_concurrency_http.py` com JWT real da conta `capislocooficial@gmail.com` (perfil 90). Resultados observados no terminal:
 
-**Limitações:** o teste SQL usa claims simuladas e não equivale a uma chamada HTTP autenticada real. O teste HTTP concorrente ainda aguarda execução local. A proteção cobre a escrita de visibilidade por esta RPC e a revogação pela RPC de consentimento; futuros fluxos de edição de `people.data` também deverão usar atualizações atômicas e respeitar o ledger.
+- tentativa de tornar Gender público sem consentimento mais recente concedido: recusada;
+- atualização simultânea de `basics.city` para privado e `personality.mbti` para público: ambas persistiram;
+- merge de chaves JSON independentes: aprovado, sem perda de atualização;
+- valores originais de visibilidade das duas chaves: restaurados exatamente.
+
+O script concluiu com sucesso e não alterou outros campos. A conta e o perfil foram preservados.
+
+**Conclusão dos testes desta seção:** os 54 testes automatizados locais passaram (0 falhas e 0 erros). O teste HTTP concorrente com JWT real também passou. A combinação valida a atualização atômica de chaves independentes e a rejeição de publicação de campo opcional após recusa de consentimento, nos cenários testados.
+
+**Limitações restantes:** a proteção cobre a escrita de visibilidade por esta RPC e a revogação pela RPC de consentimento; futuros fluxos de edição de `people.data` também deverão usar atualizações atômicas e respeitar o ledger. Ainda é necessário avaliar os demais caminhos que escrevem em `people.data`, para evitar que payloads antigos reintroduzam campos cujo consentimento foi revogado.
