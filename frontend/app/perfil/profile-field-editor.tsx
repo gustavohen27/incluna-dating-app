@@ -24,8 +24,6 @@ export function ProfileFieldEditor({
         <input type="hidden" name="field_id" value={field.id} />
         <label className="profile-field-copy" htmlFor={`profile-${field.id}`}>
           <span>{field.label}</span>
-          <strong>{currentValue || "Não informado"}</strong>
-          <small>{field.required ? "Obrigatório" : "Opcional"}</small>
         </label>
         {field.type === "select" ? (
           <select id={`profile-${field.id}`} name="value" defaultValue={currentValue} required={field.required} disabled>
@@ -49,6 +47,7 @@ export function ProfileFieldEditor({
             placeholder={field.type === "text" ? "Digite sua resposta" : undefined}
           />
         )}
+        {field.required && <small className="profile-field-required">Obrigatório</small>}
       </div>
       <div className="profile-field-privacy">
         <small>{currentVisibility === "public" ? "Visível no perfil público" : "Somente você pode ver"}</small>
