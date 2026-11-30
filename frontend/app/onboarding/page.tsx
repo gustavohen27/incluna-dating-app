@@ -68,7 +68,7 @@ export default async function OnboardingPage({
           <input id="name" name="name" type="text" minLength={2} maxLength={80} autoComplete="name" required />
 
           <label htmlFor="age">Sua idade</label>
-          <input id="age" name="age" type="number" min={18} max={100} defaultValue={18} required />
+          <input id="age" name="age" type="number" min={18} max={100} required />
 
           <label htmlFor="city">Cidade</label>
           <input id="city" name="city" type="text" minLength={2} maxLength={100} placeholder="Ex.: Indaiatuba, SP" autoComplete="address-level2" required />
