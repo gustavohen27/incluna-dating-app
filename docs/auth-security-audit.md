@@ -322,7 +322,7 @@ The script reported that no valid account was created and no confirmation email 
 
 ### 8.7 Before User Created Hook — positive HTTP signup and ledger capture (30/11/2026)
 
-**Status: valid signup and consent capture passed; test-account cleanup pending.**
+**Status: valid signup, consent capture, cleanup and cascade verification passed.**
 
 The user ran `python scripts/test_signup_hook_positive_http.py` locally against production. Supabase returned HTTP 200 and Auth user ID `0046b5a3-9b52-4fd2-9f66-1b4b50dd3277` for the test email `wacok32610@jobkeeping.com`.
 
@@ -336,6 +336,24 @@ A read-only production SQL query then confirmed:
 
 This verifies the positive HTTP signup path and the `auth.users` trigger's capture of the three mandatory declarations. The account has no profile or photo data.
 
-A dedicated cleanup script was added at `scripts/cleanup_signup_hook_test_account.py`. It is pinned to this exact test email and UUID, requires a successful password login matching both identifiers, and then requires the operator to type `EXCLUIR` before calling the existing `delete-account` Edge Function. Cleanup and post-deletion verification have not yet been executed.
+A dedicated cleanup script was added at `scripts/cleanup_signup_hook_test_account.py`. It is pinned to this exact test email and UUID, requires a successful password login matching both identifiers, and then requires the operator to type `EXCLUIR` before calling the existing `delete-account` Edge Function. Cleanup was executed successfully through the existing `delete-account` Edge Function; post-deletion database verification is recorded in section 8.8.
 
-**Current result:** all three negative HTTP cases passed; the valid signup passed; the three ledger events were confirmed. Remaining in this test sequence: execute cleanup and verify the Auth user and consent ledger rows are gone through the account-deletion flow.
+**Current result:** all three negative HTTP cases passed; the valid signup passed; the three ledger events were confirmed; cleanup and cascade verification also passed.
+
+
+### 8.8 Test-account cleanup and consent-ledger cascade verification (30/11/2026)
+
+**Status: passed.** The user ran `python scripts/cleanup_signup_hook_test_account.py` locally. The script authenticated with the test account, verified the exact expected email and UUID, required the explicit `EXCLUIR` confirmation, and invoked the existing `delete-account` Edge Function. The terminal returned `PASS: delete-account confirmed deletion of the test account.` No password, JWT, publishable key or service-role secret was shared in chat.
+
+A separate read-only SQL query against production then checked the exact UUID `0046b5a3-9b52-4fd2-9f66-1b4b50dd3277` and returned zero rows in every checked location:
+
+| Data source | Remaining rows |
+|---|---:|
+| `auth.users` | 0 |
+| `private.consent_events` | 0 |
+| `public.account_deletion_state` | 0 |
+| `public.people` | 0 |
+
+This confirms that the Auth user was deleted and that the consent ledger's `ON DELETE CASCADE` removed all three signup consent events. The account had no profile or photos before deletion, so this test does not independently exercise photo/object cleanup.
+
+**Conclusion for the signup-hook sequence:** negative HTTP validation (3/3), valid HTTP signup (1/1), mandatory consent capture (3 events), account deletion and consent-ledger cascade all passed. No test account or consent event from this sequence remains in production.
