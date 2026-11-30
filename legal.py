@@ -2,7 +2,7 @@ import re
 
 # Increment this value whenever the Terms or Privacy Policy change.
 # Keep the documents in draft until the consent flow and legal review are complete.
-TERMS_VERSION = "2026-11-draft-5"
+TERMS_VERSION = "2026-11-draft-6"
 
 TERMS_TEXT = """
 ### 1. Sobre o Incluna e aceitação
@@ -117,9 +117,9 @@ Utilizamos os dados para:
 - tratar denúncias, prevenir fraude, investigar abuso e proteger a plataforma e seus usuários, observadas as bases legais aplicáveis;
 - cumprir obrigações legais e responder a solicitações legítimas de autoridades.
 
-Dados pessoais sensíveis somente podem ser tratados nas hipóteses autorizadas pelo art. 11 da LGPD. O formulário atual apresenta uma declaração específica de consentimento para o tratamento de dados sensíveis. O desenho desse consentimento e a possibilidade de utilizar funcionalidades essenciais sem fornecer dados sensíveis devem ser revisados antes da publicação definitiva desta versão.
+Dados pessoais sensíveis somente podem ser tratados nas hipóteses autorizadas pelo art. 11 da LGPD. Gênero, interesse em pessoas e religião são opcionais. O Incluna solicita uma decisão de consentimento separada para cada um desses campos. Quando o consentimento não é concedido, o valor correspondente não é armazenado no perfil. O consentimento para um campo não implica consentimento para os demais.
 
-Você pode solicitar informações sobre o consentimento e sua revogação pelo e-mail indicado nesta Política. A revogação não torna ilícito o tratamento realizado anteriormente com base válida, mas poderá impedir funcionalidades que dependam efetivamente dos dados cujo tratamento foi revogado.
+Você pode solicitar a revogação de um consentimento pelo e-mail indicado nesta Política. Quando a revogação for processada, o valor correspondente e sua visibilidade serão removidos do perfil. A revogação não torna ilícito o tratamento realizado anteriormente com base válida, mas poderá limitar funcionalidades que dependam efetivamente do dado removido.
 
 Não vendemos dados pessoais nem os utilizamos para publicidade de terceiros.
 
