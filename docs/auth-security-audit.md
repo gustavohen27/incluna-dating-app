@@ -546,20 +546,21 @@ O script terminou com `ALL HELPER RPC HTTP TESTS PASSED`. O usuário confirmou q
 
 #### 8.14 Testes HTTP de compatibilidade RLS com contas de teste existentes (30/11/2026)
 
-**Preparação concluída; execução local pendente.** Foi criado `scripts/test_account_can_write_rls_http.py`, fixado às contas de teste existentes:
+**Status: aprovado.** O usuário executou localmente `scripts/test_account_can_write_rls_http.py` com JWTs reais das duas contas de teste existentes:
 - proprietário: `capislocooficial@gmail.com`, perfil 90;
 - segundo usuário: `teste7@gmail.com`, perfil 89.
 
-O script não usa service_role, não cria contas e não toca em fotos, objetos Storage, valores de perfil ou estados de conta. Solicita as duas senhas localmente via `getpass`. Os únicos dados temporários são uma linha de like e uma linha de block entre os dois perfis, ambas removidas em bloco `finally`, com verificação de limpeza.
-
-Cenários incluídos:
-- UPDATE do próprio perfil com os mesmos valores, para exercitar a policy e o helper `account_can_write()` sem alterar o conteúdo;
+Resultados observados no terminal:
+- UPDATE do próprio perfil, com os mesmos valores, autorizado pela policy `people` e pelo helper `account_can_write()`;
 - SELECT e UPDATE cross-account negados;
-- tentativa de INSERT de like usando o ID de outro usuário, que deve ser negada;
-- INSERT autorizado de like e block pelo proprietário;
-- `hidden_ids()` deve retornar tanto o bloqueio enviado quanto o recebido;
-- remoção e verificação das linhas temporárias.
+- INSERT de like usando a identidade de outro usuário negado;
+- INSERT de like pelo proprietário autorizado;
+- INSERT de block pelo proprietário autorizado;
+- `hidden_ids()` retornou corretamente tanto a relação de bloqueio enviada quanto a recebida;
+- todas as linhas temporárias de like e block foram removidas e a limpeza foi verificada.
 
-**Estado:** arquivo versionado na branch `security/profile-photo-integration`; ainda não executado pelo usuário. Não tratar os cenários como aprovados até receber a saída HTTP local.
+O terminal terminou com `ALL EXISTING-ACCOUNT RLS TESTS PASSED` e confirmou: **nenhum valor de perfil, foto, objeto Storage ou estado de conta foi alterado**.
 
-**Limitações deliberadas:** o teste não cobre UPDATE/DELETE de `profile_photos` nem upload/download/delete em `storage.objects`. O perfil 89 já atingiu o limite de seis fotos e tem fotos existentes; o perfil 90 não tem fotos, mas seu consentimento de fotos está recusado. Por respeito ao consentimento e para não tocar em fotos existentes, esses perfis não serão usados para criar ou publicar novas fotos. Um teste completo de upload/Storage precisará de uma fixture descartável com consentimento explícito para fotos; não criar contas novas nem reutilizar fotos pessoais sem autorização específica.
+**O que este teste comprova:** com sessões HTTP autenticadas reais, as policies RLS de `people`, `likes` e `blocks` e a delegação pelo helper `account_can_write()` funcionaram nos cenários exercitados. Também foi validado o retorno positivo de `hidden_ids()` para bloqueios nas duas direções. As operações temporárias foram limpas.
+
+**Limitações restantes:** este teste não cobre UPDATE/DELETE de `profile_photos` nem upload/download/delete em `storage.objects`. O perfil 89 já atingiu o limite de seis fotos e tem fotos existentes; o perfil 90 não tem fotos, mas seu consentimento de fotos está recusado. Por respeito ao consentimento e para não tocar em fotos existentes, esses perfis não serão usados para criar ou publicar novas fotos. Um teste completo de upload/Storage precisará de uma fixture descartável com consentimento explícito para fotos; não criar contas novas nem reutilizar fotos pessoais sem autorização específica.
