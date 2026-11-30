@@ -131,7 +131,7 @@ export default async function ProfilePage({
       <section className="auth-card auth-card-wide profile-card">
         <div className="profile-page-top">
           <Link className="auth-brand" href="/">incluna</Link>
-          <Link className="profile-back" href="/">Voltar à descoberta</Link>
+          <Link className="profile-back" href="/" aria-label="Voltar à descoberta" title="Voltar à descoberta"><span aria-hidden="true">←</span></Link>
         </div>
         <span className="eyebrow">SEU ESPAÇO, SUAS ESCOLHAS</span>
         <h1>Meu perfil</h1>
@@ -169,22 +169,22 @@ export default async function ProfilePage({
 
         <div className="profile-groups">
           {PROFILE_GROUPS.map((group) => (
-            <section className="profile-group" key={group.title}>
-              <div className="profile-group-heading">
-                <span className="eyebrow">CATEGORIA</span>
-                <h2>{group.title}</h2>
-              </div>
+            <details className="profile-group" key={group.title}>
+              <summary className="profile-group-heading">
+                <span><span className="eyebrow">CATEGORIA</span><strong>{group.title}</strong></span>
+                <span className="profile-disclosure-icon" aria-hidden="true">＋</span>
+              </summary>
               {"subgroups" in group ? (
                 <div className="profile-subgroups">
                   {group.subgroups.map((subgroup) => (
-                    <section className="profile-subgroup" key={subgroup.title}>
-                      <h3>{subgroup.title}</h3>
+                    <details className="profile-subgroup" key={subgroup.title}>
+                      <summary><span>{subgroup.title}</span><span className="profile-disclosure-icon" aria-hidden="true">＋</span></summary>
                       <div className="profile-fields">
                         {subgroup.fields.map((field) => (
                           <ProfileField key={field.id} field={field} profileData={profileData} visibility={visibility} />
                         ))}
                       </div>
-                    </section>
+                    </details>
                   ))}
                 </div>
               ) : (
@@ -194,7 +194,7 @@ export default async function ProfilePage({
                   ))}
                 </div>
               )}
-            </section>
+            </details>
           ))}
         </div>
 
