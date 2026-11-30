@@ -233,7 +233,7 @@ Objects created:
 
 ### 8.1 Transactional SQL test
 
-A rollback-only SQL test was added at `tests/sql/test_consent_ledger_transaction.sql` and executed against production using the disposable profile-free test account `gustavohenrique55546@gmail.com`.
+A rollback-only SQL test was added at `tests/sql/test_consent_ledger_transaction.sql` and executed against production using the disposable profile-free test account `gustavohenrique55546@gmail.com`. The first run found a fixture issue with the required deletion timestamp; after correction and expansion to all three optional fields, the full test completed successfully.
 
 Scenarios covered and passed:
 - Valid mandatory signup declarations accepted by the hook function.
