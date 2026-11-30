@@ -287,3 +287,12 @@ A apresentação visual não altera as regras já existentes: bucket privado, co
 - Em telas pequenas, a barra de filtros também pode ser recolhida; o controle continua visível e, quando expandida, os filtros permanecem acessíveis.
 - O botão de retorno em páginas internas usa, sempre que adequado, um botão quadrado compacto com seta apontando para a esquerda, com nome acessível e dica de contexto.
 - Esses controles são apenas de apresentação/navegação e não alteram regras de privacidade ou consultas de dados.
+
+
+## 18. Edição de valores do perfil — decisão de 2026-11-30
+
+A página de perfil permite editar cada resposta individualmente, sem misturar essa ação com o controle de visibilidade. Os campos e opções devem espelhar `tipos.py`, e cada campo deve usar seu ID imutável de `profile_schema.py`. Nome, idade e cidade são entradas livres com validação; campos enumerados usam opções controladas. Campos opcionais podem ficar sem resposta ou usar `Don't know`.
+
+Gender, Interested in e Religion não fazem parte da edição genérica: continuam dependendo de consentimentos individuais. Limpar um campo opcional deve também torná-lo privado, para que um preenchimento futuro não seja publicado automaticamente.
+
+A persistência precisa ser atômica por campo. Não implementar leitura-modificação-escrita de todo o JSONB no cliente/Server Action, pois edições simultâneas podem causar perda de atualizações. A proposta de RPC está em `supabase/manual_sql/20261130_profile_field_editing.sql` e exige revisão e aprovação antes de ser aplicada ao Supabase.
