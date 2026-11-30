@@ -229,3 +229,21 @@ A arquitetura e as etapas de integração estão documentadas em `docs/frontend-
 6. Só então conectar descoberta, recomendações e matches às projeções autorizadas do backend.
 
 Não criar uma segunda implementação das regras de negócio no React, não expor chaves privilegiadas no navegador e não alterar o banco como parte de uma etapa puramente visual.
+
+
+## 14. Ajustes de descoberta aprovados — 2026-11-30
+
+A interface de descoberta passa a seguir estas decisões visuais e de interação:
+
+- Tema escuro como padrão geral do frontend.
+- O link **Perfil** fica na barra superior, imediatamente ao lado direito do seletor Amizade/Romance. Não deve permanecer como item principal na barra lateral.
+- O visualizador central é compacto e dimensionado conforme a proporção da foto disponível, sem ocupar desnecessariamente a tela.
+- A moldura central exibe somente uma foto por vez. Miniaturas das outras fotos ficam logo abaixo; selecionar uma miniatura futuramente troca a foto principal sem criar uma colagem.
+- Nome e idade, quando públicos e autorizados, aparecem sobre a parte inferior da foto.
+- Duas setas navegam para o perfil anterior e o próximo. Os perfis vizinhos podem aparecer parcialmente nas laterais, com fotos e informações desfocadas/camufladas até que o perfil seja selecionado.
+- O conteúdo detalhado do perfil fica abaixo do visualizador e acima das seções Matches e Curtiram você.
+- Matches e Curtiram você permanecem em seções distintas e abaixo das informações do perfil.
+
+**Comportamento de privacidade:** o desfoque lateral é um recurso visual, não uma autorização para enviar dados privados ao navegador. Somente dados públicos retornados por projeções autorizadas podem ser carregados; conteúdo privado não deve ser enviado e depois escondido com CSS.
+
+**Estado da implementação visual:** a composição inicial em `frontend/app/page.tsx` e `frontend/app/globals.css` representa essa estrutura com estados vazios. Como o Incluna ainda não tem usuários nem foi lançado, setas e miniaturas estão desabilitadas e não há perfis ou fotografias fictícias. A navegação será ativada quando houver integração com dados reais e contratos seguros.
