@@ -240,6 +240,19 @@ def main():
             fail("can_view_profile_photo did not authorize the published photo.")
         print("PASS: another active account can download a published photo.")
 
+        # Discovery is conditional on the owner's profile being eligible for
+        # discovery. Capture the positive baseline so the post-revocation check
+        # is meaningful rather than treating an already-hidden profile as proof.
+        discovered_before = visitor.rpc("discover_profile_photos").execute().data or []
+        discovery_was_showing_photo = any(
+            row.get("photo_path") in (public_path, revoke_path)
+            for row in discovered_before if isinstance(row, dict)
+        )
+        if discovery_was_showing_photo:
+            print("PASS: eligible public photo path appears in profile-photo discovery.")
+        else:
+            print("INFO: profile 90 is not currently exposed by discovery; discovery-specific assertion will be skipped.")
+
         # This second path has been published but has never been downloaded by
         # the visitor, so it is a fresh uncached request after revocation.
         revoke_result = record_photo_consent(owner, False)
@@ -285,13 +298,14 @@ def main():
             fail("CRITICAL: RLS allowed photo publication after consent was revoked.")
         print("PASS: RLS blocks re-publication while photo consent is revoked.")
 
-        discovered = visitor.rpc("discover_profile_photos").execute().data or []
-        if any(
-            row.get("photo_path") in (public_path, revoke_path)
-            for row in discovered if isinstance(row, dict)
-        ):
-            fail("CRITICAL: discovery exposed a photo path after consent revocation.")
-        print("PASS: discovery does not expose revoked photo paths.")
+        if discovery_was_showing_photo:
+            discovered_after = visitor.rpc("discover_profile_photos").execute().data or []
+            if any(
+                row.get("photo_path") in (public_path, revoke_path)
+                for row in discovered_after if isinstance(row, dict)
+            ):
+                fail("CRITICAL: discovery exposed a photo path after consent revocation.")
+            print("PASS: discovery stops exposing photo paths after consent revocation.")
 
     finally:
         # Revoke first: it is safe because the preflight required zero existing
