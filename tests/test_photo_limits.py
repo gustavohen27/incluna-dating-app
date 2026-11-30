@@ -33,7 +33,7 @@ class ProfilePhotoLimitTests(unittest.TestCase):
 
     def test_storage_photo_limit_error_is_translated_and_cleanup_is_attempted(self):
         class FakeStorageError(Exception):
-            status_code = 500
+            status = "500"
             code = "DatabaseError"
             message = "database error, code: 23514"
 
@@ -52,9 +52,17 @@ class ProfilePhotoLimitTests(unittest.TestCase):
         cleanup.assert_called_once()
         self.assertEqual(cleanup.call_args.args[1], "single_upload_recovery")
 
+    def test_storage_photo_limit_error_supports_status_code_fallback(self):
+        class CompatibleStorageError(Exception):
+            status_code = 500
+            code = "DatabaseError"
+            message = "database error, code: 23514"
+
+        self.assertTrue(db._is_storage_photo_limit_error(CompatibleStorageError()))
+
     def test_unrelated_storage_database_error_is_not_misclassified(self):
         class FakeStorageError(Exception):
-            status_code = 500
+            status = "500"
             code = "DatabaseError"
             message = "database connection failed"
 
