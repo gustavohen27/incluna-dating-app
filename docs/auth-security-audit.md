@@ -146,3 +146,42 @@ Ainda pendente:
 4. Testar a RPC de fotos com perfis públicos e validar que o Storage continua negando caminhos não autorizados.
 
 **Nenhuma alteração de banco, ACL, função, policy ou configuração Auth foi realizada nesta etapa.**
+
+## 6. Preparação do teste HTTP de descoberta — 30/11/2026
+
+Foi criada a rotina local `scripts/test_discovery_http.py` para testar as três RPCs pela API HTTP real do Supabase, usando a conta visitante `gustavohenrique55546@gmail.com` e o perfil público de teste 90 pertencente a `capislocooficial@gmail.com`.
+
+### 6.1 Estado confirmado antes do teste
+
+Consultas somente de leitura confirmaram:
+- Conta visitante: estado `active`, sem perfil, sem fotos e sem bloqueios.
+- Perfil alvo 90: estado do proprietário `active`, sem fotos e sem bloqueios.
+- Campos explicitamente públicos do perfil 90: idade e cidade.
+- Campos privados relevantes (nome, gênero, MBTI e outros) permanecem privados.
+
+### 6.2 Resultado da simulação SQL com a identidade visitante
+
+Com a claim `request.jwt.claim.sub` definida para a conta visitante, as funções retornaram:
+- `discover_profiles()`: uma linha, perfil 90, projeção `{"Age":25,"City":"Paris"}`.
+- `discover_profile_photos()`: nenhuma linha, conforme esperado porque o perfil 90 não possui fotos.
+- `hidden_ids()`: nenhuma linha, conforme esperado porque a conta visitante não possui bloqueios.
+
+A projeção não incluiu nome, gênero, MBTI ou outros campos privados. Essa execução continua sendo uma simulação via conexão SQL privilegiada, não um teste HTTP.
+
+### 6.3 Script HTTP local
+
+O script `scripts/test_discovery_http.py`:
+- solicita URL e publishable key localmente; a chave é digitada sem eco;
+- solicita a senha da conta visitante com `getpass`, sem exibir, salvar ou registrar senha/token;
+- autentica via Supabase Auth e usa o JWT real para chamar PostgREST;
+- exige negação HTTP 401/403 para as três RPCs sem JWT;
+- exige que a sessão visitante encontre exatamente o perfil 90 com somente `Age` e `City`;
+- confirma que a RPC de fotos e `hidden_ids` retornam listas vazias;
+- não executa INSERT, UPDATE ou DELETE.
+
+**Estado:** script criado e commitado na branch `security/profile-photo-integration`, mas ainda não executado no computador local do responsável. Portanto, o teste HTTP real permanece pendente. Não foram alterados dados, funções, policies, ACLs ou configurações de produção nesta etapa.
+
+Execução local:
+```bash
+python scripts/test_discovery_http.py
+```
