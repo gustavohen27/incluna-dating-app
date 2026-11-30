@@ -36,10 +36,14 @@ Para validar a compilação:
 npm run build
 ```
 
+## Layout padrão aprovado
+
+O layout escuro atual é a referência padrão. Preferências permanecem na barra lateral esquerda; no canto superior direito ficam o seletor Amizade/Romance, Perfil e, imediatamente à direita de Perfil, o acesso às Configurações. O visualizador permanece centralizado, com informações abaixo e Matches/Curtiram você no final. Mudanças nessa composição exigem decisão explícita.
+
 ## Próximas etapas
 
-1. Refinar a experiência visual e a navegação com base na especificação do produto.
-2. Definir contratos de frontend para autenticação e perfil sem duplicar regras do backend.
+1. Mapear os contratos atuais de Auth, onboarding, perfil, privacidade, consentimento, fotos e exclusão.
+2. Definir uma camada de acesso a dados para Next.js sem reutilizar módulos acoplados ao Streamlit.
 3. Integrar Supabase Auth com sessões seguras e fluxo de onboarding.
-4. Implementar a página de perfil e os controles de privacidade/consentimento usando as operações já existentes ou contratos revisados.
+4. Implementar perfil e controles de privacidade/consentimento usando operações já existentes ou contratos revisados.
 5. Conectar descoberta somente às projeções públicas e RPCs autorizadas.
