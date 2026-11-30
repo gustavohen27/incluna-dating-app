@@ -22,15 +22,16 @@ Nenhuma chave privilegiada/service-role pode ser incluída no navegador. A integ
 
 A pasta `frontend/` contém um esqueleto Next.js com TypeScript e uma primeira composição estática responsiva da página de descoberta. Não existe integração com Supabase, autenticação ou comportamento de produto nesta etapa. Os espaços de perfis, recomendações, matches e curtidas estão em estados vazios intencionais: o Incluna ainda não tem usuários e não foi lançado publicamente.
 
-A interface inicial é uma validação de estrutura e hierarquia, não um compromisso de design final. O layout para telas pequenas ainda pode evoluir.
+A interface inicial valida a estrutura e a hierarquia visual. O layout aprovado em 2026-11-30 passa a ser o padrão de referência: tema escuro; navegação e preferências na barra lateral esquerda; seletor Amizade/Romance no topo à direita; botão Perfil imediatamente ao lado; acesso às Configurações imediatamente à direita de Perfil; visualizador compacto centralizado; informações do perfil abaixo; Matches e Curtiram você no final. Mudanças futuras devem preservar essa composição, salvo decisão explícita do usuário.
 
 ## Estratégia de migração
 
 1. Criar e validar a fundação visual independente do Streamlit.
 2. Mapear contratos atuais de Auth, perfil, privacidade, consentimento, fotos e exclusão.
-3. Definir a camada de acesso a dados do frontend sem expor segredos ou contornar RLS.
-4. Migrar uma área por vez e validar com testes de autorização e isolamento.
-5. Manter o Streamlit como ferramenta temporária até que os fluxos equivalentes estejam validados no frontend.
+3. Definir e testar a camada de acesso a dados do frontend sem expor segredos ou contornar RLS.
+4. Migrar primeiro autenticação e onboarding, por etapas pequenas, com testes de autorização e isolamento.
+5. Migrar perfil, privacidade e fotos; depois conectar descoberta às projeções públicas.
+6. Manter o Streamlit como ferramenta temporária até que os fluxos equivalentes estejam validados no frontend.
 
 ## Restrições
 
