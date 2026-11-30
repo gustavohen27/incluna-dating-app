@@ -282,12 +282,12 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   background-clip: content-box;
 }
 
-/* Half-tab handle attached to the sidebar's right edge. */
+/* The half-tab sits entirely outside the sidebar, attached to its right edge. */
 .sidebar-toggle,
 .sidebar.is-collapsed .sidebar-toggle {
   position: fixed;
   top: 50%;
-  left: 260px;
+  left: 276px;
   right: auto;
   z-index: 100;
   width: 34px;
@@ -296,9 +296,9 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   transform: translateY(-50%);
   box-shadow: 5px 0 14px rgba(0,0,0,.18);
 }
-.sidebar.is-collapsed .sidebar-toggle { left: 52px; }
+.sidebar.is-collapsed .sidebar-toggle { left: 68px; }
 @media (max-width: 1050px) and (min-width: 721px) {
-  .sidebar-toggle { left: 229px; }
+  .sidebar-toggle { left: 245px; }
 }
 
 /* Match indicators remain neutral until a real score can be calculated. */
