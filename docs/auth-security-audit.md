@@ -377,4 +377,10 @@ A new test module, `tests/test_profile_consents.py`, covers:
 
 **Still pending:** Streamlit onboarding smoke test and authenticated HTTP integration of profile creation plus consent ledger. Do not mark the implementation as fully end-to-end verified until these run. Existing SQL smoke tests for the underlying RPC grant/revoke behavior were completed during the earlier RPC hardening work; they do not replace the new end-to-end tests.
 
+Two local scripts were added for the real HTTP/application integration sequence:
+- `scripts/test_profile_consent_http.py` authenticates as the existing disposable profile-free test account (`gustavohenrique55546@gmail.com`, UUID `4b8a969e-2846-49c6-bdfd-df094de65fb8`), invokes the actual `db.save_person()` application function using that user's Supabase session, and checks that granted Gender and Religion values persist while declined Interested in is absent. It deliberately leaves the test profile in place so the private consent ledger can be checked through a separate read-only SQL query.
+- `scripts/cleanup_profile_consent_test_account.py` is pinned to that exact test account and removes it through the existing authenticated `delete-account` Edge Function after ledger verification. It requires the operator to type `EXCLUIR`; it uses only the publishable key and the test user's JWT.
+
+Before running the integration script, the account was checked read-only in production on 30/11/2026: it was `active`, had no profile, and had zero consent ledger events. Recheck its state if the test is delayed or if any other operation uses the account. Neither script has been executed yet.
+
 Photos consent is intentionally unchanged and is not yet recorded in `private.consent_events`; adding a `photos` consent type requires a separately reviewed and explicitly approved schema migration before that feature is implemented.
