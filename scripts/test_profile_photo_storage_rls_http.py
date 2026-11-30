@@ -407,12 +407,19 @@ def main():
     )
     if remaining or blocked_remaining:
         fail("CRITICAL: temporary photo metadata remains after cleanup.")
-    try:
-        owner.storage.from_(BUCKET).download(path)
-    except Exception:
-        pass
-    else:
-        fail("CRITICAL: temporary Storage object remains after cleanup.")
+    # Do not verify deletion with download(): authenticated Storage responses
+    # can remain in the CDN/browser cache after the object has been removed.
+    # List the owner's folder instead; list() queries object metadata, not file bytes.
+    remaining_objects = owner.storage.from_(BUCKET).list(
+        OWNER_USER_ID, {"search": f"storage-rls-{nonce}.png"}
+    )
+    blocked_objects = owner.storage.from_(BUCKET).list(
+        OWNER_USER_ID, {"search": f"storage-blocked-{nonce}.png"}
+    )
+    if any(item.get("name") == f"storage-rls-{nonce}.png" for item in remaining_objects):
+        fail("CRITICAL: temporary Storage object metadata remains after cleanup.")
+    if any(item.get("name") == f"storage-blocked-{nonce}.png" for item in blocked_objects):
+        fail("CRITICAL: blocked temporary Storage object metadata remains after cleanup.")
 
     final_rows = table_rows(
         owner, "profile_photos", "id,path,is_public,position",
