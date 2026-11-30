@@ -210,3 +210,53 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 
 /* The collapse handle stays attached to the sidebar's right edge, vertically centered. */
 .sidebar-toggle, .sidebar.is-collapsed .sidebar-toggle { top: 50%; right: -16px; transform: translateY(-50%); }
+
+
+/* Sidebar handle: fixed above the scrollable sidebar and discovery content. */
+.sidebar-toggle,
+.sidebar.is-collapsed .sidebar-toggle {
+  position: fixed;
+  top: 50%;
+  left: 260px;
+  right: auto;
+  z-index: 100;
+  transform: translateY(-50%);
+}
+.sidebar.is-collapsed .sidebar-toggle { left: 52px; }
+@media (max-width: 1050px) and (min-width: 721px) {
+  .sidebar-toggle { left: 229px; }
+}
+@media (max-width: 720px) {
+  .sidebar-toggle,
+  .sidebar.is-collapsed .sidebar-toggle {
+    top: 14px;
+    left: auto;
+    right: 18px;
+    transform: none;
+  }
+}
+
+/* Directional disclosure chevrons, replacing plus signs. */
+.filter-chevron,
+.profile-chevron {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform .18s ease;
+}
+.filter-item[open] > summary .filter-chevron,
+.filter-subgroup[open] > summary .filter-chevron,
+.profile-group[open] > summary .profile-chevron,
+.profile-subgroup[open] > summary .profile-chevron {
+  transform: rotate(225deg);
+}
+.filter-item > summary,
+.filter-subgroup > summary,
+.profile-group > summary,
+.profile-subgroup > summary { list-style: none; }
+.filter-item > summary::-webkit-details-marker,
+.filter-subgroup > summary::-webkit-details-marker { display: none; }
