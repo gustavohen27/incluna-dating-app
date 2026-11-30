@@ -103,6 +103,18 @@ class ProfileVisibilityPersistenceTests(unittest.TestCase):
 
         client.rpc.assert_not_called()
 
+    def test_valid_custom_field_id_is_accepted(self):
+        client = self.make_client()
+        with patch.object(db, "get_my_visibility", return_value={}), patch.object(
+            db, "get_client", return_value=client
+        ):
+            db.save_my_visibility({"custom.question_123": "public"})
+
+        client.rpc.assert_called_once_with(
+            "update_my_visibility",
+            {"p_settings": {"custom.question_123": "public"}},
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
