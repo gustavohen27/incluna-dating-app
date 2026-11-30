@@ -13,27 +13,6 @@ function BrandMark() {
   return <span className="brand-mark" aria-hidden="true">i</span>;
 }
 
-function SearchPreferences() {
-  return (
-    <aside className="filter-panel profile-preferences" id="configuracoes" aria-label="Preferências de busca">
-      <div className="filter-heading">
-        <div>
-          <span className="eyebrow">SUA BUSCA</span>
-          <h2>Preferências</h2>
-        </div>
-        <span className="filter-icon">⌘</span>
-      </div>
-      {filters.map((filter) => (
-        <details className="filter-item" key={filter.title}>
-          <summary><span>{filter.title}</span><span className="filter-plus">＋</span></summary>
-          <p>{filter.detail}</p>
-        </details>
-      ))}
-      <p className="privacy-hint"><span>♧</span> Você só poderá filtrar informações que outras pessoas escolherem compartilhar.</p>
-    </aside>
-  );
-}
-
 function ProfileSwitcher() {
   const [activePhoto, setActivePhoto] = useState(0);
   const photosAvailable = false;
@@ -53,7 +32,6 @@ function ProfileSwitcher() {
         <span className="switcher-count">— / —</span>
       </div>
 
-      <div className="switcher-layout">
       <div className="profile-stage">
         <div className="neighbor-card neighbor-left" aria-hidden="true">
           <div className="neighbor-photo"><span>?</span></div>
@@ -96,8 +74,6 @@ function ProfileSwitcher() {
           <div className="neighbor-photo"><span>?</span></div>
           <div className="neighbor-meta"><i /><i /></div>
         </div>
-      </div>
-      <SearchPreferences />
       </div>
 
       <p className="switcher-hint">Use as setas para voltar ou avançar entre perfis. Os perfis vizinhos ficam desfocados até serem selecionados.</p>
@@ -166,8 +142,24 @@ export default function HomePage() {
           <a className="nav-link" href="#curtidas"><span>◎</span> Curtiram você</a>
         </nav>
 
+        <div className="filter-panel" id="configuracoes">
+          <div className="filter-heading">
+            <div>
+              <span className="eyebrow">SUA BUSCA</span>
+              <h2>Preferências</h2>
+            </div>
+            <span className="filter-icon">⌘</span>
+          </div>
+          {filters.map((filter) => (
+            <details className="filter-item" key={filter.title}>
+              <summary><span>{filter.title}</span><span className="filter-plus">＋</span></summary>
+              <p>{filter.detail}</p>
+            </details>
+          ))}
+          <p className="privacy-hint"><span>♧</span> Você só poderá filtrar informações que outras pessoas escolherem compartilhar.</p>
+        </div>
+
         <div className="sidebar-bottom">
-          <a href="#configuracoes">Configurações <span>⚙</span></a>
           <div className="prototype-label"><span /> Ambiente de desenvolvimento</div>
         </div>
       </aside>
@@ -180,6 +172,7 @@ export default function HomePage() {
               <span>Amizade</span><i /><span>Romance</span>
             </div>
             <a className="profile-link" href="#perfil">Perfil <span>↗</span></a>
+            <a className="settings-link" href="#configuracoes" aria-label="Configurações" title="Configurações">⚙</a>
           </div>
         </header>
 
