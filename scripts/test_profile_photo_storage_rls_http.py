@@ -131,9 +131,12 @@ def main():
 
     nonce = uuid.uuid4().hex
     path = f"{OWNER_USER_ID}/storage-rls-{nonce}.png"
+    blocked_path = f"{OWNER_USER_ID}/storage-blocked-{nonce}.png"
     probe_path = f"{OWNER_USER_ID}/storage-cross-account-{nonce}.png"
     uploaded = False
     metadata_id = None
+    blocked_uploaded = False
+    blocked_metadata_id = None
     block_created = False
     cleanup_errors = []
 
@@ -250,13 +253,49 @@ def main():
         if len(block_rows) != 1:
             fail("Visitor could not create the temporary block used for the access test.")
         block_created = True
-        expect_storage_denied(visitor, path, "a block hides the otherwise public photo")
+        # The visitor already downloaded `path` while it was public. A CDN may
+        # reuse a previously cached response for that same URL, so do not use
+        # that URL to test revocation. First verify the authorization helper,
+        # then test Storage against a fresh object path that has never been read.
         blocked_allowed = visitor.rpc(
             "can_view_profile_photo", {"object_name": path}
         ).execute().data
         if blocked_allowed is not False:
             fail("can_view_profile_photo did not reject a blocked viewer.")
-        print("PASS: block relationship denies public photo access.")
+
+        owner.storage.from_(BUCKET).upload(
+            blocked_path, PNG_BYTES,
+            file_options={"content-type": "image/png", "upsert": "false"},
+        )
+        blocked_uploaded = True
+        blocked_inserted = (
+            owner.table("profile_photos")
+            .insert({
+                "profile_id": OWNER_PROFILE_ID,
+                "path": blocked_path,
+                "is_public": False,
+                "position": 4,
+            })
+            .select("id,path")
+            .execute().data or []
+        )
+        if len(blocked_inserted) != 1:
+            fail("Could not register the fresh blocked-photo fixture.")
+        blocked_metadata_id = blocked_inserted[0]["id"]
+        blocked_published = (
+            owner.table("profile_photos")
+            .update({"is_public": True})
+            .eq("id", blocked_metadata_id)
+            .select("id,is_public")
+            .execute().data or []
+        )
+        if len(blocked_published) != 1 or blocked_published[0].get("is_public") is not True:
+            fail("Could not publish the fresh blocked-photo fixture.")
+        expect_storage_denied(
+            visitor, blocked_path,
+            "a block denies access to a fresh, uncached public photo",
+        )
+        print("PASS: block relationship denies public photo access on a fresh Storage object.")
 
         removed_block = (
             visitor.table("blocks")
@@ -324,11 +363,21 @@ def main():
                 ).eq("blocked_id", OWNER_PROFILE_ID).execute()
             except Exception as error:
                 cleanup_errors.append(f"temporary block cleanup failed: {error}")
+        if blocked_metadata_id is not None:
+            try:
+                owner.table("profile_photos").delete().eq("id", blocked_metadata_id).execute()
+            except Exception as error:
+                cleanup_errors.append(f"blocked-photo metadata cleanup failed: {error}")
         if metadata_id is not None:
             try:
                 owner.table("profile_photos").delete().eq("id", metadata_id).execute()
             except Exception as error:
                 cleanup_errors.append(f"temporary metadata cleanup failed: {error}")
+        if blocked_uploaded:
+            try:
+                owner.storage.from_(BUCKET).remove([blocked_path])
+            except Exception as error:
+                cleanup_errors.append(f"blocked-photo Storage cleanup failed: {error}")
         if uploaded:
             try:
                 owner.storage.from_(BUCKET).remove([path])
@@ -347,7 +396,11 @@ def main():
         owner, "profile_photos", "id,path",
         profile_id=OWNER_PROFILE_ID, path=path,
     )
-    if remaining:
+    blocked_remaining = table_rows(
+        owner, "profile_photos", "id,path",
+        profile_id=OWNER_PROFILE_ID, path=blocked_path,
+    )
+    if remaining or blocked_remaining:
         fail("CRITICAL: temporary photo metadata remains after cleanup.")
     try:
         owner.storage.from_(BUCKET).download(path)
