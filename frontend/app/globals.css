@@ -277,8 +277,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   background-clip: content-box;
 }
 .sidebar.is-scrolling { scrollbar-color: #625371 transparent; }
-.sidebar.is-scrolling::-webkit-scrollbar-thumb,
-.sidebar:hover::-webkit-scrollbar-thumb {
+.sidebar.is-scrolling::-webkit-scrollbar-thumb {
   background: #625371;
   background-clip: content-box;
 }
