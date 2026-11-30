@@ -265,8 +265,8 @@ The other Advisor findings remain as previously documented:
 
 ### 8.3 Still pending — do not treat consent implementation as complete
 
-1. Activate the Before User Created Hook in Supabase Authentication → Hooks and verify the selected function.
-2. Test real signup over HTTP: all mandatory declarations, each missing declaration, metadata capture trigger, email-confirmation response, and duplicate/retry behavior.
+1. The responsible user confirmed that the Before User Created Hook was activated in Supabase Authentication → Hooks. The negative HTTP tests below confirm that the hook is executing.
+2. Still pending: test a valid signup over HTTP, verify metadata capture in the consent ledger, email-confirmation response, and duplicate/retry behavior.
 3. Replace grouped sensitive-data consent in onboarding with independent optional consent.
 4. Ensure unconsented gender, interested-in and religion values are not persisted.
 5. Test grant/revoke behavior for all three fields through a real authenticated JWT and verify cross-account isolation.
@@ -298,4 +298,23 @@ Applied SQL is archived at:
 
 - A SQL-level test with a simulated `auth.uid()` claim is not an HTTP/PostgREST test using a real user JWT. A real HTTP test of the public wrapper and direct private-schema RPC denial is still required.
 - Confirm the project's Data API exposed-schema configuration continues to exclude `private`. Security Advisor did not report the private function as an exposed endpoint, but this configuration should be checked in the dashboard before release.
-- Auth Hook activation and real signup tests remain pending, as listed above.
+- Auth Hook activation is user-confirmed and its negative HTTP behavior passed. A valid HTTP signup and verification of the consent-ledger trigger remain pending.
+
+
+### 8.6 Before User Created Hook — negative HTTP tests (30/11/2026)
+
+**Status: passed.** The user ran `python scripts/test_signup_hook_http.py` locally against the production Supabase project, using the project URL and publishable key. The key was entered locally and was not shared.
+
+The script sent three signup requests, each missing one mandatory declaration:
+
+| Scenario | Observed result |
+|---|---|
+| `adult_declaration` absent/false | HTTP 400 — rejected |
+| `terms_accepted` absent/false | HTTP 400 — rejected |
+| `privacy_accepted` absent/false | HTTP 400 — rejected |
+
+Terminal result: `ALL NEGATIVE SIGNUP HOOK TESTS PASSED`.
+
+The script reported that no valid account was created and no confirmation email was requested. These results provide HTTP-level evidence that the activated Before User Created Hook rejects each missing mandatory declaration independently.
+
+**Not yet proven:** this negative test does not demonstrate that a valid signup is accepted, that the `auth.users` trigger captures the three consent events, or that email confirmation and duplicate/retry behavior work correctly. Those positive-path checks remain pending. No valid test account was created by this run.
