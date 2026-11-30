@@ -2,10 +2,7 @@ import {
   PROFILE_UNKNOWN_VALUE,
   type ProfileFieldDefinition,
 } from "@/lib/profile-fields";
-import {
-  updateBasicFieldVisibility,
-  updateProfileField,
-} from "./actions";
+import { updateBasicFieldVisibility } from "./actions";
 
 export function ProfileFieldEditor({
   field,
@@ -23,7 +20,7 @@ export function ProfileFieldEditor({
 
   return (
     <article className="profile-field" key={field.id}>
-      <form action={updateProfileField} className="profile-field-editor">
+      <div className="profile-field-editor">
         <input type="hidden" name="field_id" value={field.id} />
         <label className="profile-field-copy" htmlFor={`profile-${field.id}`}>
           <span>{field.label}</span>
@@ -51,8 +48,7 @@ export function ProfileFieldEditor({
             placeholder={field.type === "text" ? "Digite sua resposta" : undefined}
           />
         )}
-        <button className="profile-save-button" type="submit" disabled title="Aguardando a ativação segura do salvamento no banco">Salvar</button>
-      </form>
+      </div>
       <div className="profile-field-privacy">
         <small>{currentVisibility === "public" ? "Visível no perfil público" : "Somente você pode ver"}</small>
         <form action={updateBasicFieldVisibility}>
