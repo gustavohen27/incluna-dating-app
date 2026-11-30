@@ -1,6 +1,6 @@
 # Contratos de autenticação e onboarding — Incluna
 
-**Status:** mapeamento inicial concluído; integração Next.js ainda não implementada.  
+**Status:** mapeamento concluído; fundação inicial de autenticação SSR implementada no frontend, ainda pendente de instalação e testes locais.  
 **Branch:** `security/profile-photo-integration`  
 **Data:** 2026-11-30
 
@@ -99,7 +99,7 @@ Variáveis esperadas:
 
 Segredos de servidor, se forem realmente necessários, permanecem sem prefixo `NEXT_PUBLIC_`. Não criar um segundo mecanismo de autorização paralelo ao Auth Hook/RLS.
 
-## 8. Sequência de implementação
+## 8. Implementação inicial registrada\n\nForam adicionados os clientes SSR de navegador/servidor, middleware compatível com Next.js 15, Server Actions de login/cadastro/logout, callback PKCE, páginas de login/cadastro/confirmacão/erro e variáveis de ambiente de exemplo. O cadastro envia os metadados exigidos pelo Auth Hook e o código de convite para o trigger ativo; a validação crítica permanece server-side.\n\nO middleware atualiza/valida claims, mas não redireciona a página de descoberta nem carrega perfis. A autenticação ainda precisa ser validada localmente e com testes HTTP controlados.\n\n## 9. Sequência de implementação
 
 1. Instalar e fixar as dependências SSR, gerando lockfile.
 2. Criar clientes browser/server e camada de sessão compatíveis com Next.js 15.5.6.
@@ -110,7 +110,7 @@ Segredos de servidor, se forem realmente necessários, permanecem sem prefixo `N
 7. Validar criação e isolamento de perfil com contas descartáveis.
 8. Migrar consentimentos opcionais e, em etapa separada, o fluxo de fotos.
 
-## 9. Condições antes de habilitar cadastro no frontend
+## 10. Condições antes de habilitar cadastro no frontend
 
 - Preservar o trigger server-side de convite e testar códigos ausentes/incorretos/corretos pela API Auth.
 - Confirmar a política de senha no Supabase Auth, não apenas no formulário.
@@ -118,6 +118,6 @@ Segredos de servidor, se forem realmente necessários, permanecem sem prefixo `N
 - Revisar e aprovar os documentos legais e substituir a versão draft antes de qualquer lançamento público.
 - Criar testes HTTP/JWT para os fluxos novos; não considerar testes unitários ou testes simulados de SQL como substitutos.
 
-## 10. Fora do escopo desta etapa
+## 11. Fora do escopo desta etapa
 
 Nenhuma alteração SQL, configuração do Supabase Auth, trigger, Auth Hook, política RLS, Storage ou segredo de produção foi feita ou está autorizada por este mapeamento.
