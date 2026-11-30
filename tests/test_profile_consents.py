@@ -89,6 +89,23 @@ class ProfileConsentPersistenceTests(unittest.TestCase):
         people_table.insert.assert_not_called()
         client.rpc.assert_not_called()
 
+    def test_validation_failure_removes_preuploaded_photos(self):
+        client, people_table = self.make_client()
+        with patch.object(db, "get_client", return_value=client), patch.object(
+            db, "_remove_uploaded_photos"
+        ) as remove_photos:
+            with self.assertRaises(ValueError):
+                db.save_person(
+                    {"Name": "Test", "Photos": ["user/photo.jpg"]},
+                    consents={"unknown": True},
+                    consent_version="v1",
+                )
+
+        remove_photos.assert_called_once_with(
+            ["user/photo.jpg"], "profile_consent_validation_rollback"
+        )
+        people_table.insert.assert_not_called()
+
     def test_rpc_failure_triggers_compensating_consent_and_profile_rollback(self):
         client, people_table = self.make_client()
         client.rpc.side_effect = [
