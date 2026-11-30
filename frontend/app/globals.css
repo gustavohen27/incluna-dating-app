@@ -59,17 +59,17 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .settings-link { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #494054; border-radius: 9px; background: #211d29; color: #c8b5dc; font-size: 16px; }
 .settings-link:hover { border-color: #8e78a8; background: #30283b; }
 .content-area { width: min(100%, 1160px); margin: 0 auto; padding: 35px 5% 25px; }
-.welcome-row { display: flex; justify-content: space-between; align-items: end; gap: 30px; margin-bottom: 24px; }
+.welcome-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; margin-bottom: 24px; }
 .welcome-row h2 { max-width: 570px; margin: 9px 0 0; font-size: clamp(23px, 2.5vw, 31px); line-height: 1.18; letter-spacing: -1.1px; }
 .welcome-row > p { max-width: 310px; margin: 0 0 3px; color: var(--muted); font-size: 11px; line-height: 1.7; }
 .recommendations { margin-bottom: 22px; }
-.section-title { display: flex; justify-content: space-between; align-items: end; margin-bottom: 11px; }
+.section-title { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 11px; }
 .section-title h3, .strip-heading h3 { margin: 5px 0 0; font-size: 15px; }
 .muted-label { color: #928a9d; font-size: 10px; }
 .recommendation-empty { display: flex; align-items: center; gap: 13px; min-height: 58px; padding: 11px 16px; border: 1px dashed #494054; border-radius: 12px; background: #1c1924; color: #aaa4b5; font-size: 11px; }
 .sparkle { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px; background: #30283b; color: #c0a8d9; font-size: 18px; }
 .switcher-section { margin: 0 auto 17px; }
-.switcher-heading { display: flex; justify-content: space-between; align-items: end; max-width: 790px; margin: 0 auto 12px; }
+.switcher-heading { display: flex; justify-content: space-between; align-items: flex-end; max-width: 790px; margin: 0 auto 12px; }
 .switcher-heading h2, .profile-information-heading h2 { margin: 5px 0 0; font-size: 17px; letter-spacing: -.3px; }
 .switcher-count { color: #928a9d; font-size: 10px; }
 .profile-stage { position: relative; display: flex; justify-content: center; align-items: center; min-height: 360px; overflow: hidden; }
@@ -98,7 +98,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .neighbor-meta i + i { width: 42%; }
 .switcher-hint { margin: 9px 0 0; color: #8f879a; font-size: 9px; text-align: center; }
 .profile-information { max-width: 790px; margin: 0 auto 18px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 13px; background: #1c1924; }
-.profile-information-heading { display: flex; justify-content: space-between; align-items: end; gap: 15px; margin-bottom: 12px; }
+.profile-information-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 15px; margin-bottom: 12px; }
 .profile-information-heading h2 { font-size: 15px; }
 .private-note { color: #8f879a; font-size: 9px; }
 .information-empty { display: flex; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px solid #302b3b; }
