@@ -92,8 +92,7 @@ class ProfileConsentPersistenceTests(unittest.TestCase):
     def test_rpc_failure_triggers_compensating_consent_and_profile_rollback(self):
         client, people_table = self.make_client()
         client.rpc.side_effect = [
-            MagicMock(), RuntimeError("simulated RPC failure"),
-            MagicMock(), MagicMock(), MagicMock(),
+            MagicMock(), RuntimeError("simulated RPC failure"), MagicMock(), MagicMock(),
         ]
         with patch.object(db, "get_client", return_value=client), patch.object(
             db, "_remove_uploaded_photos"
@@ -105,8 +104,12 @@ class ProfileConsentPersistenceTests(unittest.TestCase):
                     consent_version="v1",
                 )
 
-        self.assertEqual(client.rpc.call_count, 5)
+        self.assertEqual(client.rpc.call_count, 4)
         rollback_calls = client.rpc.call_args_list[2:]
+        self.assertEqual(
+            [item.args[1]["p_consent_type"] for item in rollback_calls],
+            ["gender", "interested_in"],
+        )
         self.assertTrue(all(
             item.args[1]["p_granted"] is False for item in rollback_calls
         ))
