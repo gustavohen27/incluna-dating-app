@@ -56,6 +56,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .connection-mode i::after { position: absolute; top: 3px; left: 3px; width: 11px; height: 11px; border-radius: 50%; background: #eee7f5; content: ""; }
 .profile-link { display: flex; align-items: center; gap: 7px; padding: 8px 12px; border: 1px solid #494054; border-radius: 9px; color: #e3d8ee; font-size: 11px; font-weight: 700; }
 .profile-link span { color: #b69dce; }
+.settings-link { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #494054; border-radius: 9px; background: #211d29; color: #c8b5dc; font-size: 16px; }
+.settings-link:hover { border-color: #8e78a8; background: #30283b; }
 .content-area { width: min(100%, 1160px); margin: 0 auto; padding: 35px 5% 25px; }
 .welcome-row { display: flex; justify-content: space-between; align-items: end; gap: 30px; margin-bottom: 24px; }
 .welcome-row h2 { max-width: 570px; margin: 9px 0 0; font-size: clamp(23px, 2.5vw, 31px); line-height: 1.18; letter-spacing: -1.1px; }
@@ -67,12 +69,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .recommendation-empty { display: flex; align-items: center; gap: 13px; min-height: 58px; padding: 11px 16px; border: 1px dashed #494054; border-radius: 12px; background: #1c1924; color: #aaa4b5; font-size: 11px; }
 .sparkle { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px; background: #30283b; color: #c0a8d9; font-size: 18px; }
 .switcher-section { margin: 0 auto 17px; }
-.switcher-heading { display: flex; justify-content: space-between; align-items: end; max-width: 1040px; margin: 0 auto 12px; }
-.switcher-layout { display: grid; grid-template-columns: minmax(0, 1fr) 230px; align-items: center; gap: 22px; max-width: 1040px; margin: 0 auto; }
-.profile-preferences { align-self: center; padding: 17px 16px; border: 1px solid var(--line); border-radius: 13px; background: #1c1924; }
-.profile-preferences .filter-heading { margin-bottom: 10px; }
-.profile-preferences .filter-item summary { padding: 14px 1px; }
-.profile-preferences .privacy-hint { margin-bottom: 0; }
+.switcher-heading { display: flex; justify-content: space-between; align-items: end; max-width: 790px; margin: 0 auto 12px; }
 .switcher-heading h2, .profile-information-heading h2 { margin: 5px 0 0; font-size: 17px; letter-spacing: -.3px; }
 .switcher-count { color: #928a9d; font-size: 10px; }
 .profile-stage { position: relative; display: flex; justify-content: center; align-items: center; min-height: 360px; overflow: hidden; }
@@ -124,7 +121,6 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   .main-column { margin-left: 245px; }
   .welcome-row { align-items: start; flex-direction: column; gap: 10px; }
   .welcome-row > p { max-width: 520px; }
-  .switcher-layout { grid-template-columns: minmax(0, 1fr) 205px; gap: 14px; }
   .neighbor-left { left: calc(50% - 320px); }
   .neighbor-right { right: calc(50% - 320px); }
   .switch-arrow.previous { left: calc(50% - 215px); }
@@ -147,14 +143,13 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   .connection-mode i { width: 25px; height: 15px; }
   .connection-mode i::after { width: 9px; height: 9px; }
   .profile-link { padding: 7px 9px; font-size: 10px; }
+  .settings-link { width: 31px; height: 31px; }
   .content-area { padding: 24px 15px 18px; }
   .welcome-row { margin-bottom: 20px; }
   .welcome-row h2 { font-size: 24px; }
   .welcome-row > p { font-size: 10px; }
   .recommendation-empty { min-height: 65px; font-size: 10px; }
   .switcher-heading, .profile-information, .lower-sections, .page-footer { max-width: 100%; }
-  .switcher-layout { grid-template-columns: 1fr; gap: 12px; }
-  .profile-preferences { width: 100%; }
   .profile-stage { min-height: 330px; }
   .main-profile-frame { width: min(72%, 310px); }
   .main-photo { min-height: 235px; max-height: 330px; }
