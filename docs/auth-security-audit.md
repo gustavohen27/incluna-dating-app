@@ -573,3 +573,35 @@ O terminal terminou com `ALL EXISTING-ACCOUNT RLS TESTS PASSED` e confirmou: **n
 O script cria somente o usuário Auth. Não cria perfil, não concede consentimento de fotos, não faz upload e não usa service_role. O consentimento deve ser concedido explicitamente pelo usuário no onboarding da aplicação; os testes posteriores devem usar somente imagem sintética/de teste. A conta será excluída ao final pela Edge Function `delete-account`, com verificação do UUID e do email antes da operação.
 
 **Estado:** script commitado na branch `security/profile-photo-integration`; execução local ainda pendente. Não presumir que a conta existe até receber a saída do script e confirmar o estado no banco.
+
+
+#### 8.16 Testes HTTP de Storage e exclusão da fixture descartável (30/11/2026)
+
+**Status: testes de Storage aprovados; exclusão permanente da fixture confirmada.**
+
+A conta descartável de teste foi:
+- Perfil: 97.
+- Email: `capes61845@jobkeeping.com`.
+- UUID Auth: `c78678bb-e155-49a1-8593-05bd4cfea829`.
+
+O usuário executou localmente `scripts/test_profile_photo_storage_rls_http.py` com sessões JWT reais do proprietário e do visitante. O script terminou com `ALL PROFILE PHOTO AND STORAGE RLS TESTS PASSED`. Foram aprovados upload e download do proprietário, privacidade inicial, negação de acesso do visitante, isolamento de metadados e objetos entre contas, publicação e leitura pública, negação em caminho novo após bloqueio, revogação de publicação, exclusão pelo proprietário e limpeza de objetos/linhas temporárias. Os metadados e objetos originais da fixture (IDs 43, 44 e 45) permaneceram intactos durante o teste.
+
+**Limitação importante de cache:** o teste observou que uma resposta autenticada previamente obtida pode continuar disponível em cache até a expiração do JWT/cache CDN, mesmo após bloqueio ou alteração de visibilidade. O teste de caminho novo confirmou a negação após o bloqueio e a função de autorização retornou falso após revogação. Portanto, não se deve afirmar que a revogação invalida instantaneamente bytes já entregues ou respostas em cache. Esse comportamento deve ser considerado no desenho futuro de entrega de fotos.
+
+**Exclusão da fixture:** após a conclusão dos testes e a verificação da limpeza dos dados temporários, o usuário executou localmente `scripts/cleanup_storage_test_account.py`. A Edge Function de produção `delete-account` respondeu sucesso para a identidade descartável verificada.
+
+Uma consulta SQL somente de leitura posterior confirmou zero registros residuais em todos os locais verificados:
+
+| Recurso consultado | Registros restantes |
+|---|---:|
+| `auth.users` para o UUID da fixture | 0 |
+| `public.people` (perfil 97 ou UUID) | 0 |
+| `public.profile_photos` (profile_id 97) | 0 |
+| `storage.objects` (bucket `photos`, pasta do UUID) | 0 |
+| `private.consent_events` (UUID) | 0 |
+| `public.blocks` (perfil 97 em qualquer direção) | 0 |
+| `public.account_deletion_state` (UUID) | 0 |
+
+**Conclusão:** a conta descartável, o perfil, os três objetos de foto, os metadados, os eventos de consentimento, os bloqueios relacionados e o estado de exclusão foram removidos pelo fluxo existente. A verificação foi somente de leitura; nenhuma DDL, policy, função ou configuração foi alterada nesta etapa.
+
+**Pendência de produto:** o consentimento específico para fotos ainda não está integrado ao ledger geral de consentimentos. O consentimento concedido nesta fixture serviu apenas para autorizar o teste; não deve ser interpretado como implementação persistente e completa do consentimento de fotos. Qualquer alteração de schema para resolver isso deverá ser proposta e aprovada antes de executar DDL.
