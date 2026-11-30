@@ -292,8 +292,8 @@ def discover_profile_photos():
     return photos
 
 
-def save_person(person):
-    """Create a profile and register uploaded photos as private by default."""
+def save_person(person, *, consents=None, consent_version=None):
+    """Create a profile and record its independent optional-consent decisions."""
     profile_data = dict(person)
     photo_paths = profile_data.pop("Photos", []) or []
     profile_id = None
@@ -327,8 +327,44 @@ def save_person(person):
             ]
             get_client().table("profile_photos").insert(photo_rows).execute()
 
+        allowed_consents = {"gender", "interested_in", "religion"}
+        decisions = dict(consents or {})
+        if set(decisions) - allowed_consents:
+            raise ValueError("Unsupported profile consent category")
+        if decisions and (
+            not isinstance(consent_version, str) or not consent_version.strip()
+        ):
+            raise ValueError("A consent policy version is required")
+
+        for consent_type in sorted(allowed_consents):
+            granted = decisions.get(consent_type, False)
+            if not isinstance(granted, bool):
+                raise ValueError("Consent decisions must be boolean")
+            get_client().rpc(
+                "record_profile_consent",
+                {
+                    "p_consent_type": consent_type,
+                    "p_granted": granted,
+                    "p_version": consent_version if granted else None,
+                },
+            ).execute()
+
     except Exception:
-        # Roll back uploaded objects and the profile row if registration fails.
+        # RPC calls are separate transactions. Try to revoke any partial grants
+        # before removing the profile and its uploaded objects.
+        if profile_id is not None:
+            for consent_type in ("gender", "interested_in", "religion"):
+                try:
+                    get_client().rpc(
+                        "record_profile_consent",
+                        {
+                            "p_consent_type": consent_type,
+                            "p_granted": False,
+                            "p_version": None,
+                        },
+                    ).execute()
+                except Exception:
+                    logger.exception("Consent rollback failed for %s", consent_type)
         _remove_uploaded_photos(photo_paths, "profile_creation_rollback")
         if profile_id is not None:
             try:
