@@ -2,7 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
-import { updateBasicFieldVisibility } from "./actions";
 import { ProfileFieldEditor } from "./profile-field-editor";
 import { PROFILE_GROUPS } from "@/lib/profile-fields";
 
