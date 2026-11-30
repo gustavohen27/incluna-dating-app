@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
@@ -44,7 +45,7 @@ export default async function OnboardingPage({
   return (
     <main className="auth-page onboarding-page">
       <section className="auth-card auth-card-wide onboarding-card">
-        <a className="auth-brand" href="/">incluna</a>
+        <Link className="auth-brand" href="/">incluna</Link>
         <span className="eyebrow">SEU ESPAÇO COMEÇA AQUI</span>
         <h1>Vamos criar seu perfil</h1>
         <p className="auth-description">
