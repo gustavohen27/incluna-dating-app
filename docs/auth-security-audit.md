@@ -219,3 +219,57 @@ O script terminou com `ALL HTTP DISCOVERY TESTS PASSED`.
 - Este resultado não altera a decisão anterior de não revogar em lote EXECUTE das cinco funções SECURITY DEFINER.
 
 **Integridade:** conforme saída do script, nenhuma linha do banco, dado de perfil, foto ou configuração de conta foi modificada. Nenhuma alteração de produção foi realizada durante o teste.
+
+
+## 8. Consent ledger — migration and transactional verification (30/11/2026)
+
+**Migration applied:** `20261130152249_incluna_consent_ledger_and_signup_validation`.
+
+Objects created:
+- `private.consent_events`, with RLS enabled and no client policies or direct client table grants.
+- `public.incluna_before_user_created(jsonb)`, intended for the Supabase Before User Created Auth Hook.
+- `private.capture_signup_consent_events()` and its trigger on `auth.users`.
+- `public.record_profile_consent(text, boolean, text)`, which records independent consent decisions for gender, interested-in and religion. Revocation removes the corresponding profile key and visibility key.
+
+### 8.1 Transactional SQL test
+
+A rollback-only SQL test was added at `tests/sql/test_consent_ledger_transaction.sql` and executed against production using the disposable profile-free test account `gustavohenrique55546@gmail.com`.
+
+Scenarios covered and passed:
+- Valid mandatory signup declarations accepted by the hook function.
+- Missing Terms acceptance rejected by the hook function.
+- Granting gender consent records a grant event.
+- Revoking gender consent removes the profile value and visibility setting and records a revoke event.
+- Unsupported consent type rejected.
+- Account in `deleting` state rejected by the consent RPC.
+
+The first execution exposed a test-fixture issue: the account deletion-state check requires `deletion_started_at` when status is `deleting`. The test fixture was corrected and rerun successfully.
+
+After rollback, a separate read-only query confirmed:
+- no test profile persisted;
+- zero consent events persisted;
+- the test account remained `active`.
+
+**Limitations:** this is a SQL-level transactional test using the privileged database connection and a simulated `auth.uid()` claim. It does not prove HTTP/PostgREST authorization, actual Auth Hook activation, a real signup, or real user-session behavior. The signup trigger's event capture has not yet been exercised through an actual Auth signup.
+
+### 8.2 Advisor finding introduced by this migration
+
+The Security Advisor now reports `public.record_profile_consent(text, boolean, text)` as an additional authenticated SECURITY DEFINER RPC. Its body checks `auth.uid()` and active-account state and only targets the caller's own profile, but the warning is valid because the function is callable through the exposed public schema.
+
+Do not dismiss this finding. Before the UI calls this RPC in production, redesign it to avoid an exposed SECURITY DEFINER endpoint while preserving the private ledger and owner-only writes. A candidate is an invoker-rights RPC with narrowly scoped schema/table grants and an RLS INSERT policy on the private ledger; this must be reviewed against the actual PostgREST role and tested before deployment.
+
+The other Advisor findings remain as previously documented:
+- private tables with RLS and no client policies are intentional;
+- the five pre-existing SECURITY DEFINER functions need separate compatibility analysis;
+- leaked-password protection remains unavailable under the current plan as previously reported.
+
+### 8.3 Still pending — do not treat consent implementation as complete
+
+1. Activate the Before User Created Hook in Supabase Authentication → Hooks and verify the selected function.
+2. Test real signup over HTTP: all mandatory declarations, each missing declaration, metadata capture trigger, email-confirmation response, and duplicate/retry behavior.
+3. Replace grouped sensitive-data consent in onboarding with independent optional consent.
+4. Ensure unconsented gender, interested-in and religion values are not persisted.
+5. Test grant/revoke behavior for all three fields through a real authenticated JWT and verify cross-account isolation.
+6. Integrate photo consent with upload and implement revocation that removes Storage objects and database metadata safely.
+7. Integrate consent history with account deletion and verify cascade behavior.
+8. Re-run Security Advisor after fixing the new SECURITY DEFINER finding and document any intentional residual findings.
