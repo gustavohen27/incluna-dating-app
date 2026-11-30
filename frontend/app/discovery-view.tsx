@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 const filters = [
   { title: "Basic", groups: [
@@ -98,6 +98,13 @@ function ProfileSwitcher() {
 }
 
 function ProfileInformation() {
+  const matchCategories = [
+    { label: "Personalidade", detail: "Big Five e preferências de convivência" },
+    { label: "Estilo de vida", detail: "Rotina e hábitos" },
+    { label: "Interesses e valores", detail: "Afinidades declaradas" },
+    { label: "Objetivos de conexão", detail: "O que cada pessoa procura" },
+  ];
+
   return (
     <section className="profile-information">
       <div className="profile-information-heading">
@@ -106,6 +113,25 @@ function ProfileInformation() {
           <h2>Conheça melhor</h2>
         </div>
         <span className="private-note">Informações compartilhadas pela pessoa</span>
+      </div>
+      <div className="match-overview" aria-label="Categorias de compatibilidade">
+        <div className="match-overview-heading">
+          <strong>Compatibilidade com seus filtros</strong>
+          <span>Indicadores estimados</span>
+        </div>
+        {matchCategories.map((category) => (
+          <div className="match-row" key={category.label}>
+            <div className="match-row-copy">
+              <strong>{category.label}</strong>
+              <small>{category.detail}</small>
+            </div>
+            <div className="match-row-meter" role="progressbar" aria-label={category.label + ": aguardando dados"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}>
+              <span />
+            </div>
+            <span className="match-row-value" aria-label="Ainda sem cálculo">—</span>
+          </div>
+        ))}
+        <p className="match-disclaimer">Os percentuais aparecerão somente quando existirem dados suficientes e filtros definidos. Campos não informados não serão tratados como incompatibilidade.</p>
       </div>
       <div className="information-empty">
         <span className="information-symbol">✧</span>
@@ -138,10 +164,21 @@ function ProfileStrip({ title, description, id }: { title: string; description: 
 
 export default function HomePage() {
   const [filtersOpen, setFiltersOpen] = useState(true);
+  const [sidebarScrolling, setSidebarScrolling] = useState(false);
+  const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function handleSidebarScroll() {
+    setSidebarScrolling(true);
+    if (scrollTimer.current) clearTimeout(scrollTimer.current);
+    scrollTimer.current = setTimeout(() => setSidebarScrolling(false), 700);
+  }
 
   return (
     <main className="app-shell">
-      <aside className={`sidebar ${filtersOpen ? "" : "is-collapsed"}`}>
+      <aside
+        className={"sidebar " + (filtersOpen ? "" : "is-collapsed") + (sidebarScrolling ? " is-scrolling" : "")}
+        onScroll={handleSidebarScroll}
+      >
         <a className="brand" href="#" aria-label="Incluna início">
           <BrandMark />
           <span>incluna</span>
