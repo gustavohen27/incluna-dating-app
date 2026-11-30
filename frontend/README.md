@@ -6,8 +6,8 @@ Frontend separado do protótipo Streamlit, usando Next.js App Router, React e Ty
 
 Esta pasta contém apenas a fundação visual da interface de descoberta. É uma composição estática para validar hierarquia, identidade visual e responsividade.
 
-- Não há integração com Supabase.
-- Não há autenticação nem cadastro nesta interface.
+- A fundação inicial de autenticação Supabase SSR está implementada, mas ainda não foi validada localmente.
+- As telas de login e cadastro existem; a integração com dados de perfil e onboarding ainda não foi implementada.
 - Não há usuários reais nem perfis reais exibidos.
 - Não há botões de ação que finjam executar curtidas, matches ou filtros.
 - Nenhum dado de demonstração representa uma pessoa real.
