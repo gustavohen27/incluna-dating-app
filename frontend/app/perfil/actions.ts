@@ -92,7 +92,7 @@ export async function updateProfileField(formData: FormData) {
       redirect("/perfil?error=validation");
     }
   } else if (field.type === "select") {
-    if (value !== null && value !== "Don't know" && !field.options?.includes(value)) {
+    if (value !== null && (typeof value !== "string" || (value !== "Don't know" && !field.options?.includes(value)))) {
       redirect("/perfil?error=validation");
     }
   }
