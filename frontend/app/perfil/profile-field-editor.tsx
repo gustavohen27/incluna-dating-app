@@ -19,7 +19,7 @@ export function ProfileFieldEditor({
   const rawValue = profileData[field.key];
   const currentValue = rawValue === null || rawValue === undefined ? "" : String(rawValue);
   const currentVisibility = visibility[field.id] === "public" ? "public" : "private";
-  const isKnownOption = field.options?.includes(currentValue) ?? true;
+  const isKnownOption = (field.options?.includes(currentValue) ?? true) || currentValue === PROFILE_UNKNOWN_VALUE;
 
   return (
     <article className="profile-field" key={field.id}>
