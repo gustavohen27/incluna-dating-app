@@ -297,6 +297,7 @@ def save_person(person, *, consents=None, consent_version=None):
     profile_data = dict(person)
     photo_paths = profile_data.pop("Photos", []) or []
     profile_id = None
+    attempted_consents = []
     allowed_consents = {
         "gender": "Gender",
         "interested_in": "Interested in",
@@ -352,6 +353,7 @@ def save_person(person, *, consents=None, consent_version=None):
 
         for consent_type in sorted(allowed_consents):
             granted = decisions.get(consent_type, False)
+            attempted_consents.append(consent_type)
             get_client().rpc(
                 "record_profile_consent",
                 {
@@ -365,7 +367,7 @@ def save_person(person, *, consents=None, consent_version=None):
         # RPC calls are separate transactions. Try to revoke any partial grants
         # before removing the profile and its uploaded objects.
         if profile_id is not None:
-            for consent_type in ("gender", "interested_in", "religion"):
+            for consent_type in attempted_consents:
                 try:
                     get_client().rpc(
                         "record_profile_consent",
