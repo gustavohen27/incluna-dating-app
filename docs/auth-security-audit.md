@@ -318,3 +318,24 @@ Terminal result: `ALL NEGATIVE SIGNUP HOOK TESTS PASSED`.
 The script reported that no valid account was created and no confirmation email was requested. These results provide HTTP-level evidence that the activated Before User Created Hook rejects each missing mandatory declaration independently.
 
 **Not yet proven:** this negative test does not demonstrate that a valid signup is accepted, that the `auth.users` trigger captures the three consent events, or that email confirmation and duplicate/retry behavior work correctly. Those positive-path checks remain pending. No valid test account was created by this run.
+
+
+### 8.7 Before User Created Hook — positive HTTP signup and ledger capture (30/11/2026)
+
+**Status: valid signup and consent capture passed; test-account cleanup pending.**
+
+The user ran `python scripts/test_signup_hook_positive_http.py` locally against production. Supabase returned HTTP 200 and Auth user ID `0046b5a3-9b52-4fd2-9f66-1b4b50dd3277` for the test email `wacok32610@jobkeeping.com`.
+
+A read-only production SQL query then confirmed:
+- the Auth user exists and is email-confirmed;
+- account deletion state is `active`;
+- no profile was created;
+- exactly three consent ledger events exist for this user;
+- all three events have `granted = true`, `source = 'signup'`, and policy version `2026-11-draft-5`;
+- event types are `adult_declaration`, `terms`, and `privacy`.
+
+This verifies the positive HTTP signup path and the `auth.users` trigger's capture of the three mandatory declarations. The account has no profile or photo data.
+
+A dedicated cleanup script was added at `scripts/cleanup_signup_hook_test_account.py`. It is pinned to this exact test email and UUID, requires a successful password login matching both identifiers, and then requires the operator to type `EXCLUIR` before calling the existing `delete-account` Edge Function. Cleanup and post-deletion verification have not yet been executed.
+
+**Current result:** all three negative HTTP cases passed; the valid signup passed; the three ledger events were confirmed. Remaining in this test sequence: execute cleanup and verify the Auth user and consent ledger rows are gone through the account-deletion flow.
