@@ -296,3 +296,12 @@ A página de perfil permite editar cada resposta individualmente, sem misturar e
 Gender, Interested in e Religion não fazem parte da edição genérica: continuam dependendo de consentimentos individuais. Limpar um campo opcional deve também torná-lo privado, para que um preenchimento futuro não seja publicado automaticamente.
 
 A persistência precisa ser atômica por campo. Não implementar leitura-modificação-escrita de todo o JSONB no cliente/Server Action, pois edições simultâneas podem causar perda de atualizações. A proposta de RPC está em `supabase/manual_sql/20261130_profile_field_editing.sql` e exige revisão e aprovação antes de ser aplicada ao Supabase.
+
+
+## 18. Edição de valores do perfil — decisão de 2026-11-30
+
+A página de perfil permite editar cada resposta individualmente, sem misturar essa ação com o controle de visibilidade. Os campos e opções espelham `tipos.py`, e cada campo usa seu ID imutável de `profile_schema.py`. Nome e cidade são entradas livres com validação; idade é numérica; campos enumerados usam opções controladas. Campos opcionais podem ficar sem resposta ou usar `Don't know`.
+
+Gender, Interested in e Religion não fazem parte da edição genérica: continuam dependendo de consentimentos individuais. Limpar um campo opcional também o torna privado, para que um preenchimento futuro não seja publicado automaticamente.
+
+A persistência deve ser atômica por campo. Não implementar leitura-modificação-escrita de todo o JSONB no cliente/Server Action, pois edições simultâneas podem causar perda de atualizações. A proposta de RPC está em `supabase/manual_sql/20261130_profile_field_editing.sql` e exige revisão e aprovação antes de ser aplicada ao Supabase.
