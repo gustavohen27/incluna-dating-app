@@ -298,7 +298,7 @@ Applied SQL is archived at:
 
 - A SQL-level test with a simulated `auth.uid()` claim is not an HTTP/PostgREST test using a real user JWT. A real HTTP test of the public wrapper and direct private-schema RPC denial is still required.
 - Confirm the project's Data API exposed-schema configuration continues to exclude `private`. Security Advisor did not report the private function as an exposed endpoint, but this configuration should be checked in the dashboard before release.
-- Auth Hook activation is user-confirmed and its negative HTTP behavior passed. A valid HTTP signup and verification of the consent-ledger trigger remain pending.
+- Auth Hook activation, negative HTTP validation, valid HTTP signup, consent-ledger capture, account cleanup and FK cascade verification passed (sections 8.6–8.8).
 
 
 ### 8.6 Before User Created Hook — negative HTTP tests (30/11/2026)
@@ -357,3 +357,22 @@ A separate read-only SQL query against production then checked the exact UUID `0
 This confirms that the Auth user was deleted and that the consent ledger's `ON DELETE CASCADE` removed all three signup consent events. The account had no profile or photos before deletion, so this test does not independently exercise photo/object cleanup.
 
 **Conclusion for the signup-hook sequence:** negative HTTP validation (3/3), valid HTTP signup (1/1), mandatory consent capture (3 events), account deletion and consent-ledger cascade all passed. No test account or consent event from this sequence remains in production.
+
+
+### 8.9 Independent optional profile consent flow — implementation status (30/11/2026)
+
+**Code implemented; local automated and HTTP integration tests are pending.** The onboarding no longer requires one grouped sensitive-data checkbox. It presents separate optional decisions for Gender, Interested in, and Religion. Declining one decision removes only that field from the profile payload; the other fields remain independent. A granted decision requires a concrete value other than "Don't know".
+
+`db.save_person()` now enforces this rule before inserting the profile, so unconsented values are removed even if a caller bypasses the Streamlit form. After profile creation it invokes the authenticated `record_profile_consent` RPC separately for each category, recording both grants and refusals. If a later RPC fails, the code attempts compensating revocations for RPCs already attempted, removes uploaded objects, and deletes the new profile. These are separate HTTP/database transactions, not one atomic transaction; cleanup is best-effort and logs failures for operator investigation.
+
+The Privacy Policy draft now describes the separate optional decisions and removal on revocation. `TERMS_VERSION` was incremented to `2026-11-draft-6` so new profile consent records are versioned against the revised text. This remains a draft and is not publication-ready.
+
+A new test module, `tests/test_profile_consents.py`, covers:
+- independent grant/refusal decisions;
+- removal of denied values before profile insertion;
+- rejection of unknown consent categories and invalid/missing values;
+- compensating rollback after a partial RPC failure.
+
+**Not yet executed:** the new local test module, the full existing test suite, Streamlit onboarding smoke test, and authenticated HTTP integration of profile creation plus consent ledger. Do not mark this implementation as fully verified until these run. Existing SQL smoke tests for the underlying RPC grant/revoke behavior were completed during the earlier RPC hardening work; they do not replace the new end-to-end tests.
+
+Photos consent is intentionally unchanged and is not yet recorded in `private.consent_events`; adding a `photos` consent type requires a separately reviewed and explicitly approved schema migration before that feature is implemented.
