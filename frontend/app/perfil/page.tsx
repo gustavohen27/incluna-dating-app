@@ -3,105 +3,11 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import { updateBasicFieldVisibility } from "./actions";
+import { ProfileFieldEditor } from "./profile-field-editor";
+import { PROFILE_GROUPS } from "@/lib/profile-fields";
 
-const PROFILE_GROUPS = [
-  {
-    title: "Basic",
-    fields: [
-      { id: "basics.display_name", key: "Name", label: "Nome" },
-      { id: "basics.age", key: "Age", label: "Idade" },
-      { id: "basics.city", key: "City", label: "Cidade" },
-      { id: "basics.looking_for", key: "Looking for", label: "O que procura" },
-      { id: "basics.relationship_status", key: "Relationship status", label: "Estado de relacionamento" },
-      { id: "basics.relationship_type", key: "Relationship type", label: "Tipo de relacionamento" },
-    ],
-  },
-  {
-    title: "Personality",
-    subgroups: [
-      {
-        title: "MBTI",
-        fields: [{ id: "personality.mbti", key: "MBTI", label: "MBTI" }],
-      },
-      {
-        title: "Big Five",
-        fields: [
-          { id: "personality.big_five_sloan", key: "Big 5 (SLOAN)", label: "Big 5 (SLOAN)" },
-          { id: "personality.big_five_extraversion", key: "Big 5 Extraversion", label: "Extroversão" },
-          { id: "personality.big_five_neuroticism", key: "Big 5 Neuroticism", label: "Neuroticismo" },
-          { id: "personality.big_five_conscientiousness", key: "Big 5 Conscientiousness", label: "Conscienciosidade" },
-          { id: "personality.big_five_agreeableness", key: "Big 5 Agreeableness", label: "Amabilidade" },
-          { id: "personality.big_five_openness", key: "Big 5 Openness", label: "Abertura" },
-        ],
-      },
-      {
-        title: "Outros sistemas",
-        fields: [
-          { id: "personality.enneagram", key: "Enneagram", label: "Enneagram" },
-          { id: "personality.socionics", key: "Socionics", label: "Socionics" },
-          { id: "personality.alignment", key: "Alignment", label: "Alignment" },
-          { id: "personality.instinctual_variant", key: "Instinctual Variant", label: "Instinctual Variant" },
-          { id: "personality.tritype", key: "Tritype", label: "Tritype" },
-          { id: "personality.temperaments", key: "Temperaments", label: "Temperamentos" },
-          { id: "personality.classic_jungian", key: "Classic Jungian", label: "Classic Jungian" },
-        ],
-      },
-    ],
-  },
-  {
-    title: "Appearance",
-    fields: [
-      { id: "appearance.hair_color", key: "Hair color", label: "Cor do cabelo" },
-      { id: "appearance.hair_type", key: "Hair type", label: "Tipo de cabelo" },
-      { id: "appearance.body_type", key: "Body type", label: "Tipo corporal" },
-      { id: "appearance.body_shape", key: "Body shape", label: "Formato corporal" },
-      { id: "appearance.nose_type", key: "Nose type", label: "Formato do nariz" },
-      { id: "appearance.eye_shape", key: "Eye shape", label: "Formato dos olhos" },
-      { id: "appearance.eye_color", key: "Eye color", label: "Cor dos olhos" },
-      { id: "appearance.face_shape", key: "Face shape", label: "Formato do rosto" },
-    ],
-  },
-  {
-    title: "Lifestyle",
-    fields: [
-      { id: "lifestyle.gym", key: "Gym", label: "Academia" },
-      { id: "lifestyle.children", key: "Children", label: "Filhos" },
-      { id: "lifestyle.education_level", key: "Education level", label: "Escolaridade" },
-      { id: "lifestyle.drink", key: "Drink", label: "Bebidas" },
-      { id: "lifestyle.smoke", key: "Smoke", label: "Tabagismo" },
-      { id: "lifestyle.zodiac", key: "Zodiac", label: "Signo" },
-    ],
-  },
-] as const;
 
-function ProfileField({
-  field,
-  profileData,
-  visibility,
-}: {
-  field: { id: string; key: string; label: string };
-  profileData: Record<string, unknown>;
-  visibility: Record<string, string>;
-}) {
-  const value = profileData[field.key];
-  const currentVisibility = visibility[field.id] === "public" ? "public" : "private";
-  return (
-    <article className="profile-field" key={field.id}>
-      <div className="profile-field-copy">
-        <span>{field.label}</span>
-        <strong>{value === null || value === undefined || value === "" ? "Não informado" : String(value)}</strong>
-        <small>{currentVisibility === "public" ? "Visível no perfil público" : "Somente você pode ver"}</small>
-      </div>
-      <form action={updateBasicFieldVisibility}>
-        <input type="hidden" name="field_id" value={field.id} />
-        <input type="hidden" name="visibility" value={currentVisibility === "public" ? "private" : "public"} />
-        <button className="visibility-button" type="submit">
-          {currentVisibility === "public" ? "Tornar privado" : "Tornar público"}
-        </button>
-      </form>
-    </article>
-  );
-}
+
 
 export default async function ProfilePage({
   searchParams,
@@ -140,8 +46,8 @@ export default async function ProfilePage({
           para outras pessoas. Tudo começa privado.
         </p>
 
-        {params.saved === "1" && <p className="profile-success" role="status">Privacidade atualizada.</p>}
-        {params.error === "validation" && <p className="auth-error" role="alert">Não foi possível reconhecer essa alteração.</p>}
+        {params.saved === "1" && <p className="profile-success" role="status">Alteração salva.</p>}
+        {params.error === "validation" && <p className="auth-error" role="alert">O valor informado não é válido para esse campo.</p>}
         {params.error === "save" && <p className="auth-error" role="alert">Não foi possível salvar. Nenhuma alteração foi confirmada.</p>}
 
         <section className="profile-photos-section" aria-labelledby="profile-photos-title">
@@ -181,7 +87,7 @@ export default async function ProfilePage({
                       <summary><span>{subgroup.title}</span><span className="profile-disclosure-icon" aria-hidden="true">＋</span></summary>
                       <div className="profile-fields">
                         {subgroup.fields.map((field) => (
-                          <ProfileField key={field.id} field={field} profileData={profileData} visibility={visibility} />
+                          <ProfileFieldEditor key={field.id} field={field} profileData={profileData} visibility={visibility} />
                         ))}
                       </div>
                     </details>
@@ -190,7 +96,7 @@ export default async function ProfilePage({
               ) : (
                 <div className="profile-fields">
                   {group.fields.map((field) => (
-                    <ProfileField key={field.id} field={field} profileData={profileData} visibility={visibility} />
+                    <ProfileFieldEditor key={field.id} field={field} profileData={profileData} visibility={visibility} />
                   ))}
                 </div>
               )}
