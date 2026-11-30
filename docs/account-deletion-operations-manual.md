@@ -224,3 +224,49 @@ Não remova nem enfraqueça sem revisão e novos testes:
 - [ ] Resultado e eventuais ações manuais registrados.
 
 **Regra final:** em caso de dúvida, preserve o estado `deleting`, interrompa alterações manuais e investigue. É mais seguro manter a conta bloqueada temporariamente do que reabrir gravações enquanto a exclusão pode estar incompleta.
+
+## 12. Registro de teste integrado autenticado em produção
+
+**Data:** 2026-11-29  
+**Ambiente:** Supabase produção  
+**Função:** `delete-account` (versão 8, `verify_jwt=true`)  
+**Resultado:** aprovado
+
+Foi executado o script local de integração usando a sessão autenticada da própria conta de teste e uma publishable key. A senha e os tokens permaneceram no ambiente local e não foram registrados neste documento.
+
+### Resposta HTTP
+
+```json
+{
+  "success": true
+}
+```
+
+**HTTP:** 200
+
+### Verificação posterior no banco
+
+Após a resposta de sucesso, foram feitas consultas independentes em produção para o UUID da conta de teste e seu perfil (ID 88):
+
+| Recurso | Registros restantes |
+|---|---:|
+| `auth.users` | 0 |
+| `public.people` pelo UUID do usuário | 0 |
+| `public.people` pelo ID do perfil | 0 |
+| `public.profile_photos` | 0 |
+| `public.likes` relacionados ao perfil | 0 |
+| `public.blocks` relacionados ao perfil | 0 |
+| `public.reports` relacionados ao perfil | 0 |
+| `public.account_deletion_state` | 0 |
+| `storage.objects` pelo proprietário | 0 |
+| Objetos Storage com o UUID ou prefixo do perfil | 0 |
+
+A consulta de Storage também foi feita por identificadores do usuário/perfil, sem depender somente do campo de proprietário.
+
+### Conclusão e limites
+
+O teste confirma o caminho completo autenticado: login da conta de teste, validação de identidade pelo script, chamada HTTP autenticada, resposta de sucesso da Edge Function e ausência posterior dos registros e objetos verificados.
+
+A conta usada era descartável e foi excluída permanentemente. Nenhuma outra conta foi alterada. Não houve alteração de código, schema ou deploy durante este teste.
+
+Este registro complementa os testes automatizados e os dois cenários reais de concorrência documentados em `docs/account-deletion-concurrency-validation.md`. Ele não substitui testes de carga com múltiplos uploads simultâneos nem comprova cenários que não foram executados.
