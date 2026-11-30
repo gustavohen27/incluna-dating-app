@@ -303,24 +303,30 @@ def save_person(person, *, consents=None, consent_version=None):
         "interested_in": "Interested in",
         "religion": "Religion",
     }
-    decisions = dict(consents or {})
-    if set(decisions) - set(allowed_consents):
-        raise ValueError("Unsupported profile consent category")
-    if decisions and (
-        not isinstance(consent_version, str) or not consent_version.strip()
-    ):
-        raise ValueError("A consent policy version is required")
-    for consent_type, field_name in allowed_consents.items():
-        granted = decisions.get(consent_type, False)
-        if not isinstance(granted, bool):
-            raise ValueError("Consent decisions must be boolean")
-        value = profile_data.get(field_name)
-        if granted and (
-            value is None or not str(value).strip() or value == "Don't know"
+    try:
+        decisions = dict(consents or {})
+        if set(decisions) - set(allowed_consents):
+            raise ValueError("Unsupported profile consent category")
+        if decisions and (
+            not isinstance(consent_version, str) or not consent_version.strip()
         ):
-            raise ValueError(f"A valid {consent_type} value is required for consent")
-        if not granted:
-            profile_data.pop(field_name, None)
+            raise ValueError("A consent policy version is required")
+        for consent_type, field_name in allowed_consents.items():
+            granted = decisions.get(consent_type, False)
+            if not isinstance(granted, bool):
+                raise ValueError("Consent decisions must be boolean")
+            value = profile_data.get(field_name)
+            if granted and (
+                value is None or not str(value).strip() or value == "Don't know"
+            ):
+                raise ValueError(
+                    f"A valid {consent_type} value is required for consent"
+                )
+            if not granted:
+                profile_data.pop(field_name, None)
+    except Exception:
+        _remove_uploaded_photos(photo_paths, "profile_consent_validation_rollback")
+        raise
 
     try:
         if len(photo_paths) > MAX_PROFILE_PHOTOS:
