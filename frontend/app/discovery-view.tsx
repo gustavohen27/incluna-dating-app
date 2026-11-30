@@ -4,10 +4,26 @@ import Link from "next/link";
 import { useState } from "react";
 
 const filters = [
-  { title: "Faixa etária", detail: "Defina a faixa etária desejada" },
-  { title: "Personalidade", detail: "Big Five, MBTI e outros" },
-  { title: "Aparência", detail: "Preferências físicas" },
-  { title: "Estilo de vida", detail: "Hábitos, valores e interesses" },
+  {
+    title: "Basic",
+    fields: ["Idade", "Cidade", "Objetivo", "Estado de relacionamento", "Tipo de relacionamento"],
+  },
+  {
+    title: "Personality",
+    groups: [
+      { title: "MBTI", fields: ["16 tipos MBTI"] },
+      { title: "Big Five", fields: ["Big 5 (SLOAN)", "Extroversão", "Neuroticismo", "Conscienciosidade", "Amabilidade", "Abertura"] },
+      { title: "Outros sistemas", fields: ["Enneagram", "Socionics", "Alignment", "Instinctual Variant", "Tritype", "Temperaments", "Classic Jungian"] },
+    ],
+  },
+  {
+    title: "Appearance",
+    fields: ["Cor e tipo de cabelo", "Tipo e formato corporal", "Nariz", "Formato e cor dos olhos", "Formato do rosto"],
+  },
+  {
+    title: "Lifestyle",
+    fields: ["Academia", "Filhos", "Educação", "Bebidas", "Tabagismo", "Zodíaco"],
+  },
 ];
 
 function BrandMark() {
@@ -154,7 +170,18 @@ export default function HomePage() {
           {filters.map((filter) => (
             <details className="filter-item" key={filter.title}>
               <summary><span>{filter.title}</span><span className="filter-plus">＋</span></summary>
-              <p>{filter.detail}</p>
+              {"groups" in filter ? (
+                <div className="filter-subgroups">
+                  {filter.groups.map((group) => (
+                    <details className="filter-subgroup" key={group.title}>
+                      <summary><span>{group.title}</span><span className="filter-plus">＋</span></summary>
+                      <ul>{group.fields.map((field) => <li key={field}>{field}</li>)}</ul>
+                    </details>
+                  ))}
+                </div>
+              ) : (
+                <ul className="filter-options">{filter.fields.map((field) => <li key={field}>{field}</li>)}</ul>
+              )}
             </details>
           ))}
           <p className="privacy-hint"><span>♧</span> Você só poderá filtrar informações que outras pessoas escolherem compartilhar.</p>
