@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import MagicMock, patch, call
+from unittest.mock import MagicMock, patch
 
 import db
 
@@ -40,7 +40,7 @@ class ProfileConsentPersistenceTests(unittest.TestCase):
             self.assertFalse(calls[category]["p_granted"])
             self.assertIsNone(calls[category]["p_version"])
 
-    def test_rejects_unknown_consent_category_and_rolls_back_profile(self):
+    def test_rejects_unknown_consent_category_before_database_write(self):
         client, people_table = self.make_client()
         with patch.object(db, "get_client", return_value=client):
             with self.assertRaises(ValueError):
@@ -50,7 +50,43 @@ class ProfileConsentPersistenceTests(unittest.TestCase):
                     consent_version="v1",
                 )
 
-        people_table.delete.assert_called_once()
+        people_table.insert.assert_not_called()
+        client.rpc.assert_not_called()
+
+    def test_unconsented_optional_values_are_removed_before_profile_insert(self):
+        client, people_table = self.make_client()
+        with patch.object(db, "get_client", return_value=client):
+            db.save_person(
+                {
+                    "Name": "Test",
+                    "Gender": "woman",
+                    "Interested in": "man",
+                    "Religion": "Agnostic",
+                },
+                consents={
+                    "gender": False,
+                    "interested_in": True,
+                    "religion": False,
+                },
+                consent_version="v1",
+            )
+
+        inserted_data = people_table.insert.call_args.args[0]["data"]
+        self.assertNotIn("Gender", inserted_data)
+        self.assertEqual(inserted_data["Interested in"], "man")
+        self.assertNotIn("Religion", inserted_data)
+
+    def test_grant_requires_a_real_value_before_database_write(self):
+        client, people_table = self.make_client()
+        with patch.object(db, "get_client", return_value=client):
+            with self.assertRaisesRegex(ValueError, "valid gender value"):
+                db.save_person(
+                    {"Name": "Test", "Gender": "Don't know"},
+                    consents={"gender": True},
+                    consent_version="v1",
+                )
+
+        people_table.insert.assert_not_called()
         client.rpc.assert_not_called()
 
     def test_rpc_failure_triggers_compensating_consent_and_profile_rollback(self):
