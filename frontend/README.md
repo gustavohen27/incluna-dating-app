@@ -47,3 +47,27 @@ O layout escuro atual é a referência padrão. Preferências permanecem na barr
 3. Integrar Supabase Auth com sessões seguras e fluxo de onboarding.
 4. Implementar perfil e controles de privacidade/consentimento usando operações já existentes ou contratos revisados.
 5. Conectar descoberta somente às projeções públicas e RPCs autorizadas.
+
+
+## Autenticação (primeiro corte)
+
+A fundação SSR do Supabase está implementada com versões fixadas de `@supabase/ssr` e `@supabase/supabase-js`. Foram adicionadas as rotas:
+
+- `/login`
+- `/cadastro`
+- `/cadastro/confirmacao`
+- `/auth/callback`
+- `/auth/erro`
+
+Também existem clientes Supabase separados para navegador e servidor e um `middleware.ts` compatível com Next.js 15 para atualizar/validar claims da sessão. O middleware não protege ainda a página de descoberta: não há onboarding implementado e o app continua sem usuários.
+
+### Configuração local
+
+1. Copie `.env.example` para `.env.local` e preencha URL do projeto, publishable key e URL local.
+2. No Supabase Dashboard, adicione `http://localhost:3000/auth/callback` à lista de Redirect URLs permitidos antes de testar confirmação de e-mail. Nenhuma configuração remota foi alterada.
+3. Execute `npm install` para gerar/atualizar `package-lock.json`.
+4. Execute `npm run lint` e `npm run build`.
+
+O cadastro exige código de convite, senha mínima de 12 caracteres, declaração de maioridade e aceites legais. O convite é enviado somente no pedido de cadastro para ser validado pelo trigger server-side; nunca é salvo no frontend como segredo. A versão legal atual ainda é draft e o cadastro é experimental, não uma liberação pública.
+
+O fluxo de login/cadastro não foi testado contra Auth real nesta etapa. A instalação e os testes locais precisam ser executados antes de considerar a fundação validada.
