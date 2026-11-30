@@ -122,3 +122,11 @@ Segredos de servidor, se forem realmente necessários, permanecem sem prefixo `N
 
 Nenhuma alteração SQL, configuração do Supabase Auth, trigger, Auth Hook, política RLS, Storage ou segredo de produção foi feita ou está autorizada por este mapeamento.
 \n\n## 12. Primeiro corte do onboarding Next.js\n\nImplementados `frontend/app/onboarding/page.tsx` e `actions.ts`, com verificação server-side de identidade, prevenção de perfil duplicado, validação de dados no servidor e inserção sujeita à RLS existente. A rota `/` redireciona visitantes sem sessão para `/login` e contas autenticadas sem perfil para `/onboarding`. Fotos e consentimentos opcionais de Gender, Interested in e Religion permanecem fora deste primeiro corte. Nenhuma alteração SQL ou de configuração remota foi feita.\n
+
+## 13. Página privada de perfil no Next.js
+
+A rota `/perfil` foi adicionada para exibir somente os dados da própria linha em `public.people`. Ela consulta `data` e `visibility` filtrando por `user_id` da sessão revalidada. Se não existir perfil, redireciona ao onboarding.
+
+A primeira versão permite alterar individualmente a visibilidade de Name, Age, City, Looking for e Relationship status. Cada ação chama a Server Action e a RPC existente `update_my_visibility(p_settings jsonb)`; o navegador não escreve diretamente na coluna `visibility`. Cada chamada envia apenas a chave alterada, preservando a atualização parcial atômica do backend. Chaves ausentes continuam efetivamente privadas.
+
+Campos opcionais que exigem consentimento (Gender, Interested in e Religion), fotos e edição dos valores do perfil ainda não fazem parte desta página. Não houve alteração SQL, de RLS ou de configuração remota nesta etapa. O uso real da RPC pelo novo frontend ainda precisa ser testado localmente com uma conta de teste antes de considerar a integração validada.
