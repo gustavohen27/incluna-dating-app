@@ -28,7 +28,7 @@ export function ProfileFieldEditor({
           <small>{field.required ? "Obrigatório" : "Opcional"}</small>
         </label>
         {field.type === "select" ? (
-          <select id={`profile-${field.id}`} name="value" defaultValue={currentValue} required={field.required}>
+          <select id={`profile-${field.id}`} name="value" defaultValue={currentValue} required={field.required} disabled>
             {!field.required && <option value="">Não informado</option>}
             {currentValue && !isKnownOption && <option value={currentValue}>{currentValue} (valor atual)</option>}
             {!field.required && <option value={PROFILE_UNKNOWN_VALUE}>Não sei</option>}
@@ -38,6 +38,7 @@ export function ProfileFieldEditor({
           <input
             id={`profile-${field.id}`}
             name="value"
+            disabled
             type={field.type}
             defaultValue={currentValue}
             min={field.min}
