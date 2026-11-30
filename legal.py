@@ -179,7 +179,8 @@ Esta Política pode ser atualizada para refletir mudanças no serviço, na legis
 # Texts for the sign-up checkboxes
 CONSENT_ADULT = "Declaro que tenho 18 anos ou mais."
 CONSENT_TERMS = "Li e aceito os Termos de Uso e a Política de Privacidade."
-CONSENT_PHOTOS = "Declaro que as fotos enviadas são minhas e mostram apenas a mim."
+CONSENT_PHOTOS = "Autorizo o Incluna a armazenar e processar as fotos que eu enviar para operar as funcionalidades da plataforma."
+CONSENT_PHOTO_OWNERSHIP = "Declaro que as fotos enviadas são minhas e mostram apenas a mim."
 
 
 def unfilled_placeholders():
