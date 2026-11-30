@@ -1,6 +1,6 @@
 # Contratos de autenticação e onboarding — Incluna
 
-**Status:** mapeamento concluído; fundação inicial de autenticação SSR implementada no frontend, ainda pendente de instalação e testes locais.  
+**Status:** autenticação SSR implementada; primeiro onboarding obrigatório implementado no Next.js, pendente de validação local e teste HTTP/JWT.  
 **Branch:** `security/profile-photo-integration`  
 **Data:** 2026-11-30
 
@@ -65,7 +65,7 @@ Campos obrigatórios no formulário atual:
 
 Os demais campos de personalidade, aparência e estilo de vida são opcionais. O esquema e os IDs estáveis estão em `profile_schema.py`; os rótulos e opções atuais estão em `tipos.py`. Preservar os IDs e os rótulos persistidos, sem recriar identificadores a partir de texto traduzido.
 
-A criação do perfil usa a sessão autenticada para inserir em `public.people`; RLS associa a linha à própria conta. O frontend deve manter o acesso restrito à própria linha e não carregar perfis completos de terceiros.
+A primeira etapa do onboarding Next.js coleta Name, Age, City, Looking for e Relationship status. City é texto livre (2–100 caracteres) para não restringir o produto a uma lista arbitrária de cidades; os demais valores preservam exatamente as opções persistidas do protótipo. A Server Action valida os campos no servidor e insere somente `data` em `public.people`, sem aceitar `user_id` do navegador. A coluna `user_id` usa `auth.uid()` como default e a política `insert own profile` exige `user_id = auth.uid()` e `account_can_write()`. A leitura é sempre limitada à linha do usuário autenticado. O layout aprovado de descoberta só é renderizado depois da autenticação e da existência do próprio perfil.
 
 ## 5. Consentimentos opcionais de perfil
 
@@ -121,3 +121,4 @@ Segredos de servidor, se forem realmente necessários, permanecem sem prefixo `N
 ## 11. Fora do escopo desta etapa
 
 Nenhuma alteração SQL, configuração do Supabase Auth, trigger, Auth Hook, política RLS, Storage ou segredo de produção foi feita ou está autorizada por este mapeamento.
+\n\n## 12. Primeiro corte do onboarding Next.js\n\nImplementados `frontend/app/onboarding/page.tsx` e `actions.ts`, com verificação server-side de identidade, prevenção de perfil duplicado, validação de dados no servidor e inserção sujeita à RLS existente. A rota `/` redireciona visitantes sem sessão para `/login` e contas autenticadas sem perfil para `/onboarding`. Fotos e consentimentos opcionais de Gender, Interested in e Religion permanecem fora deste primeiro corte. Nenhuma alteração SQL ou de configuração remota foi feita.\n
