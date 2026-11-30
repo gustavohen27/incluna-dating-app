@@ -116,3 +116,7 @@
   .profile-save-button { width: 100%; }
   .profile-field-privacy { align-items: flex-start; flex-direction: column; }
 }
+
+
+.profile-editing-pending { margin: 12px 0 18px; padding: 10px 12px; border: 1px solid #51465e; border-radius: 8px; background: rgba(55,45,67,.45); color: #c6b7d5; font-size: 11px; line-height: 1.5; }
+.profile-save-button:disabled { cursor: not-allowed; opacity: .45; }
