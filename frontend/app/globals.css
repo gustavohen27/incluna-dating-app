@@ -206,3 +206,9 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   .sidebar:not(.is-collapsed) .sidebar-bottom { display: grid; }
   .sidebar:not(.is-collapsed) .main-nav { overflow-x: auto; }
 }
+
+
+/* The collapse handle stays attached to the sidebar's right edge, vertically centered. */
+.sidebar-toggle,
+.sidebar.is-collapsed .sidebar-toggle,
+@media (max-width: 720px) { .sidebar-toggle, .sidebar.is-collapsed .sidebar-toggle { top: 50%; right: -16px; transform: translateY(-50%); } }
