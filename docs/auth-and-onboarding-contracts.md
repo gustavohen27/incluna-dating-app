@@ -141,3 +141,14 @@ Gender, Interested in e Religion continuam fora da edição genérica e dependem
 **Persistência ainda bloqueada por revisão:** a Server Action chama a RPC `update_my_profile_field`, mas essa função ainda não existe no banco de produção. O arquivo `supabase/manual_sql/20261130_profile_field_editing.sql` é somente uma proposta para revisão; não foi executado. A RPC proposta valida o ID e as opções no banco, bloqueia a linha do próprio perfil e altera uma única chave JSONB atomicamente. Ao limpar um campo opcional, remove o valor e redefine sua visibilidade para privada. Nenhuma alteração Supabase foi feita nesta etapa.
 
 Antes de habilitar o salvamento, revisar o SQL, aprová-lo explicitamente, aplicá-lo e testar com contas descartáveis por HTTP/JWT, incluindo valores inválidos, campo opcional limpo, preservação de outros campos e isolamento entre contas.
+
+
+## 14. Edição de valores do perfil no Next.js — 2026-11-30
+
+A página privada de perfil agora contém controles de edição individuais. O catálogo em `frontend/lib/profile-fields.ts` espelha os rótulos, IDs estáveis e opções de `tipos.py`/`profile_schema.py` para os campos básicos, personalidade, aparência e estilo de vida. Nome e cidade são texto livre; idade é numérica; os demais campos usam opções controladas. Campos opcionais podem ser limpos ou receber `Don't know`.
+
+Gender, Interested in e Religion continuam fora da edição genérica e dependem do fluxo separado de consentimento individual.
+
+**Persistência pendente de aprovação:** a Server Action chama a RPC `update_my_profile_field`, mas essa função ainda não existe no banco de produção. O arquivo `supabase/manual_sql/20261130_profile_field_editing.sql` é somente uma proposta para revisão; não foi executado. A RPC proposta valida IDs e opções no banco, bloqueia a linha do próprio perfil e altera uma única chave JSONB atomicamente. Ao limpar um campo opcional, remove o valor e redefine sua visibilidade para privada. Nenhuma alteração Supabase foi feita nesta etapa.
+
+Antes de habilitar o salvamento, revisar e aprovar o SQL, aplicá-lo e testar por HTTP/JWT com contas descartáveis: valores válidos e inválidos, limpeza de campo opcional, preservação dos demais campos e isolamento entre contas.
