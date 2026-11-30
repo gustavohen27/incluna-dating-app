@@ -3,11 +3,6 @@ import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import { saveOnboardingProfile } from "./actions";
 
-const CITIES = [
-  "Brasília", "Washington", "Moscow", "Beijing", "Tokyo",
-  "Sydney", "Paris", "Berlin", "Ciudad De Mexico", "Toronto",
-];
-
 const LOOKING_FOR = [
   ["life partner", "Companheiro(a) para a vida"],
   ["marriage", "Casamento"],
@@ -76,10 +71,7 @@ export default async function OnboardingPage({
           <input id="age" name="age" type="number" min={18} max={100} defaultValue={18} required />
 
           <label htmlFor="city">Cidade</label>
-          <select id="city" name="city" defaultValue="" required>
-            <option value="" disabled>Selecione sua cidade</option>
-            {CITIES.map((city) => <option value={city} key={city}>{city}</option>)}
-          </select>
+          <input id="city" name="city" type="text" minLength={2} maxLength={100} placeholder="Ex.: Indaiatuba, SP" autoComplete="address-level2" required />
 
           <label htmlFor="looking_for">O que está procurando?</label>
           <select id="looking_for" name="looking_for" defaultValue="" required>
