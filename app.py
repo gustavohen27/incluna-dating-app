@@ -9,7 +9,7 @@ from db import (discover_profiles, discover_profile_photos, save_person,
                 get_my_blocks, get_my_visibility, save_my_visibility,
                 validate_session, MAX_PROFILE_PHOTOS, ProfilePhotoLimitError)
 from legal import (TERMS_TEXT, PRIVACY_TEXT, TERMS_VERSION, CONSENT_ADULT,
-                   CONSENT_TERMS, CONSENT_PHOTOS, PHOTO_CONSENT_VERSION,
+                   CONSENT_TERMS, CONSENT_PHOTOS, CONSENT_PHOTO_OWNERSHIP, PHOTO_CONSENT_VERSION,
                    unfilled_placeholders)
 from main import ranked_search, generate_people, default_filters, public_row
 from tipos import FIELDS, REQUIRED_FIELDS, UNKNOWN, CATEGORIES, REPORT_REASONS
@@ -141,6 +141,8 @@ if my_profile is None:
             f"Photos (up to {MAX_PROFILE_PHOTOS})", type=["jpg", "jpeg", "png", "webp"],
             accept_multiple_files=True,
         )
+        accepts_photo_ownership = st.checkbox(
+            CONSENT_PHOTO_OWNERSHIP + " (obrigatório só se você enviar fotos)")
         accepts_photos = st.checkbox(
             CONSENT_PHOTOS + " (obrigatório só se você enviar fotos)")
         is_adult = st.checkbox(CONSENT_ADULT)
@@ -162,8 +164,8 @@ if my_profile is None:
             )
         ):
             st.error("Escolha uma resposta válida para cada dado cujo uso você autorizou.")
-        elif files and not accepts_photos:
-            st.error("Marque a caixa sobre as fotos para enviá-las.")
+        elif files and not (accepts_photos and accepts_photo_ownership):
+            st.error("Confirme a titularidade das fotos e autorize seu armazenamento e processamento para enviá-las.")
         elif len(files) > MAX_PROFILE_PHOTOS:
             st.error(f"Envie no máximo {MAX_PROFILE_PHOTOS} fotos.")
         else:
