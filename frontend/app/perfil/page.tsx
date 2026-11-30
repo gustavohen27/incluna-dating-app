@@ -78,13 +78,13 @@ export default async function ProfilePage({
             <details className="profile-group" key={group.title}>
               <summary className="profile-group-heading">
                 <span><span className="eyebrow">CATEGORIA</span><strong>{group.title}</strong></span>
-                <span className="profile-disclosure-icon" aria-hidden="true">＋</span>
+                <span className="profile-chevron" aria-hidden="true">＋</span>
               </summary>
               {"subgroups" in group ? (
                 <div className="profile-subgroups">
                   {group.subgroups.map((subgroup) => (
                     <details className="profile-subgroup" key={subgroup.title}>
-                      <summary><span>{subgroup.title}</span><span className="profile-disclosure-icon" aria-hidden="true">＋</span></summary>
+                      <summary><span>{subgroup.title}</span><span className="profile-chevron" aria-hidden="true">＋</span></summary>
                       <div className="profile-fields">
                         {subgroup.fields.map((field) => (
                           <ProfileFieldEditor key={field.id} field={field} profileData={profileData} visibility={visibility} />
