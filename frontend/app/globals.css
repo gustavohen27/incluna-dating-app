@@ -167,3 +167,14 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   .profile-information-heading { align-items: start; flex-direction: column; gap: 6px; }
   .page-footer { flex-direction: column; font-size: 7px; }
 }
+
+/* Hierarchical filter taxonomy: main categories with nested groups only where useful. */
+.filter-subgroups { display: grid; gap: 5px; margin: 0 0 12px 9px; padding-left: 10px; border-left: 1px solid #403849; }
+.filter-subgroup { border-bottom: 1px solid #302b3b; }
+.filter-subgroup:last-child { border-bottom: 0; }
+.filter-subgroup summary { display: flex; justify-content: space-between; align-items: center; padding: 9px 2px; color: #cbb9dc; cursor: pointer; list-style: none; font-size: 10px; font-weight: 700; }
+.filter-subgroup summary::-webkit-details-marker { display: none; }
+.filter-options, .filter-subgroup ul { display: grid; gap: 7px; margin: 0 0 12px; padding: 0 0 0 13px; list-style: none; color: #a9a0b4; font-size: 10px; }
+.filter-subgroup ul { margin-bottom: 10px; }
+.filter-options li::before, .filter-subgroup li::before { content: "·"; margin-right: 7px; color: #a98bc8; }
+.filter-item > summary { color: #e2d8ed; }
