@@ -14,12 +14,16 @@ class ProfilePhotoLimitError(ValueError):
 
 
 def _is_storage_photo_limit_error(error):
-    """Recognize only the known Storage wrapper for PostgreSQL check violation."""
-    status_code = getattr(error, "status_code", None)
+    """Recognize the Storage wrapper for the photo-limit check violation."""
+    # storage3.exceptions.StorageApiError exposes the HTTP status as "status".
+    # Keep status_code as a fallback for compatible SDK/error implementations.
+    status = getattr(error, "status", None)
+    if status is None:
+        status = getattr(error, "status_code", None)
     error_code = getattr(error, "code", None)
     message = str(getattr(error, "message", error))
     return (
-        status_code in (500, "500")
+        status in (500, "500")
         and error_code == "DatabaseError"
         and "23514" in message
     )
