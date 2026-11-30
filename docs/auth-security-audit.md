@@ -426,3 +426,26 @@ Uma consulta SQL somente de leitura posterior confirmou que o perfil 90 continua
 
 **Limitações:** o teste cobre duas contas e a tabela `people`; não é uma auditoria de todas as tabelas, RPCs ou objetos do Storage. Também não testa concorrência entre edição de perfil e gravação de consentimento.
 
+
+
+#### 8.10 Atualização atômica de visibilidade do perfil (30/11/2026)
+
+**Status da implantação: aplicado em produção.** Foram criadas as RPCs `private.update_my_visibility(jsonb)` e `public.update_my_visibility(jsonb)`. A função pública é `SECURITY INVOKER`; a função privada executa a operação protegida com `SECURITY DEFINER`, exige usuário autenticado e conta ativa, bloqueia a linha do próprio perfil com `FOR UPDATE`, valida os IDs e valores recebidos e aplica merge JSONB atômico em vez de substituir o objeto inteiro.
+
+Para Gender, Interested in e Religion, a publicação (`public`) exige que o evento de consentimento mais recente esteja concedido e que exista um valor concreto no perfil. A configuração `private` continua permitida mesmo sem consentimento. O bloqueio da mesma linha usado por `private.record_profile_consent` serializa a atualização de visibilidade com a revogação de consentimento: se a revogação ocorrer primeiro, a tentativa posterior de publicar é rejeitada; se a publicação ocorrer primeiro, a revogação subsequente remove a visibilidade.
+
+**Permissões verificadas em produção:** função privada com owner `postgres`, `search_path=pg_catalog, private`, EXECUTE apenas para `authenticated`; função pública invoker com `search_path=pg_catalog`, EXECUTE apenas para `authenticated`. As roles `anon` e `PUBLIC` não têm EXECUTE.
+
+**Verificação SQL transacional com claims simuladas:** passou em transação revertida (ROLLBACK), usando o perfil de teste 90:
+- alteração de uma chave preservou as chaves não relacionadas;
+- configuração privada de Gender foi aceita sem consentimento concedido;
+- tentativa de publicar Gender com último evento de consentimento recusado foi rejeitada;
+- valor de visibilidade inválido foi rejeitado;
+- ID de campo desconhecido foi rejeitado;
+- nenhuma alteração foi persistida após o ROLLBACK.
+
+**Código do aplicativo:** `db.save_my_visibility()` agora compara o formulário com o estado atual e envia somente as chaves efetivamente alteradas à nova RPC. Isso evita reenviar escolhas antigas de um formulário aberto antes de uma revogação. O banco continua sendo a autoridade final para validar o consentimento.
+
+**Teste HTTP concorrente preparado, ainda não executado:** `scripts/test_visibility_concurrency_http.py` usa JWT real da conta de teste `capislocooficial@gmail.com`, altera temporariamente duas chaves comuns em chamadas simultâneas e restaura os valores originais no bloco `finally`. O script também verifica que uma tentativa de publicar Gender sem consentimento é recusada. A execução deve ser registrada somente após o usuário rodar o script e apresentar o resultado.
+
+**Limitações:** o teste SQL usa claims simuladas e não equivale a uma chamada HTTP autenticada real. O teste HTTP concorrente ainda aguarda execução local. A proteção cobre a escrita de visibilidade por esta RPC e a revogação pela RPC de consentimento; futuros fluxos de edição de `people.data` também deverão usar atualizações atômicas e respeitar o ledger.
