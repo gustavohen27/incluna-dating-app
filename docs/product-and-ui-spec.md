@@ -276,3 +276,14 @@ A área de fotos do próprio perfil usará uma grade assimétrica de até seis f
 - Se houver menos de seis fotos, as posições restantes podem aparecer como espaços vazios para adicionar fotos, respeitando o limite atual de seis.
 
 A apresentação visual não altera as regras já existentes: bucket privado, consentimento separado para armazenamento/processamento, publicação individual, fotos privadas por padrão, autorização por Storage/RPC e limite de seis. Nenhuma foto pode ser exibida a terceiros apenas por estar na grade de gerenciamento. O frontend deve carregar somente caminhos autorizados e URLs obtidas por fluxo seguro; nunca confiar em CSS para esconder uma foto privada.
+
+
+## 17. Navegação recolhível e hierarquia de tipos — decisão de 2026-11-30
+
+- Todas as categorias/abas de tipos na página de perfil começam recolhidas. Ao abrir uma categoria, seus subtipos também começam recolhidos; cada nível pode ser expandido independentemente.
+- A descoberta usa a mesma interação hierárquica: categorias principais recolhidas por padrão, subcategorias recolhidas e opções somente visíveis após abrir o nível correspondente.
+- Todas as categorias da descoberta seguem o mesmo padrão visual e comportamental. Usar subtipos quando a organização melhorar a leitura, sem exibir listas longas diretamente na categoria principal.
+- A barra lateral de filtros da descoberta pode ser recolhida para a esquerda. O controle de recolher/expandir permanece sempre visível nos dois estados e deve ser acessível por teclado, com rótulo acessível.
+- Em telas pequenas, a barra de filtros também pode ser recolhida; o controle continua visível e, quando expandida, os filtros permanecem acessíveis.
+- O botão de retorno em páginas internas usa, sempre que adequado, um botão quadrado compacto com seta apontando para a esquerda, com nome acessível e dica de contexto.
+- Esses controles são apenas de apresentação/navegação e não alteram regras de privacidade ou consultas de dados.
