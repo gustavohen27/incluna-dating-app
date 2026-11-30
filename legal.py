@@ -42,7 +42,7 @@ O serviço é operado por Gustavo Henrique Silva de Souza. Para dúvidas, solici
 
 Você mantém os direitos sobre as fotos e informações que enviar. Você declara que tem os direitos ou as autorizações necessários para utilizar esse conteúdo.
 
-Para fotos, o armazenamento e o processamento dependem de uma autorização específica, separada da escolha de publicar cada imagem. Você pode revogar essa autorização nas configurações do perfil. A revogação torna todas as suas fotos privadas e impede novos envios, mas não apaga automaticamente os arquivos armazenados. A exclusão das fotos e da conta segue os recursos próprios da plataforma.
+Para fotos, o armazenamento e o processamento dependem de uma autorização específica, separada da escolha de publicar cada imagem. Você pode revogar essa autorização nas configurações do perfil. A revogação torna todas as suas fotos privadas e impede novos envios, mas não apaga automaticamente os arquivos armazenados. Você pode solicitar a exclusão das fotos pelo canal de contato indicado na Política de Privacidade ou excluir sua conta pelos recursos disponíveis na plataforma.
 
 Não publique imagens de terceiros sem autorização. A exclusão do perfil inicia o procedimento de remoção dos dados e fotos associados, ressalvadas as hipóteses de retenção descritas na Política de Privacidade.
 
@@ -120,7 +120,7 @@ Utilizamos os dados para:
 
 Dados pessoais sensíveis somente podem ser tratados nas hipóteses autorizadas pelo art. 11 da LGPD. Gênero, interesse em pessoas e religião são opcionais. O Incluna solicita uma decisão de consentimento separada para cada um desses campos. Quando o consentimento não é concedido, o valor correspondente não é armazenado no perfil. O consentimento para um campo não implica consentimento para os demais.
 
-Você pode solicitar a revogação de um consentimento pelo e-mail indicado nesta Política ou pelos controles disponíveis no perfil. Quando a revogação de gênero, interesse ou religião for processada, o valor correspondente e sua visibilidade serão removidos do perfil. Quando você revogar a autorização específica para fotos, todas as fotos serão tornadas privadas e novos envios serão bloqueados. Os arquivos existentes não serão apagados automaticamente; a exclusão deve ser solicitada pelos recursos próprios da plataforma ou pela exclusão da conta. A base legal e o prazo de retenção dos arquivos após a revogação devem ser confirmados na revisão jurídica antes da publicação definitiva desta Política.
+Você pode solicitar a revogação de um consentimento pelo e-mail indicado nesta Política ou pelos controles disponíveis no perfil. Quando a revogação de gênero, interesse ou religião for processada, o valor correspondente e sua visibilidade serão removidos do perfil. Quando você revogar a autorização específica para fotos, todas as fotos serão tornadas privadas e novos envios serão bloqueados. Os arquivos existentes não serão apagados automaticamente; a exclusão pode ser solicitada pelo canal de contato indicado nesta Política ou realizada com a exclusão da conta. A base legal e o prazo de retenção dos arquivos após a revogação devem ser confirmados na revisão jurídica antes da publicação definitiva desta Política.
 
 Não vendemos dados pessoais nem os utilizamos para publicidade de terceiros.
 
