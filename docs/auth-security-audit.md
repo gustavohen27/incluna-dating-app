@@ -500,3 +500,35 @@ Caminhos identificados:
 5. Testar antes de produção: permissões anon/authenticated; cada RPC com JWT real; bloqueio em ambas as direções; perfil próprio/inativo; projeção pública; caminhos e bloqueios no Storage com upload/leitura HTTP; e operações RLS de escrita em todas as tabelas dependentes de `account_can_write`.
 
 **Risco e aprovação:** ainda não foi executada nenhuma DDL nem alterada qualquer função. A refatoração exige migration coordenada de funções e policies/ACLs, seguida de testes. O SQL final deve ser apresentado e aprovado explicitamente antes da aplicação em produção.
+
+#### 8.13 Refatoração das cinco funções privilegiadas — migration aplicada (30/11/2026)
+
+**Status: DDL aplicada em produção e metadados verificados.** Migration registrada como `refactor_public_security_definer_functions` e versionada em `supabase/manual_sql/20261130_refactor_public_security_definer_functions.sql`.
+
+As cinco implementações privilegiadas foram movidas para o schema não exposto `private`:
+- `private.account_can_write_impl()`
+- `private.can_view_profile_photo_impl(text)`
+- `private.discover_profiles_impl()`
+- `private.discover_profile_photos_impl()`
+- `private.hidden_ids_impl()`
+
+Os nomes públicos e assinaturas originais foram preservados como wrappers `SECURITY INVOKER`. As implementações privadas são `SECURITY DEFINER`, pertencem a `postgres`, fixam `search_path = pg_catalog, private` e qualificam explicitamente as referências a outros schemas. As funções públicas fixam `search_path = pg_catalog`.
+
+**Permissões consultadas após a migration:**
+- wrappers públicos: `SECURITY INVOKER`, EXECUTE concedido somente a `authenticated`; sem EXECUTE para `anon` ou `PUBLIC`;
+- implementações privadas: `SECURITY DEFINER`, owner `postgres`, EXECUTE concedido a `authenticated` para permitir a delegação pelos wrappers invoker; sem EXECUTE para `anon` ou `PUBLIC`;
+- schema `private`: USAGE concedido a `authenticated`.
+
+**Preservação da lógica:** as definições originais foram obtidas por `pg_get_functiondef` antes da alteração. Foram preservados os 36 campos/labels da projeção pública, os filtros de conta ativa, exclusão do próprio perfil, bloqueios recíprocos, validação de prefixo e visibilidade de fotos. A função `hidden_ids()` agora retorna conjunto vazio quando não há sessão ou quando a conta não está ativa.
+
+**Advisor após a migration:** os cinco avisos `authenticated_security_definer_function_executable` deixaram de aparecer. Permanecem quatro avisos INFO de RLS habilitado sem policies em tabelas privadas/de acesso interno (`private.consent_events`, `private.invite_config`, `public.account_deletion_state`, `public.report_retention_holds`), intencionais no modelo atual, e o aviso WARN de proteção contra senhas vazadas desativada por limitação do plano.
+
+**Teste HTTP real ainda pendente:** foi criado `scripts/test_security_definer_refactor_http.py`, que usa a conta de teste existente `teste7@gmail.com` (perfil 89), JWT real e publishable key. O script verifica:
+- negação das cinco RPCs sem sessão;
+- execução autenticada de `account_can_write`;
+- projeção pública e exclusão do próprio perfil em `discover_profiles`;
+- consistência entre perfis descobertos e caminhos retornados por `discover_profile_photos`;
+- execução de `hidden_ids`;
+- negação de um caminho inexistente por `can_view_profile_photo`.
+
+O script é somente de leitura e não altera perfil, bloqueios, fotos ou contas. Ele não substitui testes de leitura HTTP reais no Storage nem testes de escrita RLS nas tabelas que usam `account_can_write`; esses cenários permanecem como validação adicional necessária. Não marcar a refatoração como end-to-end totalmente testada até a execução local do script e testes de compatibilidade de RLS/Storage.
