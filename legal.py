@@ -42,7 +42,7 @@ O serviço é operado por Gustavo Henrique Silva de Souza. Para dúvidas, solici
 
 Você mantém os direitos sobre as fotos e informações que enviar. Você declara que tem os direitos ou as autorizações necessários para utilizar esse conteúdo.
 
-Você concede ao Incluna uma autorização limitada, não exclusiva e gratuita para armazenar, processar e exibir o conteúdo conforme as funcionalidades e configurações de privacidade que você escolher, exclusivamente para operar e proteger a plataforma.
+Para fotos, o armazenamento e o processamento dependem de uma autorização específica, separada da escolha de publicar cada imagem. Você pode revogar essa autorização nas configurações do perfil. A revogação torna todas as suas fotos privadas e impede novos envios, mas não apaga automaticamente os arquivos armazenados. A exclusão das fotos e da conta segue os recursos próprios da plataforma.
 
 Não publique imagens de terceiros sem autorização. A exclusão do perfil inicia o procedimento de remoção dos dados e fotos associados, ressalvadas as hipóteses de retenção descritas na Política de Privacidade.
 
@@ -120,14 +120,14 @@ Utilizamos os dados para:
 
 Dados pessoais sensíveis somente podem ser tratados nas hipóteses autorizadas pelo art. 11 da LGPD. Gênero, interesse em pessoas e religião são opcionais. O Incluna solicita uma decisão de consentimento separada para cada um desses campos. Quando o consentimento não é concedido, o valor correspondente não é armazenado no perfil. O consentimento para um campo não implica consentimento para os demais.
 
-Você pode solicitar a revogação de um consentimento pelo e-mail indicado nesta Política. Quando a revogação for processada, o valor correspondente e sua visibilidade serão removidos do perfil. A revogação não torna ilícito o tratamento realizado anteriormente com base válida, mas poderá limitar funcionalidades que dependam efetivamente do dado removido.
+Você pode solicitar a revogação de um consentimento pelo e-mail indicado nesta Política ou pelos controles disponíveis no perfil. Quando a revogação de gênero, interesse ou religião for processada, o valor correspondente e sua visibilidade serão removidos do perfil. Quando você revogar a autorização específica para fotos, todas as fotos serão tornadas privadas e novos envios serão bloqueados. Os arquivos existentes não serão apagados automaticamente; a exclusão deve ser solicitada pelos recursos próprios da plataforma ou pela exclusão da conta. A base legal e o prazo de retenção dos arquivos após a revogação devem ser confirmados na revisão jurídica antes da publicação definitiva desta Política.
 
 Não vendemos dados pessoais nem os utilizamos para publicidade de terceiros.
 
 ### 4. Visibilidade e compartilhamento
 
 - **Outros usuários:** podem visualizar somente os campos do perfil que você configurar como públicos e que sejam disponibilizados pela funcionalidade de descoberta. Campos privados não devem ser exibidos na descoberta.
-- **Fotos:** são privadas por padrão. Uma foto só deve ser disponibilizada a outros usuários quando você alterar sua configuração para pública.
+- **Fotos:** dependem de autorização específica para armazenamento e processamento. Mesmo após autorizar, cada foto começa privada e só é disponibilizada a outros usuários quando você altera sua configuração para pública. A revogação da autorização torna todas as fotos privadas e bloqueia novos envios; os arquivos existentes não são apagados automaticamente e permanecem sujeitos às regras de retenção e exclusão desta Política.
 - **Prestadores de serviço:** utilizamos Supabase para banco de dados, autenticação e armazenamento de fotos, e Streamlit Community Cloud para hospedagem da aplicação. Esses fornecedores podem tratar dados para prestar os serviços contratados.
 - **Denúncias:** o conteúdo é acessível às pessoas autorizadas para segurança e moderação. Quando um perfil relacionado é excluído, os vínculos correspondentes podem ser removidos sem eliminar automaticamente o conteúdo da denúncia durante o período de retenção aplicável.
 - **Autoridades:** dados poderão ser compartilhados quando exigido por lei, ordem judicial ou solicitação válida de autoridade competente.
