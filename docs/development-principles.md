@@ -88,3 +88,18 @@ O Incluna deve ser construído com qualidade suficiente para crescer, mas sem te
 - [ ] Escolhi uma solução proporcional ao estágio e ao orçamento?
 - [ ] Defini testes para sucesso, falha e permissões?
 - [ ] Atualizei a documentação necessária?
+
+
+## Regra obrigatória de testes essenciais e segurança
+
+Testes essenciais não podem ser acumulados para uma auditoria futura.
+
+- Toda alteração relevante deve ter seus testes de segurança e integridade definidos antes ou durante a implementação.
+- Executar os testes essenciais assim que a parte correspondente estiver implementada.
+- Incluir cenários positivos, negativos, autorização, isolamento entre contas, estados inativos/em exclusão, repetição e falhas parciais quando aplicáveis.
+- Não marcar uma funcionalidade como concluída enquanto houver teste essencial pendente.
+- Registrar no documento de auditoria os testes executados, resultado, ambiente, limitações e dados alterados (ou confirmação de rollback).
+- Distinguir explicitamente teste SQL com claims simuladas de teste HTTP real com JWT; um não substitui o outro.
+- Não repetir testes aprovados sem motivo. Reexecutar quando código, banco, permissões, configuração ou dependências relevantes mudarem.
+- Corrigir vulnerabilidades encontradas durante a implementação antes de avançar para funcionalidades dependentes. Se uma correção exigir alteração de banco, apresentar o SQL e impacto antes da aplicação.
+- Um aviso do Security Advisor não deve ser ignorado apenas porque a funcionalidade parece funcionar; avaliar a exposição e registrar a decisão técnica.
