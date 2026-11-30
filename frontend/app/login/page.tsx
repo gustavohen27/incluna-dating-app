@@ -1,0 +1,37 @@
+import Link from "next/link";
+import { signIn } from "@/app/auth/actions";
+
+const messages: Record<string, string> = {
+  credentials: "E-mail ou senha incorretos.",
+  unconfirmed: "Confirme seu e-mail antes de entrar.",
+  generic: "Não foi possível entrar. Confira os dados e tente novamente.",
+};
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
+
+  return (
+    <main className="auth-page">
+      <section className="auth-card">
+        <Link className="auth-brand" href="/">◉ incluna</Link>
+        <span className="eyebrow">BEM-VINDO DE VOLTA</span>
+        <h1>Entre na sua conta.</h1>
+        <p className="auth-description">Continue sua jornada por conexões com mais significado.</p>
+        {error && <p className="auth-error" role="alert">{messages[error] ?? messages.generic}</p>}
+        <form action={signIn} className="auth-form">
+          <label htmlFor="email">E-mail</label>
+          <input id="email" name="email" type="email" autoComplete="email" required />
+          <label htmlFor="password">Senha</label>
+          <input id="password" name="password" type="password" autoComplete="current-password" required />
+          <button type="submit">Entrar</button>
+        </form>
+        <p className="auth-switch">Ainda não tem uma conta? <Link href="/cadastro">Criar conta</Link></p>
+        <Link className="auth-back" href="/">Voltar ao início</Link>
+      </section>
+    </main>
+  );
+}
