@@ -97,10 +97,11 @@ REPORT_REASONS = [
 UNKNOWN = "Don't know"
 # Fields everyone must fill in (no "Don't know" option)
 REQUIRED_FIELDS = {
-    "Age", "Gender", "Interested in", "City",
-    "Looking for", "Relationship status",
+    "Age", "City", "Looking for", "Relationship status",
 }
 
-ESSENTIAL_FIELDS = ["Gender", "City", "Looking for", "Relationship status"]
+# Gender and Interested in are optional. People can use Incluna without
+# disclosing either field; discovery must not infer missing answers.
+ESSENTIAL_FIELDS = ["City", "Looking for", "Relationship status"]
 
 assert set(sum(CATEGORIES.values(), [])) == set(FIELDS) - {"Age"}
