@@ -38,6 +38,43 @@ class ProfilePhotoLimitTests(unittest.TestCase):
             "batch_upload_rollback",
         )
 
+    def test_cleanup_failure_is_logged_and_does_not_escape(self):
+        with patch("db.get_client") as get_client, patch("db.logger.exception") as log:
+            get_client.return_value.storage.from_.return_value.remove.side_effect = (
+                RuntimeError("simulated cleanup failure")
+            )
+
+            db._remove_uploaded_photos(["user/photo.jpg"], "test_cleanup")
+
+        log.assert_called_once_with("Photo cleanup failed during %s", "test_cleanup")
+
+    def test_cleanup_with_no_paths_does_not_call_storage_or_log(self):
+        with patch("db.get_client") as get_client, patch("db.logger.exception") as log:
+            db._remove_uploaded_photos([], "test_empty_cleanup")
+
+        get_client.assert_not_called()
+        log.assert_not_called()
+
+    def test_cleanup_failure_does_not_mask_original_batch_upload_error(self):
+        files = [object(), object()]
+        original_failure = RuntimeError("original upload failure")
+
+        with patch(
+            "db.upload_photo",
+            side_effect=["user/first.jpg", original_failure],
+        ), patch("db.get_client") as get_client, patch("db.logger.exception") as log:
+            get_client.return_value.storage.from_.return_value.remove.side_effect = (
+                RuntimeError("simulated cleanup failure")
+            )
+
+            with self.assertRaisesRegex(RuntimeError, "original upload failure"):
+                db.upload_photos(files)
+
+        log.assert_called_once_with(
+            "Photo cleanup failed during %s",
+            "batch_upload_rollback",
+        )
+
     def test_profile_creation_rejects_more_than_six_and_cleans_uploaded_objects(self):
         photo_paths = [f"user/photo-{i}.jpg" for i in range(MAX_PROFILE_PHOTOS + 1)]
         with patch("db._remove_uploaded_photos") as cleanup, patch("db.get_client") as client:
