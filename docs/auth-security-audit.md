@@ -564,3 +564,12 @@ O terminal terminou com `ALL EXISTING-ACCOUNT RLS TESTS PASSED` e confirmou: **n
 **O que este teste comprova:** com sessões HTTP autenticadas reais, as policies RLS de `people`, `likes` e `blocks` e a delegação pelo helper `account_can_write()` funcionaram nos cenários exercitados. Também foi validado o retorno positivo de `hidden_ids()` para bloqueios nas duas direções. As operações temporárias foram limpas.
 
 **Limitações restantes:** este teste não cobre UPDATE/DELETE de `profile_photos` nem upload/download/delete em `storage.objects`. O perfil 89 já atingiu o limite de seis fotos e tem fotos existentes; o perfil 90 não tem fotos, mas seu consentimento de fotos está recusado. Por respeito ao consentimento e para não tocar em fotos existentes, esses perfis não serão usados para criar ou publicar novas fotos. Um teste completo de upload/Storage precisará de uma fixture descartável com consentimento explícito para fotos; não criar contas novas nem reutilizar fotos pessoais sem autorização específica.
+
+
+#### 8.15 Preparação de fixture descartável para testes Storage (30/11/2026)
+
+**Autorização recebida; criação local pendente.** O usuário autorizou explicitamente criar uma conta descartável, conceder consentimento de fotos durante o onboarding e excluí-la ao concluir os testes. Foi criado `scripts/create_storage_test_account.py`, que usa somente o endpoint público de signup e publishable key, solicita email sob controle do usuário, senha temporária e invite code localmente, e registra as declarações obrigatórias na versão `2026-11-draft-6`.
+
+O script cria somente o usuário Auth. Não cria perfil, não concede consentimento de fotos, não faz upload e não usa service_role. O consentimento deve ser concedido explicitamente pelo usuário no onboarding da aplicação; os testes posteriores devem usar somente imagem sintética/de teste. A conta será excluída ao final pela Edge Function `delete-account`, com verificação do UUID e do email antes da operação.
+
+**Estado:** script commitado na branch `security/profile-photo-integration`; execução local ainda pendente. Não presumir que a conta existe até receber a saída do script e confirmar o estado no banco.
