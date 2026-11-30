@@ -1,7 +1,7 @@
 # Incluna — Product and UI specification
 
 **Status:** working specification  
-**Repository branch:** `security/profile-privacy-foundation`  
+**Repository branch:** `security/profile-photo-integration`  
 **Last updated:** 2026-11-27
 
 This document preserves product decisions and the initial discovery-page layout so they remain available across conversations and contributors. It is a living specification: confirmed decisions are separated from planned ideas and unresolved implementation details.
@@ -201,3 +201,31 @@ Remaining security work includes:
 - Final visual styling, spacing, and responsive behavior.
 - Exact photo publication controls and how other users are authorized to view photos.
 - Future custom questions and their impact on compatibility.
+
+
+## 13. Frontend definitivo — decisão de 2026-11-30
+
+A interface definitiva será construída separadamente do Streamlit, usando Next.js App Router, React e TypeScript. O Streamlit permanece como protótipo temporário para validar fluxos, sem receber uma reformulação extensa.
+
+**Estado real do produto:** o Incluna ainda não tem usuários e não foi lançado publicamente. Qualquer tela de descoberta deve representar estados vazios ou conteúdo explicitamente ilustrativo; não deve sugerir que já existem perfis, matches ou atividade real.
+
+A primeira fundação visual está em `frontend/`. Ela valida a estrutura geral de descoberta em desktop e mobile, com:
+- navegação lateral e preferências de busca;
+- área de recomendações;
+- espaço central para descoberta;
+- seções separadas de Matches e Curtiram você;
+- avisos de privacidade e estados vazios.
+
+Essa interface é estática e ainda não possui autenticação, conexão com Supabase ou ações funcionais. A implementação não deve ser confundida com um lançamento.
+
+A arquitetura e as etapas de integração estão documentadas em `docs/frontend-architecture.md`.
+
+**Próxima sequência recomendada:**
+1. Revisar visualmente a fundação e ajustar a experiência responsiva.
+2. Mapear os contratos já existentes de autenticação, perfil, privacidade, consentimento, fotos e exclusão.
+3. Definir uma camada de acesso a dados do frontend que use apenas operações seguras já disponíveis ou contratos revisados.
+4. Migrar primeiro autenticação e onboarding, validando segurança e isolamento.
+5. Migrar perfil, privacidade e fotos por etapas.
+6. Só então conectar descoberta, recomendações e matches às projeções autorizadas do backend.
+
+Não criar uma segunda implementação das regras de negócio no React, não expor chaves privilegiadas no navegador e não alterar o banco como parte de uma etapa puramente visual.
