@@ -5,48 +5,11 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PROFILE_FIELDS_BY_ID } from "@/lib/profile-fields";
 
-const ALLOWED_FIELDS = new Set([
-  "basics.display_name",
-  "basics.age",
-  "basics.city",
-  "basics.looking_for",
-  "basics.relationship_status",
-  "basics.relationship_type",
-  "personality.mbti",
-  "personality.enneagram",
-  "personality.socionics",
-  "personality.alignment",
-  "personality.instinctual_variant",
-  "personality.tritype",
-  "personality.temperaments",
-  "personality.big_five_sloan",
-  "personality.classic_jungian",
-  "personality.big_five_extraversion",
-  "personality.big_five_neuroticism",
-  "personality.big_five_conscientiousness",
-  "personality.big_five_agreeableness",
-  "personality.big_five_openness",
-  "appearance.hair_color",
-  "appearance.hair_type",
-  "appearance.body_type",
-  "appearance.body_shape",
-  "appearance.nose_type",
-  "appearance.eye_shape",
-  "appearance.eye_color",
-  "appearance.face_shape",
-  "lifestyle.gym",
-  "lifestyle.children",
-  "lifestyle.education_level",
-  "lifestyle.drink",
-  "lifestyle.smoke",
-  "lifestyle.zodiac",
-]);
-
 export async function updateBasicFieldVisibility(formData: FormData) {
   const fieldId = String(formData.get("field_id") ?? "");
   const visibility = String(formData.get("visibility") ?? "");
 
-  if (!ALLOWED_FIELDS.has(fieldId) || !["public", "private"].includes(visibility)) {
+  if (!PROFILE_FIELDS_BY_ID.has(fieldId) || !["public", "private"].includes(visibility)) {
     redirect("/perfil?error=validation");
   }
 
