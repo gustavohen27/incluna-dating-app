@@ -287,13 +287,20 @@ def main():
         print("PASS: owner retains access to their own private photos after revocation.")
 
         # RLS must prevent re-publication until the user grants consent again.
-        republish = (
-            owner.table("profile_photos")
-            .update({"is_public": True})
-            .eq("path", public_path)
-            .select("id,is_public")
-            .execute().data or []
-        )
+        try:
+            republish = (
+                owner.table("profile_photos")
+                .update({"is_public": True})
+                .eq("path", public_path)
+                .select("id,is_public")
+                .execute().data or []
+            )
+        except Exception as error:
+            # PostgREST may surface an RLS rejection as SQLSTATE 42501 instead
+            # of returning an empty result set. That is the expected outcome.
+            if getattr(error, "code", None) != "42501":
+                raise
+            republish = []
         if republish:
             fail("CRITICAL: RLS allowed photo publication after consent was revoked.")
         print("PASS: RLS blocks re-publication while photo consent is revoked.")
