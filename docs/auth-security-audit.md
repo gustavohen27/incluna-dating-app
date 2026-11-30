@@ -605,3 +605,37 @@ Uma consulta SQL somente de leitura posterior confirmou zero registros residuais
 **Conclusão:** a conta descartável, o perfil, os três objetos de foto, os metadados, os eventos de consentimento, os bloqueios relacionados e o estado de exclusão foram removidos pelo fluxo existente. A verificação foi somente de leitura; nenhuma DDL, policy, função ou configuração foi alterada nesta etapa.
 
 **Pendência de produto:** o consentimento específico para fotos ainda não está integrado ao ledger geral de consentimentos. O consentimento concedido nesta fixture serviu apenas para autorizar o teste; não deve ser interpretado como implementação persistente e completa do consentimento de fotos. Qualquer alteração de schema para resolver isso deverá ser proposta e aprovada antes de executar DDL.
+
+
+#### 8.17 Consentimento específico para fotos (30/11/2026)
+
+**Status: migração de produção aplicada e verificação estrutural concluída; testes HTTP reais ainda pendentes.**
+
+O consentimento para armazenar/processar fotos agora é uma categoria independente no ledger `private.consent_events`, com versão própria (`2026-11-photo-1`) e origem `onboarding` ou `profile_management`. O consentimento pode ser registrado antes da criação do perfil, permitindo que o cadastro registre a autorização antes do primeiro upload. A autorização de armazenamento/processamento é separada da publicação individual de cada foto.
+
+Migrações aplicadas ao projeto `jgxkfuwucshbvfbexrtl`:
+- `photo_consent_ledger_and_enforcement` (versão `20261130174832`);
+- `fix_interested_in_consent_visibility_id` (versão `20261130174848`).
+
+A implementação:
+- adiciona `photos` ao conjunto de categorias e `onboarding` às origens do ledger;
+- registra a concessão/revogação de fotos por `record_profile_consent`;
+- torna todas as fotos privadas na mesma transação em que a revogação é registrada;
+- exige consentimento vigente para novos uploads no Storage e para inserir metadados;
+- impede publicar fotos enquanto o consentimento estiver revogado;
+- verifica o consentimento vigente tanto na autorização de leitura quanto na RPC de descoberta;
+- mantém fotos privadas por padrão mesmo após nova concessão;
+- separa no onboarding a declaração de titularidade das fotos da autorização de armazenamento/processamento;
+- adiciona controle de concessão/revogação nas configurações do perfil.
+
+**Migração de privacidade aprovada pelo usuário:** todos os registros antigos com `is_public=true` foram alterados para `false`; os arquivos não foram apagados. Verificação SQL posterior encontrou 6 registros de metadados de fotos e 0 fotos públicas. Não foram removidos bytes do Storage.
+
+**Verificação transacional:** foi executado um teste SQL com a conta descartável visitante (perfil 89), dentro de uma transação explicitamente revertida. O teste confirmou: consentimento inicialmente ausente; concessão reconhecida; revogação reconhecida; nenhuma foto pública após revogação. Uma consulta posterior confirmou 0 eventos de consentimento de fotos persistidos para essa conta, 0 fotos públicas e 6 registros de metadados. Portanto, nenhum evento ou alteração adicional dessa conta foi mantido.
+
+**Verificação de estrutura:** funções públicas são `SECURITY INVOKER`; implementações privilegiadas permanecem no schema privado. As policies de Storage e `profile_photos` incluem a checagem de consentimento. A função de autorização e a descoberta de fotos também verificam o evento mais recente do ledger.
+
+**Security Advisor:** a única advertência de segurança com severidade warning retornada foi `auth_leaked_password_protection`, já conhecida e indisponível no plano atual. Nenhuma advertência nova foi retornada pela alteração de consentimento.
+
+**Pendências de validação:** os testes unitários novos foram adicionados, mas ainda não foram executados nesta sessão. Também falta um teste HTTP autenticado com JWT real para confirmar o fluxo completo de onboarding, upload negado sem consentimento, upload autorizado, revogação e tentativa de republicação. Não foram criadas novas contas nem reutilizadas fotos pessoais para esse teste.
+
+**Limitação de cache:** URLs assinadas ou respostas já entregues podem continuar acessíveis até expirarem, mesmo após revogação. A revogação impede novas autorizações e torna os metadados privados, mas não invalida instantaneamente bytes já baixados ou URLs assinadas existentes.
