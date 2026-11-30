@@ -361,7 +361,7 @@ This confirms that the Auth user was deleted and that the consent ledger's `ON D
 
 ### 8.9 Independent optional profile consent flow — implementation status (30/11/2026)
 
-**Code implemented; local automated unit tests passed (30/11/2026); Streamlit smoke and authenticated HTTP integration tests remain pending.** The onboarding no longer requires one grouped sensitive-data checkbox. It presents separate optional decisions for Gender, Interested in, and Religion. Declining one decision removes only that field from the profile payload; the other fields remain independent. A granted decision requires a concrete value other than "Don't know".
+**Code implemented; local automated unit tests, Streamlit refusal smoke test, and authenticated HTTP consent RPC integration passed (30/11/2026).** The onboarding no longer requires one grouped sensitive-data checkbox. It presents separate optional decisions for Gender, Interested in, and Religion. Declining one decision removes only that field from the profile payload; the other fields remain independent. A granted decision requires a concrete value other than "Don't know".
 
 `db.save_person()` now enforces this rule before inserting the profile, so unconsented values are removed even if a caller bypasses the Streamlit form. After profile creation it invokes the authenticated `record_profile_consent` RPC separately for each category, recording both grants and refusals. If a later RPC fails, the code attempts compensating revocations for RPCs already attempted, removes uploaded objects, and deletes the new profile. These are separate HTTP/database transactions, not one atomic transaction; cleanup is best-effort and logs failures for operator investigation.
 
@@ -383,4 +383,28 @@ Two local scripts were added for the real HTTP/application integration sequence:
 
 Before running the integration script, the account was checked read-only in production on 30/11/2026: it was `active`, had no profile, and had zero consent ledger events. Recheck its state if the test is delayed or if any other operation uses the account. Neither script has been executed yet.
 
-Photos consent is intentionally unchanged and is not yet recorded in `private.consent_events`; adding a `photos` consent type requires a separately reviewed and explicitly approved schema migration before that feature is implemented.
+#### 8.9.1 Streamlit refusal smoke test — passed
+
+The user completed the onboarding flow in Streamlit using the existing test account `gustavohenrique55546@gmail.com`, creating profile ID 96 while leaving all three optional decisions unchecked. A read-only production query confirmed:
+- the three optional profile keys (`Gender`, `Interested in`, and `Religion`) were absent;
+- exactly three ledger events were recorded, one per category;
+- all three events had `granted = false` and `source = 'profile_management'`.
+
+This verifies the actual onboarding UI refusal path through profile persistence and ledger capture. The profile was intentionally retained and must not be overwritten or deleted as part of subsequent tests.
+
+#### 8.9.2 Authenticated HTTP RPC grant/refusal test — passed
+
+The user executed `scripts/test_profile_consent_existing_account_http.py` locally with a real authenticated Supabase session for `capislocooficial@gmail.com` (UUID `e49bb209-43a3-4dba-9457-bd0f579f1e3c`, profile ID 90). The script temporarily added concrete test values, then called the public invoker-rights consent RPC for Gender (grant), Interested in (refusal), and Religion (grant).
+
+The script subsequently revoked all three temporary decisions and restored the exact original profile `data` and `visibility` JSON. The terminal reported that all three decisions passed, exact profile restoration passed, and the authenticated integration test completed.
+
+A read-only production SQL query confirmed the six corresponding ledger events:
+- Gender granted, then revoked;
+- Interested in refused, then explicitly revoked;
+- Religion granted, then revoked.
+
+The two grant events carry policy version `2026-11-draft-6`; refusal/revocation events have a null policy version, as expected. All six events have source `profile_management`. A separate read-only query confirmed profile 90 still contains its original values (Gender `man`, Interested in `woman`, and Religion `Don't know`) and original visibility settings. No account or profile was deleted.
+
+**Scope and limitations:** this verifies the consent RPC with a real authenticated JWT and proves the three categories can be handled independently. It does not test a dedicated profile-management UI, which has not yet been implemented. It also does not test cross-account attempts or concurrent profile edits during the temporary update/restore sequence. The original profile-creation HTTP script remains unused and must not be run against this account because it already has a profile.
+
+**Updated status:** refusal was verified through the real Streamlit onboarding flow; grant/refusal RPC behavior was verified through an authenticated HTTP session; original profile data and visibility were restored. Photo consent remains outside this ledger and unchanged.
