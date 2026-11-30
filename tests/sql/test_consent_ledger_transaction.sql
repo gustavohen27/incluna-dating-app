@@ -84,9 +84,9 @@ begin
 
         perform public.record_profile_consent(v_consent_type, true, 'test-only');
         select count(*) into event_count
-          from private.consent_events
-         where user_id = test_user
-           and v_consent_type = v_consent_type
+          from private.consent_events ce
+         where ce.user_id = test_user
+           and ce.consent_type = v_consent_type
            and granted = true;
         if event_count < 1 then
             raise exception 'Grant event missing for %', v_consent_type;
@@ -102,8 +102,8 @@ begin
         end if;
 
         select count(*) into event_count
-          from private.consent_events
-         where user_id = test_user and v_consent_type = v_consent_type;
+          from private.consent_events ce
+         where ce.user_id = test_user and ce.consent_type = v_consent_type;
         if event_count <> 2 then
             raise exception 'Expected grant and revoke events for %; got %',
                 v_consent_type, event_count;
