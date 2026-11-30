@@ -458,3 +458,22 @@ O script concluiu com sucesso e não alterou outros campos. A conta e o perfil f
 **Conclusão dos testes desta seção:** os 54 testes automatizados locais passaram (0 falhas e 0 erros). O teste HTTP concorrente com JWT real também passou. A combinação valida a atualização atômica de chaves independentes e a rejeição de publicação de campo opcional após recusa de consentimento, nos cenários testados.
 
 **Limitações restantes:** a proteção cobre a escrita de visibilidade por esta RPC e a revogação pela RPC de consentimento; futuros fluxos de edição de `people.data` também deverão usar atualizações atômicas e respeitar o ledger. Ainda é necessário avaliar os demais caminhos que escrevem em `people.data`, para evitar que payloads antigos reintroduzam campos cujo consentimento foi revogado.
+
+
+#### 8.11 Revisão dos caminhos de escrita de `people.data` (30/11/2026)
+
+**Status: revisão estática do código concluída; nenhuma alteração de banco ou aplicação necessária nesta etapa.**
+
+Foram revisados `db.py`, `app.py` e as definições SQL versionadas das RPCs de consentimento e visibilidade.
+
+Caminhos identificados:
+- `db.save_person()` é o único caminho da aplicação encontrado que cria `people.data`. Ele faz INSERT durante o onboarding, remove Gender/Interested in/Religion quando a decisão correspondente não foi concedida e só é chamado quando `get_my_profile()` não encontra perfil.
+- `private.record_profile_consent()` é o único caminho SQL identificado que altera `people.data` depois da criação. Ele só remove o campo opcional correspondente quando o usuário recusa/revoga; não aceita payload arbitrário nem adiciona valores.
+- `private.update_my_visibility()` altera somente a coluna `visibility`; não escreve em `people.data`.
+- Não foi encontrada uma tela ou função de edição de dados do perfil que faça UPDATE de `people.data`. A interface atual edita configurações de visibilidade e privacidade de fotos, não os valores do perfil.
+- A exclusão do perfil durante rollback de onboarding é um DELETE, não uma escrita que possa reintroduzir dados.
+
+**Conclusão:** no código atualmente versionado, não há um fluxo de edição de `people.data` que possa reenviar um payload antigo e restaurar um campo cujo consentimento foi revogado. A proteção atômica existente cobre a RPC de visibilidade e a revogação. Esta conclusão é uma revisão estática dos arquivos e funções encontrados; não é uma prova de ausência de writers externos, SQL executado manualmente ou código ainda não versionado.
+
+**Regra para a futura edição de perfil:** não implementar UPDATE genérico com substituição integral do JSONB. Criar uma RPC de atualização parcial que bloqueie a linha com `FOR UPDATE`, valide os campos permitidos e consulte o evento mais recente de consentimento antes de persistir Gender, Interested in ou Religion. A atualização de um campo opcional deve compartilhar o mesmo bloqueio de linha usado pela revogação, para evitar corrida entre edição e retirada do consentimento. Campos não relacionados devem ser preservados por merge atômico. Antes de qualquer DDL, revisar o SQL proposto e obter aprovação explícita.
+
