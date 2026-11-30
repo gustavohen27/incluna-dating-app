@@ -121,9 +121,9 @@ def main():
     except Exception as error:
         fail(f"Could not safely read the pinned profile: {type(error).__name__}")
 
-    original_data = copy.deepcopy(original.get("data") or {})
-    original_visibility = copy.deepcopy(original.get("visibility") or {})
-    temporary_data = copy.deepcopy(original_data)
+    original_data = copy.deepcopy(original.get("data"))
+    original_visibility = copy.deepcopy(original.get("visibility"))
+    temporary_data = copy.deepcopy(original_data or {})
     temporary_data.update(TEMPORARY_VALUES)
 
     print(f"Verified account and profile ID {EXPECTED_PROFILE_ID}.")
@@ -135,8 +135,10 @@ def main():
     cleanup_errors = []
 
     try:
-        update_profile(client, temporary_data, original_visibility)
+        # Set this before the request so even an ambiguous/partial update
+        # triggers the restoration path in finally.
         temporary_values_written = True
+        update_profile(client, temporary_data, original_visibility)
 
         for category, granted in CONSENT_DECISIONS:
             record_consent(client, category, granted)
