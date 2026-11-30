@@ -225,11 +225,30 @@ def validate_session():
     return True
 
 
-def sign_up(email, password, invite_code):
-    get_client().auth.sign_up({
+def sign_up(email, password, invite_code, *, adult_declaration,
+            terms_accepted, privacy_accepted, terms_version):
+    """Create an account with the required signup declarations in Auth metadata.
+
+    The database consent ledger will independently validate and record these
+    declarations; user metadata is not used for authorization decisions.
+    """
+    if not all((adult_declaration, terms_accepted, privacy_accepted)):
+        raise ValueError("Required signup declarations are missing")
+    if not isinstance(terms_version, str) or not terms_version.strip():
+        raise ValueError("A terms version is required")
+
+    return get_client().auth.sign_up({
         "email": email,
         "password": password,
-        "options": {"data": {"invite_code": invite_code}},
+        "options": {
+            "data": {
+                "invite_code": invite_code,
+                "adult_declaration": True,
+                "terms_accepted": True,
+                "privacy_accepted": True,
+                "terms_version": terms_version,
+            }
+        },
     })
 
 def sign_in(email, password):
