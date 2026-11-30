@@ -38,7 +38,11 @@ const sloanOptions = ["S", "R"].flatMap((first) =>
 
 const levels = ["Low", "Medium", "High"] as const;
 
-export const PROFILE_GROUPS = [
+export type ProfileGroupDefinition =
+  | { title: string; fields: readonly ProfileFieldDefinition[] }
+  | { title: string; subgroups: readonly { title: string; fields: readonly ProfileFieldDefinition[] }[] };
+
+export const PROFILE_GROUPS: readonly ProfileGroupDefinition[] = [
   {
     title: "Basic",
     fields: [
@@ -106,11 +110,7 @@ export const PROFILE_GROUPS = [
       { id: "lifestyle.zodiac", key: "Zodiac", label: "Signo", type: "select", options: ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"] },
     ],
   },
-] as const satisfies readonly {
-  title: string;
-  fields?: readonly ProfileFieldDefinition[];
-  subgroups?: readonly { title: string; fields: readonly ProfileFieldDefinition[] }[];
-}[];
+];
 
 export const PROFILE_FIELDS = PROFILE_GROUPS.flatMap((group) =>
   "subgroups" in group
