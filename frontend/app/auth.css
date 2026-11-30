@@ -21,3 +21,17 @@
 .auth-switch a, .auth-back { color: #c8addf; font-weight: 700; }
 .auth-back { display: block; margin-top: 19px; font-size: 11px; text-align: center; }
 @media (max-width: 520px) { .auth-card { padding: 27px 21px; } }
+
+/* First onboarding step: required profile fields only. */
+.onboarding-card { max-width: 560px; }
+.onboarding-card > .eyebrow { margin-top: 2px; }
+.onboarding-card h1 { margin-top: 8px; }
+.onboarding-form { grid-template-columns: 1fr 1fr; column-gap: 14px; }
+.onboarding-form > label { align-self: end; }
+.onboarding-form > input, .onboarding-form > select { grid-column: 1 / -1; width: 100%; min-height: 43px; padding: 10px 12px; border: 1px solid #494054; border-radius: 9px; outline: none; background: #15131b; color: var(--ink); }
+.onboarding-form > input:focus, .onboarding-form > select:focus { border-color: var(--violet); box-shadow: 0 0 0 3px rgba(165,139,197,.13); }
+.onboarding-privacy { grid-column: 1 / -1; margin: 8px 0 0; color: #9f97aa; font-size: 11px; line-height: 1.55; }
+.onboarding-form > button { grid-column: 1 / -1; width: 100%; }
+.onboarding-signout { margin-top: 12px; text-align: center; }
+.onboarding-signout button { border: 0; background: transparent; color: #a99eb6; font-size: 11px; cursor: pointer; }
+@media (max-width: 520px) { .onboarding-form { grid-template-columns: 1fr; } }
