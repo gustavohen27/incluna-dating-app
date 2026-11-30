@@ -42,6 +42,8 @@ def _remove_uploaded_photos(paths, stage):
 def upload_photo(uploaded_file):
     """Upload one normalized image into the signed-in user's Storage folder."""
     user_id = st.session_state.user.id
+    if not get_my_photo_consent():
+        raise PermissionError("Active photo consent is required before upload")
     normalized_image = normalize_profile_image(uploaded_file)
     path = f"{user_id}/{uuid.uuid4().hex}.jpg"
     try:
@@ -90,6 +92,27 @@ def photo_urls(paths, expires_in=300):
             urls.append(base + url if url.startswith("/") else url)
     return urls
 
+
+
+def get_my_photo_consent():
+    """Return the current user's latest photo-consent decision."""
+    return bool(get_client().rpc("has_active_photo_consent").execute().data)
+
+
+def set_my_photo_consent(granted, version=None):
+    """Record or revoke photo consent; revocation privatizes every profile photo."""
+    if not isinstance(granted, bool):
+        raise ValueError("Photo consent decision must be boolean")
+    if granted and (not isinstance(version, str) or not version.strip()):
+        raise ValueError("A photo-consent policy version is required")
+    return get_client().rpc(
+        "record_profile_consent",
+        {
+            "p_consent_type": "photos",
+            "p_granted": granted,
+            "p_version": version if granted else None,
+        },
+    ).execute()
 
 def get_my_photos(profile_id):
     """Return photo metadata for the signed-in user's own profile only."""
