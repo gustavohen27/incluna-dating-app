@@ -21,6 +21,23 @@ class ProfilePhotoLimitTests(unittest.TestCase):
         self.assertEqual(len(result), MAX_PROFILE_PHOTOS)
         self.assertEqual(upload.call_count, MAX_PROFILE_PHOTOS)
 
+    def test_upload_batch_rolls_back_successful_uploads_after_partial_failure(self):
+        files = [object() for _ in range(3)]
+        failure = RuntimeError("simulated network failure")
+
+        with patch(
+            "db.upload_photo",
+            side_effect=["user/first.jpg", "user/second.jpg", failure],
+        ) as upload, patch("db._remove_uploaded_photos") as cleanup:
+            with self.assertRaisesRegex(RuntimeError, "simulated network failure"):
+                db.upload_photos(files)
+
+        self.assertEqual(upload.call_count, 3)
+        cleanup.assert_called_once_with(
+            ["user/first.jpg", "user/second.jpg"],
+            "batch_upload_rollback",
+        )
+
     def test_profile_creation_rejects_more_than_six_and_cleans_uploaded_objects(self):
         photo_paths = [f"user/photo-{i}.jpg" for i in range(MAX_PROFILE_PHOTOS + 1)]
         with patch("db._remove_uploaded_photos") as cleanup, patch("db.get_client") as client:
@@ -29,7 +46,6 @@ class ProfilePhotoLimitTests(unittest.TestCase):
 
         cleanup.assert_called_once_with(photo_paths, "profile_creation_rollback")
         client.assert_not_called()
-
 
     def test_storage_photo_limit_error_is_translated_and_cleanup_is_attempted(self):
         class FakeStorageError(Exception):
