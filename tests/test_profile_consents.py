@@ -12,7 +12,6 @@ class ProfileConsentPersistenceTests(unittest.TestCase):
             {"id": 321}
         ]
         client.table.return_value = people_table
-        client.rpc.return_value.execute.return_value = None
         return client, people_table
 
     def test_reads_latest_photo_consent_through_rpc(self):
