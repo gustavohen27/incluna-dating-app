@@ -23,9 +23,11 @@ Nenhuma chave privilegiada/service-role pode ser incluída no navegador. A integ
 - Clientes Supabase SSR separados para browser e servidor, middleware compatível com Next.js 15 e páginas de login/cadastro/callback.
 - A rota `/` exige sessão e perfil; sem sessão redireciona para `/login`, sem perfil para `/onboarding`.
 - O onboarding coleta Name, Age, City, Looking for e Relationship status. A Server Action valida os dados e insere somente `data` em `public.people`, deixando o vínculo da conta ao default `auth.uid()` e à RLS existente.
-- A rota privada `/perfil` lê somente a linha do próprio usuário e exibe os cinco campos básicos.
+- A rota privada `/perfil` lê somente a linha do próprio usuário e organiza os campos nas categorias Basic, Personality, Appearance e Lifestyle. Personality possui MBTI, Big Five e Outros sistemas.
 - A alteração de visibilidade é enviada por Server Action à RPC existente `update_my_visibility`, com um único campo por chamada. A UI não atualiza diretamente a coluna `visibility`.
-- Os cinco campos básicos são tratados como privados quando não existe uma configuração explícita.
+- Os campos sem configuração explícita são tratados como privados.
+- A página inclui a estrutura visual da galeria assimétrica de seis posições: foto principal quadrada ocupando 2×2 células no alto à esquerda e cinco fotos menores nas posições restantes. São placeholders; nenhum upload nem acesso a imagens foi ligado nesta etapa.
+- A barra de filtros de descoberta apresenta as categorias principais e subcategorias de personalidade. Os elementos ainda são organizacionais/visuais; filtros efetivos dependem da integração com a projeção pública do backend.
 - O botão Messages está presente na barra superior, desabilitado até a futura implementação do chat global.
 - A descoberta, recomendações, Matches e Curtiram você continuam vazios intencionalmente. O Incluna ainda não tem usuários e não foi lançado publicamente.
 
@@ -37,10 +39,11 @@ O layout escuro é a referência padrão: preferências na barra lateral esquerd
 
 ## Estratégia de migração
 
-1. Validar localmente autenticação, onboarding, leitura do próprio perfil e alterações de visibilidade.
-2. Migrar campos opcionais com consentimentos individuais, preservando `record_profile_consent`.
-3. Migrar fotos em etapa própria, preservando titularidade, consentimento, limite de seis, bucket privado e publicação individual.
-4. Conectar descoberta somente às projeções públicas e RPCs autorizadas.
+1. Validar localmente autenticação, onboarding, categorias, grade de fotos e alterações de visibilidade.
+2. Implementar edição de respostas usando as opções de `tipos.py` e os IDs estáveis de `profile_schema.py`.
+3. Migrar campos opcionais com consentimentos individuais, preservando `record_profile_consent`.
+4. Integrar a grade de fotos ao fluxo já protegido, preservando titularidade, consentimento, limite de seis, bucket privado e publicação individual.
+5. Conectar filtros de descoberta somente às projeções públicas e RPCs autorizadas.
 5. Implementar mensagens depois de especificar autenticação, autorização entre participantes, bloqueios, denúncias, limites antiabuso e retenção.
 
 ## Restrições
