@@ -1,0 +1,108 @@
+# Auditoria de segurança de autenticação e funções SQL — Incluna
+
+Data: 30/11/2026  
+Ambiente: Supabase de produção e branch `security/profile-photo-integration`.  
+Escopo desta revisão: proteção de senha, cinco funções `SECURITY DEFINER` apontadas pelo Security Advisor, ACLs, uso pelas políticas RLS e chamadas pela aplicação.  
+Estado: revisão somente leitura; nenhum privilégio, função, política, configuração de Auth ou dado foi alterado.
+
+## 1. Proteção contra senhas vazadas
+
+**Status: limitação do plano atualmente utilizado.**
+
+O painel não permite ativar a proteção contra senhas conhecidas em vazamentos no plano atualmente utilizado, conforme verificação e informação fornecidas pelo responsável pelo projeto. Não será contratado um plano pago nem adicionada uma integração externa de verificação nesta etapa, para evitar custo e complexidade desnecessários.
+
+Medidas e limites conhecidos:
+- A tela de cadastro em `app.py` solicita senha com indicação de mínimo de 12 caracteres (`Password (12+ characters)`). Isso é uma validação/apresentação na interface e, isoladamente, não comprova uma política equivalente imposta pelo servidor Auth.
+- A proteção nativa contra senhas vazadas permanece indisponível enquanto a limitação do plano persistir.
+- Não foi implementado serviço externo para consultar senhas em bases de vazamentos.
+- Senhas não devem ser armazenadas em texto claro, registradas em logs ou incluídas em documentação, scripts e relatórios.
+- Não foi feita alteração na configuração de Auth durante esta revisão.
+
+Ações de baixo custo recomendadas:
+1. Confirmar, no painel Auth, qual política de comprimento e complexidade é efetivamente imposta pelo servidor, sem confundir isso com o texto da interface.
+2. Manter mensagens genéricas de erro de login/cadastro e evitar registrar credenciais.
+3. Considerar MFA quando houver necessidade e suporte operacional, sem tornar isso pré-requisito para esta etapa.
+4. Reavaliar a proteção nativa contra senhas vazadas somente quando o plano permitir sem comprometer o orçamento.
+
+## 2. Revisão das funções SECURITY DEFINER
+
+O Security Advisor apontou cinco funções no schema `public`. A consulta de produção confirmou que todas:
+- pertencem ao papel `postgres`;
+- são `SECURITY DEFINER`;
+- fixam `search_path` em `pg_catalog, public`;
+- têm EXECUTE concedido a `authenticated`;
+- não têm EXECUTE concedido diretamente a `anon` e não incluem concessão a `PUBLIC` na ACL observada.
+
+O schema `public` tem USAGE para `anon` e `authenticated`; portanto, funções com EXECUTE para `authenticated` são alcançáveis por RPC autenticada. A existência de uma concessão para `authenticated` não deve ser tratada automaticamente como vulnerabilidade: é necessário confirmar a finalidade, os dados retornados e os controles internos de cada função.
+
+### 2.1 `public.account_can_write()`
+
+**Uso confirmado:** helper chamado por políticas RLS de INSERT, UPDATE e DELETE em `people`, `profile_photos`, `likes`, `blocks` e `storage.objects`.
+
+**Comportamento observado:** retorna verdadeiro somente quando `auth.uid()` não é nulo e existe uma linha de `account_deletion_state` para o próprio usuário com estado `active`.
+
+**Avaliação preliminar:** a execução por `authenticated` é necessária para que as políticas RLS que invocam a função possam avaliá-la. Revogar EXECUTE sem substituir o mecanismo pode quebrar operações legítimas. A chamada RPC direta revela apenas o resultado booleano da própria sessão, mas a exposição como endpoint não parece necessária para a interface.
+
+**Decisão:** manter privilégios nesta etapa. Avaliar uma alternativa que preserve a execução pelas políticas sem expor desnecessariamente um RPC direto; não revogar EXECUTE antes de testar o comportamento RLS real.
+
+### 2.2 `public.can_view_profile_photo(text)`
+
+**Uso confirmado:** função de autorização usada pelas políticas de leitura do Storage para fotos.
+
+**Comportamento observado:** exige sessão autenticada e conta visualizadora ativa; só retorna verdadeiro para foto pública cujo caminho corresponde ao UUID do proprietário ativo, e nega acesso quando há bloqueio entre as pessoas.
+
+**Avaliação preliminar:** a chamada pela política de Storage é parte do controle de acesso. A concessão direta a `authenticated` também permite testar a função por RPC com um caminho arbitrário, produzindo um resultado booleano. Isso cria uma superfície de consulta que não parece necessária ao cliente, embora a função não retorne o conteúdo da foto nem dados de perfil.
+
+**Decisão:** não revogar ainda, pois isso pode afetar a política do Storage. Avaliar encapsulamento em schema não exposto ou outro desenho compatível com a política, seguido de teste HTTP real de leitura de fotos.
+
+### 2.3 `public.discover_profiles()`
+
+**Uso confirmado:** RPC chamada diretamente pela aplicação em `db.py`.
+
+**Comportamento observado:** retorna uma projeção explícita de campos públicos, não o objeto completo do perfil. Exige visualizador autenticado com conta ativa, exclui o próprio usuário, exige proprietário ativo e respeita bloqueios recíprocos.
+
+**Avaliação preliminar:** é um endpoint intencional da aplicação. A projeção explícita e as verificações internas limitam o retorno, mas, por ser `SECURITY DEFINER`, deve permanecer sob testes de regressão sempre que campos ou regras forem alterados.
+
+**Decisão:** manter como RPC autenticada intencional; não conceder acesso a `anon`.
+
+### 2.4 `public.discover_profile_photos()`
+
+**Uso confirmado:** RPC chamada diretamente pela aplicação em `db.py`.
+
+**Comportamento observado:** deriva os perfis elegíveis de `discover_profiles()`, retorna apenas caminhos de fotos públicas, exige proprietário ativo e valida que o primeiro segmento do caminho corresponde ao UUID do proprietário.
+
+**Avaliação preliminar:** é um endpoint intencional de descoberta. O retorno são caminhos, não bytes nem URLs assinadas. O Storage continua responsável por autorizar a leitura efetiva.
+
+**Decisão:** manter como RPC autenticada intencional; não conceder acesso a `anon`.
+
+### 2.5 `public.hidden_ids()`
+
+**Uso confirmado:** RPC chamada diretamente pela aplicação em `db.py` para ocultar perfis bloqueados em ambas as direções.
+
+**Comportamento observado:** retorna IDs de perfil relacionados a bloqueios em que o usuário atual é uma das partes. A consulta é limitada a `auth.uid()`, mas a função não verifica explicitamente se a conta está ativa.
+
+**Avaliação preliminar:** a função expõe somente IDs relacionados aos próprios bloqueios, não nomes ou dados de perfil. Ainda assim, falta a verificação explícita do estado `active`, diferentemente das RPCs de descoberta. Deve ser avaliado se uma conta em estado `deleting` deve receber conjunto vazio ou erro.
+
+**Decisão:** manter sem alteração por enquanto. Incluir a verificação de estado ativo em uma correção futura, após teste de comportamento da interface e da exclusão.
+
+## 3. Resultado e próximos passos
+
+Nenhuma das cinco funções teve privilégios revogados ou código alterado. Não foi feita migração nem deploy.
+
+A revisão indica que os cinco avisos do Advisor não devem ser corrigidos em lote:
+- três funções são RPCs deliberadas da aplicação (`discover_profiles`, `discover_profile_photos`, `hidden_ids`);
+- duas são helpers usados por políticas RLS/Storage (`account_can_write`, `can_view_profile_photo`) e exigem cuidado especial antes de alterar permissões.
+
+Próximas verificações recomendadas:
+1. Executar testes HTTP autenticados para cada RPC deliberada, confirmando que só retorna dados da sessão e campos autorizados.
+2. Confirmar por HTTP que chamadas sem sessão não executam essas funções.
+3. Testar o efeito de uma conta em estado `deleting` sobre `hidden_ids()`.
+4. Avaliar um desenho para os dois helpers que preserve RLS/Storage e reduza a exposição como RPC direta.
+5. Confirmar a política de senha efetivamente aplicada no Auth Dashboard.
+
+## 4. Limitações desta revisão
+
+- A auditoria de funções foi baseada nas definições SQL, ACLs, políticas RLS e chamadas identificadas em `app.py` e `db.py`.
+- Não foi executado nesta etapa um teste HTTP específico para as cinco funções.
+- Não foi testado se a proteção contra senhas vazadas pode ser habilitada em outro plano; foi registrada a indisponibilidade no plano atualmente utilizado conforme informação do responsável pelo projeto.
+- A revisão não constitui pentest externo nem certificação integral de segurança.
