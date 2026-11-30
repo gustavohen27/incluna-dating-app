@@ -250,3 +250,29 @@ A interface de descoberta passa a seguir estas decisões visuais e de interaçã
 **Comportamento de privacidade:** o desfoque lateral é um recurso visual, não uma autorização para enviar dados privados ao navegador. Somente dados públicos retornados por projeções autorizadas podem ser carregados; conteúdo privado não deve ser enviado e depois escondido com CSS.
 
 **Estado da implementação visual:** a composição inicial em `frontend/app/page.tsx` e `frontend/app/globals.css` representa essa estrutura com estados vazios. Como o Incluna ainda não tem usuários nem foi lançado, setas e miniaturas estão desabilitadas e não há perfis ou fotografias fictícias. A navegação será ativada quando houver integração com dados reais e contratos seguros.
+
+
+## 15. Organização hierárquica de filtros e campos do perfil — decisão de 2026-11-30
+
+A mesma taxonomia será usada na busca de perfis e na escolha/preenchimento das informações do próprio perfil. A organização terá várias listas principais (categorias), por exemplo:
+
+- **Basic:** campos básicos, incluindo nome, idade, cidade, objetivos e estado/tipo de relacionamento. Se a categoria não tiver volume suficiente para justificar subdivisão, todos os campos aparecem diretamente nela.
+- **Personality:** possui subcategorias quando necessário. No mínimo, **MBTI**, **Big Five** e **Outros sistemas**. MBTI contém suas opções; Big Five agrupa SLOAN e as cinco dimensões; outros sistemas agrupam Enneagram, Socionics, Alignment, Instinctual Variant, Tritype, Temperaments e Classic Jungian.
+- **Appearance:** campos de aparência diretamente na lista principal enquanto não houver volume que justifique subcategorias.
+- **Lifestyle:** campos de estilo de vida diretamente na lista principal enquanto não houver volume que justifique subcategorias.
+
+Regra geral: criar subcategorias somente quando uma lista principal tiver muitos campos/opções e a subdivisão melhorar a navegação. Não criar níveis vazios ou subcategorias artificiais. As categorias principais devem permanecer visíveis e consistentes entre a barra de pesquisa e a página de perfil; os subtipos e opções devem corresponder aos mesmos IDs estáveis do registro profile_schema.py.
+
+Na pesquisa, cada categoria/subcategoria organiza os filtros disponíveis. Na página de perfil, a mesma árvore organiza as escolhas de respostas e suas configurações de visibilidade. A pesquisa só poderá filtrar respostas que estejam públicas, tenham valor e sejam autorizadas pela projeção de descoberta. Ausência de resposta ou campo privado nunca pode ser interpretado como resposta negativa.
+
+## 16. Grade de fotos do perfil — decisão de 2026-11-30
+
+A área de fotos do próprio perfil usará uma grade assimétrica de até seis fotos:
+
+- Uma foto principal em formato quadrado, posicionada no canto superior esquerdo e ocupando uma área equivalente a 2×2 células.
+- Cinco fotos secundárias menores ocupam as cinco células restantes de uma grade 3×3, contornando a foto principal e avançando para a direita e para baixo.
+- A primeira posição é sempre a foto principal; as demais são secundárias. A interface deve deixar clara a posição principal.
+- A grade deve funcionar em telas menores, manter proporções quadradas e não distorcer as imagens.
+- Se houver menos de seis fotos, as posições restantes podem aparecer como espaços vazios para adicionar fotos, respeitando o limite atual de seis.
+
+A apresentação visual não altera as regras já existentes: bucket privado, consentimento separado para armazenamento/processamento, publicação individual, fotos privadas por padrão, autorização por Storage/RPC e limite de seis. Nenhuma foto pode ser exibida a terceiros apenas por estar na grade de gerenciamento. O frontend deve carregar somente caminhos autorizados e URLs obtidas por fluxo seguro; nunca confiar em CSS para esconder uma foto privada.
