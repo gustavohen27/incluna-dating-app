@@ -1,6 +1,5 @@
 import pandas as pd
 import streamlit as st
-from datetime import datetime, timezone
 from db import (discover_profiles, discover_profile_photos, save_person,
                 like, get_matches, sign_in, sign_up, sign_out, get_my_profile,
                 delete_my_account, get_relations, upload_photos, photo_urls,
@@ -9,7 +8,7 @@ from db import (discover_profiles, discover_profile_photos, save_person,
                 get_my_blocks, get_my_visibility, save_my_visibility,
                 validate_session, MAX_PROFILE_PHOTOS, ProfilePhotoLimitError)
 from legal import (TERMS_TEXT, PRIVACY_TEXT, TERMS_VERSION, CONSENT_ADULT,
-                   CONSENT_TERMS, CONSENT_SENSITIVE, CONSENT_PHOTOS,
+                   CONSENT_TERMS, CONSENT_PHOTOS,
                    unfilled_placeholders)
 from main import ranked_search, generate_people, default_filters, public_row
 from tipos import FIELDS, REQUIRED_FIELDS, UNKNOWN, CATEGORIES, REPORT_REASONS
@@ -112,6 +111,7 @@ if my_profile is None:
         name = st.text_input("Name")
         age = st.number_input("Age (18+)", 18, 100, 25)
         profile = {"Name": name, "Age": age}
+        consent_choices = {}
         for category, fields in CATEGORIES.items():
             with st.expander(category, expanded=(category == "Basics")):
                 for field in fields:
@@ -123,6 +123,19 @@ if my_profile is None:
                             field, [UNKNOWN, *FIELDS[field]], key=f"reg_{field}",
                             help="Not sure? Keep 'Don't know'.",
                         )
+                    if field in {"Gender", "Interested in", "Religion"}:
+                        consent_key = {
+                            "Gender": "gender",
+                            "Interested in": "interested_in",
+                            "Religion": "religion",
+                        }[field]
+                        consent_choices[consent_key] = st.checkbox(
+                            f"Consinto em utilizar {field.lower()} para personalizar "
+                            "minha experiência e, quando público, aparecer na descoberta.",
+                            key=f"consent_{consent_key}",
+                            help="Opcional. Você pode usar o Incluna sem fornecer "
+                                 "ou compartilhar esta informação.",
+                        )
         files = st.file_uploader(
             f"Photos (up to {MAX_PROFILE_PHOTOS})", type=["jpg", "jpeg", "png", "webp"],
             accept_multiple_files=True,
@@ -131,31 +144,43 @@ if my_profile is None:
             CONSENT_PHOTOS + " (obrigatório só se você enviar fotos)")
         is_adult = st.checkbox(CONSENT_ADULT)
         accepts_terms = st.checkbox(CONSENT_TERMS)
-        accepts_sensitive = st.checkbox(CONSENT_SENSITIVE)
         submitted = st.form_submit_button("Create profile")
 
     if submitted:
         if not name.strip():
             st.error("Digite seu nome.")
-        elif not (is_adult and accepts_terms and accepts_sensitive):
-            st.error("Marque as caixas de idade, termos e dados sensíveis para continuar.")
+        elif not (is_adult and accepts_terms):
+            st.error("Marque as caixas de maioridade e aceite dos Termos e da Política de Privacidade.")
+        elif any(
+            consent_choices.get(consent_type)
+            and profile.get(field) in (None, UNKNOWN)
+            for consent_type, field in (
+                ("gender", "Gender"),
+                ("interested_in", "Interested in"),
+                ("religion", "Religion"),
+            )
+        ):
+            st.error("Escolha uma resposta válida para cada dado cujo uso você autorizou.")
         elif files and not accepts_photos:
             st.error("Marque a caixa sobre as fotos para enviá-las.")
         elif len(files) > MAX_PROFILE_PHOTOS:
             st.error(f"Envie no máximo {MAX_PROFILE_PHOTOS} fotos.")
         else:
             try:
+                for consent_type, field in (
+                    ("gender", "Gender"),
+                    ("interested_in", "Interested in"),
+                    ("religion", "Religion"),
+                ):
+                    if not consent_choices.get(consent_type):
+                        profile.pop(field, None)
                 if files:
                     profile["Photos"] = upload_photos(files)
-                profile["Consent"] = {
-                    "terms_version": TERMS_VERSION,
-                    "accepted_at": datetime.now(timezone.utc).isoformat(),
-                    "adult_declaration": True,
-                    "terms": True,
-                    "sensitive_data": True,
-                    "photos": bool(files),
-                }
-                save_person(profile)
+                save_person(
+                    profile,
+                    consents=consent_choices,
+                    consent_version=TERMS_VERSION,
+                )
             except ProfilePhotoLimitError:
                 st.error("Você já atingiu o limite de 6 fotos. Remova uma foto antes de tentar novamente.")
             except Exception:
