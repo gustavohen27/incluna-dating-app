@@ -58,8 +58,17 @@ export function ProfileFieldEditor({
         <form action={updateBasicFieldVisibility}>
           <input type="hidden" name="field_id" value={field.id} />
           <input type="hidden" name="visibility" value={currentVisibility === "public" ? "private" : "public"} />
-          <button className="visibility-button" type="submit">
-            {currentVisibility === "public" ? "Tornar privado" : "Tornar público"}
+          <button
+            className={"visibility-switch " + currentVisibility}
+            type="submit"
+            role="switch"
+            aria-checked={currentVisibility === "public"}
+            aria-label={"Alterar " + field.label + " para " + (currentVisibility === "public" ? "privado" : "público")}
+            title="A alteração é salva automaticamente"
+          >
+            <span className="visibility-switch-option private-option">Privado</span>
+            <span className="visibility-switch-option public-option">Público</span>
+            <span className="visibility-switch-thumb" aria-hidden="true" />
           </button>
         </form>
       </div>
