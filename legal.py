@@ -1,129 +1,178 @@
 import re
 
-# Change this value every time the Terms or the Privacy Policy change
-TERMS_VERSION = "2026-11-draft-4"
+# Increment this value whenever the Terms or Privacy Policy change.
+# Keep the documents in draft until the consent flow and legal review are complete.
+TERMS_VERSION = "2026-11-draft-5"
 
 TERMS_TEXT = """
-### 1. Quem somos e aceitação
+### 1. Sobre o Incluna e aceitação
 
-O Incluna é um serviço online gratuito que ajuda pessoas a se conectarem e a encontrarem parceiros(as) por meio de buscas personalizáveis. Ele é operado por Gustavo Henrique Silva de Souza, pessoa física, residente em Indaiatuba/SP, contato: incluna@protonmail.com. Ao criar uma conta, você declara que leu e aceita estes Termos e a Política de Privacidade.
+O Incluna é uma plataforma online destinada a pessoas maiores de 18 anos que desejam conhecer outras pessoas para amizade, relacionamentos amorosos ou outras conexões compatíveis com seus interesses.
+
+Ao criar um perfil, você declara que leu e aceita estes Termos de Uso e a Política de Privacidade. O serviço é atualmente gratuito e pode exigir um código de convite para a criação de contas.
+
+O serviço é operado por Gustavo Henrique Silva de Souza. Para dúvidas, solicitações ou assuntos relacionados à sua conta e aos seus dados, entre em contato pelo e-mail incluna@protonmail.com.
 
 ### 2. Quem pode usar
 
-- O Incluna é **exclusivo para maiores de 18 anos**.
-- Podemos exigir verificação de idade por meio de [MECANISMO A DEFINIR], conforme a legislação brasileira, e podemos suspender contas até a verificação ser concluída.
-- Se descobrirmos que uma conta pertence a menor de 18 anos, ela será excluída.
+- O Incluna é destinado exclusivamente a pessoas com 18 anos ou mais.
+- No cadastro, você deve declarar que tem pelo menos 18 anos. Essa declaração não equivale a uma verificação documental ou biométrica de idade.
+- Não utilize o serviço se tiver menos de 18 anos. Se identificarmos uma conta pertencente a uma pessoa menor de idade, poderemos restringir o acesso e tomar as medidas necessárias, inclusive excluir a conta e os dados, observadas as obrigações legais.
 
-### 3. Sua conta
+### 3. Conta e informações do perfil
 
-- Cada pessoa pode ter uma única conta e um único perfil.
-- As informações do perfil devem ser verdadeiras. Contas falsas ou que se passem por outra pessoa serão removidas.
-- Você é responsável por manter sua senha em segurança e por tudo que ocorrer na sua conta.
+- Cada pessoa deve utilizar uma única conta e manter informações verdadeiras e atualizadas.
+- Não crie perfis falsos, não se passe por outra pessoa e não utilize fotos ou informações sem autorização.
+- Você é responsável por proteger suas credenciais e comunicar qualquer uso não autorizado da conta.
+- Os campos do perfil começam privados. Você pode controlar quais informações ficam públicas nas configurações disponíveis. Informações privadas não devem ser exibidas na descoberta de perfis.
+- As fotos também começam privadas. A publicação de cada foto depende da configuração correspondente.
 
-### 4. Regras de conduta
+### 4. Regras de convivência
 
-É proibido:
+É proibido utilizar o Incluna para:
+- assediar, ameaçar, perseguir, discriminar ou intimidar outras pessoas;
+- aplicar golpes, solicitar dinheiro de forma fraudulenta ou praticar extorsão;
+- criar perfis falsos, se passar por terceiros ou utilizar imagens sem autorização;
+- compartilhar imagens íntimas sem consentimento, conteúdo sexual envolvendo menores ou material ilegal;
+- coletar dados de usuários por meios automatizados, tentar acessar contas ou dados de terceiros, contornar controles de segurança ou explorar vulnerabilidades;
+- praticar qualquer atividade ilegal ou que prejudique a segurança e a experiência de outras pessoas.
 
-- assediar, ameaçar, discriminar ou ofender outras pessoas;
-- pedir dinheiro, aplicar golpes ou promover produtos e serviços;
-- enviar fotos de outras pessoas, de menores de idade, com nudez ou conteúdo sexual explícito, ou que violem direitos de terceiros;
-- usar o serviço para fins ilegais, coletar dados de outros usuários automaticamente ou tentar burlar a segurança;
-- criar perfis falsos ou usar o app para enganar outras pessoas.
+### 5. Conteúdo enviado por você
 
-### 5. Fotos e conteúdo que você envia
+Você mantém os direitos sobre as fotos e informações que enviar. Você declara que tem os direitos ou as autorizações necessários para utilizar esse conteúdo.
 
-Você declara que as fotos e informações enviadas são suas ou que você tem autorização para usá-las. Você nos autoriza, de forma gratuita e limitada, a exibi-las a outros usuários dentro do Incluna enquanto sua conta existir. Você continua dono do seu conteúdo. Ao excluir seu perfil, suas fotos são apagadas.
+Você concede ao Incluna uma autorização limitada, não exclusiva e gratuita para armazenar, processar e exibir o conteúdo conforme as funcionalidades e configurações de privacidade que você escolher, exclusivamente para operar e proteger a plataforma.
 
-### 6. Curtidas, matches e mensagens
+Não publique imagens de terceiros sem autorização. A exclusão do perfil inicia o procedimento de remoção dos dados e fotos associados, ressalvadas as hipóteses de retenção descritas na Política de Privacidade.
 
-Um match acontece quando duas pessoas se curtem. Recursos de mensagens, quando existirem, seguirão estas mesmas regras. Podemos limitar o uso de recursos para prevenir abusos e robôs.
+### 6. Funcionalidades e disponibilidade
 
-### 7. Denúncias, moderação e suspensão
+O Incluna oferece recursos de criação de perfil, descoberta, filtros, curtidas, matches e ferramentas de segurança, como denúncia e bloqueio. A disponibilidade de funcionalidades pode mudar durante o desenvolvimento do serviço.
 
-Você pode denunciar perfis ou condutas que violem estes Termos pelo botão de denúncia no app ou pelo e-mail incluna@protonmail.com. As denúncias são tratadas de forma privada e seu acesso é limitado às pessoas autorizadas a realizar a análise de segurança e moderação. Podemos remover conteúdo, suspender ou excluir contas que violem os Termos ou a lei.
+Não garantimos que você encontrará matches, amizades ou relacionamentos, nem que as informações fornecidas por outros usuários sejam verdadeiras.
 
-As denúncias são, em regra, conservadas por até 180 dias contados do envio. Quando uma denúncia estiver relacionada a uma investigação de segurança ainda em andamento, sua conservação poderá continuar enquanto a investigação for necessária. Encerrada a investigação, a denúncia volta a seguir o procedimento normal de descarte, sem prejuízo de prazo maior exigido por lei ou ordem de autoridade competente.
+### 7. Denúncias, bloqueios e moderação
 
-### 8. Gratuidade e mudanças
+Você pode denunciar perfis ou comportamentos pelo recurso disponível na plataforma ou pelo e-mail incluna@protonmail.com. Você também pode bloquear outros usuários.
 
-O Incluna é gratuito. Caso recursos pagos sejam criados no futuro, avisaremos antes de qualquer cobrança, e ninguém será cobrado sem concordar de forma expressa.
+As denúncias são acessíveis apenas às pessoas autorizadas a realizar atividades de segurança e moderação. Podemos analisar denúncias, restringir funcionalidades, remover conteúdo ou suspender e excluir contas quando necessário para proteger usuários, cumprir a lei ou aplicar estes Termos.
 
-### 9. Segurança nos encontros
+Em regra, as denúncias são conservadas por até 180 dias contados do envio. Quando relacionadas a uma investigação de segurança ainda necessária, poderão ser mantidas durante o período da investigação. Encerrada a necessidade de retenção, serão eliminadas conforme o procedimento aplicável, salvo obrigação legal ou ordem de autoridade competente.
 
-O Incluna não verifica a vida pessoal nem os antecedentes dos usuários. Ao conhecer alguém pessoalmente: marque o primeiro encontro em local público, avise alguém de confiança, não envie dinheiro nem dados bancários, e desconfie de pedidos de urgência. Em caso de risco, procure a polícia.
+### 8. Gratuidade e alterações comerciais
 
-### 10. Responsabilidade
+O Incluna é atualmente gratuito. Se forem introduzidos recursos pagos, informaremos previamente as condições e não realizaremos cobranças sem a concordância expressa do usuário.
 
-O serviço é oferecido no estado em que se encontra e pode ter falhas ou interrupções. Nos limites da lei, o Incluna não se responsabiliza por condutas de usuários, por encontros presenciais nem por informações falsas fornecidas por terceiros. Isso não afasta direitos que a lei garante a você, inclusive os do Código de Defesa do Consumidor.
+### 9. Segurança em encontros
 
-### 11. Encerramento
+O Incluna não realiza, neste momento, verificação de antecedentes nem garante a identidade ou a conduta de outros usuários. Tenha cautela ao conversar e ao marcar encontros presenciais. Prefira locais públicos, avise alguém de confiança e não envie dinheiro, documentos ou dados bancários a pessoas que conheceu pela plataforma.
 
-Você pode solicitar a exclusão do seu perfil. O perfil e as fotos associadas serão excluídos conforme o procedimento técnico do serviço. A exclusão do perfil não apaga automaticamente denúncias que precisem ser preservadas para segurança: elas poderão ser mantidas por até 180 dias desde o envio ou, excepcionalmente, enquanto uma investigação de segurança relacionada estiver em andamento. Quando um perfil relacionado à denúncia for excluído, os vínculos com esse perfil serão removidos; o conteúdo da denúncia poderá permanecer durante o período de retenção aplicável. Outras hipóteses de conservação obrigatória por lei também poderão ser aplicadas. Consulte a Política de Privacidade para mais detalhes.
+Em situações de risco imediato, procure os serviços de emergência e as autoridades competentes.
 
-Podemos encerrar o serviço, avisando os usuários com antecedência razoável.
+### 10. Limites e direitos legais
 
-### 12. Alterações, lei e foro
+O serviço pode passar por manutenção, alterações ou interrupções. Não garantimos disponibilidade ininterrupta ou ausência de falhas.
 
-Podemos atualizar estes Termos e avisaremos por e-mail ou no app quando a mudança for relevante. Valem as leis do Brasil. Fica eleito o foro do domicílio do usuário, conforme a legislação do consumidor.
+Nada nestes Termos exclui ou limita direitos que não possam ser afastados pela legislação aplicável, inclusive os direitos assegurados pela legislação de proteção de dados e pelo Código de Defesa do Consumidor.
+
+### 11. Exclusão de conta e encerramento do serviço
+
+Você pode solicitar a exclusão da sua conta pelos recursos disponibilizados na plataforma. O procedimento remove a identidade de autenticação, o perfil, as fotos e as relações de curtida e bloqueio abrangidas pelo fluxo de exclusão.
+
+Denúncias podem ser preservadas pelo prazo descrito nestes Termos e na Política de Privacidade, com remoção dos vínculos com perfis excluídos quando aplicável. Outras informações poderão ser conservadas quando houver obrigação legal ou necessidade legítima de defesa de direitos.
+
+Podemos suspender ou encerrar o serviço. Quando possível e apropriado, comunicaremos mudanças relevantes com antecedência.
+
+### 12. Alterações, legislação e foro
+
+Podemos atualizar estes Termos e comunicaremos mudanças relevantes pela plataforma ou por e-mail. A versão vigente e sua data serão informadas junto ao documento.
+
+Aplicam-se as leis brasileiras. Fica assegurado ao usuário o foro de seu domicílio quando previsto pela legislação aplicável.
 """
 
 PRIVACY_TEXT = """
-### 1. Quem é responsável pelos seus dados
+### 1. Quem é responsável pelos dados
 
-O controlador dos dados é Gustavo Henrique Silva de Souza, contato: incluna@protonmail.com. Esse mesmo e-mail atende pedidos sobre dados pessoais.
+O controlador dos dados tratados pelo Incluna é Gustavo Henrique Silva de Souza. O canal para dúvidas, solicitações e exercício de direitos relacionados a dados pessoais é incluna@protonmail.com.
 
-### 2. Que dados coletamos
+### 2. Quais dados podem ser tratados
 
-- **Conta:** e-mail e senha (a senha é guardada de forma protegida pelo serviço de autenticação, sem que a vejamos).
-- **Perfil:** nome, idade, cidade, o que você procura, estado civil, características de personalidade, aparência e estilo de vida que você escolher preencher.
-- **Dados sensíveis:** religião (opcional) e o gênero pelo qual você se interessa, que pode indicar orientação sexual. Tratamos esses dados apenas com o seu consentimento específico.
-- **Fotos** que você enviar. Removemos metadados das fotos, como a localização GPS.
-- **Uso:** curtidas, matches, filtros de busca e registros técnicos necessários ao funcionamento e à segurança.
-- **Verificação de idade:** [DESCREVER QUANDO O MECANISMO FOR ESCOLHIDO].
+Dependendo das funcionalidades utilizadas, podemos tratar:
 
-### 3. Para que usamos e em que base legal
+- **Dados da conta:** endereço de e-mail, identificadores da conta e informações necessárias à autenticação. A senha é gerenciada pelo serviço de autenticação do Supabase; o Incluna não deve armazenar senhas em texto simples.
+- **Dados do perfil:** nome, idade, cidade, o que você procura, situação e tipo de relacionamento, gênero, interesses, características de personalidade, aparência e estilo de vida que você preencher.
+- **Dados sensíveis:** informações sobre convicção religiosa e informações que possam revelar aspectos da vida sexual ou orientação sexual, conforme os campos preenchidos. Esses dados exigem proteção reforçada e tratamento nas hipóteses permitidas pela LGPD.
+- **Fotos:** imagens enviadas por você. O sistema processa as imagens e remove metadados incorporados, como informações de localização GPS, quando aplicável.
+- **Dados de uso e segurança:** curtidas, matches, bloqueios, denúncias, preferências de busca, registros técnicos e informações necessárias para prevenir fraude, abuso e acessos não autorizados.
+- **Declaração de idade:** a informação de que você declarou ter 18 anos ou mais. O Incluna não realiza, atualmente, verificação documental ou biométrica de idade.
 
-- Criar e manter sua conta e exibir seu perfil nas buscas: execução do serviço que você solicita.
-- Tratar dados sensíveis (religião, orientação): seu consentimento específico e destacado (LGPD, art. 11), que você pode revogar a qualquer momento.
-- Verificar a idade: cumprimento de obrigação legal.
-- Segurança, prevenção de fraudes e abusos: legítimo interesse.
+Não solicite nem envie dados pessoais de terceiros nos campos do perfil.
 
-Não vendemos seus dados e não os usamos para publicidade de terceiros.
+### 3. Finalidades e bases legais
 
-### 4. Quem vê seus dados
+Utilizamos os dados para:
+- criar e manter sua conta e disponibilizar as funcionalidades solicitadas, conforme a execução do contrato ou procedimentos preliminares relacionados;
+- permitir a criação, configuração e exibição do perfil de acordo com suas escolhas de privacidade;
+- operar descoberta, filtros, curtidas e matches;
+- tratar denúncias, prevenir fraude, investigar abuso e proteger a plataforma e seus usuários, observadas as bases legais aplicáveis;
+- cumprir obrigações legais e responder a solicitações legítimas de autoridades.
 
-- **Outros usuários logados** veem seu perfil e suas fotos conforme as buscas. Antes de preencher, considere que esses dados ficam visíveis a eles.
-- **Prestadores de serviço**, que tratam dados em nosso nome: Supabase (banco de dados, autenticação e armazenamento de fotos), Streamlit Community Cloud (hospedagem do app) e [PRESTADOR DE VERIFICAÇÃO DE IDADE, SE HOUVER]. Os servidores podem estar fora do Brasil, e adotamos prestadores que oferecem salvaguardas adequadas.
-- **Denúncias:** o conteúdo é acessível ao denunciante enquanto estiver vinculado à sua conta e às pessoas autorizadas a realizar a moderação e a segurança. Uma denúncia pode continuar armazenada após a exclusão de um dos perfis envolvidos, com os vínculos correspondentes removidos.
-- **Autoridades**, quando houver obrigação legal ou ordem judicial.
+Dados pessoais sensíveis somente podem ser tratados nas hipóteses autorizadas pelo art. 11 da LGPD. O formulário atual apresenta uma declaração específica de consentimento para o tratamento de dados sensíveis. O desenho desse consentimento e a possibilidade de utilizar funcionalidades essenciais sem fornecer dados sensíveis devem ser revisados antes da publicação definitiva desta versão.
 
-### 5. Por quanto tempo guardamos
+Você pode solicitar informações sobre o consentimento e sua revogação pelo e-mail indicado nesta Política. A revogação não torna ilícito o tratamento realizado anteriormente com base válida, mas poderá impedir funcionalidades que dependam efetivamente dos dados cujo tratamento foi revogado.
 
-Guardamos os dados do perfil enquanto sua conta existir e pelo tempo técnico necessário para concluir a exclusão. Ao excluir o perfil, apagamos o perfil, as fotos e as relações de curtida associadas, conforme o funcionamento do banco de dados e do armazenamento.
+Não vendemos dados pessoais nem os utilizamos para publicidade de terceiros.
 
-**Denúncias:** conservamos cada denúncia por até 180 dias contados do envio. Se ela estiver relacionada a uma investigação de segurança ainda em andamento, a conservação poderá ser estendida enquanto a investigação permanecer necessária. Quando a investigação terminar, a exceção será encerrada e a denúncia poderá ser eliminada pelo procedimento de descarte. A exclusão de uma conta não apaga automaticamente uma denúncia relacionada: os vínculos com o perfil excluído são removidos, mas o conteúdo da denúncia pode ser mantido pelo prazo aplicável. O acesso às denúncias é restrito ao denunciante enquanto houver vínculo com sua conta e às pessoas autorizadas para moderação e segurança.
+### 4. Visibilidade e compartilhamento
 
-Cópias de segurança podem permanecer por até 30 dias antes de serem eliminadas. Dados que a lei exigir que mantenhamos serão guardados pelo prazo legal.
+- **Outros usuários:** podem visualizar somente os campos do perfil que você configurar como públicos e que sejam disponibilizados pela funcionalidade de descoberta. Campos privados não devem ser exibidos na descoberta.
+- **Fotos:** são privadas por padrão. Uma foto só deve ser disponibilizada a outros usuários quando você alterar sua configuração para pública.
+- **Prestadores de serviço:** utilizamos Supabase para banco de dados, autenticação e armazenamento de fotos, e Streamlit Community Cloud para hospedagem da aplicação. Esses fornecedores podem tratar dados para prestar os serviços contratados.
+- **Denúncias:** o conteúdo é acessível às pessoas autorizadas para segurança e moderação. Quando um perfil relacionado é excluído, os vínculos correspondentes podem ser removidos sem eliminar automaticamente o conteúdo da denúncia durante o período de retenção aplicável.
+- **Autoridades:** dados poderão ser compartilhados quando exigido por lei, ordem judicial ou solicitação válida de autoridade competente.
+
+Os prestadores podem processar dados em servidores localizados fora do Brasil. Transferências internacionais devem observar os requisitos e mecanismos previstos na LGPD e na regulamentação aplicável. As informações específicas sobre países, garantias e mecanismos de transferência precisam ser confirmadas com os fornecedores antes da publicação definitiva.
+
+### 5. Retenção e exclusão
+
+Mantemos dados enquanto forem necessários para fornecer o serviço, cumprir obrigações legais, proteger a plataforma ou exercer direitos.
+
+Quando você solicita a exclusão da conta, o fluxo técnico remove a identidade de autenticação, o perfil, as fotos e as relações de curtida e bloqueio abrangidas pelo procedimento. A conclusão pode depender do processamento técnico dos serviços envolvidos.
+
+**Denúncias:** em regra, são conservadas por até 180 dias contados do envio. Quando relacionadas a uma investigação de segurança ainda necessária, podem ser mantidas durante o período da investigação. Após o fim dessa necessidade, devem seguir o procedimento de descarte, salvo obrigação legal ou ordem de autoridade competente. A exclusão de uma conta não apaga automaticamente uma denúncia que precise ser preservada; os vínculos com perfis excluídos são removidos quando aplicável.
+
+Prazos específicos para cópias de segurança e registros técnicos devem seguir as configurações efetivas dos fornecedores e serão informados quando confirmados. Não prometemos um prazo de eliminação de backups que ainda não tenha sido tecnicamente validado.
 
 ### 6. Seus direitos
 
-Você pode pedir, a qualquer momento: confirmação de que tratamos seus dados; acesso; correção; anonimização, bloqueio ou eliminação de dados desnecessários ou tratados em desacordo com a lei; portabilidade; informação sobre com quem compartilhamos; e revogação do consentimento. Escreva para incluna@protonmail.com e responderemos em até 15 dias. Você também pode reclamar à ANPD (Autoridade Nacional de Proteção de Dados).
+Nos termos da LGPD, você pode solicitar, conforme aplicável:
+- confirmação da existência de tratamento e acesso aos dados;
+- correção de dados incompletos, inexatos ou desatualizados;
+- anonimização, bloqueio ou eliminação de dados desnecessários, excessivos ou tratados em desconformidade com a lei;
+- portabilidade, observadas as regras da autoridade nacional;
+- informação sobre compartilhamentos;
+- informação sobre a possibilidade de não fornecer consentimento e suas consequências;
+- revogação do consentimento, quando essa for a base legal utilizada.
 
-### 7. Segurança
+Envie sua solicitação para incluna@protonmail.com. Responderemos nos prazos previstos na legislação aplicável. Você também pode apresentar petição à Autoridade Nacional de Proteção de Dados (ANPD).
 
-Usamos autenticação de usuários, regras de acesso para que cada pessoa altere só os próprios dados, armazenamento privado para fotos e remoção de metadados das imagens. Nenhum sistema é 100% seguro. Se ocorrer um incidente que possa causar risco relevante, avisaremos os usuários afetados e a ANPD, conforme a lei.
+### 7. Segurança da informação
+
+Adotamos medidas técnicas e organizacionais para proteger contas, perfis e fotos, incluindo autenticação, controles de acesso no banco de dados, armazenamento privado de fotos, controles de visibilidade e processamento de imagens para remoção de metadados.
+
+Nenhum sistema é totalmente livre de riscos. Se ocorrer incidente de segurança que possa acarretar risco ou dano relevante, serão adotadas as medidas de comunicação à ANPD e aos titulares nos termos da legislação e regulamentação aplicáveis.
 
 ### 8. Menores de idade
 
-O Incluna não é destinado a menores de 18 anos e não coleta dados de menores de forma intencional. Contas de menores serão excluídas.
+O Incluna é destinado exclusivamente a pessoas com 18 anos ou mais. O cadastro solicita uma declaração de maioridade, mas não há atualmente verificação documental ou biométrica de idade. Se identificarmos uma conta de menor, adotaremos medidas apropriadas, inclusive restrição ou exclusão da conta, observadas as obrigações legais.
 
-### 9. Cookies e dados técnicos
+### 9. Dados técnicos e sessão
 
-O app usa apenas o necessário para manter você logado. [SE ADICIONAR FERRAMENTA DE ANÁLISE DE USO, DESCREVER AQUI.]
+A aplicação e os serviços de autenticação podem utilizar dados técnicos necessários para manter a sessão, proteger o acesso e garantir o funcionamento do serviço. Se forem adicionadas ferramentas de análise, publicidade ou rastreamento, esta Política deverá ser atualizada antes de sua utilização.
 
-### 10. Mudanças
+### 10. Atualizações desta Política
 
-Avisaremos sobre mudanças relevantes nesta Política. Vigência: [DATA DE PUBLICAÇÃO].
+Esta Política pode ser atualizada para refletir mudanças no serviço, na legislação ou nas práticas de tratamento. Mudanças relevantes serão comunicadas pela plataforma ou por e-mail. A versão e a data de vigência devem ser preenchidas antes da publicação desta revisão.
 """
 
 # Texts for the sign-up checkboxes
