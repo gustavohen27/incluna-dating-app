@@ -44,6 +44,7 @@ export default async function ProfilePage({
           Organize suas informações por categoria e escolha individualmente o que poderá aparecer
           para outras pessoas. Tudo começa privado.
         </p>
+        <p className="profile-editing-pending" role="note">A edição visual está preparada. O salvamento será ativado após a revisão e aprovação da atualização segura do banco.</p>
 
         {params.saved === "1" && <p className="profile-success" role="status">Alteração salva.</p>}
         {params.error === "validation" && <p className="auth-error" role="alert">O valor informado não é válido para esse campo.</p>}
