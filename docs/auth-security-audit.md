@@ -273,3 +273,29 @@ The other Advisor findings remain as previously documented:
 6. Integrate photo consent with upload and implement revocation that removes Storage objects and database metadata safely.
 7. Integrate consent history with account deletion and verify cascade behavior.
 8. Re-run Security Advisor after fixing the new SECURITY DEFINER finding and document any intentional residual findings.
+
+
+### 8.4 Consent RPC hardening applied and verified (30/11/2026)
+
+After explicit approval, migration `20261130153126_harden_consent_rpc_private_definer` was applied to production.
+
+- `public.record_profile_consent(text, boolean, text)` is now `SECURITY INVOKER`.
+- Privileged implementation moved to `private.record_profile_consent(text, boolean, text)`, owned by `postgres`, with fixed search path `pg_catalog, private`.
+- The private function validates `auth.uid()`, active-account state, allowed consent type, profile ownership, field value and version; revocation removes the profile field and matching visibility key.
+- Direct execution privileges: authenticated may execute the public wrapper and private implementation; anon and PUBLIC may execute neither. Authenticated has USAGE on the private schema; anon does not.
+- The private function is not reported by Security Advisor as an exposed-schema SECURITY DEFINER endpoint.
+
+**Post-migration tests:** the full rollback-only SQL test suite was rerun successfully for all mandatory declarations and all three optional consent categories. Post-rollback verification confirmed no profile or consent events persisted and the test account remained active.
+
+**Security Advisor after migration:** the authenticated SECURITY DEFINER warning count decreased from 6 to 5. The new `record_profile_consent` warning is gone. The five pre-existing public functions remain:
+`account_can_write()`, `can_view_profile_photo(text)`, `discover_profile_photos()`, `discover_profiles()`, and `hidden_ids()`.
+The four RLS-enabled/no-policy INFO findings and the leaked-password-protection warning remain unchanged.
+
+Applied SQL is archived at:
+`supabase/manual_sql/20261130_harden_consent_rpc_private_definer.sql`.
+
+### 8.5 Remaining verification
+
+- A SQL-level test with a simulated `auth.uid()` claim is not an HTTP/PostgREST test using a real user JWT. A real HTTP test of the public wrapper and direct private-schema RPC denial is still required.
+- Confirm the project's Data API exposed-schema configuration continues to exclude `private`. Security Advisor did not report the private function as an exposed endpoint, but this configuration should be checked in the dashboard before release.
+- Auth Hook activation and real signup tests remain pending, as listed above.
