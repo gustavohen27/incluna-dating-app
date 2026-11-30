@@ -523,12 +523,22 @@ Os nomes públicos e assinaturas originais foram preservados como wrappers `SECU
 
 **Advisor após a migration:** os cinco avisos `authenticated_security_definer_function_executable` deixaram de aparecer. Permanecem quatro avisos INFO de RLS habilitado sem policies em tabelas privadas/de acesso interno (`private.consent_events`, `private.invite_config`, `public.account_deletion_state`, `public.report_retention_holds`), intencionais no modelo atual, e o aviso WARN de proteção contra senhas vazadas desativada por limitação do plano.
 
-**Teste HTTP real ainda pendente:** foi criado `scripts/test_security_definer_refactor_http.py`, que usa a conta de teste existente `teste7@gmail.com` (perfil 89), JWT real e publishable key. O script verifica:
-- negação das cinco RPCs sem sessão;
-- execução autenticada de `account_can_write`;
-- projeção pública e exclusão do próprio perfil em `discover_profiles`;
-- consistência entre perfis descobertos e caminhos retornados por `discover_profile_photos`;
-- execução de `hidden_ids`;
-- negação de um caminho inexistente por `can_view_profile_photo`.
+**Teste HTTP real das cinco RPCs — aprovado (30/11/2026):** o usuário executou localmente `scripts/test_security_definer_refactor_http.py` com JWT real da conta existente `teste7@gmail.com` (perfil 89), usando publishable key. O terminal confirmou:
+- todas as cinco RPCs públicas rejeitaram chamadas anônimas;
+- `account_can_write` autenticada alcançou o helper privado;
+- `discover_profiles` retornou projeções públicas válidas e excluiu o próprio perfil;
+- `discover_profile_photos` retornou somente caminhos associados a perfis descobertos;
+- `hidden_ids` executou com sessão autenticada;
+- `can_view_profile_photo` recusou um caminho de foto inexistente.
 
-O script é somente de leitura e não altera perfil, bloqueios, fotos ou contas. Ele não substitui testes de leitura HTTP reais no Storage nem testes de escrita RLS nas tabelas que usam `account_can_write`; esses cenários permanecem como validação adicional necessária. Não marcar a refatoração como end-to-end totalmente testada até a execução local do script e testes de compatibilidade de RLS/Storage.
+O script terminou com `ALL HELPER RPC HTTP TESTS PASSED`. O usuário confirmou que nenhum perfil, bloqueio, foto ou dado de conta foi alterado.
+
+**O que foi validado:** as assinaturas públicas continuam acessíveis às sessões autenticadas esperadas, chamadas anônimas são recusadas e os wrappers invoker conseguem delegar às implementações privadas nos cenários exercitados. `hidden_ids` foi exercitada via HTTP autenticado, mas a conta de teste não tinha bloqueios; portanto, o retorno positivo com bloqueios enviados/recebidos ainda não foi testado por este script.
+
+**Limitações restantes — não considerar a compatibilidade integral de RLS/Storage concluída:**
+1. O teste de `can_view_profile_photo` consultou um caminho inexistente pela RPC; não testou download HTTP de um objeto real no Supabase Storage.
+2. Ainda faltam testes HTTP reais de leitura de fotos públicas e privadas, incluindo negação para usuário bloqueado e conta inativa, sem expor ou alterar fotos pessoais.
+3. Ainda faltam testes de escrita RLS com JWT real nas tabelas que dependem de `account_can_write` (`people`, `likes`, `blocks`, `profile_photos` e `storage.objects`). Devem usar fixtures descartáveis controladas, operações reversíveis e validação de limpeza; não executar UPDATE/DELETE em perfis preservados.
+4. O teste atual não criou bloqueios nem validou o resultado positivo de `hidden_ids`; essa matriz deve ser coberta em teste separado, com fixture isolada e restauração garantida.
+
+**Integridade:** o teste HTTP reportado foi somente de leitura e não alterou perfil, bloqueios, fotos ou contas. A refatoração passou pelos testes RPC anônimos/autenticados descritos acima; os testes adicionais de compatibilidade Storage/RLS permanecem pendentes.
