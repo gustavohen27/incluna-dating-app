@@ -361,7 +361,7 @@ This confirms that the Auth user was deleted and that the consent ledger's `ON D
 
 ### 8.9 Independent optional profile consent flow — implementation status (30/11/2026)
 
-**Code implemented; local automated and HTTP integration tests are pending.** The onboarding no longer requires one grouped sensitive-data checkbox. It presents separate optional decisions for Gender, Interested in, and Religion. Declining one decision removes only that field from the profile payload; the other fields remain independent. A granted decision requires a concrete value other than "Don't know".
+**Code implemented; local automated unit tests passed (30/11/2026); Streamlit smoke and authenticated HTTP integration tests remain pending.** The onboarding no longer requires one grouped sensitive-data checkbox. It presents separate optional decisions for Gender, Interested in, and Religion. Declining one decision removes only that field from the profile payload; the other fields remain independent. A granted decision requires a concrete value other than "Don't know".
 
 `db.save_person()` now enforces this rule before inserting the profile, so unconsented values are removed even if a caller bypasses the Streamlit form. After profile creation it invokes the authenticated `record_profile_consent` RPC separately for each category, recording both grants and refusals. If a later RPC fails, the code attempts compensating revocations for RPCs already attempted, removes uploaded objects, and deletes the new profile. These are separate HTTP/database transactions, not one atomic transaction; cleanup is best-effort and logs failures for operator investigation.
 
@@ -373,6 +373,8 @@ A new test module, `tests/test_profile_consents.py`, covers:
 - rejection of unknown consent categories and invalid/missing values;
 - compensating rollback after a partial RPC failure.
 
-**Not yet executed:** the new local test module, the full existing test suite, Streamlit onboarding smoke test, and authenticated HTTP integration of profile creation plus consent ledger. Do not mark this implementation as fully verified until these run. Existing SQL smoke tests for the underlying RPC grant/revoke behavior were completed during the earlier RPC hardening work; they do not replace the new end-to-end tests.
+**Local automated test results (30/11/2026): passed.** The user executed the focused module with `python -m unittest tests.test_profile_consents -v`: 6 tests passed. The complete test discovery required an explicit tests directory because the repository does not contain `tests/__init__.py` or a unittest configuration at the root. The user then executed `python -m unittest discover -s tests -p "test*.py" -v`: **47 tests passed, 0 failures, 0 errors** (0.669 seconds). Streamlit emitted its standard `missing ScriptRunContext` / session-state warnings during one unit test; the test passed, and the warnings are expected when Streamlit code is exercised outside `streamlit run`.
+
+**Still pending:** Streamlit onboarding smoke test and authenticated HTTP integration of profile creation plus consent ledger. Do not mark the implementation as fully end-to-end verified until these run. Existing SQL smoke tests for the underlying RPC grant/revoke behavior were completed during the earlier RPC hardening work; they do not replace the new end-to-end tests.
 
 Photos consent is intentionally unchanged and is not yet recorded in `private.consent_events`; adding a `photos` consent type requires a separately reviewed and explicitly approved schema migration before that feature is implemented.
