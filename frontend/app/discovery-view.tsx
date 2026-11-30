@@ -4,26 +4,25 @@ import Link from "next/link";
 import { useState } from "react";
 
 const filters = [
-  {
-    title: "Basic",
-    fields: ["Idade", "Cidade", "Objetivo", "Estado de relacionamento", "Tipo de relacionamento"],
-  },
-  {
-    title: "Personality",
-    groups: [
-      { title: "MBTI", fields: ["16 tipos MBTI"] },
-      { title: "Big Five", fields: ["Big 5 (SLOAN)", "Extroversão", "Neuroticismo", "Conscienciosidade", "Amabilidade", "Abertura"] },
-      { title: "Outros sistemas", fields: ["Enneagram", "Socionics", "Alignment", "Instinctual Variant", "Tritype", "Temperaments", "Classic Jungian"] },
-    ],
-  },
-  {
-    title: "Appearance",
-    fields: ["Cor e tipo de cabelo", "Tipo e formato corporal", "Nariz", "Formato e cor dos olhos", "Formato do rosto"],
-  },
-  {
-    title: "Lifestyle",
-    fields: ["Academia", "Filhos", "Educação", "Bebidas", "Tabagismo", "Zodíaco"],
-  },
+  { title: "Basic", groups: [
+    { title: "Informações pessoais", fields: ["Idade", "Cidade"] },
+    { title: "Relacionamentos", fields: ["Objetivo", "Estado de relacionamento", "Tipo de relacionamento"] },
+  ] },
+  { title: "Personality", groups: [
+    { title: "MBTI", fields: ["16 tipos MBTI"] },
+    { title: "Big Five", fields: ["Big 5 (SLOAN)", "Extroversão", "Neuroticismo", "Conscienciosidade", "Amabilidade", "Abertura"] },
+    { title: "Outros sistemas", fields: ["Enneagram", "Socionics", "Alignment", "Instinctual Variant", "Tritype", "Temperaments", "Classic Jungian"] },
+  ] },
+  { title: "Appearance", groups: [
+    { title: "Cabelo", fields: ["Cor do cabelo", "Tipo de cabelo"] },
+    { title: "Corpo", fields: ["Tipo corporal", "Formato corporal"] },
+    { title: "Traços faciais", fields: ["Nariz", "Formato dos olhos", "Cor dos olhos", "Formato do rosto"] },
+  ] },
+  { title: "Lifestyle", groups: [
+    { title: "Família", fields: ["Filhos"] },
+    { title: "Hábitos", fields: ["Academia", "Bebidas", "Tabagismo"] },
+    { title: "Outros", fields: ["Educação", "Zodíaco"] },
+  ] },
 ];
 
 function BrandMark() {
@@ -138,9 +137,11 @@ function ProfileStrip({ title, description, id }: { title: string; description: 
 }
 
 export default function HomePage() {
+  const [filtersOpen, setFiltersOpen] = useState(true);
+
   return (
     <main className="app-shell">
-      <aside className="sidebar">
+      <aside className={`sidebar ${filtersOpen ? "" : "is-collapsed"}`}>
         <a className="brand" href="#" aria-label="Incluna início">
           <BrandMark />
           <span>incluna</span>
@@ -170,18 +171,14 @@ export default function HomePage() {
           {filters.map((filter) => (
             <details className="filter-item" key={filter.title}>
               <summary><span>{filter.title}</span><span className="filter-plus">＋</span></summary>
-              {"groups" in filter ? (
-                <div className="filter-subgroups">
-                  {filter.groups.map((group) => (
-                    <details className="filter-subgroup" key={group.title}>
-                      <summary><span>{group.title}</span><span className="filter-plus">＋</span></summary>
-                      <ul>{group.fields.map((field) => <li key={field}>{field}</li>)}</ul>
-                    </details>
-                  ))}
-                </div>
-              ) : (
-                <ul className="filter-options">{filter.fields.map((field) => <li key={field}>{field}</li>)}</ul>
-              )}
+              <div className="filter-subgroups">
+                {filter.groups.map((group) => (
+                  <details className="filter-subgroup" key={group.title}>
+                    <summary><span>{group.title}</span><span className="filter-plus">＋</span></summary>
+                    <ul>{group.fields.map((field) => <li key={field}>{field}</li>)}</ul>
+                  </details>
+                ))}
+              </div>
             </details>
           ))}
           <p className="privacy-hint"><span>♧</span> Você só poderá filtrar informações que outras pessoas escolherem compartilhar.</p>
