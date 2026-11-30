@@ -107,18 +107,14 @@
 .profile-field-copy > small, .profile-field-privacy > small { color: #94899f; font-size: 10px; }
 .profile-field-editor input, .profile-field-editor select { width: 100%; min-width: 0; min-height: 38px; padding: 9px 11px; border: 1px solid #494054; border-radius: 8px; outline: none; background: #17141d; color: #eee8f5; font: inherit; font-size: 12px; }
 .profile-field-editor input:focus, .profile-field-editor select:focus { border-color: #a58bc5; box-shadow: 0 0 0 2px rgba(165,139,197,.14); }
-.profile-save-button { min-height: 38px; padding: 0 13px; border: 1px solid #755d91; border-radius: 8px; background: #34283f; color: #eadff5; font-size: 11px; font-weight: 700; cursor: pointer; }
-.profile-save-button:hover { background: #453454; }
-.profile-field-privacy { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid #302b3b; }
+.profile-field-privacy { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding-top: 8px; border-top: 1px solid #302b3b; }
 @media (max-width: 620px) {
   .profile-field-editor { grid-template-columns: 1fr; align-items: stretch; }
-  .profile-save-button { width: 100%; }
-  .profile-field-privacy { align-items: flex-start; flex-direction: column; }
+  .profile-field-privacy { align-items: center; justify-content: flex-end; flex-direction: row; }
 }
 
 
 .profile-editing-pending { margin: 12px 0 18px; padding: 10px 12px; border: 1px solid #51465e; border-radius: 8px; background: rgba(55,45,67,.45); color: #c6b7d5; font-size: 11px; line-height: 1.5; }
-.profile-save-button:disabled { cursor: not-allowed; opacity: .45; }
 
 
 /* Wider profile workspace; the photo grid deliberately keeps its existing size. */
@@ -134,7 +130,6 @@
 .profile-field-editor { grid-template-columns: minmax(190px, .8fr) minmax(260px, 1.2fr) auto; gap: 14px; }
 .profile-field-editor input,
 .profile-field-editor select { min-height: 44px; padding: 11px 13px; font-size: 13px; }
-.profile-save-button { min-height: 44px; padding-inline: 18px; }
 .profile-field-copy > span { font-size: 12px; }
 .profile-field-copy > strong { font-size: 14px; }
 .profile-field-copy > small,
@@ -191,6 +186,6 @@
 }
 .visibility-switch:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
 @media (max-width: 620px) {
-  .profile-field-privacy { align-items: flex-start; flex-direction: row; }
+  .profile-field-privacy { align-items: center; justify-content: flex-end; flex-direction: row; }
   .visibility-switch { width: 154px; }
 }
