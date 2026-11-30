@@ -185,3 +185,37 @@ Execução local:
 ```bash
 python scripts/test_discovery_http.py
 ```
+
+
+## 7. Resultado dos testes HTTP reais de descoberta — 30/11/2026
+
+**Status: aprovado.** O responsável executou localmente `python scripts/test_discovery_http.py` no ambiente de desenvolvimento, usando a URL de produção do Supabase, uma publishable key e a conta visitante `gustavohenrique55546@gmail.com`. A senha e o JWT foram digitados/gerados localmente e não foram compartilhados.
+
+Resultados observados no terminal:
+
+| Verificação | Resultado |
+|---|---|
+| Chamada anônima a `discover_profiles()` | HTTP 401 — negada |
+| Chamada anônima a `discover_profile_photos()` | HTTP 401 — negada |
+| Chamada anônima a `hidden_ids()` | HTTP 401 — negada |
+| Descoberta autenticada | Retornou o perfil 90 com somente `Age` e `City` |
+| Descoberta autenticada de fotos | Lista vazia, conforme esperado: o perfil 90 não possui fotos |
+| `hidden_ids()` autenticada | Lista vazia, conforme esperado: a conta visitante não possui bloqueios |
+
+O script terminou com `ALL HTTP DISCOVERY TESTS PASSED`.
+
+### 7.1 O que este teste comprova
+
+- As três RPCs não aceitaram chamadas anônimas no endpoint HTTP testado.
+- Uma sessão autenticada real conseguiu executar as três RPCs.
+- A descoberta de perfis retornou o perfil de teste esperado e somente os dois campos públicos previamente configurados.
+- As respostas vazias de fotos e bloqueios corresponderam ao estado conhecido das contas de teste.
+
+### 7.2 Limitações restantes
+
+- O teste cobriu um perfil público com dois campos públicos; não substitui uma matriz completa de testes para todas as combinações de visibilidade.
+- Como o perfil 90 não possui fotos e a conta visitante não possui bloqueios, este teste não comprova os cenários positivos de descoberta de fotos nem a filtragem de bloqueios. Esses casos exigem dados de teste apropriados e uma execução específica.
+- Não foi testado aqui o comportamento de `hidden_ids()` para uma conta em estado `deleting`.
+- Este resultado não altera a decisão anterior de não revogar em lote EXECUTE das cinco funções SECURITY DEFINER.
+
+**Integridade:** conforme saída do script, nenhuma linha do banco, dado de perfil, foto ou configuração de conta foi modificada. Nenhuma alteração de produção foi realizada durante o teste.
