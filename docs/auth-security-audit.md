@@ -542,3 +542,24 @@ O script terminou com `ALL HELPER RPC HTTP TESTS PASSED`. O usuário confirmou q
 4. O teste atual não criou bloqueios nem validou o resultado positivo de `hidden_ids`; essa matriz deve ser coberta em teste separado, com fixture isolada e restauração garantida.
 
 **Integridade:** o teste HTTP reportado foi somente de leitura e não alterou perfil, bloqueios, fotos ou contas. A refatoração passou pelos testes RPC anônimos/autenticados descritos acima; os testes adicionais de compatibilidade Storage/RLS permanecem pendentes.
+
+
+#### 8.14 Testes HTTP de compatibilidade RLS com contas de teste existentes (30/11/2026)
+
+**Preparação concluída; execução local pendente.** Foi criado `scripts/test_account_can_write_rls_http.py`, fixado às contas de teste existentes:
+- proprietário: `capislocooficial@gmail.com`, perfil 90;
+- segundo usuário: `teste7@gmail.com`, perfil 89.
+
+O script não usa service_role, não cria contas e não toca em fotos, objetos Storage, valores de perfil ou estados de conta. Solicita as duas senhas localmente via `getpass`. Os únicos dados temporários são uma linha de like e uma linha de block entre os dois perfis, ambas removidas em bloco `finally`, com verificação de limpeza.
+
+Cenários incluídos:
+- UPDATE do próprio perfil com os mesmos valores, para exercitar a policy e o helper `account_can_write()` sem alterar o conteúdo;
+- SELECT e UPDATE cross-account negados;
+- tentativa de INSERT de like usando o ID de outro usuário, que deve ser negada;
+- INSERT autorizado de like e block pelo proprietário;
+- `hidden_ids()` deve retornar tanto o bloqueio enviado quanto o recebido;
+- remoção e verificação das linhas temporárias.
+
+**Estado:** arquivo versionado na branch `security/profile-photo-integration`; ainda não executado pelo usuário. Não tratar os cenários como aprovados até receber a saída HTTP local.
+
+**Limitações deliberadas:** o teste não cobre UPDATE/DELETE de `profile_photos` nem upload/download/delete em `storage.objects`. O perfil 89 já atingiu o limite de seis fotos e tem fotos existentes; o perfil 90 não tem fotos, mas seu consentimento de fotos está recusado. Por respeito ao consentimento e para não tocar em fotos existentes, esses perfis não serão usados para criar ou publicar novas fotos. Um teste completo de upload/Storage precisará de uma fixture descartável com consentimento explícito para fotos; não criar contas novas nem reutilizar fotos pessoais sem autorização específica.
