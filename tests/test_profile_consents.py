@@ -116,7 +116,7 @@ class ProfileConsentPersistenceTests(unittest.TestCase):
         ) as remove_photos:
             with self.assertRaisesRegex(RuntimeError, "simulated RPC failure"):
                 db.save_person(
-                    {"Name": "Test"},
+                    {"Name": "Test", "Gender": "woman"},
                     consents={"gender": True},
                     consent_version="v1",
                 )
