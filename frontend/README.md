@@ -1,18 +1,18 @@
 # Incluna frontend
 
-Frontend separado do protótipo Streamlit, usando Next.js App Router, React e TypeScript.
+Frontend definitivo separado do protótipo Streamlit, usando Next.js App Router, React e TypeScript.
 
 ## Estado atual
 
-Esta pasta contém apenas a fundação visual da interface de descoberta. É uma composição estática para validar hierarquia, identidade visual e responsividade.
+- Login e cadastro integrados ao Supabase Auth por sessão SSR.
+- Callback PKCE, confirmação pendente, tratamento de erro e logout implementados.
+- A rota inicial exige autenticação e encaminha contas sem perfil para o onboarding.
+- Onboarding básico coleta nome, idade, cidade, objetivo e estado de relacionamento.
+- Página privada `/perfil` mostra os dados da própria conta e permite alterar a visibilidade individual dos cinco campos básicos usando a RPC existente `update_my_visibility`.
+- A barra superior contém o acesso a Messages, reservado para a futura implementação do chat global.
+- A descoberta continua intencionalmente vazia: não há usuários reais, perfis públicos ou conversas no produto.
 
-- A fundação inicial de autenticação Supabase SSR está implementada, mas ainda não foi validada localmente.
-- As telas de login e cadastro existem; a integração com dados de perfil e onboarding ainda não foi implementada.
-- Não há usuários reais nem perfis reais exibidos.
-- Não há botões de ação que finjam executar curtidas, matches ou filtros.
-- Nenhum dado de demonstração representa uma pessoa real.
-
-O protótipo Streamlit continua separado e não foi removido. As regras de negócio e segurança existentes permanecem no backend/Supabase.
+O protótipo Streamlit continua separado e não foi removido. Regras de negócio, consentimentos, autorização e segurança permanecem no backend/Supabase. Nenhuma migração SQL ou alteração de configuração remota foi feita para criar a página de perfil.
 
 ## Requisitos
 
@@ -30,44 +30,40 @@ npm run dev
 
 Abra http://localhost:3000.
 
-Para validar a compilação:
+Para validar:
 
 ```bash
+npm run lint
 npm run build
 ```
 
+## Rotas atuais
+
+- `/login` — login.
+- `/cadastro` — cadastro experimental com convite e consentimentos legais.
+- `/cadastro/confirmacao` — confirmação pendente.
+- `/auth/callback` — callback PKCE.
+- `/auth/erro` — erros de autenticação.
+- `/onboarding` — criação do perfil básico após login.
+- `/perfil` — visualização do próprio perfil e controles individuais de visibilidade.
+- `/` — área principal de descoberta, ainda vazia.
+
 ## Layout padrão aprovado
 
-O layout escuro atual é a referência padrão. Preferências permanecem na barra lateral esquerda; no canto superior direito ficam o seletor Amizade/Romance, Perfil e, imediatamente à direita de Perfil, o acesso às Configurações. O visualizador permanece centralizado, com informações abaixo e Matches/Curtiram você no final. Mudanças nessa composição exigem decisão explícita.
+O layout escuro atual é a referência padrão. Preferências permanecem na barra lateral esquerda; no canto superior direito ficam o seletor Amizade/Romance, Messages, Perfil e Configurações, nessa ordem. O visualizador permanece centralizado, com informações abaixo e Matches/Curtiram você no final. Mudanças nessa composição exigem decisão explícita.
+
+## Segurança e privacidade
+
+- O servidor revalida a identidade com Supabase Auth.
+- Ações de alteração de visibilidade usam a RPC existente; o cliente não escreve diretamente na coluna `visibility`.
+- Os cinco campos básicos começam privados quando não há uma configuração explícita.
+- Nenhuma chave `service_role`, secret key ou código de convite pode ser enviado ao navegador.
+- O cadastro permanece experimental: os documentos legais ainda estão em versão draft e a política server-side de senha precisa ser confirmada antes de qualquer lançamento público.
 
 ## Próximas etapas
 
-1. Mapear os contratos atuais de Auth, onboarding, perfil, privacidade, consentimento, fotos e exclusão.
-2. Definir uma camada de acesso a dados para Next.js sem reutilizar módulos acoplados ao Streamlit.
-3. Integrar Supabase Auth com sessões seguras e fluxo de onboarding.
-4. Implementar perfil e controles de privacidade/consentimento usando operações já existentes ou contratos revisados.
-5. Conectar descoberta somente às projeções públicas e RPCs autorizadas.
-
-
-## Autenticação (primeiro corte)
-
-A fundação SSR do Supabase está implementada com versões fixadas de `@supabase/ssr` e `@supabase/supabase-js`. Foram adicionadas as rotas:
-
-- `/login`
-- `/cadastro`
-- `/cadastro/confirmacao`
-- `/auth/callback`
-- `/auth/erro`
-
-Também existem clientes Supabase separados para navegador e servidor e um `middleware.ts` compatível com Next.js 15 para atualizar/validar claims da sessão. O middleware não protege ainda a página de descoberta: não há onboarding implementado e o app continua sem usuários.
-
-### Configuração local
-
-1. Copie `.env.example` para `.env.local` e preencha URL do projeto, publishable key e URL local.
-2. No Supabase Dashboard, adicione `http://localhost:3000/auth/callback` à lista de Redirect URLs permitidos antes de testar confirmação de e-mail. Nenhuma configuração remota foi alterada.
-3. Execute `npm install` para gerar/atualizar `package-lock.json`.
-4. Execute `npm run lint` e `npm run build`.
-
-O cadastro exige código de convite, senha mínima de 12 caracteres, declaração de maioridade e aceites legais. O convite é enviado somente no pedido de cadastro para ser validado pelo trigger server-side; nunca é salvo no frontend como segredo. A versão legal atual ainda é draft e o cadastro é experimental, não uma liberação pública.
-
-O fluxo de login/cadastro não foi testado contra Auth real nesta etapa. A instalação e os testes locais precisam ser executados antes de considerar a fundação validada.
+1. Validar localmente as novas rotas e a alteração de visibilidade.
+2. Migrar os campos opcionais com seus consentimentos individuais.
+3. Migrar fotos com o fluxo de titularidade, consentimento, limite e privacidade já existentes.
+4. Conectar descoberta somente às projeções públicas e RPCs autorizadas.
+5. Implementar o chat global depois de definir seus contratos de segurança, bloqueio, denúncia e retenção.
