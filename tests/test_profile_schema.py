@@ -40,6 +40,11 @@ class ProfileSchemaTests(unittest.TestCase):
             self.assertTrue(registry[FIELD_IDS[label]].required)
         self.assertFalse(registry[FIELD_IDS["MBTI"]].required)
 
+    def test_gender_and_interest_are_optional_profile_fields(self):
+        registry = get_field_registry()
+        self.assertFalse(registry[FIELD_IDS["Gender"]].required)
+        self.assertFalse(registry[FIELD_IDS["Interested in"]].required)
+
     def test_discovery_allowlist_is_explicit_and_valid(self):
         registry = get_field_registry()
         self.assertTrue(DISCOVERY_FIELD_IDS)
