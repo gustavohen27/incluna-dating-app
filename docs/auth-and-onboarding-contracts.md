@@ -1,0 +1,123 @@
+# Contratos de autenticação e onboarding — Incluna
+
+**Status:** mapeamento inicial concluído; integração Next.js ainda não implementada.  
+**Branch:** `security/profile-photo-integration`  
+**Data:** 2026-11-30
+
+## 1. Objetivo
+
+Migrar autenticação e onboarding do protótipo Streamlit para o frontend Next.js sem transferir regras de segurança para componentes React, sem expor segredos e sem enfraquecer as proteções já aplicadas no Supabase.
+
+O Incluna ainda não tem usuários e não foi lançado publicamente. Os fluxos descritos aqui são contratos para implementação e testes controlados.
+
+## 2. Autenticação existente
+
+### Cadastro de conta
+
+O protótipo chama Supabase Auth `sign_up` com:
+- e-mail;
+- senha;
+- metadados de cadastro: `adult_declaration`, `terms_accepted`, `privacy_accepted`, `terms_version` e `invite_code`.
+
+A interface Streamlit exige senha com pelo menos 12 caracteres e compara o código de convite com `st.secrets["INVITE_CODE"]` antes de chamar Auth. Essa validação da interface não pode ser copiada literalmente para o navegador: o código de convite jamais deve ser enviado como variável pública ou incluído no bundle.
+
+O Auth Hook `public.incluna_before_user_created(event)` valida no servidor a declaração de maioridade, o aceite dos Termos e da Política de Privacidade e a presença de uma versão dos documentos. O trigger `capture_signup_consent_events` registra os três eventos no ledger privado `private.consent_events`.
+
+**Ponto de atenção para a migração:** a função do Auth Hook documentada na migração de consentimentos não verifica o código de convite. A tabela `private.invite_config` e a função `private.enforce_invite_code()` são mencionadas em SQL de segurança, mas o mapeamento ainda precisa confirmar o ponto exato em que a função é executada e se protege todos os caminhos de criação de usuário. Não liberar cadastro pelo novo frontend até confirmar essa proteção server-side. Não confiar apenas em validação feita por Server Action/Route Handler, pois chamadas diretas à API Auth também precisam ser bloqueadas pelo servidor.
+
+A política de senha de 12 caracteres também precisa ser confirmada na configuração do Supabase Auth; atualmente o mínimo está visível no formulário Streamlit, o que por si só não é uma garantia server-side.
+
+### Login e logout
+
+- Login atual: `sign_in_with_password({ email, password })`.
+- Logout atual: `auth.sign_out()`.
+- O protótipo mantém o usuário e o cliente em `st.session_state` e revalida a sessão no início da execução.
+- O Next.js não deve reproduzir `st.session_state`. Deve usar sessão SSR em cookies, com clientes Supabase separados para browser e servidor, criados por requisição no servidor.
+- Em código server-side, não confiar em `getSession()` para autorizar acesso. Validar os claims/JWT conforme a documentação atual do Supabase e usar `getUser()` quando for necessária revalidação da identidade junto ao Auth.
+
+### Confirmação de e-mail
+
+O Streamlit aceita os dois resultados possíveis de `sign_up`: sessão imediata quando confirmação não é exigida, ou solicitação pendente quando o Supabase exige confirmação de e-mail.
+
+O Next.js precisará de uma rota de callback que valide/exchange o token de confirmação e grave a sessão nos cookies. O comportamento exato depende da configuração atual de confirmação de e-mail e dos templates Auth do projeto; não alterar essas configurações sem autorização.
+
+## 3. Consentimentos do cadastro
+
+O formulário de criação de conta exige:
+- declaração de ter 18 anos ou mais;
+- aceite dos Termos de Uso;
+- aceite da Política de Privacidade.
+
+O Auth Hook valida essas três declarações e a versão documental antes da criação da conta. O trigger grava eventos separados para maioridade, Termos e Privacidade. Metadados de usuário são usados aqui como entrada do fluxo de consentimento, nunca como fonte de autorização/RLS.
+
+Versão atual em `legal.py`: `TERMS_VERSION = "2026-11-draft-6"`. Os textos legais ainda se identificam como rascunhos e contêm informação de vigência a preencher. Não apresentar o fluxo como pronto para lançamento público até revisão e aprovação dos documentos.
+
+## 4. Onboarding de perfil existente
+
+Após autenticação, o protótipo verifica se a conta já possui linha em `public.people`. Se não possuir, apresenta o onboarding.
+
+Campos obrigatórios no formulário atual:
+- Name;
+- Age (18+);
+- City;
+- Looking for;
+- Relationship status.
+
+Os demais campos de personalidade, aparência e estilo de vida são opcionais. O esquema e os IDs estáveis estão em `profile_schema.py`; os rótulos e opções atuais estão em `tipos.py`. Preservar os IDs e os rótulos persistidos, sem recriar identificadores a partir de texto traduzido.
+
+A criação do perfil usa a sessão autenticada para inserir em `public.people`; RLS associa a linha à própria conta. O frontend deve manter o acesso restrito à própria linha e não carregar perfis completos de terceiros.
+
+## 5. Consentimentos opcionais de perfil
+
+Gender, Interested in e Religion exigem decisões de consentimento separadas quando a pessoa quiser fornecer e utilizar esses dados. Sem consentimento, o protótipo remove os valores do objeto enviado. As decisões são registradas por `record_profile_consent`; revogar remove o valor e sua configuração de visibilidade.
+
+A integração deve preservar a natureza opcional desses campos e não tratar a ausência como resposta negativa.
+
+## 6. Fotos no onboarding
+
+O envio de fotos é opcional. Se houver fotos, o fluxo exige duas confirmações distintas:
+1. declaração de titularidade/representação da própria pessoa;
+2. autorização para armazenamento e processamento das fotos.
+
+O backend registra o consentimento de fotos antes do upload, aplica limite de seis fotos, normaliza as imagens e usa o bucket privado `photos`. As fotos e seus metadados começam privados. A publicação de cada foto é uma decisão separada, sujeita às regras existentes de consentimento e Storage.
+
+Não implementar upload no primeiro corte da autenticação. Primeiro estabilizar login, confirmação de e-mail e criação básica do perfil; depois migrar fotos com testes HTTP/JWT próprios.
+
+## 7. Arquitetura Next.js proposta
+
+- Dependências oficiais: `@supabase/supabase-js` e `@supabase/ssr`, com versões fixadas e lockfile versionado.
+- Cliente browser: apenas para operações explicitamente necessárias em Client Components.
+- Cliente server: cookies da requisição atual em Server Components, Server Actions e Route Handlers.
+- Middleware/Proxy de atualização de sessão: seguir a convenção compatível com a versão Next.js instalada e a documentação Supabase atual. O projeto está em Next.js 15.5.6; não copiar automaticamente arquivos `proxy.ts` destinados a versões mais novas sem verificar compatibilidade.
+- Callback de confirmação de e-mail: validar token/OTP e estabelecer a sessão via cliente server-side.
+- Ações de autenticação: validação de formato e mensagens amigáveis no servidor; validação crítica de consentimentos e convite continua no Supabase.
+- Variáveis públicas permitidas: URL do projeto e publishable key. Nunca usar `service_role`, secret key ou código de convite em variáveis `NEXT_PUBLIC_*`.
+
+Variáveis esperadas:
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+
+Segredos de servidor, se forem realmente necessários, permanecem sem prefixo `NEXT_PUBLIC_`. Não criar um segundo mecanismo de autorização paralelo ao Auth Hook/RLS.
+
+## 8. Sequência de implementação
+
+1. Instalar e fixar as dependências SSR, gerando lockfile.
+2. Criar clientes browser/server e camada de sessão compatíveis com Next.js 15.5.6.
+3. Implementar páginas de login, cadastro e estados de confirmação pendente.
+4. Implementar callback de confirmação de e-mail e logout.
+5. Testar sessão, renovação, acesso anônimo e rotas protegidas sem consultar dados de perfil.
+6. Implementar onboarding básico sem fotos.
+7. Validar criação e isolamento de perfil com contas descartáveis.
+8. Migrar consentimentos opcionais e, em etapa separada, o fluxo de fotos.
+
+## 9. Condições antes de habilitar cadastro no frontend
+
+- Confirmar e testar a aplicação server-side do código de convite em todos os caminhos de criação de Auth user.
+- Confirmar a política de senha no Supabase Auth, não apenas no formulário.
+- Definir os URLs permitidos de callback/redirect no Auth.
+- Revisar e aprovar os documentos legais e substituir a versão draft antes de qualquer lançamento público.
+- Criar testes HTTP/JWT para os fluxos novos; não considerar testes unitários ou testes simulados de SQL como substitutos.
+
+## 10. Fora do escopo desta etapa
+
+Nenhuma alteração SQL, configuração do Supabase Auth, trigger, Auth Hook, política RLS, Storage ou segredo de produção foi feita ou está autorizada por este mapeamento.
