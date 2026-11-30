@@ -4,11 +4,12 @@ from db import (discover_profiles, discover_profile_photos, save_person,
                 like, get_matches, sign_in, sign_up, sign_out, get_my_profile,
                 delete_my_account, get_relations, upload_photos, photo_urls,
                 get_my_photos, set_my_photo_visibility,
+                get_my_photo_consent, set_my_photo_consent,
                 report_person, block_person, unblock_person, get_hidden_ids,
                 get_my_blocks, get_my_visibility, save_my_visibility,
                 validate_session, MAX_PROFILE_PHOTOS, ProfilePhotoLimitError)
 from legal import (TERMS_TEXT, PRIVACY_TEXT, TERMS_VERSION, CONSENT_ADULT,
-                   CONSENT_TERMS, CONSENT_PHOTOS,
+                   CONSENT_TERMS, CONSENT_PHOTOS, PHOTO_CONSENT_VERSION,
                    unfilled_placeholders)
 from main import ranked_search, generate_people, default_filters, public_row
 from tipos import FIELDS, REQUIRED_FIELDS, UNKNOWN, CATEGORIES, REPORT_REASONS
@@ -174,13 +175,27 @@ if my_profile is None:
                 ):
                     if not consent_choices.get(consent_type):
                         profile.pop(field, None)
-                if files:
-                    profile["Photos"] = upload_photos(files)
-                save_person(
-                    profile,
-                    consents=consent_choices,
-                    consent_version=TERMS_VERSION,
-                )
+                photo_consent_granted = False
+                try:
+                    if files:
+                        set_my_photo_consent(True, PHOTO_CONSENT_VERSION)
+                        photo_consent_granted = True
+                        profile["Photos"] = upload_photos(files)
+                    save_person(
+                        profile,
+                        consents=consent_choices,
+                        consent_version=TERMS_VERSION,
+                    )
+                except Exception:
+                    if photo_consent_granted:
+                        try:
+                            set_my_photo_consent(False)
+                        except Exception:
+                            st.error(
+                                "Não foi possível confirmar a revogação do consentimento "
+                                "de fotos. Não envie novas fotos até verificar as configurações."
+                            )
+                    raise
             except ProfilePhotoLimitError:
                 st.error("Você já atingiu o limite de 6 fotos. Remova uma foto antes de tentar novamente.")
             except Exception:
@@ -246,8 +261,35 @@ with st.sidebar.expander("Privacy settings"):
 with st.sidebar.expander("My profile"):
     st.write(my_profile.get("Name", ""))
 
+    current_photo_consent = get_my_photo_consent()
+    with st.form("photo_consent_settings"):
+        new_photo_consent = st.checkbox(
+            "Autorizo o Incluna a armazenar e processar minhas fotos.",
+            value=current_photo_consent,
+            help=(
+                "Esta autorização é separada da publicação. Cada foto continua "
+                "privada até você permitir sua visualização por outras pessoas."
+            ),
+        )
+        save_photo_consent = st.form_submit_button("Save photo consent")
+    if save_photo_consent and new_photo_consent != current_photo_consent:
+        try:
+            set_my_photo_consent(
+                new_photo_consent,
+                PHOTO_CONSENT_VERSION if new_photo_consent else None,
+            )
+        except Exception:
+            st.error("Não foi possível atualizar o consentimento de fotos.")
+        else:
+            st.success(
+                "Consentimento revogado. Todas as fotos foram tornadas privadas."
+                if not new_photo_consent
+                else "Consentimento registrado. Suas fotos continuam privadas até você publicá-las."
+            )
+            st.rerun()
+
     my_photos = get_my_photos(my_id)
-    if my_photos:
+    if my_photos and current_photo_consent:
         st.caption(
             "Photos are private by default. Allow other signed-in users to "
             "see each photo individually."
@@ -278,6 +320,8 @@ with st.sidebar.expander("My profile"):
             else:
                 st.success("Photo privacy settings saved.")
                 st.rerun()
+    elif my_photos:
+        st.caption("As fotos permanecem privadas porque o consentimento foi revogado.")
     else:
         st.caption("No profile photos uploaded.")
 
