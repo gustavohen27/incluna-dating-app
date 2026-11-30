@@ -53,16 +53,44 @@ if "user" not in st.session_state:
         password = st.text_input("Password (12+ characters)", type="password",
                                  key="signup_password")
         invite = st.text_input("Invite code", key="signup_invite")
+        is_adult = st.checkbox(CONSENT_ADULT, key="signup_adult")
+        accepts_terms = st.checkbox(
+            "Li e aceito os Termos de Uso.", key="signup_terms"
+        )
+        accepts_privacy = st.checkbox(
+            "Li e aceito a Política de Privacidade.", key="signup_privacy"
+        )
+        st.caption(
+            "Informações como gênero, interesse e religião serão opcionais. "
+            "Você poderá usar o Incluna sem informar esses dados."
+        )
         invite_code = st.secrets.get("INVITE_CODE", "")
         if st.button("Create account"):
             if not invite_code:
                 st.error("Sign-ups are closed.")
             elif invite != invite_code:
                 st.error("Invalid invite code.")
+            elif not (is_adult and accepts_terms and accepts_privacy):
+                st.error("Para continuar, confirme sua maioridade e aceite os Termos e a Política de Privacidade.")
+            elif len(password) < 12:
+                st.error("A senha precisa ter pelo menos 12 caracteres.")
             else:
                 try:
-                    sign_up(email, password, invite)
-                    st.success("Account created. Now log in.")
+                    response = sign_up(
+                        email, password, invite,
+                        adult_declaration=is_adult,
+                        terms_accepted=accepts_terms,
+                        privacy_accepted=accepts_privacy,
+                        terms_version=TERMS_VERSION,
+                    )
+                    if getattr(response, "session", None):
+                        st.success("Conta criada. Você já pode entrar.")
+                    else:
+                        st.success(
+                            "Solicitação de cadastro enviada. Confira sua caixa de "
+                            "entrada e a pasta de spam para confirmar seu e-mail, "
+                            "se a confirmação estiver habilitada."
+                        )
                 except Exception:
                     st.error("Não foi possível criar a conta. Confira os dados e tente novamente mais tarde.")
     st.stop()
