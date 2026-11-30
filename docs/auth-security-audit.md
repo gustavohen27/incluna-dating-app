@@ -106,3 +106,43 @@ Próximas verificações recomendadas:
 - Não foi executado nesta etapa um teste HTTP específico para as cinco funções.
 - Não foi testado se a proteção contra senhas vazadas pode ser habilitada em outro plano; foi registrada a indisponibilidade no plano atualmente utilizado conforme informação do responsável pelo projeto.
 - A revisão não constitui pentest externo nem certificação integral de segurança.
+
+## 5. Verificações SQL preliminares das três RPCs — 30/11/2026
+
+**Status: verificações de lógica SQL concluídas parcialmente; testes HTTP autenticados ainda pendentes.**
+
+Foram feitas consultas somente de leitura no banco de produção, sem alterar dados, funções, permissões ou políticas.
+
+### 5.1 Sessão autenticada simulada
+
+Foi configurada a claim `request.jwt.claim.sub` com o UUID de uma conta de teste existente (`teste7@gmail.com`), cujo estado consultado era `active`. A conta não teve fotos, perfil ou outros dados alterados.
+
+Resultados:
+- `discover_profiles()`: 0 linhas.
+- `discover_profile_photos()`: 0 linhas.
+- `hidden_ids()`: 0 linhas.
+- Projeções vazias: 0.
+- Caminhos de fotos com primeiro segmento diferente do UUID do proprietário: 0.
+
+Contexto importante: a conta de teste não tinha campos de perfil com visibilidade pública; por isso, os resultados vazios não demonstram, por si só, que o retorno positivo das RPCs esteja correto. A consulta também encontrou uma foto marcada como pública, mas a função de fotos depende primeiro de um perfil elegível em `discover_profiles()`.
+
+### 5.2 Claim sem usuário
+
+Com `auth.uid()` nulo, as três funções retornaram zero linhas na consulta SQL:
+- `discover_profiles()`: 0.
+- `discover_profile_photos()`: 0.
+- `hidden_ids()`: 0.
+
+Isso confirma o comportamento lógico observado com claim ausente, mas não substitui uma chamada HTTP anônima ao endpoint PostgREST nem comprova a resposta HTTP/negação por ACL.
+
+### 5.3 Limitações e próximos testes
+
+O conector executa SQL com uma conexão privilegiada; definir a claim simula o valor lido por `auth.uid()`, mas não reproduz integralmente a role `authenticated`, o JWT validado pelo PostgREST, as permissões REST ou a avaliação real de RLS. Portanto, estes resultados **não devem ser descritos como testes HTTP autenticados**.
+
+Ainda pendente:
+1. Testar as três RPCs via HTTP/PostgREST com JWT real de uma conta de teste que tenha campos públicos e bloqueios configurados.
+2. Testar chamadas HTTP sem JWT e confirmar a negação apropriada.
+3. Testar `hidden_ids()` para conta em estado `deleting`. A definição atual não contém verificação explícita de `account_deletion_state.status = 'active'`; a correção deve ser avaliada e testada antes de qualquer alteração.
+4. Testar a RPC de fotos com perfis públicos e validar que o Storage continua negando caminhos não autorizados.
+
+**Nenhuma alteração de banco, ACL, função, policy ou configuração Auth foi realizada nesta etapa.**
