@@ -159,7 +159,7 @@ def save_my_visibility(settings):
     for field_id, value in settings.items():
         is_known = field_id in allowed_ids
         is_custom = isinstance(field_id, str) and re.fullmatch(
-            r"custom\\.[A-Za-z0-9_-]+", field_id
+            r"custom\.[A-Za-z0-9_-]+", field_id
         )
         if not is_known and not is_custom:
             raise ValueError(f"Unknown profile field ID: {field_id}")
