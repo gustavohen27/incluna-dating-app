@@ -146,6 +146,7 @@ export default function HomePage() {
           <BrandMark />
           <span>incluna</span>
         </a>
+        <button className="sidebar-toggle" type="button" onClick={() => setFiltersOpen((open) => !open)} aria-label={filtersOpen ? "Recolher filtros" : "Expandir filtros"} aria-expanded={filtersOpen} title={filtersOpen ? "Recolher filtros" : "Expandir filtros"}><span aria-hidden="true">{filtersOpen ? "←" : "→"}</span></button>
 
         <div className="sidebar-intro">
           <span className="eyebrow">ENCONTRE SUA SINTONIA</span>
