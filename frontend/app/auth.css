@@ -197,6 +197,82 @@
 }
 
 
+/* Profile field labels and visibility status share a quiet header row;
+   the input and switch share the control row below it. */
+.profile-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
+}
+.profile-field-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+}
+.profile-field-title {
+  color: #d9cde5;
+  font-size: clamp(13px, 1.15vw, 16px);
+  font-weight: 700;
+  text-align: left;
+}
+.profile-field-heading > small {
+  color: #94899f;
+  font-size: clamp(10px, .9vw, 12px);
+  text-align: right;
+}
+.profile-field-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: clamp(14px, 2vw, 24px);
+  min-width: 0;
+}
+.profile-field-editor {
+  display: grid;
+  grid-template-rows: minmax(54px, 1fr) auto;
+  align-content: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+.profile-field-editor input,
+.profile-field-editor select {
+  min-height: 54px;
+  height: 100%;
+  box-sizing: border-box;
+}
+.profile-field-required {
+  justify-self: start;
+  color: #94899f;
+  font-size: clamp(10px, .9vw, 12px);
+}
+.profile-field-privacy {
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  min-width: 154px;
+  padding: 0;
+  border: 0;
+}
+.profile-field-privacy form { display: flex; width: 100%; }
+.visibility-switch {
+  width: clamp(142px, 13vw, 170px);
+  height: 54px;
+  min-height: 54px;
+  box-sizing: border-box;
+}
+@media (max-width: 620px) {
+  .profile-field-heading { align-items: flex-start; }
+  .profile-field-controls {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .profile-field-privacy { justify-content: flex-end; }
+  .profile-field-privacy form { justify-content: flex-end; }
+  .visibility-switch { height: 54px; }
+}
+
 /* One-step privacy switch: private on the left, public on the right. */
 .visibility-switch {
   position: relative;
