@@ -171,11 +171,11 @@ export default function HomePage() {
           </div>
           {filters.map((filter) => (
             <details className="filter-item" key={filter.title}>
-              <summary><span>{filter.title}</span><span className="filter-plus">＋</span></summary>
+              <summary><span>{filter.title}</span><span className="filter-chevron" aria-hidden="true" /></summary>
               <div className="filter-subgroups">
                 {filter.groups.map((group) => (
                   <details className="filter-subgroup" key={group.title}>
-                    <summary><span>{group.title}</span><span className="filter-plus">＋</span></summary>
+                    <summary><span>{group.title}</span><span className="filter-chevron" aria-hidden="true" /></summary>
                     <ul>{group.fields.map((field) => <li key={field}>{field}</li>)}</ul>
                   </details>
                 ))}
