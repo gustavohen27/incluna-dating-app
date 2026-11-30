@@ -33,7 +33,7 @@ FIELDS = {
     "Big 5 Conscientiousness": LEVELS,
     "Big 5 Agreeableness": LEVELS,
     "Big 5 Openness": LEVELS,
-    "Age": range(18, 100),
+    "Age": range(18, 101),
     "City": ["Brasília", "Washington", "Moscow", "Beijing", "Tokyo", "Sydney", "Paris", "Berlin", "Ciudad De Mexico", "Toronto"],
     "Hair color": ["black", "brown", "dark-brown", "blonde", "ginger", "grayish", "other"],
     "Hair type": ["1A", "1B", "1C", "2A", "2B", "2C", "3A", "3B", "3C", "4A", "4B", "4C"],
