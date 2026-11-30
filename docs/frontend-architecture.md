@@ -1,6 +1,6 @@
 # Arquitetura do frontend Incluna
 
-**Status:** fundação inicial criada; integração funcional ainda não iniciada.  
+**Status:** fundação Next.js e primeiro fluxo de onboarding implementados; validação local e testes HTTP/JWT pendentes.  
 **Branch:** `security/profile-photo-integration`  
 **Data:** 2026-11-30
 
@@ -30,7 +30,7 @@ A interface inicial valida a estrutura e a hierarquia visual. O layout aprovado 
 2. Mapear contratos atuais de Auth, perfil, privacidade, consentimento, fotos e exclusão — ver `docs/auth-and-onboarding-contracts.md`.
 3. Confirmar a proteção server-side do código de convite e a política de senha antes de habilitar cadastro no frontend.
 4. Definir e testar a camada de acesso a dados do frontend sem expor segredos ou contornar RLS.
-4. Migrar primeiro autenticação e onboarding, por etapas pequenas, com testes de autorização e isolamento.
+4. Migrar primeiro autenticação e onboarding, por etapas pequenas, com testes de autorização e isolamento. A primeira etapa do onboarding já está implementada com inserção autenticada sujeita à RLS existente.
 5. Migrar perfil, privacidade e fotos; depois conectar descoberta às projeções públicas.
 6. Manter o Streamlit como ferramenta temporária até que os fluxos equivalentes estejam validados no frontend.
 
