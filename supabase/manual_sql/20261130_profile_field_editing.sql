@@ -142,7 +142,72 @@ begin
            and value_text !~ '^[SR][LC][OU][AE][NI]$' then
             raise exception 'Invalid Big Five SLOAN value';
         elsif p_field_id = 'personality.tritype'
-           and value_text !~ '^( [891][234][567] | [891][567][234] | [234][891][567] | [234][567][891] | [567][891][234] | [567][234][891] )$' then
+           and value_text !~ '^([891][234][567]|[891][567][234]|[234][891][567]|[234][567][891]|[567][891][234]|[567][234][891]) then
+            raise exception 'Invalid Tritype value';
+        elsif allowed_values is not null
+           and value_text <> 'Don''t know'
+           and not (value_text = any(allowed_values)) then
+            raise exception 'Invalid option for profile field';
+        end if;
+    end if;
+
+    select data into profile_data
+      from public.people
+     where user_id = current_user_id
+     for update;
+
+    if not found then
+        raise exception 'Profile not found';
+    end if;
+
+    if p_value is null or p_value = 'null'::jsonb
+       or (jsonb_typeof(p_value) = 'string' and btrim(p_value #>> '{}') = '') then
+        update public.people
+           set data = coalesce(data, '{}'::jsonb) - field_name,
+               visibility = coalesce(visibility, '{}'::jsonb) || jsonb_build_object(p_field_id, 'private')
+         where user_id = current_user_id
+         returning data into updated_data;
+    else
+        update public.people
+           set data = jsonb_set(
+               coalesce(data, '{}'::jsonb),
+               array[field_name],
+               case when p_field_id = 'basics.age' then p_value else to_jsonb(btrim(p_value #>> '{}')) end,
+               true
+           )
+         where user_id = current_user_id
+         returning data into updated_data;
+    end if;
+
+    return updated_data;
+end;
+$$;
+
+revoke all on function private.update_my_profile_field(text, jsonb)
+    from public, anon, authenticated;
+grant usage on schema private to authenticated;
+grant execute on function private.update_my_profile_field(text, jsonb)
+    to authenticated;
+
+create or replace function public.update_my_profile_field(
+    p_field_id text,
+    p_value jsonb
+)
+returns jsonb
+language plpgsql
+security invoker
+set search_path = pg_catalog
+as $$
+begin
+    return private.update_my_profile_field(p_field_id, p_value);
+end;
+$$;
+
+revoke all on function public.update_my_profile_field(text, jsonb)
+    from public, anon, authenticated;
+grant execute on function public.update_my_profile_field(text, jsonb)
+    to authenticated;
+ then
             raise exception 'Invalid Tritype value';
         elsif allowed_values is not null
            and value_text <> 'Don''t know'
