@@ -15,6 +15,46 @@ class ProfileConsentPersistenceTests(unittest.TestCase):
         client.rpc.return_value.execute.return_value = None
         return client, people_table
 
+    def test_reads_latest_photo_consent_through_rpc(self):
+        client, _ = self.make_client()
+        client.rpc.return_value.execute.return_value.data = True
+        with patch.object(db, "get_client", return_value=client):
+            self.assertTrue(db.get_my_photo_consent())
+        client.rpc.assert_called_once_with("has_active_photo_consent")
+
+    def test_grants_photo_consent_with_independent_policy_version(self):
+        client, _ = self.make_client()
+        with patch.object(db, "get_client", return_value=client):
+            db.set_my_photo_consent(True, "2026-11-photo-1")
+        client.rpc.assert_called_once_with(
+            "record_profile_consent",
+            {
+                "p_consent_type": "photos",
+                "p_granted": True,
+                "p_version": "2026-11-photo-1",
+            },
+        )
+
+    def test_revokes_photo_consent_without_policy_version(self):
+        client, _ = self.make_client()
+        with patch.object(db, "get_client", return_value=client):
+            db.set_my_photo_consent(False)
+        client.rpc.assert_called_once_with(
+            "record_profile_consent",
+            {
+                "p_consent_type": "photos",
+                "p_granted": False,
+                "p_version": None,
+            },
+        )
+
+    def test_photo_consent_grant_requires_version(self):
+        client, _ = self.make_client()
+        with patch.object(db, "get_client", return_value=client):
+            with self.assertRaises(ValueError):
+                db.set_my_photo_consent(True, None)
+        client.rpc.assert_not_called()
+
     def test_records_each_optional_consent_independently(self):
         client, _ = self.make_client()
         with patch.object(db, "get_client", return_value=client):
