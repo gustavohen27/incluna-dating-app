@@ -114,7 +114,8 @@ begin
 
     -- A deleting account must not be allowed to record consent.
     update public.account_deletion_state
-       set status = 'deleting'
+       set status = 'deleting',
+           deletion_started_at = now()
      where user_id = test_user;
 
     begin
