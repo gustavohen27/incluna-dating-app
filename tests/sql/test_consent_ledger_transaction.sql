@@ -11,7 +11,7 @@ declare
     hook_result jsonb;
     event_count integer;
     profile_row public.people%rowtype;
-    consent_type text;
+    v_consent_type text;
     field_name text;
     field_id text;
 begin
@@ -43,19 +43,19 @@ begin
     end if;
 
     -- Each mandatory declaration is independently required.
-    foreach consent_type in array array['adult_declaration', 'terms', 'privacy']
+    foreach v_consent_type in array array['adult_declaration', 'terms', 'privacy']
     loop
         hook_result := public.incluna_before_user_created(
             jsonb_build_object('user', jsonb_build_object('user_metadata',
                 jsonb_build_object(
-                    'adult_declaration', consent_type <> 'adult_declaration',
-                    'terms_accepted', consent_type <> 'terms',
-                    'privacy_accepted', consent_type <> 'privacy',
+                    'adult_declaration', v_consent_type <> 'adult_declaration',
+                    'terms_accepted', v_consent_type <> 'terms',
+                    'privacy_accepted', v_consent_type <> 'privacy',
                     'terms_version', 'test-only'
                 )))
         );
         if not (hook_result ? 'error') then
-            raise exception 'Hook accepted signup without %', consent_type;
+            raise exception 'Hook accepted signup without %', v_consent_type;
         end if;
     end loop;
 
@@ -69,12 +69,12 @@ begin
     );
 
     -- Grant and revoke each optional sensitive-data consent independently.
-    foreach consent_type in array array['gender', 'interested_in', 'religion']
+    foreach v_consent_type in array array['gender', 'interested_in', 'religion']
     loop
-        if consent_type = 'gender' then
+        if v_consent_type = 'gender' then
             field_name := 'Gender';
             field_id := 'basics.gender';
-        elsif consent_type = 'interested_in' then
+        elsif v_consent_type = 'interested_in' then
             field_name := 'Interested in';
             field_id := 'basics.interested_in';
         else
@@ -82,17 +82,17 @@ begin
             field_id := 'lifestyle.religion';
         end if;
 
-        perform public.record_profile_consent(consent_type, true, 'test-only');
+        perform public.record_profile_consent(v_consent_type, true, 'test-only');
         select count(*) into event_count
           from private.consent_events
          where user_id = test_user
-           and consent_type = consent_type
+           and v_consent_type = v_consent_type
            and granted = true;
         if event_count < 1 then
-            raise exception 'Grant event missing for %', consent_type;
+            raise exception 'Grant event missing for %', v_consent_type;
         end if;
 
-        perform public.record_profile_consent(consent_type, false, null);
+        perform public.record_profile_consent(v_consent_type, false, null);
         select * into profile_row from public.people where user_id = test_user;
         if profile_row.data ? field_name then
             raise exception '% value remained after revocation', field_name;
@@ -103,10 +103,10 @@ begin
 
         select count(*) into event_count
           from private.consent_events
-         where user_id = test_user and consent_type = consent_type;
+         where user_id = test_user and v_consent_type = v_consent_type;
         if event_count <> 2 then
             raise exception 'Expected grant and revoke events for %; got %',
-                consent_type, event_count;
+                v_consent_type, event_count;
         end if;
     end loop;
 
