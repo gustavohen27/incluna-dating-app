@@ -172,7 +172,7 @@ export default function HomePage() {
               <span>Amizade</span><i /><span>Romance</span>
             </div>
             <button className="messages-link" type="button" disabled aria-label="Messages — em breve" title="Chat global — em breve">Messages <span aria-hidden="true">✉</span></button>
-            <a className="profile-link" href="#perfil">Perfil <span>↗</span></a>
+            <a className="profile-link" href="/perfil">Perfil <span>↗</span></a>
             <a className="settings-link" href="#configuracoes" aria-label="Configurações" title="Configurações">⚙</a>
           </div>
         </header>
