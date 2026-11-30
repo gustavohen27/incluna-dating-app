@@ -297,6 +297,29 @@ def save_person(person, *, consents=None, consent_version=None):
     profile_data = dict(person)
     photo_paths = profile_data.pop("Photos", []) or []
     profile_id = None
+    allowed_consents = {
+        "gender": "Gender",
+        "interested_in": "Interested in",
+        "religion": "Religion",
+    }
+    decisions = dict(consents or {})
+    if set(decisions) - set(allowed_consents):
+        raise ValueError("Unsupported profile consent category")
+    if decisions and (
+        not isinstance(consent_version, str) or not consent_version.strip()
+    ):
+        raise ValueError("A consent policy version is required")
+    for consent_type, field_name in allowed_consents.items():
+        granted = decisions.get(consent_type, False)
+        if not isinstance(granted, bool):
+            raise ValueError("Consent decisions must be boolean")
+        value = profile_data.get(field_name)
+        if granted and (
+            value is None or not str(value).strip() or value == "Don't know"
+        ):
+            raise ValueError(f"A valid {consent_type} value is required for consent")
+        if not granted:
+            profile_data.pop(field_name, None)
 
     try:
         if len(photo_paths) > MAX_PROFILE_PHOTOS:
@@ -327,19 +350,8 @@ def save_person(person, *, consents=None, consent_version=None):
             ]
             get_client().table("profile_photos").insert(photo_rows).execute()
 
-        allowed_consents = {"gender", "interested_in", "religion"}
-        decisions = dict(consents or {})
-        if set(decisions) - allowed_consents:
-            raise ValueError("Unsupported profile consent category")
-        if decisions and (
-            not isinstance(consent_version, str) or not consent_version.strip()
-        ):
-            raise ValueError("A consent policy version is required")
-
         for consent_type in sorted(allowed_consents):
             granted = decisions.get(consent_type, False)
-            if not isinstance(granted, bool):
-                raise ValueError("Consent decisions must be boolean")
             get_client().rpc(
                 "record_profile_consent",
                 {
