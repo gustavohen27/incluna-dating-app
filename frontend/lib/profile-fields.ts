@@ -118,7 +118,7 @@ export const PROFILE_FIELDS = PROFILE_GROUPS.flatMap((group) =>
     : group.fields,
 );
 
-export const PROFILE_FIELDS_BY_ID = new Map(
+export const PROFILE_FIELDS_BY_ID = new Map<string, ProfileFieldDefinition>(
   PROFILE_FIELDS.map((field) => [field.id, field] as const),
 );
 
