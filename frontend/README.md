@@ -8,7 +8,8 @@ Frontend definitivo separado do protótipo Streamlit, usando Next.js App Router,
 - Callback PKCE, confirmação pendente, tratamento de erro e logout implementados.
 - A rota inicial exige autenticação e encaminha contas sem perfil para o onboarding.
 - Onboarding básico coleta nome, idade, cidade, objetivo e estado de relacionamento.
-- Página privada `/perfil` mostra os dados da própria conta e permite alterar a visibilidade individual dos cinco campos básicos usando a RPC existente `update_my_visibility`.
+- Página privada `/perfil` organiza campos em Basic, Personality, Appearance e Lifestyle, com subcategorias MBTI, Big Five e Outros sistemas. Os controles de visibilidade usam a RPC existente `update_my_visibility`.
+- A página contém a estrutura visual da grade assimétrica para até seis fotos: foto principal quadrada ocupando 2×2 células no canto superior esquerdo e cinco posições menores ao redor, para a direita e para baixo. Os espaços ainda são placeholders; upload e exibição de imagens não foram conectados.
 - A barra superior contém o acesso a Messages, reservado para a futura implementação do chat global.
 - A descoberta continua intencionalmente vazia: não há usuários reais, perfis públicos ou conversas no produto.
 
@@ -45,7 +46,7 @@ npm run build
 - `/auth/callback` — callback PKCE.
 - `/auth/erro` — erros de autenticação.
 - `/onboarding` — criação do perfil básico após login.
-- `/perfil` — visualização do próprio perfil e controles individuais de visibilidade.
+- `/perfil` — visualização do próprio perfil, organização hierárquica de campos, controles individuais de visibilidade e estrutura visual da futura galeria de seis fotos.
 - `/` — área principal de descoberta, ainda vazia.
 
 ## Layout padrão aprovado
@@ -62,8 +63,9 @@ O layout escuro atual é a referência padrão. Preferências permanecem na barr
 
 ## Próximas etapas
 
-1. Validar localmente as novas rotas e a alteração de visibilidade.
-2. Migrar os campos opcionais com seus consentimentos individuais.
-3. Migrar fotos com o fluxo de titularidade, consentimento, limite e privacidade já existentes.
-4. Conectar descoberta somente às projeções públicas e RPCs autorizadas.
-5. Implementar o chat global depois de definir seus contratos de segurança, bloqueio, denúncia e retenção.
+1. Validar localmente a página de perfil, a organização dos campos e os controles de visibilidade.
+2. Implementar edição dos valores de perfil com as opções existentes em `tipos.py`, mantendo os IDs de `profile_schema.py`.
+3. Migrar os campos opcionais com seus consentimentos individuais.
+4. Integrar a galeria ao fluxo de fotos já protegido (titularidade, consentimento, limite e privacidade).
+5. Conectar filtros de descoberta somente às projeções públicas e RPCs autorizadas.
+6. Implementar o chat global depois de definir seus contratos de segurança, bloqueio, denúncia e retenção.
