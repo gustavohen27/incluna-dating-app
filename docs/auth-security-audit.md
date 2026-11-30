@@ -408,3 +408,21 @@ The two grant events carry policy version `2026-11-draft-6`; refusal/revocation 
 **Scope and limitations:** this verifies the consent RPC with a real authenticated JWT and proves the three categories can be handled independently. It does not test a dedicated profile-management UI, which has not yet been implemented. It also does not test cross-account attempts or concurrent profile edits during the temporary update/restore sequence. The original profile-creation HTTP script remains unused and must not be run against this account because it already has a profile.
 
 **Updated status:** refusal was verified through the real Streamlit onboarding flow; grant/refusal RPC behavior was verified through an authenticated HTTP session; original profile data and visibility were restored. Photo consent remains outside this ledger and unchanged.
+
+
+#### 8.9.3 Isolamento entre contas — teste HTTP autenticado (30/11/2026)
+
+**Status: aprovado.** O usuário executou localmente `scripts/test_profile_consent_isolation_http.py` com uma sessão HTTP autenticada real da conta visitante `teste7@gmail.com` (UUID `db7d3a1d-2961-4828-a925-846de0936a6a`, perfil próprio 89), tentando acessar o perfil 90 pertencente a `capislocooficial@gmail.com` (UUID `e49bb209-43a3-4dba-9457-bd0f579f1e3c`).
+
+Resultados observados no terminal:
+- leitura do próprio perfil: permitida;
+- SELECT cross-account do perfil 90: nenhuma linha retornada;
+- UPDATE cross-account do perfil 90: negado, com zero linhas afetadas;
+- o script confirmou que nenhum dado de perfil foi alterado.
+
+Uma consulta SQL somente de leitura posterior confirmou que o perfil 90 continua presente com os valores originais conhecidos de `data` e `visibility`. Nenhuma alteração foi feita no banco durante esta verificação.
+
+**O que este teste comprova:** usando JWT real via HTTP/PostgREST, a conta visitante consegue ler seu próprio perfil, mas não consegue ler nem atualizar o perfil de outra conta. Isso valida o isolamento de leitura e escrita entre essas duas contas para a tabela `people` nos caminhos testados.
+
+**Limitações:** o teste cobre duas contas e a tabela `people`; não é uma auditoria de todas as tabelas, RPCs ou objetos do Storage. Também não testa concorrência entre edição de perfil e gravação de consentimento.
+
