@@ -477,3 +477,26 @@ Caminhos identificados:
 
 **Regra para a futura edição de perfil:** não implementar UPDATE genérico com substituição integral do JSONB. Criar uma RPC de atualização parcial que bloqueie a linha com `FOR UPDATE`, valide os campos permitidos e consulte o evento mais recente de consentimento antes de persistir Gender, Interested in ou Religion. A atualização de um campo opcional deve compartilhar o mesmo bloqueio de linha usado pela revogação, para evitar corrida entre edição e retirada do consentimento. Campos não relacionados devem ser preservados por merge atômico. Antes de qualquer DDL, revisar o SQL proposto e obter aprovação explícita.
 
+
+
+#### 8.12 Revisão das funções SECURITY DEFINER expostas (30/11/2026)
+
+**Estado observado diretamente no banco de produção:** as cinco funções apontadas pelo Security Advisor continuam no schema `public`, com owner `postgres`, `SECURITY DEFINER`, `search_path = pg_catalog, public` e EXECUTE concedido a `authenticated` (sem concessão a `anon` ou `PUBLIC`). O Advisor atual ainda reporta cinco avisos `authenticated_security_definer_function_executable`. A proteção contra senhas vazadas também continua desativada por limitação do plano; não é parte desta revisão.
+
+**Dependências e uso legítimo encontrados:**
+
+- `public.account_can_write()`: verifica `auth.uid()` e estado `active` em `account_deletion_state`. É chamada por políticas RLS de INSERT/UPDATE/DELETE em `people`, `likes`, `blocks`, `profile_photos` e `storage.objects`. Não se deve simplesmente revogar EXECUTE: isso pode quebrar as políticas. A chamada direta via RPC expõe apenas um booleano, mas o helper não precisa ser um endpoint público.
+- `public.can_view_profile_photo(text)`: é usada pela policy Storage `read published profile photos`. A função verifica estado ativo do visitante e proprietário, publicação da foto, prefixo do caminho e bloqueios em qualquer direção. Não revogar EXECUTE nem mudar sua lógica sem testes HTTP reais de leitura Storage.
+- `public.discover_profiles()`: é chamada pela aplicação via RPC. Retorna uma projeção limitada aos campos explicitamente públicos e filtra contas inativas, o próprio perfil e bloqueios recíprocos. É uma API intencional; não remover nem alterar o formato de retorno.
+- `public.discover_profile_photos()`: também é chamada pela aplicação via RPC. Retorna somente caminhos de fotos públicas de perfis elegíveis e contas ativas. É uma API intencional; preservar formato e filtros.
+- `public.hidden_ids()`: é chamada pela aplicação via RPC e retorna IDs bloqueados pelo usuário ou de usuários que o bloquearam. A tabela `blocks` tem policy SELECT que permite ao usuário ver apenas os próprios bloqueios; portanto, a função SECURITY DEFINER é necessária para obter também bloqueios recebidos. **Ponto de melhoria confirmado:** ao contrário das funções de descoberta, não verifica que a conta atual esteja em estado `active`. Não parece expor dados de perfil, mas deve retornar conjunto vazio para sessão ausente/inativa para manter coerência com o restante do modelo.
+
+**Abordagem recomendada para reduzir a superfície de privilégio sem quebrar APIs:**
+
+1. Para os cinco nomes públicos, manter wrappers `SECURITY INVOKER` no schema `public` e transferir o trabalho privilegiado para implementações `SECURITY DEFINER` no schema não exposto `private`. O padrão já existe no projeto para `record_profile_consent` e `update_my_visibility`.
+2. Para `account_can_write` e `can_view_profile_photo`, preservar as assinaturas e nomes públicos usados pelas policies, mas fazer os wrappers invoker delegarem às implementações privadas. Confirmar permissões e comportamento de RLS/Storage antes de considerar a migração completa.
+3. Para `discover_profiles`, `discover_profile_photos` e `hidden_ids`, preservar a interface RPC e os tipos de retorno. A implementação privada fará o trabalho privilegiado; os wrappers públicos serão invoker. Adicionar ao `hidden_ids` a condição de sessão autenticada e conta ativa.
+4. Fixar `search_path` dos helpers privados em `pg_catalog` e qualificar explicitamente referências a objetos de outros schemas.
+5. Testar antes de produção: permissões anon/authenticated; cada RPC com JWT real; bloqueio em ambas as direções; perfil próprio/inativo; projeção pública; caminhos e bloqueios no Storage com upload/leitura HTTP; e operações RLS de escrita em todas as tabelas dependentes de `account_can_write`.
+
+**Risco e aprovação:** ainda não foi executada nenhuma DDL nem alterada qualquer função. A refatoração exige migration coordenada de funções e policies/ACLs, seguida de testes. O SQL final deve ser apresentado e aprovado explicitamente antes da aplicação em produção.
