@@ -259,3 +259,41 @@ O Supabase Security Advisor não apontou os novos triggers como funções execut
 **Limitações restantes:** o teste acima executou os triggers dentro de uma transação SQL, não por requisições HTTP reais do Storage; também não foi executado um teste de carga com duas requisições concorrentes. A serialização foi implementada pelo bloqueio exclusivo da linha de estado da conta, mas o comportamento ponta a ponta deve ser validado novamente em testes de integração antes da abertura pública.
 
 Arquivo aplicado e versionado: `supabase/manual_sql/20261129_enforce_six_profile_photos.sql`.
+
+## Validação HTTP real do ciclo de consentimento de fotos — aprovada em 30/11/2026
+
+**Status: aprovada por teste de integração HTTP autenticado no Supabase de produção.**
+
+Script: `scripts/test_photo_consent_lifecycle_http.py`.
+
+Contas descartáveis utilizadas:
+- Proprietário: perfil 90.
+- Visitante: perfil 89.
+
+O teste utilizou sessões autenticadas reais, chave publishable e senhas fornecidas localmente no terminal. Não utilizou `service_role` nem alterou as fotos preexistentes do perfil 89.
+
+**Verificações aprovadas:**
+1. Upload sem consentimento é negado.
+2. O proprietário autenticado concede consentimento pela RPC.
+3. Uploads sintéticos são aceitos após o consentimento.
+4. Metadados são registrados privados por padrão.
+5. Outro usuário não consegue baixar foto privada.
+6. O proprietário mantém acesso às próprias fotos privadas.
+7. O proprietário consegue publicar fotos com consentimento ativo.
+8. Outro usuário ativo consegue baixar foto publicada.
+9. A foto pública elegível aparece na descoberta.
+10. O proprietário revoga o consentimento pela RPC.
+11. A revogação torna privadas todas as fotos existentes.
+12. O helper de autorização nega o acesso do visitante após a revogação.
+13. Uma requisição nova, em caminho Storage ainda não lido pelo visitante, é negada após a revogação.
+14. O proprietário mantém acesso às próprias fotos privadas após a revogação.
+15. RLS impede republicação enquanto o consentimento está revogado.
+16. A descoberta deixa de expor os caminhos após a revogação.
+17. Todos os metadados e objetos sintéticos temporários são removidos.
+18. O consentimento termina revogado e as fotos preexistentes do visitante permanecem intactas.
+
+Resultado literal do script: `ALL PHOTO-CONSENT HTTP LIFECYCLE TESTS PASSED.`
+
+O ledger de consentimento é append-only; os eventos sintéticos de concessão e revogação foram mantidos intencionalmente como histórico de auditoria.
+
+**Limite da evidência:** o teste comprova o bloqueio de novas requisições autenticadas e o comportamento do Storage após revogação. Não recolhe bytes já baixados nem invalida retroativamente URLs assinadas previamente emitidas ou caches externos; essa limitação permanece documentada na seção de ciclo de vida de URLs assinadas.
