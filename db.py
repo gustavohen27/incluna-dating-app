@@ -145,22 +145,42 @@ def get_my_visibility():
 
 
 def save_my_visibility(settings):
-    """Update visibility for the signed-in user's own profile only."""
+    """Apply only changed visibility keys through the atomic database RPC."""
+    import re
     from profile_schema import FIELD_IDS, validate_visibility
+
+    if not isinstance(settings, dict):
+        raise ValueError("Visibility settings must be an object")
 
     allowed_ids = set(FIELD_IDS.values())
     current = get_my_visibility()
-    updated = dict(current)
+    changes = {}
 
     for field_id, value in settings.items():
-        if field_id not in allowed_ids and not str(field_id).startswith("custom."):
+        is_known = field_id in allowed_ids
+        is_custom = isinstance(field_id, str) and re.fullmatch(
+            r"custom\\.[A-Za-z0-9_-]+", field_id
+        )
+        if not is_known and not is_custom:
             raise ValueError(f"Unknown profile field ID: {field_id}")
-        updated[field_id] = validate_visibility(value)
 
-    get_client().table("people").update(
-        {"visibility": updated}
-    ).eq("user_id", st.session_state.user.id).execute()
-    return updated
+        validated_value = validate_visibility(value)
+        # Missing visibility keys have the same effective default as private.
+        # This also avoids resubmitting unchanged values from a stale UI form.
+        if current.get(field_id, "private") != validated_value:
+            changes[field_id] = validated_value
+
+    if not changes:
+        return current
+
+    response = get_client().rpc(
+        "update_my_visibility",
+        {"p_settings": changes},
+    ).execute()
+
+    if isinstance(response.data, dict):
+        return response.data
+    return {**current, **changes}
 
 def get_relations(me_id):
     likes = load_likes()
