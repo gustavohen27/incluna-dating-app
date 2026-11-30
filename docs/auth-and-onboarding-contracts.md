@@ -23,9 +23,9 @@ A interface Streamlit exige senha com pelo menos 12 caracteres e compara o códi
 
 O Auth Hook `public.incluna_before_user_created(event)` valida no servidor a declaração de maioridade, o aceite dos Termos e da Política de Privacidade e a presença de uma versão dos documentos. O trigger `capture_signup_consent_events` registra os três eventos no ledger privado `private.consent_events`.
 
-**Ponto de atenção para a migração:** a função do Auth Hook documentada na migração de consentimentos não verifica o código de convite. A tabela `private.invite_config` e a função `private.enforce_invite_code()` são mencionadas em SQL de segurança, mas o mapeamento ainda precisa confirmar o ponto exato em que a função é executada e se protege todos os caminhos de criação de usuário. Não liberar cadastro pelo novo frontend até confirmar essa proteção server-side. Não confiar apenas em validação feita por Server Action/Route Handler, pois chamadas diretas à API Auth também precisam ser bloqueadas pelo servidor.
+**Convite — proteção server-side confirmada:** a tabela `private.invite_config` armazena somente o hash SHA-256 do código. O trigger ativo `enforce_invite_code_trigger` executa `private.enforce_invite_code()` como `BEFORE INSERT ON auth.users`, rejeita códigos ausentes/incorretos e remove `invite_code` de `raw_user_meta_data` antes de persistir o usuário. Portanto, a regra não depende da interface Streamlit e continuará protegida contra chamadas diretas à API Auth. O frontend pode enviar o código no pedido de cadastro, mas nunca deve embutir o código válido nem o hash no cliente.
 
-A política de senha de 12 caracteres também precisa ser confirmada na configuração do Supabase Auth; atualmente o mínimo está visível no formulário Streamlit, o que por si só não é uma garantia server-side.
+A política de senha de 12 caracteres ainda precisa ser confirmada na configuração do Supabase Auth; atualmente o mínimo está visível no formulário Streamlit, o que por si só não é uma garantia server-side.
 
 ### Login e logout
 
@@ -112,7 +112,7 @@ Segredos de servidor, se forem realmente necessários, permanecem sem prefixo `N
 
 ## 9. Condições antes de habilitar cadastro no frontend
 
-- Confirmar e testar a aplicação server-side do código de convite em todos os caminhos de criação de Auth user.
+- Preservar o trigger server-side de convite e testar códigos ausentes/incorretos/corretos pela API Auth.
 - Confirmar a política de senha no Supabase Auth, não apenas no formulário.
 - Definir os URLs permitidos de callback/redirect no Auth.
 - Revisar e aprovar os documentos legais e substituir a versão draft antes de qualquer lançamento público.
