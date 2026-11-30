@@ -3,11 +3,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-const CITIES = [
-  "Brasília", "Washington", "Moscow", "Beijing", "Tokyo",
-  "Sydney", "Paris", "Berlin", "Ciudad De Mexico", "Toronto",
-] as const;
-
 const LOOKING_FOR = [
   "life partner", "marriage", "dating", "friendship", "mutual connection",
 ] as const;
@@ -19,7 +14,7 @@ const RELATIONSHIP_STATUS = [
 export async function saveOnboardingProfile(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
   const ageValue = Number(formData.get("age"));
-  const city = String(formData.get("city") ?? "");
+  const city = String(formData.get("city") ?? "").trim();
   const lookingFor = String(formData.get("looking_for") ?? "");
   const relationshipStatus = String(formData.get("relationship_status") ?? "");
 
@@ -29,7 +24,8 @@ export async function saveOnboardingProfile(formData: FormData) {
     !Number.isInteger(ageValue) ||
     ageValue < 18 ||
     ageValue > 100 ||
-    !CITIES.includes(city as (typeof CITIES)[number]) ||
+    city.length < 2 ||
+    city.length > 100 ||
     !LOOKING_FOR.includes(lookingFor as (typeof LOOKING_FOR)[number]) ||
     !RELATIONSHIP_STATUS.includes(relationshipStatus as (typeof RELATIONSHIP_STATUS)[number])
   ) {
