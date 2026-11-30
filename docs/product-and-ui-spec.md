@@ -242,7 +242,8 @@ A interface de descoberta passa a seguir estas decisões visuais e de interaçã
 - Nome e idade, quando públicos e autorizados, aparecem sobre a parte inferior da foto.
 - Duas setas navegam para o perfil anterior e o próximo. Os perfis vizinhos podem aparecer parcialmente nas laterais, com fotos e informações desfocadas/camufladas até que o perfil seja selecionado.
 - O conteúdo detalhado do perfil fica abaixo do visualizador e acima das seções Matches e Curtiram você.
-- As preferências de busca (faixa etária, personalidade, aparência e estilo de vida) ficam em um painel à direita do visualizador do perfil em telas maiores; em telas estreitas, o painel passa para baixo do visualizador. A navegação principal permanece na barra lateral.
+- As preferências de busca permanecem na barra lateral esquerda, como no layout original.
+- O acesso a **Configurações** fica na barra superior, imediatamente à direita do botão **Perfil**, no canto superior direito.
 - Matches e Curtiram você permanecem em seções distintas e abaixo das informações do perfil.
 
 **Comportamento de privacidade:** o desfoque lateral é um recurso visual, não uma autorização para enviar dados privados ao navegador. Somente dados públicos retornados por projeções autorizadas podem ser carregados; conteúdo privado não deve ser enviado e depois escondido com CSS.
