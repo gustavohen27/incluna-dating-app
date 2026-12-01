@@ -28,6 +28,11 @@ Este documento é a lista de acompanhamento do projeto. Marque itens como conclu
 - [x] Testes de upload e limite de tamanho do corpo da requisição.
 - [x] Histórico das 13 migrations remotas recuperado e commitado em `032c7e9`.
 
+### Revisão inicial dos avisos RLS (2026-12-01)
+- [x] Leitura de grants, policies e privilégios efetivos nas quatro tabelas: nenhuma delas possui privilégio SELECT direto para `anon` ou `authenticated`; as duas tabelas em `private` também não têm USAGE de schema para `anon`. `account_deletion_state` concede a `service_role` somente SELECT e UPDATE entre os privilégios verificados. `report_retention_holds` não concede acesso direto às roles de aplicação verificadas.
+- [x] Confirmado que as quatro tabelas estão com RLS habilitado e sem policies. Isso é compatível com bloqueio por padrão e parece intencional para tabelas internas; não criar policies só para eliminar o aviso do Advisor.
+- [ ] Revisar o caminho de acesso indireto via funções SECURITY DEFINER/triggers, principalmente para `consent_events`, `invite_config` e `account_deletion_state`, incluindo autorização, grants EXECUTE e search_path.
+
 ### Pendências
 - [ ] Investigar os avisos do Supabase Advisor: RLS ativo sem políticas em `private.consent_events`, `private.invite_config`, `public.account_deletion_state` e `public.report_retention_holds`. Confirmar privilégios, exposição e caminhos legítimos de acesso; não criar políticas automaticamente.
 - [ ] Avaliar os 16 avisos de otimização de políticas RLS (`auth_rls_initplan`); revisar SQL e testar antes de qualquer migration.
