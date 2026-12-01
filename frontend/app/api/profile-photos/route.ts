@@ -8,7 +8,6 @@ import {
 } from "@/lib/profile-image";
 
 export const runtime = "nodejs";
-export const maxDuration = 30;
 
 const MAX_REQUEST_BYTES = 3 * 1024 * 1024;
 
