@@ -50,8 +50,9 @@ Este documento é a lista de acompanhamento do projeto. Marque itens como conclu
 - [x] Mantido `report_retention_holds_active_idx`: não há evidência de que possa ser removido com segurança. O Advisor também sinaliza os novos índices como não utilizados porque as tabelas estão praticamente vazias; reavaliar após uso real.
 - [ ] Reavaliar proteção contra senhas vazadas quando houver disponibilidade no plano/configuração, sem contratar recurso pago sem necessidade.
 - [ ] Completar a matriz de testes de autorização: SELECT/INSERT/UPDATE/DELETE entre contas, identidade forjada, perfis bloqueados e estados de conta.
+- [x] Smoke test SQL de RLS com claims simuladas e role `authenticated`: cada uma de duas contas de teste conseguiu ler apenas o próprio perfil (`people`), não o perfil da outra; `account_can_write()` retornou true para ambas. Teste somente leitura, dentro de transações revertidas; não substitui o teste HTTP completo.
 - [ ] Completar testes de Storage: leitura pública/privada, URLs assinadas, revogação, exclusão, concorrência e acesso entre contas.
-- [ ] Revisar sessões e revogação de tokens no fluxo de exclusão de conta.
+- [ ] Revisar sessões e revogação de tokens no fluxo de exclusão de conta. A Edge Function `delete-account` bloqueia a conta antes da limpeza e só então remove o usuário Auth; documentação Supabase esclarece que JWTs de acesso revogados continuam válidos até `exp`. Verificar se as verificações de estado ativo cobrem todas as operações sensíveis.
 - [x] Inventariar funções SECURITY DEFINER, search_path, EXECUTE grants, wrappers e triggers; permanecem pendentes a confirmação de schemas expostos e a revisão completa de algumas implementações.
 - [ ] Revisar limites antiabuso, rate limiting e logs sem dados pessoais desnecessários.
 
@@ -126,3 +127,5 @@ O script `scripts/test_account_can_write_rls_http.py` está desatualizado para o
 
 
 - 2026-12-01: migration `20261201195823_optimize_rls_policies_and_fk_indexes` aplicada ao Supabase remoto e versionada na branch. Corrigiu 16 policies RLS e adicionou seis índices para FKs. Advisor pós-alteração: zero avisos `auth_rls_initplan` e zero FKs sem índice; sete avisos `unused_index` (os seis índices novos, ainda sem uso por falta de volume, e o índice pré-existente `report_retention_holds_active_idx`). Nenhum índice foi removido.
+
+- 2026-12-01: smoke test RLS somente leitura executado com claims simuladas para dois perfis descartáveis existentes. Cada identidade leu apenas o próprio registro em `people`; acesso cruzado retornou zero linhas e `account_can_write()` retornou true. Nenhuma linha foi alterada.
