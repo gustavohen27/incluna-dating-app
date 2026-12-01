@@ -11,6 +11,40 @@ export const runtime = "nodejs";
 
 const MAX_REQUEST_BYTES = 3 * 1024 * 1024;
 
+async function readBoundedBody(
+  request: NextRequest,
+  maxBytes: number
+): Promise<Uint8Array | null> {
+  if (!request.body) return new Uint8Array();
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const body = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return body;
+}
+
 function jsonError(message: string, status: number) {
   return NextResponse.json({ error: message }, { status });
 }
@@ -25,8 +59,11 @@ export async function POST(request: NextRequest) {
     return jsonError("Origem da requisição não autorizada.", 403);
   }
 
-  const contentLength = Number(request.headers.get("content-length") ?? 0);
-  if (contentLength > MAX_REQUEST_BYTES) {
+  const contentLengthHeader = request.headers.get("content-length");
+  if (contentLengthHeader !== null && !/^\\d+$/.test(contentLengthHeader)) {
+    return jsonError("Cabeçalho de tamanho da requisição inválido.", 400);
+  }
+  if (contentLengthHeader !== null && Number(contentLengthHeader) > MAX_REQUEST_BYTES) {
     return jsonError("O envio ultrapassa o limite permitido.", 413);
   }
 
@@ -42,7 +79,17 @@ export async function POST(request: NextRequest) {
 
   let formData: FormData;
   try {
-    formData = await request.formData();
+    const boundedBody = await readBoundedBody(request, MAX_REQUEST_BYTES);
+    if (boundedBody === null) {
+      return jsonError("O envio ultrapassa o limite permitido.", 413);
+    }
+    const contentType = request.headers.get("content-type");
+    if (!contentType?.toLowerCase().startsWith("multipart/form-data;")) {
+      return jsonError("Envie a imagem usando um formulário multipart.", 400);
+    }
+    formData = await new Response(boundedBody, {
+      headers: { "content-type": contentType },
+    }).formData();
   } catch {
     return jsonError("Não foi possível ler a imagem enviada.", 400);
   }
