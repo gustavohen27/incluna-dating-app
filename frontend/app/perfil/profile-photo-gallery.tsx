@@ -12,7 +12,7 @@ import {
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 const MAX_PROFILE_PHOTOS = 6;
 
-type Photo = { id: number; url: string | null; isPublic: boolean };
+type Photo = { id: number; url: string | null; isPublic: boolean; position: number };
 
 export function ProfilePhotoGallery({
   photos,
@@ -93,6 +93,7 @@ export function ProfilePhotoGallery({
       for (const item of selected) {
         const body = new FormData();
         body.append("file", item.file);
+        body.append("position", String(item.slot));
         const response = await fetch("/api/profile-photos", {
           method: "POST",
           body,
@@ -128,7 +129,7 @@ export function ProfilePhotoGallery({
     }
   }
 
-  const slots = Array.from({ length: MAX_PROFILE_PHOTOS }, (_, index) => photos[index] ?? null);
+  const slots = Array.from({ length: MAX_PROFILE_PHOTOS }, (_, index) => photos.find((photo) => photo.position === index) ?? null);
   return (
     <>
       <div className="profile-photo-grid" aria-label="Grade para até seis fotos">
