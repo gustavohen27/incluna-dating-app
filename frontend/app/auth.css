@@ -393,3 +393,22 @@
 }
 .connection-mode button.active { color: #e8dff1; }
 .connection-mode button:focus-visible { outline: 2px solid #a58bc5; outline-offset: 3px; border-radius: 4px; }
+
+
+.information-public-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+.information-public-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 13px 14px;
+  border: 1px solid #393143;
+  border-radius: 9px;
+  background: rgba(25,22,32,.45);
+}
+.information-public-field span { color: #9f93ad; font-size: 10px; }
+.information-public-field strong { color: #e5dbea; font-size: 12px; overflow-wrap: anywhere; }
