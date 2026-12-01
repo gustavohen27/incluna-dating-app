@@ -33,6 +33,16 @@ Este documento é a lista de acompanhamento do projeto. Marque itens como conclu
 - [x] Confirmado que as quatro tabelas estão com RLS habilitado e sem policies. Isso é compatível com bloqueio por padrão e parece intencional para tabelas internas; não criar policies só para eliminar o aviso do Advisor.
 - [ ] Revisar o caminho de acesso indireto via funções SECURITY DEFINER/triggers, principalmente para `consent_events`, `invite_config` e `account_deletion_state`, incluindo autorização, grants EXECUTE e search_path.
 
+### Revisão de funções SECURITY DEFINER e triggers (2026-12-01)
+- [x] Inventariadas as funções SECURITY DEFINER em `public` e `private`, com grants efetivos para `anon`, `authenticated` e `service_role`.
+- [x] Confirmado que as funções públicas de aplicação são wrappers `SECURITY INVOKER`, sem EXECUTE para `PUBLIC`/anon e com EXECUTE para `authenticated`.
+- [x] Confirmado que as funções internas `SECURITY DEFINER` usam `search_path` fixo (`pg_catalog, private`, `pg_catalog, public`, ou vazio) e que as funções de escrita verificadas derivam o usuário de `auth.uid()` e verificam `account_can_write()`.
+- [x] Confirmado que as funções SECURITY DEFINER de trigger não têm EXECUTE concedido a `anon` ou `authenticated`; estão ligadas aos triggers esperados de Auth, profile_photos e Storage.
+- [x] Revisados os wrappers: não fazem SQL dinâmico; delegam para implementações privadas. `set_my_primary_profile_photo` valida sessão, conta ativa e propriedade da foto antes de alterar posições.
+- [ ] Confirmar nas configurações do Supabase quais schemas estão expostos pelo Data API. A consulta SQL a `pg_settings` não retornou os parâmetros do PostgREST; portanto não foi possível provar por SQL que `private` está fora da lista exposta.
+- [ ] Considerar reduzir grants EXECUTE diretos em funções internas e USAGE do schema `private` somente após confirmar como os wrappers invoker dependem desses privilégios e testar a API. Não revogar permissões às cegas.
+- [ ] Completar revisão linha a linha das funções de filtros/edição e revisar chamadas indiretas de `report_retention_holds` na Edge Function de denúncias/retenção.
+
 ### Pendências
 - [ ] Investigar os avisos do Supabase Advisor: RLS ativo sem políticas em `private.consent_events`, `private.invite_config`, `public.account_deletion_state` e `public.report_retention_holds`. Confirmar privilégios, exposição e caminhos legítimos de acesso; não criar políticas automaticamente.
 - [ ] Avaliar os 16 avisos de otimização de políticas RLS (`auth_rls_initplan`); revisar SQL e testar antes de qualquer migration.
@@ -42,7 +52,7 @@ Este documento é a lista de acompanhamento do projeto. Marque itens como conclu
 - [ ] Completar a matriz de testes de autorização: SELECT/INSERT/UPDATE/DELETE entre contas, identidade forjada, perfis bloqueados e estados de conta.
 - [ ] Completar testes de Storage: leitura pública/privada, URLs assinadas, revogação, exclusão, concorrência e acesso entre contas.
 - [ ] Revisar sessões e revogação de tokens no fluxo de exclusão de conta.
-- [ ] Revisar todas as funções SECURITY DEFINER, search_path, EXECUTE grants e validação de auth.uid().
+- [x] Inventariar funções SECURITY DEFINER, search_path, EXECUTE grants, wrappers e triggers; permanecem pendentes a confirmação de schemas expostos e a revisão completa de algumas implementações.
 - [ ] Revisar limites antiabuso, rate limiting e logs sem dados pessoais desnecessários.
 
 ### Teste RLS interrompido — corrigir antes de repetir
@@ -99,10 +109,10 @@ O script `scripts/test_account_can_write_rls_http.py` está desatualizado para o
 
 ## 5. Próxima sequência recomendada
 
-1. Corrigir e atualizar o teste `test_account_can_write_rls_http.py`; não reutilizar credenciais/IDs sem validar.
-2. Inspecionar grants, policies e dependências das quatro tabelas sinalizadas pelo Advisor.
-3. Revisar as funções SECURITY DEFINER e políticas RLS relacionadas.
-4. Priorizar testes de Storage e autorização entre contas.
+1. Confirmar no Dashboard do Supabase a lista de schemas expostos pelo Data API e completar a revisão de `report_retention_holds`.
+2. Corrigir o teste `test_account_can_write_rls_http.py` para descobrir perfis pelo `auth.uid()` e não fixar contas/IDs obsoletos.
+3. Priorizar testes de Storage e autorização entre contas.
+4. Avaliar os avisos de performance RLS e FKs sem aplicar DDL sem revisão.
 5. Preparar propostas SQL/migrations para revisão explícita antes de aplicar.
 6. Retomar validação completa do frontend e onboarding.
 7. Só então avançar para matches e chat.
