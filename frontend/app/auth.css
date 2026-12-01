@@ -810,3 +810,70 @@
 @media (max-width: 620px) {
   .profile-photo-controls { opacity: .48; }
 }
+
+
+/* Global discovery control and explicit atomic-save workflow. */
+.profile-discovery-visibility {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px 22px;
+  margin: 22px 0 8px;
+  padding: 17px 18px;
+  border: 1px solid #51445f;
+  border-radius: 12px;
+  background: #211d29;
+}
+.profile-discovery-visibility-copy { min-width: 0; }
+.profile-discovery-visibility-copy h2 {
+  margin: 5px 0 6px;
+  color: #eee8f5;
+  font-size: 15px;
+}
+.profile-discovery-visibility-copy p {
+  max-width: 680px;
+  margin: 0;
+  color: #a99fb4;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.profile-batch-save {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #393244;
+}
+.profile-batch-save p {
+  margin: 0;
+  color: #a99eb3;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.profile-batch-save button {
+  min-height: 38px;
+  padding: 8px 15px;
+  border: 1px solid #806a98;
+  border-radius: 8px;
+  background: #8b73a5;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.profile-batch-save button:hover:not(:disabled) { background: #9b82b7; }
+.profile-batch-save button:disabled { opacity: .42; cursor: not-allowed; }
+.profile-field-save-state { justify-self: end; color: #8f879a; font-size: 9px; }
+.profile-field-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.profile-field-privacy > .visibility-switch { width: clamp(142px, 13vw, 170px); }
+.visibility-switch:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 620px) {
+  .profile-discovery-visibility { grid-template-columns: minmax(0, 1fr); }
+  .profile-discovery-visibility > .visibility-switch { justify-self: end; }
+  .profile-batch-save { align-items: stretch; flex-direction: column; }
+  .profile-batch-save button { width: 100%; }
+  .profile-field-footer { flex-wrap: wrap; }
+}
