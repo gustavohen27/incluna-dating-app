@@ -70,6 +70,7 @@ O layout escuro atual é a referência padrão. Preferências permanecem na barr
 - Sharp valida JPEG/PNG/WebP pelo conteúdo, rejeita animações, arquivos inválidos e imagens acima dos limites de pixels/dimensões, reorienta via EXIF e reencoda JPEG sem metadados.
 - O limite de seis fotos continua imposto pelos triggers existentes no Supabase, inclusive sob concorrência.
 - O cliente não envia arquivos diretamente ao Storage. O processamento no navegador foi removido como controle de segurança.
+- As fotos do perfil são entregues por `GET /api/profile-photos/[photoId]`, que verifica o usuário, a sessão ativa, a titularidade e as permissões do Storage em cada solicitação. A resposta usa `private, no-store`; a página não gera URLs assinadas compartilháveis.
 - Consulte `docs/server-side-photo-processing.md` para os limites e testes pendentes.
 
 ## Segurança e privacidade
