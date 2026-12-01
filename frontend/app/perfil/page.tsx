@@ -147,9 +147,17 @@ export default async function ProfilePage({
           Gender, Interested in e Religion continuarão em uma etapa separada, pois exigem consentimentos individuais.
           Tornar um campo público não garante sua inclusão na descoberta: o backend também precisa autorizá-lo.
         </p>
-        <form action={signOut} className="onboarding-signout">
-          <button type="submit">Sair da conta</button>
-        </form>
+        <div className="profile-account-actions">
+          <form action={signOut} className="onboarding-signout">
+            <button type="submit">Sair da conta</button>
+          </form>
+          <Link href="/configuracoes" className="profile-settings-link" aria-label="Abrir configurações" title="Configurações">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z" />
+              <path d="m19.4 13.5 1.1.9-1.1 1.9-1.4-.5a7.8 7.8 0 0 1-1.5.9l-.2 1.5h-2.2l-.4-1.5a7.8 7.8 0 0 1-1.7 0l-.8 1.3-1.9-1.1.5-1.4a7.8 7.8 0 0 1-.9-1.5l-1.5-.2v-2.2l1.5-.4a7.8 7.8 0 0 1 0-1.7L5.6 8.7l1.1-1.9 1.4.5a7.8 7.8 0 0 1 1.5-.9l.2-1.5H12l.4 1.5a7.8 7.8 0 0 1 1.7 0l.8-1.3 1.9 1.1-.5 1.4a7.8 7.8 0 0 1 .9 1.5l1.5.2v2.2l-1.5.4a7.8 7.8 0 0 1 0 1.6Z" />
+            </svg>
+          </Link>
+        </div>
       </section>
     </main>
   );
