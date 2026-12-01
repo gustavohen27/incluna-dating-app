@@ -1,5 +1,12 @@
 # Incluna frontend
 
+## Identidade e créditos
+
+**Projeto e marca:** Incluna  
+**Créditos de desenvolvimento:** Gustavo Henrique
+
+O Incluna é administrado nesta fase por pessoa física. A identificação civil completa fica restrita aos documentos legais e situações em que a identificação jurídica seja necessária; não deve ser reproduzida em créditos ou documentação técnica pública.
+
 Frontend definitivo separado do protótipo Streamlit, usando Next.js App Router, React e TypeScript.
 
 ## Estado atual
