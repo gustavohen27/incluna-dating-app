@@ -2,41 +2,47 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+import { PROFILE_GROUPS, type ProfileFieldDefinition } from "@/lib/profile-fields";
 
-const filters = [
-  { title: "Basic", groups: [
-    { title: "Informações pessoais", fields: ["Idade", "Cidade"] },
-    { title: "Relacionamentos", fields: ["Objetivo", "Estado de relacionamento", "Tipo de relacionamento"] },
-  ] },
-  { title: "Personality", groups: [
-    { title: "MBTI", fields: ["16 tipos MBTI"] },
-    { title: "Big Five", fields: ["Big 5 (SLOAN)", "Extroversão", "Neuroticismo", "Conscienciosidade", "Amabilidade", "Abertura"] },
-    { title: "Outros sistemas", fields: ["Enneagram", "Socionics", "Alignment", "Instinctual Variant", "Tritype", "Temperaments", "Classic Jungian"] },
-  ] },
-  { title: "Appearance", groups: [
-    { title: "Cabelo", fields: ["Cor do cabelo", "Tipo de cabelo"] },
-    { title: "Corpo", fields: ["Tipo corporal", "Formato corporal"] },
-    { title: "Traços faciais", fields: ["Nariz", "Formato dos olhos", "Cor dos olhos", "Formato do rosto"] },
-  ] },
-  { title: "Lifestyle", groups: [
-    { title: "Família", fields: ["Filhos"] },
-    { title: "Hábitos", fields: ["Academia", "Bebidas", "Tabagismo"] },
-    { title: "Outros", fields: ["Educação", "Zodíaco"] },
-  ] },
-];
+type DiscoveryProfile = { profile_id: number; public_data: Record<string, unknown> };
+type DiscoveryMode = "friendship" | "romance";
+
+const filterGroups = PROFILE_GROUPS.map((group) => {
+  if ("subgroups" in group) return { title: group.title, groups: group.subgroups };
+  if (group.title === "Basic") {
+    return {
+      title: group.title,
+      groups: [
+        { title: "Informações pessoais", fields: group.fields.filter((field) => field.id === "basics.age" || field.id === "basics.city") },
+        { title: "Relacionamentos", fields: group.fields.filter((field) => field.id.startsWith("basics.relationship") || field.id === "basics.looking_for") },
+      ],
+    };
+  }
+  return { title: group.title, groups: [{ title: group.title, fields: group.fields }] };
+});
+
+function buildFilterPayload(values: Record<string, string>) {
+  const payload: Record<string, string | { min?: number; max?: number }> = {};
+  const age: { min?: number; max?: number } = {};
+  if (values["basics.age.min"]?.trim()) age.min = Number(values["basics.age.min"]);
+  if (values["basics.age.max"]?.trim()) age.max = Number(values["basics.age.max"]);
+  if (age.min !== undefined || age.max !== undefined) payload["basics.age"] = age;
+  for (const [fieldId, value] of Object.entries(values)) {
+    if (fieldId.startsWith("basics.age.") || !value.trim()) continue;
+    payload[fieldId] = value.trim();
+  }
+  return payload;
+}
 
 function BrandMark() {
   return <span className="brand-mark" aria-hidden="true">i</span>;
 }
 
-function ProfileSwitcher() {
-  const [activePhoto, setActivePhoto] = useState(0);
-  const photosAvailable = false;
-
-  function changePhoto(direction: number) {
-    if (!photosAvailable) return;
-    setActivePhoto((current) => current + direction);
-  }
+function ProfileSwitcher({ profile, profileCount, profileIndex, onChangeProfile }: { profile: DiscoveryProfile | null; profileCount: number; profileIndex: number; onChangeProfile: (direction: number) => void }) {
+  const [activePhoto] = useState(0);
+  const publicName = typeof profile?.public_data.Name === "string" ? profile.public_data.Name : "Perfil sem nome público";
+  const profileDetails = [profile?.public_data.Age, profile?.public_data.City].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
 
   return (
     <section className="switcher-section" aria-label="Visualizador de perfis recomendados">
@@ -45,7 +51,7 @@ function ProfileSwitcher() {
           <span className="eyebrow">DESCUBRA COM CALMA</span>
           <h2>Uma pessoa de cada vez.</h2>
         </div>
-        <span className="switcher-count">— / —</span>
+        <span className="switcher-count">{profileCount ? (profileIndex + 1) + " / " + profileCount : "— / —"}</span>
       </div>
 
       <div className="profile-stage">
@@ -54,7 +60,7 @@ function ProfileSwitcher() {
           <div className="neighbor-meta"><i /><i /></div>
         </div>
 
-        <button className="switch-arrow previous" type="button" onClick={() => changePhoto(-1)} disabled aria-label="Voltar ao perfil anterior">
+        <button className="switch-arrow previous" type="button" onClick={() => onChangeProfile(-1)} disabled={profileCount < 2 || profileIndex === 0} aria-label="Voltar ao perfil anterior">
           <span>‹</span>
         </button>
 
@@ -63,9 +69,9 @@ function ProfileSwitcher() {
             <div className="photo-placeholder-mark">i</div>
             <div className="photo-caption">
               <span className="photo-eyebrow">SEU PRÓXIMO ENCONTRO</span>
-              <strong>Nome do perfil <span>—</span></strong>
+              <strong>{profile ? publicName : "Nenhum perfil disponível"} <span>{profileDetails}</span></strong>
             </div>
-            <span className="photo-status">Nenhum perfil disponível ainda</span>
+            <span className="photo-status">{profile ? "Informações públicas do perfil" : "Nenhum perfil encontrado com estes filtros"}</span>
           </div>
           <div className="photo-thumbnails" aria-label="Outras fotos do perfil">
             {[0, 1, 2, 3].map((index) => (
@@ -82,7 +88,7 @@ function ProfileSwitcher() {
           </div>
         </div>
 
-        <button className="switch-arrow next" type="button" onClick={() => changePhoto(1)} disabled aria-label="Ir para o próximo perfil">
+        <button className="switch-arrow next" type="button" onClick={() => onChangeProfile(1)} disabled={profileCount < 2 || profileIndex >= profileCount - 1} aria-label="Ir para o próximo perfil">
           <span>›</span>
         </button>
 
@@ -165,7 +171,39 @@ function ProfileStrip({ title, description, id }: { title: string; description: 
 export default function HomePage() {
   const [filtersOpen, setFiltersOpen] = useState(true);
   const [sidebarScrolling, setSidebarScrolling] = useState(false);
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
+  const [mode, setMode] = useState<DiscoveryMode>("friendship");
+  const [profiles, setProfiles] = useState<DiscoveryProfile[]>([]);
+  const [profileIndex, setProfileIndex] = useState(0);
+  const [isSearching, setIsSearching] = useState(false);
+  const [searchMessage, setSearchMessage] = useState("Defina suas preferências e aplique os filtros para buscar perfis públicos.");
   const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  async function searchProfiles(nextMode: DiscoveryMode = mode, nextValues = filterValues) {
+    setIsSearching(true);
+    setSearchMessage("Buscando perfis...");
+    try {
+      const supabase = createClient();
+      const { data, error } = await supabase.rpc("discover_profiles_filtered", {
+        p_filters: buildFilterPayload(nextValues),
+        p_mode: nextMode,
+      });
+      if (error) throw error;
+      const results = (data ?? []) as DiscoveryProfile[];
+      setProfiles(results);
+      setProfileIndex(0);
+      setSearchMessage(results.length ? results.length + " perfil(is) encontrado(s) com informações públicas compatíveis." : "Nenhum perfil público encontrado com esses critérios. Tente ampliar seus filtros.");
+    } catch (error) {
+      console.error("Discovery search failed", error);
+      setSearchMessage("Não foi possível realizar a busca agora. Tente novamente.");
+    } finally {
+      setIsSearching(false);
+    }
+  }
+
+  function updateFilter(fieldId: string, value: string) {
+    setFilterValues((current) => ({ ...current, [fieldId]: value }));
+  }
 
   function handleSidebarScroll() {
     setSidebarScrolling(true);
@@ -206,20 +244,44 @@ export default function HomePage() {
             </div>
             <span className="filter-icon">⌘</span>
           </div>
-          {filters.map((filter) => (
+          {filterGroups.map((filter) => (
             <details className="filter-item" key={filter.title}>
               <summary><span>{filter.title}</span><span className="filter-chevron" aria-hidden="true" /></summary>
               <div className="filter-subgroups">
                 {filter.groups.map((group) => (
                   <details className="filter-subgroup" key={group.title}>
                     <summary><span>{group.title}</span><span className="filter-chevron" aria-hidden="true" /></summary>
-                    <ul>{group.fields.map((field) => <li key={field}>{field}</li>)}</ul>
+                    <div className="discovery-filter-fields">
+                      {group.fields.filter((field: ProfileFieldDefinition) => field.id !== "basics.display_name").map((field: ProfileFieldDefinition) => (
+                        <div className="discovery-filter-control" key={field.id}>
+                          <label htmlFor={"filter-" + field.id}>{field.label}</label>
+                          {field.id === "basics.age" ? (
+                            <div className="discovery-age-range">
+                              <input id="filter-basics-age-min" type="number" min={18} max={100} placeholder="Mín." value={filterValues["basics.age.min"] ?? ""} onChange={(event) => updateFilter("basics.age.min", event.target.value)} aria-label="Idade mínima" />
+                              <input id="filter-basics-age-max" type="number" min={18} max={100} placeholder="Máx." value={filterValues["basics.age.max"] ?? ""} onChange={(event) => updateFilter("basics.age.max", event.target.value)} aria-label="Idade máxima" />
+                            </div>
+                          ) : field.id === "basics.city" ? (
+                            <input id={"filter-" + field.id} type="text" maxLength={100} placeholder="Qualquer cidade" value={filterValues[field.id] ?? ""} onChange={(event) => updateFilter(field.id, event.target.value)} />
+                          ) : (
+                            <select id={"filter-" + field.id} value={filterValues[field.id] ?? ""} onChange={(event) => updateFilter(field.id, event.target.value)}>
+                              <option value="">Qualquer opção</option>
+                              {(field.options ?? []).map((option) => <option key={option} value={option}>{option}</option>)}
+                            </select>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </details>
                 ))}
               </div>
             </details>
           ))}
-          <p className="privacy-hint"><span>♧</span> Você só poderá filtrar informações que outras pessoas escolherem compartilhar.</p>
+          <div className="discovery-filter-actions">
+            <button type="button" onClick={() => { setFilterValues({}); void searchProfiles(mode, {}); }} disabled={isSearching}>Limpar filtros</button>
+            <button type="button" className="apply-discovery-filters" onClick={() => void searchProfiles()} disabled={isSearching}>{isSearching ? "Buscando..." : "Aplicar filtros"}</button>
+          </div>
+          <p className="discovery-search-message" role="status" aria-live="polite">{searchMessage}</p>
+          <p className="privacy-hint"><span>♧</span> A busca considera somente informações que a pessoa escolheu compartilhar. Campos privados ou não preenchidos não são usados como incompatibilidade.</p>
         </div>
 
         <div className="sidebar-bottom">
@@ -231,8 +293,10 @@ export default function HomePage() {
         <header className="topbar">
           <div className="breadcrumb">Incluna <span>/</span> Descobrir</div>
           <div className="topbar-right">
-            <div className="connection-mode" aria-label="Alternar entre amizade e romance">
-              <span>Amizade</span><i /><span>Romance</span>
+            <div className="connection-mode" role="group" aria-label="Modo de descoberta">
+              <button type="button" className={mode === "friendship" ? "active" : ""} aria-pressed={mode === "friendship"} onClick={() => { setMode("friendship"); void searchProfiles("friendship"); }}>Amizade</button>
+              <i aria-hidden="true" />
+              <button type="button" className={mode === "romance" ? "active" : ""} aria-pressed={mode === "romance"} onClick={() => { setMode("romance"); void searchProfiles("romance"); }}>Romance</button>
             </div>
             <button className="messages-link" type="button" disabled aria-label="Messages — em breve" title="Chat global — em breve">Messages <span aria-hidden="true">✉</span></button>
             <Link className="profile-link" href="/perfil">Perfil <span>↗</span></Link>
@@ -260,7 +324,7 @@ export default function HomePage() {
             </div>
           </section>
 
-          <ProfileSwitcher />
+          <ProfileSwitcher profile={profiles[profileIndex] ?? null} profileCount={profiles.length} profileIndex={profileIndex} onChangeProfile={(direction) => setProfileIndex((current) => Math.max(0, Math.min(profiles.length - 1, current + direction)))} />
           <ProfileInformation />
 
           <div className="lower-sections">
