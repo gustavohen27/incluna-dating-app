@@ -5,7 +5,7 @@ export default function PrivacyPage() {
     <LegalDocument title="Política de Privacidade" eyebrow="TRANSPARÊNCIA E DADOS PESSOAIS">
       <section>
         <h2>1. Quem é responsável pelos dados</h2>
-        <p>O controlador indicado para o protótipo Incluna é Gustavo Henrique Silva de Souza. O canal para dúvidas, solicitações e exercício de direitos relacionados a dados pessoais é <a href="mailto:incluna@protonmail.com">incluna@protonmail.com</a>.</p>
+        <p>O controlador do protótipo Incluna é Gustavo Henrique Silva de Souza, pessoa física que administra o projeto nesta fase. O canal para dúvidas, solicitações e exercício de direitos relacionados a dados pessoais é <a href="mailto:incluna@protonmail.com">incluna@protonmail.com</a>.</p>
         <p>A identificação e os dados de contato do controlador deverão ser confirmados e revisados antes da publicação definitiva.</p>
       </section>
       <section>
