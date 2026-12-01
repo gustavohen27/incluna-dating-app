@@ -1,4 +1,4 @@
--- REVIEW REQUIRED — do not apply until the owner approves this SQL.
+-- Approved and applied as migration 20261201235702; retained here as a review/reference copy.
 -- Incluna: global discoverability, atomic profile save, and stable photo ordering.
 -- Existing profile data remains private by default because is_discoverable defaults to false.
 
