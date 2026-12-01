@@ -49,6 +49,7 @@ npm run build
 - `/onboarding` — criação do perfil básico após login.
 - `/perfil` — visualização do próprio perfil, organização hierárquica de campos, controles individuais de visibilidade e galeria de até seis fotos.
 - `/configuracoes` — configurações da conta e fluxo autenticado de autoexclusão via Edge Function `delete-account`.
+- `/termos` e `/privacidade` — documentos legais preliminares, ainda sujeitos a revisão jurídica e validação operacional.
 - `/` — área principal de descoberta, ainda vazia.
 
 ## Layout padrão aprovado
@@ -70,7 +71,7 @@ O layout escuro atual é a referência padrão. Preferências permanecem na barr
 - Ações de alteração de visibilidade usam a RPC existente; o cliente não escreve diretamente na coluna `visibility`.
 - Os cinco campos básicos começam privados quando não há uma configuração explícita.
 - Nenhuma chave `service_role`, secret key ou código de convite pode ser enviado ao navegador.
-- O cadastro permanece experimental: os documentos legais ainda estão em versão draft e a política server-side de senha precisa ser confirmada antes de qualquer lançamento público.
+- O cadastro permanece experimental: `/termos` e `/privacidade` estão publicados apenas como rascunhos de trabalho, ainda sujeitos a revisão jurídica e validação operacional. A política server-side de senha também precisa ser confirmada antes de qualquer lançamento público.
 
 ## Próximas etapas
 
