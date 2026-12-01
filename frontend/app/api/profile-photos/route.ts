@@ -87,7 +87,9 @@ export async function POST(request: NextRequest) {
     if (!contentType?.toLowerCase().startsWith("multipart/form-data;")) {
       return jsonError("Envie a imagem usando um formulário multipart.", 400);
     }
-    formData = await new Response(boundedBody, {
+    const bodyBuffer = new ArrayBuffer(boundedBody.byteLength);
+    new Uint8Array(bodyBuffer).set(boundedBody);
+    formData = await new Response(bodyBuffer, {
       headers: { "content-type": contentType },
     }).formData();
   } catch {
