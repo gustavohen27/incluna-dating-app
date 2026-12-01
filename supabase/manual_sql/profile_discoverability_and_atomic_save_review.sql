@@ -159,7 +159,7 @@ drop function if exists public.discover_profile_photos();
 drop function if exists private.discover_profile_photos_impl();
 
 create function private.discover_profile_photos_impl()
-returns table(profile_id bigint, photo_path text, position integer)
+returns table(profile_id bigint, photo_path text, photo_position integer)
 language sql
 stable
 security definer
@@ -252,3 +252,5 @@ $$;
 
 revoke all on function private.can_view_profile_photo_impl(text) from public, anon, authenticated;
 grant execute on function private.can_view_profile_photo_impl(text) to authenticated;
+
+commit;
