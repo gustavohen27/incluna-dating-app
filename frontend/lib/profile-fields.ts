@@ -108,6 +108,7 @@ export const PROFILE_GROUPS: readonly ProfileGroupDefinition[] = [
       { id: "lifestyle.drink", key: "Drink", label: "Bebidas", type: "select", options: ["never", "often", "sometimes", "sober", "trying to stop", "socially"] },
       { id: "lifestyle.smoke", key: "Smoke", label: "Tabagismo", type: "select", options: ["never", "often", "sometimes", "trying to stop", "socially"] },
       { id: "lifestyle.zodiac", key: "Zodiac", label: "Signo", type: "select", options: ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"] },
+      { id: "lifestyle.chinese_zodiac", key: "Chinese zodiac", label: "Signo chinês", type: "select", options: ["Rat", "Ox", "Tiger", "Rabbit", "Dragon", "Snake", "Horse", "Goat", "Monkey", "Rooster", "Dog", "Pig"] },
     ],
   },
 ];
