@@ -29,7 +29,8 @@ as $$
   );
 $$;
 
-revoke all on function private.profile_is_discoverable_impl(bigint) from public, anon, authenticated;
+revoke all on function private.profile_is_discoverable_impl(bigint) from public, anon;
+grant execute on function private.profile_is_discoverable_impl(bigint) to authenticated;
 
 create or replace function private.save_my_profile_changes_impl(
   p_values jsonb,
@@ -199,11 +200,53 @@ $$;
 revoke all on function public.discover_profile_photos() from public, anon;
 grant execute on function public.discover_profile_photos() to authenticated;
 
--- Important follow-up in this same reviewed migration:
--- update private.can_view_profile_photo_impl(text) to require
--- private.profile_is_discoverable_impl(owner_profile.id) for discovery photos,
--- while keeping the owner-only /api/profile-photos route independent.
--- This function's full existing body must be retained and the new predicate
--- added to its profile_photos EXISTS clause; do not replace it with a weaker check.
+-- A public photo must also belong to a globally discoverable profile.
+create or replace function private.can_view_profile_photo_impl(object_name text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog, private
+as $$
+  select private.session_is_active_impl()
+    and exists (
+      select 1
+      from public.account_deletion_state viewer_state
+      where viewer_state.user_id = auth.uid()
+        and viewer_state.status = 'active'
+    )
+    and exists (
+      select 1
+      from public.profile_photos ph
+      join public.people owner_profile on owner_profile.id = ph.profile_id
+      join public.account_deletion_state owner_state
+        on owner_state.user_id = owner_profile.user_id
+       and owner_state.status = 'active'
+      where ph.path = object_name
+        and ph.is_public = true
+        and owner_profile.user_id is not null
+        and split_part(ph.path, '/', 1) = owner_profile.user_id::text
+        and private.profile_is_discoverable_impl(owner_profile.id)
+        and coalesce((
+          select ce.granted
+          from private.consent_events ce
+          where ce.user_id = owner_profile.user_id
+            and ce.consent_type = 'photos'
+          order by ce.id desc
+          limit 1
+        ), false)
+        and not exists (
+          select 1
+          from public.people viewer_profile
+          join public.blocks b on (
+            (b.blocker_id = viewer_profile.id and b.blocked_id = owner_profile.id)
+            or
+            (b.blocked_id = viewer_profile.id and b.blocker_id = owner_profile.id)
+          )
+          where viewer_profile.user_id = auth.uid()
+        )
+    );
+$$;
 
-commit;
+revoke all on function private.can_view_profile_photo_impl(text) from public, anon, authenticated;
+grant execute on function private.can_view_profile_photo_impl(text) to authenticated;
