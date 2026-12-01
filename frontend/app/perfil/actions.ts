@@ -117,6 +117,22 @@ export async function updatePhotoVisibility(formData: FormData) {
 }
 
 
+export async function grantPhotoConsentForUpload(): Promise<{ ok: boolean }> {
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) return { ok: false };
+
+  const { error } = await supabase.rpc("record_profile_consent", {
+    p_consent_type: "photos",
+    p_granted: true,
+    p_version: PHOTO_CONSENT_VERSION,
+  });
+  if (error) return { ok: false };
+
+  revalidatePath("/perfil");
+  return { ok: true };
+}
+
 export async function setPhotoConsent(formData: FormData) {
   const grantedRaw = String(formData.get("granted") ?? "");
   if (!["true", "false"].includes(grantedRaw)) redirect("/perfil?photo_error=consent");
