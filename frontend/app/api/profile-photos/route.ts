@@ -18,7 +18,11 @@ function jsonError(message: string, status: number) {
 
 export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
-  if (!origin || new URL(origin).origin !== request.nextUrl.origin) {
+  try {
+    if (!origin || new URL(origin).origin !== request.nextUrl.origin) {
+      return jsonError("Origem da requisição não autorizada.", 403);
+    }
+  } catch {
     return jsonError("Origem da requisição não autorizada.", 403);
   }
 
@@ -107,6 +111,17 @@ export async function POST(request: NextRequest) {
     });
 
   if (uploadError) {
+    // A transport failure can hide a successful write. Remove the intended
+    // path as a best-effort compensation before returning an error.
+    const { error: cleanupError } = await supabase.storage
+      .from("photos")
+      .remove([path]);
+    if (cleanupError) {
+      return jsonError(
+        "O envio falhou e um arquivo temporário pode precisar de limpeza.",
+        500
+      );
+    }
     if (
       uploadError.message.includes("23514") ||
       uploadError.message.toLowerCase().includes("at most 6")
