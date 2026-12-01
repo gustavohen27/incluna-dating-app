@@ -15,6 +15,7 @@ import getpass
 import json
 import sys
 import time
+import traceback
 import urllib.error
 import urllib.request
 import uuid
@@ -172,9 +173,14 @@ def main():
         accepted = [path for path, result in upload_results if 200 <= result[1][0] < 300]
         rejected = [(path, result[1][0]) for path, result in upload_results if not 200 <= result[1][0] < 300]
         if len(accepted) != MAX_PHOTOS or len(rejected) != 2:
+            def response_text(body):
+                if isinstance(body, bytes):
+                    return body.decode("utf-8", errors="replace")[:1200]
+                return repr(body)[:1200]
+
             details = [
-                {"path": path.rsplit("/", 1)[-1], "http_status": result[1][0],
-                 "response": result[1][1].decode("utf-8", errors="replace")[:1200]}
+                {"path": path.rsplit("/", 1)[-1], "http_status": result[0],
+                 "response": response_text(result[1])}
                 for path, result in upload_results
             ]
             active_now = client.rpc("has_active_photo_consent").execute().data is True
@@ -325,4 +331,5 @@ if __name__ == "__main__":
         sys.exit(130)
     except Exception as error:
         print(f"FAIL: {type(error).__name__}: {error}", file=sys.stderr)
+        traceback.print_exc()
         sys.exit(1)
