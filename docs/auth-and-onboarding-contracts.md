@@ -50,7 +50,7 @@ O formulário de criação de conta exige:
 
 O Auth Hook valida essas três declarações e a versão documental antes da criação da conta. O trigger grava eventos separados para maioridade, Termos e Privacidade. Metadados de usuário são usados aqui como entrada do fluxo de consentimento, nunca como fonte de autorização/RLS.
 
-Versão atual em `legal.py`: `TERMS_VERSION = "2026-11-draft-6"`. Os textos legais ainda se identificam como rascunhos e contêm informação de vigência a preencher. Não apresentar o fluxo como pronto para lançamento público até revisão e aprovação dos documentos.
+Versão registrada pelo frontend Next.js: `2026-12-draft-1`. O protótipo Streamlit legado ainda mantém seu próprio texto/versão preliminar em `legal.py` (`2026-11-draft-6`) e não deve ser considerado sincronizado com as páginas legais do frontend. Os textos permanecem rascunhos; não apresentar o fluxo como pronto para lançamento público até revisão e aprovação dos documentos.
 
 ## 4. Onboarding de perfil existente
 
