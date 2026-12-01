@@ -378,7 +378,7 @@ export default function HomePage() {
             </div>
             <button className="messages-link" type="button" disabled aria-label="Messages — em breve" title="Chat global — em breve">Messages <span aria-hidden="true">✉</span></button>
             <Link className="profile-link" href="/perfil">Perfil <span>↗</span></Link>
-            <a className="settings-link" href="#configuracoes" aria-label="Configurações" title="Configurações">⚙</a>
+            <Link className="settings-link" href="/configuracoes" aria-label="Configurações" title="Configurações">⚙</Link>
           </div>
         </header>
 
