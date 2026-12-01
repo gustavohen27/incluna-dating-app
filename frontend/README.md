@@ -17,7 +17,7 @@ O protótipo Streamlit continua separado e não foi removido. Regras de negócio
 
 ## Requisitos
 
-- Node.js 22 ou superior
+- Node.js 22.6 ou superior (ESM e TypeScript nativo para os testes)
 - npm
 
 ## Executar localmente
