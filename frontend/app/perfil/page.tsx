@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import { ProfileFieldEditor } from "./profile-field-editor";
+import { ProfileChangesPanel, ProfileChangesProvider } from "./profile-changes";
 import { deleteProfilePhoto, setPhotoConsent, updatePhotoVisibility, setPrimaryProfilePhoto } from "./actions";
 import { ProfilePhotoGallery } from "./profile-photo-gallery";
 import { PROFILE_GROUPS } from "@/lib/profile-fields";
@@ -23,7 +24,7 @@ export default async function ProfilePage({
 
   const { data: profile, error } = await supabase
     .from("people")
-    .select("id, data, visibility")
+    .select("id, data, visibility, is_discoverable")
     .eq("user_id", user.id)
     .maybeSingle();
 
