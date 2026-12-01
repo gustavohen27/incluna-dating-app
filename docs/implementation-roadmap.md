@@ -8,7 +8,7 @@ Este documento é a lista de acompanhamento do projeto. Marque itens como conclu
 ## Regras de trabalho
 
 - Priorizar segurança, privacidade e integridade dos dados antes de funcionalidades sociais.
-- Supabase remoto: nenhuma alteração de DDL, migration, configuração ou dado destrutivo sem revisão e aprovação explícita do SQL/impacto.
+- Supabase remoto: alterações de backend, banco, migrations e programação estão autorizadas pelo usuário; interface visual, estilos e mudanças de objetivo do produto exigem revisão do usuário.
 - Toda alteração estrutural aprovada no Supabase deve ter migration versionada no GitHub.
 - Não versionar segredos, `.env.local`, tokens, chaves secretas, `node_modules`, `.next` ou caches.
 - Usar somente contas descartáveis de teste; verificar o estado atual antes de testes que dependam de perfil.
@@ -52,7 +52,7 @@ Este documento é a lista de acompanhamento do projeto. Marque itens como conclu
 - [ ] Completar a matriz de testes de autorização: SELECT/INSERT/UPDATE/DELETE entre contas, identidade forjada, perfis bloqueados e estados de conta.
 - [x] Smoke test SQL de RLS com claims simuladas e role `authenticated`: cada uma de duas contas de teste conseguiu ler apenas o próprio perfil (`people`), não o perfil da outra; `account_can_write()` retornou true para ambas. Teste somente leitura, dentro de transações revertidas; não substitui o teste HTTP completo.
 - [ ] Completar testes de Storage: leitura pública/privada, URLs assinadas, revogação, exclusão, concorrência e acesso entre contas.
-- [ ] Revisar sessões e revogação de tokens no fluxo de exclusão de conta. A Edge Function `delete-account` bloqueia a conta antes da limpeza e só então remove o usuário Auth; documentação Supabase esclarece que JWTs de acesso revogados continuam válidos até `exp`. Verificar se as verificações de estado ativo cobrem todas as operações sensíveis.
+- [ ] Revisar sessões e revogação de tokens no fluxo de exclusão de conta. A Edge Function `delete-account` bloqueia a conta antes da limpeza e só então remove o usuário Auth; JWTs de acesso já emitidos podem continuar válidos até `exp`. As políticas de leitura agora também verificam o estado ativo; falta validar endpoints/RPCs restantes e comportamento de sessão.
 - [x] Inventariar funções SECURITY DEFINER, search_path, EXECUTE grants, wrappers e triggers; permanecem pendentes a confirmação de schemas expostos e a revisão completa de algumas implementações.
 - [ ] Revisar limites antiabuso, rate limiting e logs sem dados pessoais desnecessários.
 
@@ -64,7 +64,7 @@ O script `scripts/test_account_can_write_rls_http.py` está desatualizado para o
 - Não repetir tentativas nem assumir que a senha está errada. Primeiro atualizar o script para verificar a existência/identidade das contas e dos perfis de forma segura, sem IDs de perfil obsoletos; então escolher duas contas de teste válidas e confirmar o estado delas.
 - O script cria likes/blocks temporários entre contas e deve manter limpeza garantida em `finally`. Revisar esse comportamento antes de executá-lo novamente.
 
-## 2. Frontend e integração
+### Correção do estado deleting (2026-12-01)\n- [x] Atualizadas as policies de leitura própria em `people`, `profile_photos`, `likes`, `blocks` e `reports` para exigir `account_can_write()`; a criação de denúncias também exige conta ativa.\n- [x] Atualizada a policy `storage.objects` de leitura das próprias fotos para exigir conta ativa.\n- [x] Teste SQL com claims simuladas: conta `deleting` recebeu zero linhas em perfil, fotos, likes, blocks, reports e Storage; `account_can_write()` false. Conta `active` manteve leitura do próprio perfil e `account_can_write()` true. Ambos os testes foram somente leitura para o papel autenticado e executados em transações revertidas.\n- [x] Migration `20261201200644_block_reads_and_reports_during_account_deletion` aplicada ao Supabase e versionada no GitHub.\n\n## 2. Frontend e integração
 
 ### Validado anteriormente
 - [x] Estrutura Next.js 15.5.x / React 19 / TypeScript criada em `frontend/`.
@@ -129,3 +129,4 @@ O script `scripts/test_account_can_write_rls_http.py` está desatualizado para o
 - 2026-12-01: migration `20261201195823_optimize_rls_policies_and_fk_indexes` aplicada ao Supabase remoto e versionada na branch. Corrigiu 16 policies RLS e adicionou seis índices para FKs. Advisor pós-alteração: zero avisos `auth_rls_initplan` e zero FKs sem índice; sete avisos `unused_index` (os seis índices novos, ainda sem uso por falta de volume, e o índice pré-existente `report_retention_holds_active_idx`). Nenhum índice foi removido.
 
 - 2026-12-01: smoke test RLS somente leitura executado com claims simuladas para dois perfis descartáveis existentes. Cada identidade leu apenas o próprio registro em `people`; acesso cruzado retornou zero linhas e `account_can_write()` retornou true. Nenhuma linha foi alterada.
+\n\n- 2026-12-01: migration `20261201200644_block_reads_and_reports_during_account_deletion` aplicada e versionada. Bloqueia leituras próprias e criação de denúncias quando a conta está em `deleting`, inclusive leitura dos próprios objetos no Storage. Testes SQL confirmaram bloqueio total para a conta em exclusão e preservação da leitura para uma conta ativa.\n
