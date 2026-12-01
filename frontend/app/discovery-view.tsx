@@ -104,7 +104,7 @@ function ProfileSwitcher({ profile, profileCount, profileIndex, hasSearched, onC
   );
 }
 
-function ProfileInformation({ profile, viewerProfileData }: { profile: DiscoveryProfile | null; viewerProfileData: Record<string, unknown> | null }) {
+function ProfileInformation({ profile, viewerProfileData, mode }: { profile: DiscoveryProfile | null; viewerProfileData: Record<string, unknown> | null; mode: DiscoveryMode }) {
   const visibleFields = profile
     ? PROFILE_FIELDS.filter((field) => {
         if (["basics.display_name", "basics.age", "basics.city"].includes(field.id)) return false;
@@ -113,7 +113,7 @@ function ProfileInformation({ profile, viewerProfileData }: { profile: Discovery
           || typeof value === "number";
       })
     : [];
-  const matchCategories = calculateCompatibilityIndicators(viewerProfileData, profile?.public_data ?? null, "friendship");
+  const matchCategories = calculateCompatibilityIndicators(viewerProfileData, profile?.public_data ?? null, mode);
 
   return (
     <section className="profile-information">
@@ -363,7 +363,7 @@ export default function HomePage() {
           </section>
 
           <ProfileSwitcher profile={profiles[profileIndex] ?? null} profileCount={profiles.length} profileIndex={profileIndex} hasSearched={hasSearched} onChangeProfile={(direction) => setProfileIndex((current) => Math.max(0, Math.min(profiles.length - 1, current + direction)))} />
-          <ProfileInformation profile={profiles[profileIndex] ?? null} viewerProfileData={viewerProfileData} />
+          <ProfileInformation profile={profiles[profileIndex] ?? null} viewerProfileData={viewerProfileData} mode={mode} />
 
           <div className="lower-sections">
             <ProfileStrip title="Matches" description="Conexões com interesse mútuo" id="matches" />
