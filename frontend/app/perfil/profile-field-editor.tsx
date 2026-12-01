@@ -20,7 +20,7 @@ export function ProfileFieldEditor({
   visibility: Record<string, string>;
 }) {
   const rawValue = profileData[field.key];
-  const initialValue = rawValue === null || rawValue === undefined ? "" : String(rawValue);
+  const initialValue = rawValue === null || rawValue === undefined || rawValue === PROFILE_UNKNOWN_VALUE ? "" : String(rawValue);
   const [value, setValue] = useState(initialValue);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -112,7 +112,6 @@ export function ProfileFieldEditor({
             >
               {!field.required && <option value="">Não informado</option>}
               {value && !isKnownOption && <option value={value}>{value} (valor atual)</option>}
-              {!field.required && <option value={PROFILE_UNKNOWN_VALUE}>Não sei</option>}
               {field.options?.map((option) => <option value={option} key={option}>{option}</option>)}
             </select>
           ) : (
