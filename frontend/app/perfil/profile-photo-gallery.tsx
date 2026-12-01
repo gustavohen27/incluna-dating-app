@@ -23,6 +23,7 @@ export function ProfilePhotoGallery({
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [activeSlot, setActiveSlot] = useState<number | null>(null);
+  const previewUrls = useRef<Record<number, string>>({});
   const [staged, setStaged] = useState<Record<number, File>>({});
   const [ownershipConfirmed, setOwnershipConfirmed] = useState(false);
   const [processingConsent, setProcessingConsent] = useState(false);
@@ -31,8 +32,8 @@ export function ProfilePhotoGallery({
   const router = useRouter();
 
   useEffect(() => () => {
-    Object.values(staged).forEach((file) => URL.revokeObjectURL(URL.createObjectURL(file)));
-  }, [staged]);
+    Object.values(previewUrls.current).forEach((url) => URL.revokeObjectURL(url));
+  }, []);
 
   function chooseSlot(index: number) {
     setActiveSlot(index);
@@ -47,12 +48,18 @@ export function ProfilePhotoGallery({
       setMessage("Cada imagem original deve ter no máximo 2 MB.");
       return;
     }
+    const previousUrl = previewUrls.current[activeSlot];
+    if (previousUrl) URL.revokeObjectURL(previousUrl);
+    previewUrls.current[activeSlot] = URL.createObjectURL(file);
     setStaged((current) => ({ ...current, [activeSlot]: file }));
     setMessage("");
     setActiveSlot(null);
   }
 
   function removeStaged(index: number) {
+    const previewUrl = previewUrls.current[index];
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    delete previewUrls.current[index];
     setStaged((current) => {
       const next = { ...current };
       delete next[index];
@@ -99,6 +106,8 @@ export function ProfilePhotoGallery({
         uploaded += 1;
       }
 
+      Object.values(previewUrls.current).forEach((url) => URL.revokeObjectURL(url));
+      previewUrls.current = {};
       setStaged({});
       setOwnershipConfirmed(false);
       setProcessingConsent(false);
@@ -125,7 +134,7 @@ export function ProfilePhotoGallery({
       <div className="profile-photo-grid" aria-label="Grade para até seis fotos">
         {slots.map((photo, index) => {
           const file = staged[index];
-          const preview = file ? URL.createObjectURL(file) : null;
+          const preview = file ? previewUrls.current[index] : null;
           return (
             <div
               className={`profile-photo-slot ${index === 0 ? "primary-photo-slot" : "secondary-photo-slot"} ${photo?.url || preview ? "has-photo" : ""} ${file ? "photo-staged" : ""}`}
