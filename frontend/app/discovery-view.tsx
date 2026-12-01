@@ -315,9 +315,9 @@ export default function HomePage() {
           <div className="breadcrumb">Incluna <span>/</span> Descobrir</div>
           <div className="topbar-right">
             <div className="connection-mode" role="group" aria-label="Modo de descoberta">
-              <button type="button" className={mode === "friendship" ? "active" : ""} aria-pressed={mode === "friendship"} onClick={() => { setMode("friendship"); void searchProfiles("friendship"); }}>Amizade</button>
-              <i aria-hidden="true" />
-              <button type="button" className={mode === "romance" ? "active" : ""} aria-pressed={mode === "romance"} onClick={() => { setMode("romance"); void searchProfiles("romance"); }}>Romance</button>
+              <button type="button" className={mode === "friendship" ? "active" : ""} aria-pressed={mode === "friendship"} disabled={isSearching} onClick={() => { setMode("friendship"); void searchProfiles("friendship"); }}>Amizade</button>
+              <i className={mode} aria-hidden="true" />
+              <button type="button" className={mode === "romance" ? "active" : ""} aria-pressed={mode === "romance"} disabled={isSearching} onClick={() => { setMode("romance"); void searchProfiles("romance"); }}>Romance</button>
             </div>
             <button className="messages-link" type="button" disabled aria-label="Messages — em breve" title="Chat global — em breve">Messages <span aria-hidden="true">✉</span></button>
             <Link className="profile-link" href="/perfil">Perfil <span>↗</span></Link>
