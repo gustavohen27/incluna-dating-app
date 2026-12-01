@@ -110,7 +110,7 @@ O script `scripts/test_account_can_write_rls_http.py` está desatualizado para o
 ## 5. Próxima sequência recomendada
 
 1. Confirmar no Dashboard do Supabase a lista de schemas expostos pelo Data API e completar a revisão de `report_retention_holds`.
-2. Corrigir o teste `test_account_can_write_rls_http.py` para descobrir perfis pelo `auth.uid()` e não fixar contas/IDs obsoletos.
+2. Executar o teste RLS atualizado com duas contas descartáveis válidas, escolhidas pelo usuário.
 3. Priorizar testes de Storage e autorização entre contas.
 4. Avaliar os avisos de performance RLS e FKs sem aplicar DDL sem revisão.
 5. Preparar propostas SQL/migrations para revisão explícita antes de aplicar.
@@ -121,3 +121,6 @@ O script `scripts/test_account_can_write_rls_http.py` está desatualizado para o
 
 - 2026-12-01: commit `032c7e9` (`Restore Supabase migration history`) enviado à branch `security/profile-photo-integration`.
 - As 13 migrations recuperadas já estavam aplicadas no Supabase remoto; a recuperação versionou o histórico, não reaplicou as alterações.
+
+
+- 2026-12-01: commit `36570c1` (`Make account RLS test discover profiles safely`) atualizou o teste HTTP para receber duas contas descartáveis, autenticar e descobrir cada perfil pelo próprio `user_id`; removeu e-mails, UUIDs e IDs de perfil fixos. O script não foi executado nesta etapa.
