@@ -2,7 +2,7 @@ import pandas as pd
 import streamlit as st
 from db import (discover_profiles, discover_profile_photos, save_person,
                 like, get_matches, sign_in, sign_up, sign_out, get_my_profile,
-                delete_my_account, get_relations, upload_photos, photo_urls,
+                delete_my_account, get_relations, upload_photos, get_my_photo_images, get_public_photo_images,
                 get_my_photos, set_my_photo_visibility,
                 get_my_photo_consent, set_my_photo_consent,
                 report_person, block_person, unblock_person, get_hidden_ids,
@@ -299,9 +299,9 @@ with st.sidebar.expander("My profile"):
         with st.form("photo_privacy_settings"):
             photo_visibility = {}
             for photo in my_photos:
-                urls = photo_urls([photo["path"]])
-                if urls:
-                    st.image(urls[0], width=100)
+                images = get_my_photo_images([photo["path"]])
+                if images:
+                    st.image(images[0], width=100)
                 photo_visibility[photo["id"]] = st.checkbox(
                     "Allow other users to see this photo",
                     value=bool(photo["is_public"]),
@@ -424,8 +424,8 @@ st.dataframe(
     },
 )
 if me_id is not None and results:
-    # Load only paths authorized by the discovery RPC. Signed URLs are
-    # generated on demand for the profile currently selected by the viewer.
+    # Load only paths returned by the discovery RPC, then recheck the current
+    # viewer's authorization before downloading each image.
     public_photo_paths = discover_profile_photos()
     target = st.selectbox(
         "Curtir quem?", list(results.keys()),
@@ -433,9 +433,9 @@ if me_id is not None and results:
     )
 
     selected_photo_paths = public_photo_paths.get(str(target), [])
-    selected_photo_urls = photo_urls(selected_photo_paths)
-    if selected_photo_urls:
-        st.image(selected_photo_urls, width=220)
+    selected_photo_images = get_public_photo_images(selected_photo_paths)
+    if selected_photo_images:
+        st.image(selected_photo_images, width=220)
     else:
         st.caption("This profile has no public photos.")
 
