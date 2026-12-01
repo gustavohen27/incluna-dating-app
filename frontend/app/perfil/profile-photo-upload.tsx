@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import type { ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -68,7 +69,7 @@ export function ProfilePhotoUpload({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
-  async function uploadFiles(event: React.ChangeEvent<HTMLInputElement>) {
+  async function uploadFiles(event: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? []);
     event.target.value = "";
     if (!files.length) return;
@@ -148,9 +149,20 @@ export function ProfilePhotoUpload({
       router.refresh();
     } catch (error) {
       if (uploadedPaths.length) {
-        const { error: cleanupError } = await supabase.storage.from("photos").remove(uploadedPaths);
-        if (cleanupError) {
-          setMessage("O envio falhou e a limpeza automática precisa ser verificada. Não tente reenviar as mesmas fotos ainda.");
+        const { error: metadataCleanupError } = await supabase
+          .from("profile_photos")
+          .delete()
+          .in("path", uploadedPaths);
+        if (metadataCleanupError) {
+          setMessage("O envio falhou e não foi possível reverter os registros das fotos. Não tente reenviar até verificar a galeria.");
+          setBusy(false);
+          return;
+        }
+        const { error: storageCleanupError } = await supabase.storage
+          .from("photos")
+          .remove(uploadedPaths);
+        if (storageCleanupError) {
+          setMessage("O envio falhou e um arquivo temporário pode precisar de limpeza. Não tente reenviar até verificar a galeria.");
           setBusy(false);
           return;
         }
