@@ -142,6 +142,46 @@ function ProfileInformation({ profile, viewerProfileData, mode }: { profile: Dis
             <span className="match-row-value">{category.score === null ? "—" : category.score + "%"}</span>
           </div>
         ))}
+        {(() => {
+          const available = matchCategories.filter((category) => category.score !== null);
+          const total = available.reduce((sum, category) => sum + (category.score ?? 0), 0);
+          const colors: Record<string, string> = { personality: "#a58bc5", lifestyle: "#c58da5", goals: "#8eb6a5", values: "#d6b879" };
+          let cursor = 0;
+          const gradient = total > 0
+            ? available.map((category) => {
+                const start = cursor;
+                cursor += ((category.score ?? 0) / total) * 100;
+                return `${colors[category.id] ?? "#928a9d"} ${start}% ${cursor}%`;
+              }).join(", ")
+            : " #393342 0% 100%";
+          return (
+            <div className="match-pie-section" aria-label="Distribuição visual dos indicadores disponíveis">
+              <div className="match-pie-heading">
+                <strong>Visão conjunta dos indicadores</strong>
+                <span>Somente categorias com dados suficientes</span>
+              </div>
+              {available.length > 0 ? (
+                <div className="match-pie-content">
+                  <div className="match-pie" style={{ background: `conic-gradient(${gradient})` }} role="img" aria-label={available.map((category) => category.label + ": " + category.score + "%").join(", ")}>
+                    <span>Indicadores</span>
+                  </div>
+                  <ul className="match-pie-legend">
+                    {matchCategories.map((category) => (
+                      <li key={category.id}>
+                        <span className="match-pie-dot" style={{ background: category.score === null ? "#625b6d" : colors[category.id] ?? "#928a9d" }} />
+                        <span>{category.label}</span>
+                        <strong>{category.score === null ? "—" : category.score + "%"}</strong>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <p className="match-pie-empty">O gráfico aparecerá quando houver respostas compartilhadas suficientes para comparar.</p>
+              )}
+              <p className="match-pie-note">As fatias mostram a proporção relativa entre as pontuações disponíveis — não são partes de um total de compatibilidade. As porcentagens reais continuam nas barras acima; não calculamos uma nota geral.</p>
+            </div>
+          );
+        })()}
         <p className="match-disclaimer">Cada indicador usa somente respostas que você informou e campos que a outra pessoa tornou públicos. Dados ausentes ou privados são ignorados. Semelhança não significa atração nem prevê a qualidade de uma relação; não existe pontuação geral.</p>
       </div>
       {profile && visibleFields.length > 0 ? (
