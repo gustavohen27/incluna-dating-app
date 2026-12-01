@@ -417,7 +417,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .account-delete-panel p { margin: 0; color: #b8aab4; font-size: 12px; line-height: 1.65; }
 .account-delete-panel label { margin-top: 6px; color: #e0d6df; font-size: 11px; }
 .account-delete-panel input { width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid #594652; border-radius: 8px; background: #17131b; color: var(--ink); }
-.account-delete-button { justify-self: start; min-height: 42px; padding: 0 16px; border: 1px solid #a65d70; border-radius: 8px; background: #71394b; color: #fff1f4; font-size: 11px; font-weight: 700; cursor: pointer; }
+.account-delete-button { justify-self: center; min-height: 42px; padding: 0 16px; border: 1px solid #a65d70; border-radius: 8px; background: #71394b; color: #fff1f4; font-size: 11px; font-weight: 700; cursor: pointer; }
 .account-delete-button:disabled { cursor: not-allowed; opacity: .45; }
 .account-delete-panel .account-delete-error { padding: 10px 12px; border: 1px solid #8b5260; border-radius: 8px; color: #ffd9e0; background: #38212a; }
 .account-delete-panel .account-delete-note { color: #8f879a; font-size: 10px; }
