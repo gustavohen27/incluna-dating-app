@@ -459,3 +459,45 @@
   outline: 2px solid var(--violet);
   outline-offset: 3px;
 }
+
+
+/* Profile photo cards display only metadata-backed images and privacy controls. */
+.profile-photo-slot.has-photo {
+  background-position: center;
+  background-size: cover;
+  border-color: #655675;
+}
+.profile-photo-controls {
+  position: absolute;
+  inset: auto 8px 8px;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  z-index: 1;
+}
+.profile-photo-controls small {
+  padding: 4px 7px;
+  border: 1px solid rgba(225,215,237,.28);
+  border-radius: 6px;
+  background: rgba(20,17,26,.78);
+  color: #f0eaf5;
+  font-size: 9px;
+}
+.profile-photo-controls form { margin: 0; }
+.profile-photo-controls button {
+  min-height: 29px;
+  padding: 5px 9px;
+  border: 1px solid rgba(225,215,237,.42);
+  border-radius: 7px;
+  background: rgba(24,20,31,.88);
+  color: #f0eaf5;
+  font-size: 9px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.profile-photo-controls button:hover:not(:disabled) {
+  border-color: #c4addf;
+  background: #30283b;
+}
+.profile-photo-controls button:disabled { opacity: .55; cursor: not-allowed; }
+.primary-photo-slot .profile-photo-controls { inset: auto 12px 12px; }
