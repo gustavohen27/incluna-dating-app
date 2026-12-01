@@ -32,6 +32,39 @@ export function ProfileFieldEditor({
   const currentVisibility = visibility[field.id] === "public" ? "public" : "private";
   const isKnownOption = (field.options?.includes(value) ?? true) || value === PROFILE_UNKNOWN_VALUE;
 
+  async function saveLatestValue() {
+    if (inFlight.current) {
+      timer.current = setTimeout(() => void saveLatestValue(), 150);
+      return;
+    }
+    const nextValue = latestValue.current;
+    if (nextValue === savedValue.current) return;
+    inFlight.current = true;
+    setSaveState("saving");
+
+    let payload: string | number | null = nextValue.trim() || null;
+    if (field.type === "number" && nextValue.trim()) payload = Number(nextValue);
+
+    const { error } = await supabase.current.rpc("update_my_profile_field", {
+      p_field_id: field.id,
+      p_value: payload,
+    });
+
+    inFlight.current = false;
+    if (error) {
+      setSaveState("error");
+      return;
+    }
+
+    savedValue.current = nextValue;
+    if (latestValue.current !== nextValue) {
+      setSaveState("waiting");
+      timer.current = setTimeout(() => void saveLatestValue(), 150);
+    } else {
+      setSaveState("saved");
+    }
+  }
+
   useEffect(() => {
     latestValue.current = value;
     if (value === savedValue.current) {
@@ -41,32 +74,7 @@ export function ProfileFieldEditor({
 
     setSaveState("waiting");
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(async () => {
-      if (inFlight.current) return;
-      inFlight.current = true;
-      setSaveState("saving");
-
-      const nextValue = latestValue.current;
-      let payload: string | number | null = nextValue.trim() || null;
-      if (field.type === "number" && nextValue.trim()) payload = Number(nextValue);
-
-      const { error } = await supabase.current.rpc("update_my_profile_field", {
-        p_field_id: field.id,
-        p_value: payload,
-      });
-
-      inFlight.current = false;
-      if (error) {
-        setSaveState("error");
-        return;
-      }
-
-      savedValue.current = nextValue;
-      setSaveState("saved");
-      if (latestValue.current !== nextValue) {
-        setSaveState("waiting");
-      }
-    }, 750);
+    timer.current = setTimeout(() => void saveLatestValue(), 750);
 
     return () => {
       if (timer.current) clearTimeout(timer.current);
