@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test:compatibility": "node --experimental-strip-types --test lib/compatibility.test.ts"
+    "test:compatibility": "node --experimental-strip-types --experimental-default-type=module --test lib/compatibility.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
