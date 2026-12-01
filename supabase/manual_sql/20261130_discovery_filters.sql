@@ -19,7 +19,7 @@ begin
     raise exception 'Filters must be a JSON object' using errcode = '22023';
   end if;
 
-  if p_mode not in ('friendship', 'romance') then
+  if p_mode is null or p_mode not in ('friendship', 'romance') then
     raise exception 'Invalid discovery mode' using errcode = '22023';
   end if;
 
@@ -72,14 +72,14 @@ begin
         or (v_filter.value ? 'max' and jsonb_typeof(v_filter.value->'max') <> 'number') then
         raise exception 'Age filter must contain numeric min/max values' using errcode = '22023';
       end if;
-      if (v_filter.value ? 'min' and (v_filter.value->>'min')::integer < 18)
-        or (v_filter.value ? 'max' and (v_filter.value->>'max')::integer > 100)
+      if (v_filter.value ? 'min' and ((v_filter.value->>'min')::numeric <> trunc((v_filter.value->>'min')::numeric) or (v_filter.value->>'min')::integer < 18))
+        or (v_filter.value ? 'max' and ((v_filter.value->>'max')::numeric <> trunc((v_filter.value->>'max')::numeric) or (v_filter.value->>'max')::integer > 100))
         or (v_filter.value ? 'min' and v_filter.value ? 'max'
           and (v_filter.value->>'min')::integer > (v_filter.value->>'max')::integer) then
         raise exception 'Age filter is outside the allowed range' using errcode = '22023';
       end if;
     elsif v_filter.key = 'basics.city' then
-      if jsonb_typeof(v_filter.value) <> 'string' then
+      if jsonb_typeof(v_filter.value) <> 'string' or length(trim(v_filter.value #>> '{}')) = 0 then
         raise exception 'City filter must be text' using errcode = '22023';
       end if;
     elsif jsonb_typeof(v_filter.value) not in ('string', 'array') then
@@ -117,12 +117,12 @@ begin
         and (
           (
             selected_filter.key = 'basics.city'
-            and coalesce(candidate.public_data->>'City', '') not ilike '%' || (selected_filter.value #>> '{}') || '%'
+            and position(lower(trim(selected_filter.value #>> '{}')) in lower(coalesce(candidate.public_data->>'City', ''))) = 0
           )
           or
           (
             selected_filter.key <> 'basics.city'
-            and not (
+            and not coalesce((
               case
                 when jsonb_typeof(selected_filter.value) = 'array' then exists (
                   select 1
@@ -197,13 +197,13 @@ begin
                   else null
                 end = selected_filter.value #>> '{}'
               end
-            )
+            ), false)
           )
         )
     );
 end;
 $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.discover_profiles_filtered(p_filters jsonb DEFAULT '{}'::jsonb, p_mode text DEFAULT 'friendship'::text)
  RETURNS TABLE(profile_id bigint, public_data jsonb)
@@ -213,7 +213,7 @@ CREATE OR REPLACE FUNCTION public.discover_profiles_filtered(p_filters jsonb DEF
 AS $function$
   select * from private.discover_profiles_filtered_impl(p_filters, p_mode);
 $function$
-
+;
 
 revoke all on function private.discover_profiles_filtered_impl(jsonb, text) from public, anon;
 grant execute on function private.discover_profiles_filtered_impl(jsonb, text) to authenticated;
