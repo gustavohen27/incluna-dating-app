@@ -107,7 +107,8 @@ begin
 end;
 $$;
 
-revoke all on function private.save_my_profile_changes_impl(jsonb,jsonb,boolean) from public, anon, authenticated;
+revoke all on function private.save_my_profile_changes_impl(jsonb,jsonb,boolean) from public, anon;
+grant execute on function private.save_my_profile_changes_impl(jsonb,jsonb,boolean) to authenticated;
 
 create or replace function public.save_my_profile_changes(
   p_values jsonb default '{}'::jsonb,
@@ -185,7 +186,8 @@ as $$
   order by ph.position asc, ph.id asc;
 $$;
 
-revoke all on function private.discover_profile_photos_impl() from public, anon, authenticated;
+revoke all on function private.discover_profile_photos_impl() from public, anon;
+grant execute on function private.discover_profile_photos_impl() to authenticated;
 
 create function public.discover_profile_photos()
 returns table(profile_id bigint, photo_path text, position integer)
