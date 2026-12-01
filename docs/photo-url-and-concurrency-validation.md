@@ -1,4 +1,6 @@
-# Validação HTTP de concorrência e URLs assinadas de fotos
+# Validação HTTP de concorrência e comportamento histórico de URLs assinadas
+
+> **Nota de arquitetura (01/12/2026):** o script abaixo documenta e testa o comportamento nativo do Supabase Storage para URLs assinadas, incluindo sua limitação como credencial bearer. Ele não representa mais o fluxo de entrega usado pelas interfaces atuais: Next.js usa `GET /api/profile-photos/[photoId]` com verificação por solicitação, e o Streamlit baixa bytes após revalidar sessão e autorização. O script permanece como evidência histórica/diagnóstico do comportamento do Storage; não executar sem confirmar novamente a conta descartável e o estado dos dados.
 
 ## Fixture e segurança
 
@@ -35,7 +37,7 @@ O script imprime os cabeçalhos de cache observados. A execução ainda é neces
 - Expirar um token não garante, por si só, que uma resposta já armazenada em cache desapareça imediatamente.
 - Excluir o objeto invalida o cache do Smart CDN, mas a documentação da Supabase informa que a propagação pode levar até 60 segundos; navegadores também podem conservar bytes já baixados.
 - O teste mede o comportamento real do projeto e registra os cabeçalhos, mas não promete recolher cópias que já chegaram ao dispositivo de alguém.
-- Se o produto exigir revogação quase imediata, a alternativa arquitetural é servir imagens por um endpoint/proxy que revalide autorização a cada requisição. Isso acrescenta custo e complexidade e não deve ser adotado sem necessidade comprovada.
+- A entrega por endpoint/proxy com autorização revalidada por solicitação foi implementada para as interfaces atuais. Ela impede o uso de uma URL assinada antiga, mas não recolhe bytes já entregues e ainda precisa de testes HTTP ponta a ponta.
 
 Referências oficiais:
 - Supabase Storage Smart CDN: https://supabase.com/docs/guides/storage/cdn/smart-cdn
