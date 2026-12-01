@@ -11,7 +11,7 @@ Este documento é a lista de acompanhamento do projeto. Marque itens como conclu
 - Supabase remoto: alterações de backend, banco, migrations e programação estão autorizadas pelo usuário; interface visual, estilos e mudanças de objetivo do produto exigem revisão do usuário.
 - Toda alteração estrutural aprovada no Supabase deve ter migration versionada no GitHub.
 - Não versionar segredos, `.env.local`, tokens, chaves secretas, `node_modules`, `.next` ou caches.
-- Usar somente contas descartáveis de teste; verificar o estado atual antes de testes que dependam de perfil.
+- Até o lançamento público, todos os perfis cadastrados no Incluna são pessoais/de teste; não há perfis de usuários reais. O proprietário do Incluna autoriza a modificação de qualquer perfil existente para desenvolvimento e testes antes do lançamento. Verificar o estado atual antes de operações e explicar previamente ações destrutivas relevantes.
 - Não usar a conta cujo e-mail começa com `cryptocoin` sem novo acesso/autorização específica.
 - Manter registro dos testes já executados para evitar repetições desnecessárias.
 
