@@ -54,6 +54,7 @@ export default async function ProfilePage({
   const gallerySlots = Array.from({ length: 6 }, (_, index) => photos[index] ?? null);
 
   return (
+    <ProfileChangesProvider profileData={profileData} visibility={visibility} isDiscoverable={profile.is_discoverable === true}>
     <main className="auth-page profile-page">
       <section className="auth-card auth-card-wide profile-card">
         <div className="profile-page-top">
@@ -66,6 +67,7 @@ export default async function ProfilePage({
           Organize suas informações por categoria e escolha individualmente o que poderá aparecer
           para outras pessoas. Tudo começa privado.
         </p>
+        <ProfileChangesPanel />
         {params.saved === "1" && <p className="profile-success" role="status">Alteração salva.</p>}
         {params.error === "validation" && <p className="auth-error" role="alert">O valor informado não é válido para esse campo.</p>}
         {params.error === "save" && <p className="auth-error" role="alert">Não foi possível salvar. Nenhuma alteração foi confirmada.</p>}
@@ -149,5 +151,6 @@ export default async function ProfilePage({
         </div>
       </section>
     </main>
+    </ProfileChangesProvider>
   );
 }
