@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import { ProfileFieldEditor } from "./profile-field-editor";
-import { deleteProfilePhoto, setPhotoConsent, updatePhotoVisibility } from "./actions";
+import { deleteProfilePhoto, setPhotoConsent, updatePhotoVisibility, setPrimaryProfilePhoto } from "./actions";
 import { ProfilePhotoUpload } from "./profile-photo-upload";
 import { PROFILE_GROUPS } from "@/lib/profile-fields";
 
@@ -13,7 +13,7 @@ import { PROFILE_GROUPS } from "@/lib/profile-fields";
 export default async function ProfilePage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; error?: string; photo_error?: string; photo_consent?: string; photo_deleted?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string; photo_error?: string; photo_consent?: string; photo_deleted?: string; photo_primary?: string }>;
 }) {
   const params = await searchParams;
   const supabase = await createClient();
@@ -85,6 +85,8 @@ export default async function ProfilePage({
         {params.photo_consent === "active" && <p className="profile-success" role="status">Consentimento registrado. Suas fotos continuam privadas até você publicá-las individualmente.</p>}
         {params.photo_consent === "revoked" && <p className="profile-success" role="status">Consentimento revogado. Todas as suas fotos foram tornadas privadas.</p>}
         {params.photo_deleted === "1" && <p className="profile-success" role="status">Foto excluída.</p>}
+        {params.photo_primary === "1" && <p className="profile-success" role="status">Foto principal atualizada.</p>}
+        {params.photo_error === "primary" && <p className="auth-error" role="alert">Não foi possível definir essa foto como principal. Atualize a página e tente novamente.</p>}
 
         <section className="profile-photos-section" aria-labelledby="profile-photos-title">
           <div className="profile-section-heading">
@@ -115,6 +117,12 @@ export default async function ProfilePage({
                         {photo.isPublic ? "Tornar privada" : "Tornar pública"}
                       </button>
                     </form>
+                    {index > 0 && (
+                      <form action={setPrimaryProfilePhoto}>
+                        <input type="hidden" name="photo_id" value={photo.id} />
+                        <button type="submit" className="profile-photo-primary">Definir como principal</button>
+                      </form>
+                    )}
                     <form action={deleteProfilePhoto}>
                       <input type="hidden" name="photo_id" value={photo.id} />
                       <button type="submit" className="profile-photo-delete">Excluir foto</button>
