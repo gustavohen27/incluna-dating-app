@@ -60,6 +60,7 @@ export default async function ProfilePage({
     id: photo.id as number,
     path: photo.path as string,
     isPublic: photo.is_public as boolean,
+    position: photo.position as number,
     url: signedUrlByPath.get(photo.path as string) ?? null,
   }));
   const gallerySlots = Array.from({ length: 6 }, (_, index) => photos[index] ?? null);
