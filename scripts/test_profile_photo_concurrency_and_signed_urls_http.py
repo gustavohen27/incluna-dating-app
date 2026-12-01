@@ -216,6 +216,7 @@ def main():
             file_options={"content-type": "image/png", "cache-control": "0", "upsert": "false"},
         )
         created_paths.append(lifecycle_path)
+        metadata_paths.append(lifecycle_path)
         row = (
             client.table("profile_photos").insert({
                 "profile_id": OWNER_PROFILE_ID,
@@ -225,7 +226,6 @@ def main():
             }).select("id").single().execute().data
         )
         photo_id = row["id"]
-        metadata_paths.append(lifecycle_path)
         client.table("profile_photos").update({"is_public": True}).eq("id", photo_id).execute()
 
         url_before_privacy_change = signed_url(client, lifecycle_path, 300)
