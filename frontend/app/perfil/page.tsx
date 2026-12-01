@@ -111,7 +111,7 @@ export default async function ProfilePage({
                     <form action={updatePhotoVisibility}>
                       <input type="hidden" name="photo_id" value={photo.id} />
                       <input type="hidden" name="is_public" value={String(!photo.isPublic)} />
-                      <button type="submit" disabled={!photo.url}>
+                      <button type="submit" disabled={!photo.url || (!photo.isPublic && photoConsentActive !== true)}>
                         {photo.isPublic ? "Tornar privada" : "Tornar pública"}
                       </button>
                     </form>
