@@ -478,3 +478,27 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 @media (max-width: 420px) {
   .settings-footer-links { gap: 10px; font-size: 10px; }
 }
+
+@media (min-width: 721px) {
+  .sidebar.is-collapsed { width: 0; min-width: 0; padding: 0; overflow: visible; border-right: 0; }
+  .sidebar.is-collapsed .brand { display: none; }
+  .sidebar.is-collapsed .sidebar-toggle { position: fixed; top: 50%; left: 0; right: auto; transform: translateY(-50%); }
+  .sidebar.is-collapsed + .main-column { margin-left: 0; }
+}
+.profile-gallery-heading-actions { display: flex; align-items: center; gap: 12px; }
+.profile-photo-view-button { min-height: 34px; padding: 7px 11px; border: 1px solid #655575; border-radius: 8px; background: #211d29; color: #e3d8ee; font-size: 10px; font-weight: 600; cursor: pointer; }
+.profile-photo-view-button:hover { border-color: #a58bc5; background: #30283b; }
+.photo-lightbox { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 64px 70px; background: rgba(8,7,11,.97); }
+.photo-lightbox img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+.photo-lightbox-close, .photo-lightbox-arrow { position: absolute; display: grid; place-items: center; border: 1px solid #51475e; border-radius: 50%; background: rgba(30,26,37,.88); color: #f0eaf5; cursor: pointer; }
+.photo-lightbox-close { top: 22px; right: 24px; width: 42px; height: 42px; font-size: 28px; }
+.photo-lightbox-arrow { top: 50%; width: 44px; height: 44px; transform: translateY(-50%); font-size: 30px; }
+.photo-lightbox-arrow.previous { left: 18px; }
+.photo-lightbox-arrow.next { right: 18px; }
+.photo-lightbox-count { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); color: #c9bfd4; font-size: 11px; }
+@media (max-width: 620px) {
+  .profile-gallery-heading-actions { align-items: flex-end; flex-direction: column; gap: 7px; }
+  .photo-lightbox { padding: 60px 12px; }
+  .photo-lightbox-arrow.previous { left: 7px; }
+  .photo-lightbox-arrow.next { right: 7px; }
+}
