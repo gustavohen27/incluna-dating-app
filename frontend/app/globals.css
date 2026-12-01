@@ -329,6 +329,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .match-row-copy { display: grid; gap: 3px; min-width: 0; }
 .match-row-copy strong { color: #d9cde5; font-size: 11px; }
 .match-row-copy small { color: #898294; font-size: 9px; }
+.match-row-copy .match-coverage { color: #aa9eb8; font-size: 8px; }
 .match-row-meter {
   height: 6px;
   overflow: hidden;
