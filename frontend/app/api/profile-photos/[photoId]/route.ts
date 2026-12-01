@@ -21,7 +21,7 @@ export async function GET(
   { params }: { params: Promise<{ photoId: string }> }
 ) {
   const { photoId: rawPhotoId } = await params;
-  if (!/^[1-9][0-9]{0,14}$/.test(rawPhotoId)) return unavailable();
+  if (!/^[1-9][0-9]{0,18}$/.test(rawPhotoId)) return unavailable();
 
   const photoId = Number(rawPhotoId);
   if (!Number.isSafeInteger(photoId)) return unavailable();
