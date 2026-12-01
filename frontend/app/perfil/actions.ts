@@ -80,7 +80,7 @@ export async function updatePhotoVisibility(formData: FormData) {
   const photoIdRaw = String(formData.get("photo_id") ?? "");
   const isPublicRaw = String(formData.get("is_public") ?? "");
 
-  if (!/^\\d+$/.test(photoIdRaw) || !["true", "false"].includes(isPublicRaw)) {
+  if (! /^[0-9]+$/.test(photoIdRaw) || !["true", "false"].includes(isPublicRaw)) {
     redirect("/perfil?photo_error=visibility");
   }
 
