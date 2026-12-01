@@ -412,3 +412,6 @@
 }
 .information-public-field span { color: #9f93ad; font-size: 10px; }
 .information-public-field strong { color: #e5dbea; font-size: 12px; overflow-wrap: anywhere; }
+
+.connection-mode i.romance::after { left: 17px; }
+.connection-mode button:disabled { opacity: .6; cursor: wait; }
