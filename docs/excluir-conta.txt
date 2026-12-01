@@ -1,0 +1,85 @@
+INCLUNA — COMO EXCLUIR UMA CONTA
+=================================
+
+Objetivo
+--------
+Excluir uma conta do Incluna sem deixar o perfil, fotos ou outros dados
+associados abandonados no banco de dados ou no Storage.
+
+REGRA PRINCIPAL
+---------------
+Não exclua uma conta apenas em Authentication > Users como procedimento
+normal. Apagar o usuário do Supabase Auth, isoladamente, não garante que
+todos os dados e arquivos relacionados sejam removidos.
+
+PROCEDIMENTO DISPONÍVEL NO PROJETO
+----------------------------------
+O Incluna já possui uma Edge Function chamada:
+
+    delete-account
+
+Essa função foi implementada e já passou por um teste real de exclusão.
+O teste confirmou a remoção da identidade no Auth, do perfil e dos dados
+relacionados, dos metadados das fotos e dos arquivos correspondentes no
+Storage.
+
+COMO EXCLUIR UMA CONTA SUA
+--------------------------
+1. Entre no Incluna usando a própria conta que deseja excluir.
+2. Quando a opção "Excluir minha conta" estiver disponível nas
+   Configurações, abra essa opção.
+3. Leia o aviso com atenção e confirme que deseja excluir a conta.
+4. O aplicativo deverá chamar a Edge Function "delete-account" usando
+   a sessão autenticada da própria conta.
+5. Aguarde a resposta de sucesso. O aplicativo deverá encerrar a sessão.
+6. Se houver erro, não tente apagar registros manualmente. Guarde a
+   mensagem de erro e investigue antes de repetir a operação.
+
+IMPORTANTE — ESTADO ATUAL
+-------------------------
+A Edge Function existe, mas o botão/fluxo completo de autoexclusão nas
+Configurações do aplicativo ainda precisa ser integrado. Portanto, até
+essa integração ser concluída, não há um caminho de autoexclusão pronto
+na interface.
+
+Se precisar excluir uma das suas contas antes disso, solicite a execução
+e a verificação do procedimento técnico da função delete-account.
+Não apague apenas o usuário em Authentication > Users.
+
+EXCLUIR A CONTA DE OUTRA PESSOA
+-------------------------------
+A função de autoexclusão deve atuar sobre a conta autenticada que fez
+a solicitação. Não use a sessão de outra pessoa nem altere o identificador
+da conta para tentar excluir terceiros.
+
+Uma futura ferramenta administrativa para remover contas de terceiros
+deverá ter autorização administrativa própria, confirmação da conta-alvo,
+registro da operação e verificações de segurança. Não reutilize a
+autoexclusão como se fosse uma ferramenta administrativa.
+
+CONFERÊNCIA APÓS A EXCLUSÃO
+---------------------------
+Quando a exclusão terminar, verificar:
+
+- O usuário não aparece mais no Supabase Authentication > Users.
+- O perfil correspondente não existe mais em people.
+- Os registros relacionados à conta foram removidos conforme as regras
+  de relacionamento do banco.
+- Os metadados das fotos foram removidos.
+- Os arquivos da pasta daquela conta foram removidos do bucket photos.
+- Nenhum dado de outra conta foi afetado.
+
+SEGURANÇA
+---------
+- Nunca compartilhe senha, token, chave secreta ou service_role.
+- Nunca execute DELETE manual em auth.users pelo SQL.
+- Não apague pastas inteiras do Storage sem confirmar que pertencem
+  exclusivamente à conta que será removida.
+- Em caso de falha parcial, investigue e corrija somente os dados da
+  conta-alvo; não repita operações destrutivas às cegas.
+
+Resumo
+------
+Para autoexclusão, use a Edge Function delete-account por meio do fluxo
+autenticado do próprio usuário. Não considere a exclusão isolada em
+Authentication > Users como uma limpeza completa da conta.
