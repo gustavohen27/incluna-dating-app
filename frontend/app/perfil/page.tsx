@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import { ProfileFieldEditor } from "./profile-field-editor";
+import { updatePhotoVisibility } from "./actions";
 import { PROFILE_GROUPS } from "@/lib/profile-fields";
 
 
@@ -11,7 +12,7 @@ import { PROFILE_GROUPS } from "@/lib/profile-fields";
 export default async function ProfilePage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string; photo_error?: string }>;
 }) {
   const params = await searchParams;
   const supabase = await createClient();
@@ -30,6 +31,33 @@ export default async function ProfilePage({
 
   const profileData = (profile.data ?? {}) as Record<string, unknown>;
   const visibility = (profile.visibility ?? {}) as Record<string, string>;
+  const { data: photoRows, error: photosError } = await supabase
+    .from("profile_photos")
+    .select("id, path, is_public, position")
+    .eq("profile_id", profile.id)
+    .order("position", { ascending: true });
+
+  if (photosError) throw new Error("Não foi possível carregar suas fotos com segurança.");
+
+  const photoPaths = (photoRows ?? []).map((photo) => photo.path as string);
+  const { data: signedPhotos, error: signedPhotosError } = photoPaths.length
+    ? await supabase.storage.from("photos").createSignedUrls(photoPaths, 300)
+    : { data: [], error: null };
+
+  if (signedPhotosError) throw new Error("Não foi possível preparar a visualização das fotos.");
+
+  const signedUrlByPath = new Map(
+    (signedPhotos ?? []).flatMap((photo) =>
+      photo.signedUrl ? [[photo.path, photo.signedUrl] as const] : []
+    )
+  );
+  const photos = (photoRows ?? []).map((photo) => ({
+    id: photo.id as number,
+    path: photo.path as string,
+    isPublic: photo.is_public as boolean,
+    url: signedUrlByPath.get(photo.path as string) ?? null,
+  }));
+  const gallerySlots = Array.from({ length: 6 }, (_, index) => photos[index] ?? null);
 
   return (
     <main className="auth-page profile-page">
@@ -44,11 +72,10 @@ export default async function ProfilePage({
           Organize suas informações por categoria e escolha individualmente o que poderá aparecer
           para outras pessoas. Tudo começa privado.
         </p>
-        <p className="profile-editing-pending" role="note">A edição visual está preparada. O salvamento será ativado após a revisão e aprovação da atualização segura do banco.</p>
-
         {params.saved === "1" && <p className="profile-success" role="status">Alteração salva.</p>}
         {params.error === "validation" && <p className="auth-error" role="alert">O valor informado não é válido para esse campo.</p>}
         {params.error === "save" && <p className="auth-error" role="alert">Não foi possível salvar. Nenhuma alteração foi confirmada.</p>}
+        {params.photo_error === "visibility" && <p className="auth-error" role="alert">Não foi possível alterar a privacidade da foto. Verifique se o consentimento de fotos está ativo.</p>}
 
         <section className="profile-photos-section" aria-labelledby="profile-photos-title">
           <div className="profile-section-heading">
@@ -56,21 +83,39 @@ export default async function ProfilePage({
               <span className="eyebrow">SUA GALERIA</span>
               <h2 id="profile-photos-title">Fotos do perfil</h2>
             </div>
-            <span className="profile-section-count">0 / 6</span>
+            <span className="profile-section-count">{photos.length} / 6</span>
           </div>
           <div className="profile-photo-grid" aria-label="Grade para até seis fotos">
-            <div className="profile-photo-slot primary-photo-slot">
-              <span className="primary-photo-label">FOTO PRINCIPAL</span>
-              <span className="photo-slot-plus">＋</span>
-              <small>Foto principal</small>
-            </div>
-            {Array.from({ length: 5 }, (_, index) => (
-              <div className="profile-photo-slot secondary-photo-slot" key={index} aria-label={`Espaço para foto ${index + 2}`}>
-                <span className="photo-slot-plus">＋</span>
+            {gallerySlots.map((photo, index) => (
+              <div
+                className={`profile-photo-slot ${index === 0 ? "primary-photo-slot" : "secondary-photo-slot"} ${photo?.url ? "has-photo" : ""}`}
+                key={photo?.id ?? `empty-${index}`}
+                style={photo?.url ? { backgroundImage: `linear-gradient(180deg, rgba(12,10,16,.08), rgba(12,10,16,.58)), url("${photo.url}")` } : undefined}
+                role={photo?.url ? "img" : undefined}
+                aria-label={photo ? `Foto ${index + 1} do perfil` : `Espaço para foto ${index + 1}`}
+              >
+                {index === 0 && <span className="primary-photo-label">FOTO PRINCIPAL</span>}
+                {!photo && <span className="photo-slot-plus">＋</span>}
+                {photo && (
+                  <div className="profile-photo-controls">
+                    <small>{photo.url ? (photo.isPublic ? "Pública" : "Privada") : "Foto indisponível"}</small>
+                    <form action={updatePhotoVisibility}>
+                      <input type="hidden" name="photo_id" value={photo.id} />
+                      <input type="hidden" name="is_public" value={String(!photo.isPublic)} />
+                      <button type="submit" disabled={!photo.url}>
+                        {photo.isPublic ? "Tornar privada" : "Tornar pública"}
+                      </button>
+                    </form>
+                  </div>
+                )}
+                {!photo && <small>{index === 0 ? "Foto principal" : "Adicionar foto"}</small>}
               </div>
             ))}
           </div>
-          <p className="profile-photo-note">A galeria aceitará até seis fotos. O envio e a publicação serão integrados respeitando seus consentimentos e as configurações de privacidade.</p>
+          <p className="profile-photo-note">
+            Suas fotos são carregadas do armazenamento privado. A publicação individual depende do consentimento ativo;
+            URLs temporárias expiram em cinco minutos. O envio de novas fotos será integrado na próxima etapa.
+          </p>
         </section>
 
         <div className="profile-groups">
