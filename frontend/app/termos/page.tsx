@@ -6,6 +6,7 @@ export default function TermsPage() {
       <section>
         <h2>1. Sobre o Incluna e aceitação</h2>
         <p>O Incluna é um projeto de plataforma online destinado a pessoas com 18 anos ou mais que desejam conhecer outras pessoas para amizade, relacionamentos amorosos ou outras conexões compatíveis. O produto está em desenvolvimento e seu acesso pode ser limitado a testes e convites.</p>
+        <p>Nesta fase, o projeto é administrado por Gustavo Henrique Silva de Souza, pessoa física. Para contato, dúvidas ou solicitações, utilize <a href="mailto:incluna@protonmail.com">incluna@protonmail.com</a>. Estes dados deverão ser revisados antes de qualquer oferta comercial ou lançamento público.</p>
         <p>Ao criar uma conta durante os testes, você declara que leu e aceita estes Termos e a Política de Privacidade. Estes documentos ainda são preliminares e não devem ser considerados a versão final para lançamento público.</p>
       </section>
       <section>
