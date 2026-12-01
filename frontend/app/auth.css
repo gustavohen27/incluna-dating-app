@@ -233,7 +233,7 @@
   display: grid;
   grid-template-rows: minmax(54px, 1fr) auto;
   align-content: stretch;
-  gap: 6px;
+  row-gap: 12px;
   min-width: 0;
 }
 .profile-field-editor input,
