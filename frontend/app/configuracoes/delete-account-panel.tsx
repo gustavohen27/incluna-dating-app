@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
 export function DeleteAccountPanel() {
@@ -49,6 +50,7 @@ export function DeleteAccountPanel() {
       <span className="eyebrow">AÇÃO PERMANENTE</span>
       <h2 id="delete-account-title">Excluir minha conta</h2>
       <p>Essa ação remove seu acesso e os dados associados à sua conta, incluindo perfil e fotos. Alguns registros podem ser mantidos quando houver obrigação de segurança ou retenção legal, conforme as políticas aplicáveis.</p>
+      <p className="account-delete-legal-links">Consulte também os <Link href="/termos">Termos de Uso</Link> e a <Link href="/privacidade">Política de Privacidade</Link>.</p>
       <p><strong>Essa operação não pode ser desfeita pelo aplicativo.</strong> Não use esta opção apenas para sair da conta.</p>
       <label htmlFor="delete-account-confirmation">Para confirmar, digite <strong>EXCLUIR</strong>.</label>
       <input
