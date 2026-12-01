@@ -44,3 +44,19 @@ test("rejects corrupt image bytes", async () => {
     PhotoImageValidationError
   );
 });
+
+test("rejects images above the pixel budget from metadata", async () => {
+  const oversized = await sharp({
+    create: {
+      width: 5000,
+      height: 5000,
+      channels: 3,
+      background: { r: 10, g: 20, b: 30 },
+    },
+  }).png().toBuffer();
+
+  await assert.rejects(
+    normalizeProfileImage(oversized),
+    PhotoImageValidationError
+  );
+});
