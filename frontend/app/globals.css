@@ -442,3 +442,39 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   .legal-card { padding: 24px 18px; }
   .legal-navigation { gap: 12px; }
 }
+
+
+/* Settings footer: profile navigation on the left and session exit on the right. */
+.settings-footer-links {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #1c1924;
+  color: #c4addf;
+  font-size: 11px;
+}
+.settings-footer-links a,
+.settings-footer-links button {
+  color: #c4addf;
+  font: inherit;
+  text-decoration: none;
+}
+.settings-footer-links a:hover,
+.settings-footer-links button:hover { text-decoration: underline; }
+.settings-footer-links form { margin: 0; }
+.settings-footer-links button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.consent-check p { flex: 1 1 auto; margin: 0; }
+.consent-check p label { display: inline; }
+@media (max-width: 420px) {
+  .settings-footer-links { gap: 10px; font-size: 10px; }
+}
