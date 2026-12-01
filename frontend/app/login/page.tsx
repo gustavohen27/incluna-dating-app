@@ -2,6 +2,7 @@ import Link from "next/link";
 import { signIn } from "@/app/auth/actions";
 
 const messages: Record<string, string> = {
+  account_deleted: "Sua conta foi excluída. Você saiu do Incluna.",
   credentials: "E-mail ou senha incorretos.",
   unconfirmed: "Confirme seu e-mail antes de entrar.",
   generic: "Não foi possível entrar. Confira os dados e tente novamente.",
@@ -10,9 +11,9 @@ const messages: Record<string, string> = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; account_deleted?: string }>;
 }) {
-  const { error } = await searchParams;
+  const { error, account_deleted } = await searchParams;
 
   return (
     <main className="auth-page">
@@ -21,6 +22,7 @@ export default async function LoginPage({
         <span className="eyebrow">BEM-VINDO DE VOLTA</span>
         <h1>Entre na sua conta.</h1>
         <p className="auth-description">Continue sua jornada por conexões com mais significado.</p>
+        {account_deleted === "1" && <p className="profile-success" role="status">{messages.account_deleted}</p>}
         {error && <p className="auth-error" role="alert">{messages[error] ?? messages.generic}</p>}
         <form action={signIn} className="auth-form">
           <label htmlFor="email">E-mail</label>
