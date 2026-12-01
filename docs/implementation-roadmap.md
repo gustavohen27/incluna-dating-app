@@ -135,3 +135,5 @@ O script `scripts/test_account_can_write_rls_http.py` está desatualizado para o
 
 
 - 2026-12-01: fotos do próprio perfil deixaram de usar URLs assinadas de 5 minutos. Criada a rota `GET /api/profile-photos/[photoId]`, que verifica usuário, sessão ativa, titularidade do perfil e registro da foto antes de baixar via Storage RLS. A resposta não deve ser armazenada em cache. A rota é restrita às fotos do próprio perfil; visualização de fotos de terceiros exigirá autorização explícita por `can_view_profile_photo` antes de ser integrada à descoberta. Testes HTTP completos ainda pendentes.
+
+- 2026-12-01: fluxo de imagens do Streamlit também foi migrado de URLs assinadas para bytes baixados pelo cliente Storage autenticado. Antes do download, fotos próprias exigem sessão ativa e caminho na pasta do usuário; fotos de descoberta revalidam `can_view_profile_photo(object_name)`. Nenhuma chave privilegiada foi adicionada.
