@@ -1,6 +1,6 @@
 # Arquitetura do frontend Incluna
 
-**Status:** Next.js, autenticação SSR, onboarding, edição/autosalvamento de perfil, descoberta filtrada e leitura segura da galeria privada implementados. Lint, testes de compatibilidade e build foram executados localmente sem erros pelo usuário em 30/11/2026. 
+**Status:** Next.js, autenticação SSR, onboarding, edição/autosalvamento de perfil, descoberta filtrada, leitura da galeria privada, upload inicial e exclusão de fotos implementados. A última alteração da galeria aguarda validação local de lint, testes e build. 
 **Branch:** `security/profile-photo-integration`  
 **Data:** 2026-11-30
 
@@ -42,7 +42,7 @@ O layout escuro é a referência padrão: preferências na barra lateral esquerd
 1. Validar localmente autenticação, onboarding, categorias, grade de fotos e alterações de visibilidade.
 2. Implementar edição de respostas usando as opções de `tipos.py` e os IDs estáveis de `profile_schema.py`.
 3. Migrar campos opcionais com consentimentos individuais, preservando `record_profile_consent`.
-4. Integrar upload e exclusão de fotos ao fluxo já protegido, preservando titularidade, consentimento, limite de seis, bucket privado e publicação individual. A leitura da galeria e a alteração de visibilidade já estão integradas.
+4. Validar localmente o upload, consentimento, exclusão e recuperação de falhas. Portar a validação real de imagem para o servidor antes do lançamento; executar teste HTTP concorrente do limite de seis e concluir o teste de ciclo de vida de URLs assinadas/cache. A leitura, publicação individual, upload inicial e exclusão já estão integrados.
 5. Conectar filtros de descoberta somente às projeções públicas e RPCs autorizadas.
 5. Implementar mensagens depois de especificar autenticação, autorização entre participantes, bloqueios, denúncias, limites antiabuso e retenção.
 
