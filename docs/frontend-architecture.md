@@ -1,6 +1,6 @@
 # Arquitetura do frontend Incluna
 
-**Status:** Next.js, autenticação SSR, onboarding básico e página privada de perfil implementados; validação de lint/build e testes funcionais de perfil ainda pendentes.  
+**Status:** Next.js, autenticação SSR, onboarding, edição/autosalvamento de perfil, descoberta filtrada e leitura segura da galeria privada implementados. Lint, testes de compatibilidade e build foram executados localmente sem erros pelo usuário em 30/11/2026. 
 **Branch:** `security/profile-photo-integration`  
 **Data:** 2026-11-30
 
@@ -26,7 +26,7 @@ Nenhuma chave privilegiada/service-role pode ser incluída no navegador. A integ
 - A rota privada `/perfil` lê somente a linha do próprio usuário e organiza os campos nas categorias Basic, Personality, Appearance e Lifestyle. Personality possui MBTI, Big Five e Outros sistemas.
 - A alteração de visibilidade é enviada por Server Action à RPC existente `update_my_visibility`, com um único campo por chamada. A UI não atualiza diretamente a coluna `visibility`.
 - Os campos sem configuração explícita são tratados como privados.
-- A página inclui a estrutura visual da galeria assimétrica de seis posições: foto principal quadrada ocupando 2×2 células no alto à esquerda e cinco fotos menores nas posições restantes. São placeholders; nenhum upload nem acesso a imagens foi ligado nesta etapa.
+- A galeria de seis posições consulta `profile_photos` apenas para o perfil autenticado, ordena por posição e gera URLs assinadas de cinco minutos a partir do bucket privado `photos`. Cada foto tem controle individual para publicar ou tornar privada; a política/RLS e o consentimento ativo continuam sendo a autoridade final. A interface não usa URLs públicas nem armazena URLs assinadas em banco. O upload e a exclusão pela interface ainda não foram integrados.
 - A barra de filtros de descoberta apresenta as categorias principais e subcategorias de personalidade. Os elementos ainda são organizacionais/visuais; filtros efetivos dependem da integração com a projeção pública do backend.
 - O botão Messages está presente na barra superior, desabilitado até a futura implementação do chat global.
 - A descoberta, recomendações, Matches e Curtiram você continuam vazios intencionalmente. O Incluna ainda não tem usuários e não foi lançado publicamente.
@@ -42,7 +42,7 @@ O layout escuro é a referência padrão: preferências na barra lateral esquerd
 1. Validar localmente autenticação, onboarding, categorias, grade de fotos e alterações de visibilidade.
 2. Implementar edição de respostas usando as opções de `tipos.py` e os IDs estáveis de `profile_schema.py`.
 3. Migrar campos opcionais com consentimentos individuais, preservando `record_profile_consent`.
-4. Integrar a grade de fotos ao fluxo já protegido, preservando titularidade, consentimento, limite de seis, bucket privado e publicação individual.
+4. Integrar upload e exclusão de fotos ao fluxo já protegido, preservando titularidade, consentimento, limite de seis, bucket privado e publicação individual. A leitura da galeria e a alteração de visibilidade já estão integradas.
 5. Conectar filtros de descoberta somente às projeções públicas e RPCs autorizadas.
 5. Implementar mensagens depois de especificar autenticação, autorização entre participantes, bloqueios, denúncias, limites antiabuso e retenção.
 
