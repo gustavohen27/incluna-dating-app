@@ -77,20 +77,53 @@ def upload_photos(uploaded_files):
     return paths
 
 
-def photo_urls(paths, expires_in=300):
-    """Create short-lived URLs for paths the current user is allowed to read."""
+def _require_active_photo_session():
+    """Check the live Auth session before returning any photo bytes."""
+    active = get_client().rpc("session_is_active").execute().data
+    if active is not True:
+        raise PermissionError("An active authenticated session is required")
+
+
+def _download_photo_bytes(path):
+    """Download one photo through the authenticated Storage client and RLS."""
+    if not isinstance(path, str) or not path:
+        raise ValueError("A valid photo path is required")
+    data = get_client().storage.from_(BUCKET).download(path)
+    if not isinstance(data, (bytes, bytearray)):
+        raise RuntimeError("Storage returned an unexpected photo payload")
+    return bytes(data)
+
+
+def get_my_photo_images(paths):
+    """Return bytes for the signed-in user's own photos, without bearer URLs."""
     if not paths:
         return []
-    items = get_client().storage.from_(BUCKET).create_signed_urls(
-        list(paths), expires_in
-    )
-    base = st.secrets["SUPABASE_URL"].rstrip("/") + "/storage/v1"
-    urls = []
-    for item in items:
-        url = item.get("signedURL") or item.get("signedUrl")
-        if url:
-            urls.append(base + url if url.startswith("/") else url)
-    return urls
+    _require_active_photo_session()
+    user_id = str(st.session_state.user.id)
+    images = []
+    for path in paths:
+        if not isinstance(path, str) or not path.startswith(user_id + "/"):
+            raise PermissionError("Photo does not belong to the signed-in account")
+        images.append(_download_photo_bytes(path))
+    return images
+
+
+def get_public_photo_images(paths):
+    """Recheck live photo visibility before downloading each discovery image."""
+    if not paths:
+        return []
+    _require_active_photo_session()
+    images = []
+    for path in paths:
+        if not isinstance(path, str) or not path:
+            continue
+        allowed = get_client().rpc(
+            "can_view_profile_photo", {"object_name": path}
+        ).execute().data
+        if allowed is not True:
+            continue
+        images.append(_download_photo_bytes(path))
+    return images
 
 
 
