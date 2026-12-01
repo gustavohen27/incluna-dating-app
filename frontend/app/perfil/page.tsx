@@ -38,7 +38,10 @@ export default async function ProfilePage({
     .eq("profile_id", profile.id)
     .order("position", { ascending: true });
 
-  if (photosError) throw new Error("Não foi possível carregar suas fotos com segurança.");\n\n  const { data: photoConsentActive, error: photoConsentError } = await supabase.rpc("has_active_photo_consent");\n  if (photoConsentError) throw new Error("Não foi possível verificar o consentimento de fotos.");
+  if (photosError) throw new Error("Não foi possível carregar suas fotos com segurança.");
+
+  const { data: photoConsentActive, error: photoConsentError } = await supabase.rpc("has_active_photo_consent");
+  if (photoConsentError) throw new Error("Não foi possível verificar o consentimento de fotos.");
 
   const photoPaths = (photoRows ?? []).map((photo) => photo.path as string);
   const { data: signedPhotos, error: signedPhotosError } = photoPaths.length
