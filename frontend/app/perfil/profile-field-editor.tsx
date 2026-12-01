@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import {
   PROFILE_UNKNOWN_VALUE,
@@ -32,7 +32,7 @@ export function ProfileFieldEditor({
   const currentVisibility = visibility[field.id] === "public" ? "public" : "private";
   const isKnownOption = (field.options?.includes(value) ?? true) || value === PROFILE_UNKNOWN_VALUE;
 
-  async function saveLatestValue() {
+  const saveLatestValue = useCallback(async () => {
     if (inFlight.current) {
       timer.current = setTimeout(() => void saveLatestValue(), 150);
       return;
@@ -45,25 +45,30 @@ export function ProfileFieldEditor({
     let payload: string | number | null = nextValue.trim() || null;
     if (field.type === "number" && nextValue.trim()) payload = Number(nextValue);
 
-    const { error } = await supabase.current.rpc("update_my_profile_field", {
-      p_field_id: field.id,
-      p_value: payload,
-    });
+    try {
+      const { error } = await supabase.current.rpc("update_my_profile_field", {
+        p_field_id: field.id,
+        p_value: payload,
+      });
 
-    inFlight.current = false;
-    if (error) {
+      if (error) {
+        setSaveState("error");
+        return;
+      }
+
+      savedValue.current = nextValue;
+      if (latestValue.current !== nextValue) {
+        setSaveState("waiting");
+        timer.current = setTimeout(() => void saveLatestValue(), 150);
+      } else {
+        setSaveState("saved");
+      }
+    } catch {
       setSaveState("error");
-      return;
+    } finally {
+      inFlight.current = false;
     }
-
-    savedValue.current = nextValue;
-    if (latestValue.current !== nextValue) {
-      setSaveState("waiting");
-      timer.current = setTimeout(() => void saveLatestValue(), 150);
-    } else {
-      setSaveState("saved");
-    }
-  }
+  }, [field.id, field.type]);
 
   useEffect(() => {
     latestValue.current = value;
@@ -79,27 +84,14 @@ export function ProfileFieldEditor({
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [value, field.id, field.type]);
+  }, [value, field.id, field.type, saveLatestValue]);
 
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
   }, []);
 
   function retrySave() {
-    setSaveState("waiting");
-    const nextValue = latestValue.current;
-    let payload: string | number | null = nextValue.trim() || null;
-    if (field.type === "number" && nextValue.trim()) payload = Number(nextValue);
-    void supabase.current.rpc("update_my_profile_field", {
-      p_field_id: field.id,
-      p_value: payload,
-    }).then(({ error }) => {
-      if (error) setSaveState("error");
-      else {
-        savedValue.current = nextValue;
-        setSaveState("saved");
-      }
-    });
+    void saveLatestValue();
   }
 
   return (
