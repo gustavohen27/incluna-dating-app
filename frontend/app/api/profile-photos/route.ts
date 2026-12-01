@@ -87,6 +87,20 @@ export async function POST(request: NextRequest) {
     return jsonError("Você pode manter no máximo seis fotos.", 409);
   }
 
+  const requestedPositionRaw = formData.get("position");
+  let nextPosition: number;
+  if (requestedPositionRaw === null) {
+    nextPosition = Math.max(-1, ...(currentPhotos ?? []).map((photo) => photo.position)) + 1;
+  } else {
+    if (typeof requestedPositionRaw !== "string" || !/^[0-5]$/.test(requestedPositionRaw)) {
+      return jsonError("O espaço escolhido para a foto não é válido.", 400);
+    }
+    nextPosition = Number(requestedPositionRaw);
+    if ((currentPhotos ?? []).some((photo) => photo.position === nextPosition)) {
+      return jsonError("Esse espaço da galeria já está ocupado. Atualize a página e tente novamente.", 409);
+    }
+  }
+
   let normalized: Buffer;
   try {
     normalized = await normalizeProfileImage(Buffer.from(await file.arrayBuffer()));
@@ -97,8 +111,6 @@ export async function POST(request: NextRequest) {
     return jsonError("Não foi possível processar a imagem.", 422);
   }
 
-  const nextPosition =
-    Math.max(-1, ...(currentPhotos ?? []).map((photo) => photo.position)) + 1;
   const path = user.id + "/" + crypto.randomUUID() + ".jpg";
 
   const { error: uploadError } = await supabase.storage
