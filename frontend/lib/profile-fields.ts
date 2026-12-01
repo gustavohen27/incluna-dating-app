@@ -89,9 +89,9 @@ export const PROFILE_GROUPS: readonly ProfileGroupDefinition[] = [
   {
     title: "Appearance",
     fields: [
-      { id: "appearance.hair_color", key: "Hair color", label: "Cor do cabelo", type: "select", options: ["black", "brown", "dark-brown", "blonde", "ginger", "grayish", "other"] },
+      { id: "appearance.hair_color", key: "Hair color", label: "Cor do cabelo", type: "select", options: ["black", "brown", "dark-brown", "dark-blonde", "blonde", "ginger", "grayish", "other"] },
       { id: "appearance.hair_type", key: "Hair type", label: "Tipo de cabelo", type: "select", options: ["1A", "1B", "1C", "2A", "2B", "2C", "3A", "3B", "3C", "4A", "4B", "4C"] },
-      { id: "appearance.body_type", key: "Body type", label: "Tipo corporal", type: "select", options: ["Ectomorph", "Mesomorph", "Endomorph"] },
+      { id: "appearance.body_type", key: "Body type", label: "Tipo corporal", type: "select", options: ["Ectomorph", "Mesomorph", "Endomorph", "Mixed"] },
       { id: "appearance.body_shape", key: "Body shape", label: "Formato corporal", type: "select", options: ["Hourglass", "Pear", "Apple", "Rectangle", "Inverted Triangle"] },
       { id: "appearance.nose_type", key: "Nose type", label: "Formato do nariz", type: "select", options: ["Aquiline", "Greek", "Hooked", "Upturned", "Button", "Bulbous", "Fleshy", "Nubian", "Flat", "Crooked"] },
       { id: "appearance.eye_shape", key: "Eye shape", label: "Formato dos olhos", type: "select", options: ["almond", "round", "hooded", "monolid", "upturned", "downturned", "deep-set", "protruding"] },
