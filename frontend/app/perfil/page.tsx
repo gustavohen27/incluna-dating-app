@@ -43,24 +43,12 @@ export default async function ProfilePage({
   const { data: photoConsentActive, error: photoConsentError } = await supabase.rpc("has_active_photo_consent");
   if (photoConsentError) throw new Error("Não foi possível verificar o consentimento de fotos.");
 
-  const photoPaths = (photoRows ?? []).map((photo) => photo.path as string);
-  const { data: signedPhotos, error: signedPhotosError } = photoPaths.length
-    ? await supabase.storage.from("photos").createSignedUrls(photoPaths, 300)
-    : { data: [], error: null };
-
-  if (signedPhotosError) throw new Error("Não foi possível preparar a visualização das fotos.");
-
-  const signedUrlByPath = new Map(
-    (signedPhotos ?? []).flatMap((photo) =>
-      photo.signedUrl ? [[photo.path, photo.signedUrl] as const] : []
-    )
-  );
   const photos = (photoRows ?? []).map((photo) => ({
     id: photo.id as number,
     path: photo.path as string,
     isPublic: photo.is_public as boolean,
     position: photo.position as number,
-    url: signedUrlByPath.get(photo.path as string) ?? null,
+    url: `/api/profile-photos/${photo.id}`,
   }));
   const gallerySlots = Array.from({ length: 6 }, (_, index) => photos[index] ?? null);
 
@@ -108,7 +96,7 @@ export default async function ProfilePage({
             </div>
           )}
           <p className="profile-photo-note">
-            As imagens são convertidas para JPEG, redimensionadas e têm metadados removidos antes do envio. O limite de seis fotos e o consentimento também são impostos pelo backend. URLs de visualização expiram em cinco minutos.
+            As imagens são convertidas para JPEG, redimensionadas e têm metadados removidos antes do envio. O limite de seis fotos e o consentimento também são impostos pelo backend. A visualização das fotos verifica sua sessão e suas permissões a cada solicitação, sem gerar URLs compartilháveis.
           </p>
         </section>
 
