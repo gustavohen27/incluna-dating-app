@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { PROFILE_FIELDS, PROFILE_GROUPS, type ProfileFieldDefinition } from "@/lib/profile-fields";
+import { calculateCompatibilityIndicators } from "@/lib/compatibility";
 
 type DiscoveryProfile = { profile_id: number; public_data: Record<string, unknown> };
 type DiscoveryMode = "friendship" | "romance";
@@ -103,7 +104,7 @@ function ProfileSwitcher({ profile, profileCount, profileIndex, hasSearched, onC
   );
 }
 
-function ProfileInformation({ profile }: { profile: DiscoveryProfile | null }) {
+function ProfileInformation({ profile, viewerProfileData }: { profile: DiscoveryProfile | null; viewerProfileData: Record<string, unknown> | null }) {
   const visibleFields = profile
     ? PROFILE_FIELDS.filter((field) => {
         if (["basics.display_name", "basics.age", "basics.city"].includes(field.id)) return false;
@@ -112,12 +113,7 @@ function ProfileInformation({ profile }: { profile: DiscoveryProfile | null }) {
           || typeof value === "number";
       })
     : [];
-  const matchCategories = [
-    { label: "Personalidade", detail: "Big Five e preferências de convivência" },
-    { label: "Estilo de vida", detail: "Rotina e hábitos" },
-    { label: "Interesses e valores", detail: "Afinidades declaradas" },
-    { label: "Objetivos de conexão", detail: "O que cada pessoa procura" },
-  ];
+  const matchCategories = calculateCompatibilityIndicators(viewerProfileData, profile?.public_data ?? null, "friendship");
 
   return (
     <section className="profile-information">
@@ -130,22 +126,23 @@ function ProfileInformation({ profile }: { profile: DiscoveryProfile | null }) {
       </div>
       <div className="match-overview" aria-label="Categorias de compatibilidade">
         <div className="match-overview-heading">
-          <strong>Compatibilidade com seus filtros</strong>
-          <span>Indicadores estimados</span>
+          <strong>Indicadores de afinidade</strong>
+          <span>Comparações descritivas, não previsões</span>
         </div>
         {matchCategories.map((category) => (
-          <div className="match-row" key={category.label}>
+          <div className="match-row" key={category.id}>
             <div className="match-row-copy">
               <strong>{category.label}</strong>
               <small>{category.detail}</small>
+              <small className="match-coverage">{category.coverage}</small>
             </div>
-            <div className="match-row-meter" role="progressbar" aria-label={category.label + ": aguardando dados"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}>
-              <span />
+            <div className="match-row-meter" {...(category.score === null ? {} : { role: "progressbar", "aria-label": category.label + ": " + category.score + "%", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": category.score })}>
+              <span style={{ width: category.score === null ? "0%" : category.score + "%" }} />
             </div>
-            <span className="match-row-value" aria-label="Ainda sem cálculo">—</span>
+            <span className="match-row-value">{category.score === null ? "—" : category.score + "%"}</span>
           </div>
         ))}
-        <p className="match-disclaimer">Os percentuais aparecerão somente quando existirem dados suficientes e filtros definidos. Campos não informados não serão tratados como incompatibilidade.</p>
+        <p className="match-disclaimer">Cada indicador usa somente respostas que você informou e campos que a outra pessoa tornou públicos. Dados ausentes ou privados são ignorados. Semelhança não significa atração nem prevê a qualidade de uma relação; não existe pontuação geral.</p>
       </div>
       {profile && visibleFields.length > 0 ? (
         <div className="information-public-grid">
@@ -193,11 +190,31 @@ export default function HomePage() {
   const [filterValues, setFilterValues] = useState<Record<string, string>>({});
   const [mode, setMode] = useState<DiscoveryMode>("friendship");
   const [profiles, setProfiles] = useState<DiscoveryProfile[]>([]);
+  const [viewerProfileData, setViewerProfileData] = useState<Record<string, unknown> | null>(null);
   const [profileIndex, setProfileIndex] = useState(0);
   const [isSearching, setIsSearching] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [searchMessage, setSearchMessage] = useState("Defina suas preferências e aplique os filtros para buscar perfis públicos.");
   const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadOwnProfile() {
+      try {
+        const supabase = createClient();
+        const { data: { user }, error: authError } = await supabase.auth.getUser();
+        if (authError || !user) return;
+        const { data, error } = await supabase.from("people").select("data").eq("user_id", user.id).maybeSingle();
+        if (error) throw error;
+        if (!cancelled) setViewerProfileData((data?.data ?? {}) as Record<string, unknown>);
+      } catch (error) {
+        console.error("Could not load own profile for affinity indicators", error);
+        if (!cancelled) setViewerProfileData(null);
+      }
+    }
+    void loadOwnProfile();
+    return () => { cancelled = true; };
+  }, []);
 
   async function searchProfiles(nextMode: DiscoveryMode = mode, nextValues = filterValues) {
     setIsSearching(true);
@@ -346,7 +363,7 @@ export default function HomePage() {
           </section>
 
           <ProfileSwitcher profile={profiles[profileIndex] ?? null} profileCount={profiles.length} profileIndex={profileIndex} hasSearched={hasSearched} onChangeProfile={(direction) => setProfileIndex((current) => Math.max(0, Math.min(profiles.length - 1, current + direction)))} />
-          <ProfileInformation profile={profiles[profileIndex] ?? null} />
+          <ProfileInformation profile={profiles[profileIndex] ?? null} viewerProfileData={viewerProfileData} />
 
           <div className="lower-sections">
             <ProfileStrip title="Matches" description="Conexões com interesse mútuo" id="matches" />
