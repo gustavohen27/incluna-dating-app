@@ -47,7 +47,8 @@ npm run build
 - `/auth/callback` — callback PKCE.
 - `/auth/erro` — erros de autenticação.
 - `/onboarding` — criação do perfil básico após login.
-- `/perfil` — visualização do próprio perfil, organização hierárquica de campos, controles individuais de visibilidade e estrutura visual da futura galeria de seis fotos.
+- `/perfil` — visualização do próprio perfil, organização hierárquica de campos, controles individuais de visibilidade e galeria de até seis fotos.
+- `/configuracoes` — configurações da conta e fluxo autenticado de autoexclusão via Edge Function `delete-account`.
 - `/` — área principal de descoberta, ainda vazia.
 
 ## Layout padrão aprovado
