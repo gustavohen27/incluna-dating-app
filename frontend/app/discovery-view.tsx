@@ -7,6 +7,7 @@ import { PROFILE_FIELDS, PROFILE_GROUPS, type ProfileFieldDefinition } from "@/l
 import { calculateCompatibilityIndicators } from "@/lib/compatibility";
 
 type DiscoveryProfile = { profile_id: number; public_data: Record<string, unknown> };
+type DiscoveryPhoto = { profile_id: number; photo_path: string };
 type DiscoveryMode = "friendship" | "romance";
 
 const filterGroups = PROFILE_GROUPS.map((group) => {
@@ -40,8 +41,10 @@ function BrandMark() {
   return <span className="brand-mark" aria-hidden="true">i</span>;
 }
 
-function ProfileSwitcher({ profile, profileCount, profileIndex, hasSearched, onChangeProfile }: { profile: DiscoveryProfile | null; profileCount: number; profileIndex: number; hasSearched: boolean; onChangeProfile: (direction: number) => void }) {
-  const activePhoto = 0;
+function ProfileSwitcher({ profile, profileCount, profileIndex, hasSearched, photoPaths, activePhotoIndex, onChangeProfile, onChangePhoto }: { profile: DiscoveryProfile | null; profileCount: number; profileIndex: number; hasSearched: boolean; photoPaths: string[]; activePhotoIndex: number; onChangeProfile: (direction: number) => void; onChangePhoto: (index: number) => void }) {
+  const activePhoto = activePhotoIndex;
+  const activePhotoPath = photoPaths[activePhoto] ?? null;
+  const photoUrl = (path: string) => "/api/discovery-photos?path=" + encodeURIComponent(path);
   const publicName = typeof profile?.public_data.Name === "string" ? profile.public_data.Name : "Perfil sem nome público";
   const profileDetails = [profile?.public_data.Age, profile?.public_data.City].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
 
@@ -67,7 +70,7 @@ function ProfileSwitcher({ profile, profileCount, profileIndex, hasSearched, onC
 
         <div className="main-profile-frame">
           <div className="main-photo">
-            <div className="photo-placeholder-mark">i</div>
+            {activePhotoPath ? <img className="discovery-main-photo-image" src={photoUrl(activePhotoPath)} alt={"Foto " + (activePhoto + 1) + " de " + publicName} /> : <div className="photo-placeholder-mark">i</div>}
             <div className="photo-caption">
               <span className="photo-eyebrow">SEU PRÓXIMO ENCONTRO</span>
               <strong>{profile ? publicName : hasSearched ? "Nenhum perfil disponível" : "Aguardando busca"} <span>{profileDetails}</span></strong>
@@ -75,15 +78,16 @@ function ProfileSwitcher({ profile, profileCount, profileIndex, hasSearched, onC
             <span className="photo-status">{profile ? "Informações públicas do perfil" : hasSearched ? "Nenhum perfil encontrado com estes filtros" : "Aplique os filtros para iniciar a busca"}</span>
           </div>
           <div className="photo-thumbnails" aria-label="Outras fotos do perfil">
-            {[0, 1, 2, 3].map((index) => (
+            {photoPaths.slice(0, 5).map((path, index) => (
               <button
                 className={`thumbnail-slot ${activePhoto === index ? "selected" : ""}`}
-                key={index}
+                key={path}
                 type="button"
-                disabled
-                aria-label={`Foto ${index + 1}`}
+                onClick={() => onChangePhoto(index)}
+                aria-label={`Exibir foto ${index + 1}`}
+                aria-pressed={activePhoto === index}
               >
-                <span>＋</span>
+                <img src={photoUrl(path)} alt="" />
               </button>
             ))}
           </div>
@@ -232,6 +236,8 @@ export default function HomePage() {
   const [profiles, setProfiles] = useState<DiscoveryProfile[]>([]);
   const [viewerProfileData, setViewerProfileData] = useState<Record<string, unknown> | null>(null);
   const [profileIndex, setProfileIndex] = useState(0);
+  const [photoPathsByProfile, setPhotoPathsByProfile] = useState<Record<number, string[]>>({});
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const [isSearching, setIsSearching] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [searchMessage, setSearchMessage] = useState("Defina suas preferências e aplique os filtros para buscar perfis públicos.");
@@ -267,6 +273,15 @@ export default function HomePage() {
       });
       if (error) throw error;
       const results = (data ?? []) as DiscoveryProfile[];
+      const { data: photoData, error: photoError } = await supabase.rpc("discover_profile_photos");
+      if (photoError) console.error("Could not load discoverable profile photos", photoError);
+      const nextPhotoPaths: Record<number, string[]> = {};
+      for (const photo of (photoData ?? []) as DiscoveryPhoto[]) {
+        if (!results.some((profile) => profile.profile_id === photo.profile_id)) continue;
+        (nextPhotoPaths[photo.profile_id] ??= []).push(photo.photo_path);
+      }
+      setPhotoPathsByProfile(nextPhotoPaths);
+      setActivePhotoIndex(0);
       setHasSearched(true);
       setProfiles(results);
       setProfileIndex(0);
@@ -402,7 +417,7 @@ export default function HomePage() {
             </div>
           </section>
 
-          <ProfileSwitcher profile={profiles[profileIndex] ?? null} profileCount={profiles.length} profileIndex={profileIndex} hasSearched={hasSearched} onChangeProfile={(direction) => setProfileIndex((current) => Math.max(0, Math.min(profiles.length - 1, current + direction)))} />
+          <ProfileSwitcher profile={profiles[profileIndex] ?? null} profileCount={profiles.length} profileIndex={profileIndex} hasSearched={hasSearched} photoPaths={photoPathsByProfile[profiles[profileIndex]?.profile_id ?? -1] ?? []} activePhotoIndex={activePhotoIndex} onChangeProfile={(direction) => { setProfileIndex((current) => Math.max(0, Math.min(profiles.length - 1, current + direction))); setActivePhotoIndex(0); }} onChangePhoto={setActivePhotoIndex} />
           <ProfileInformation profile={profiles[profileIndex] ?? null} viewerProfileData={viewerProfileData} mode={mode} />
 
           <div className="lower-sections">
