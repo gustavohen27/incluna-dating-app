@@ -34,8 +34,14 @@ export default async function SignUpPage({
           <input id="invite_code" name="invite_code" type="password" autoComplete="off" required />
           <div className="consent-list">
             <label className="consent-check"><input type="checkbox" name="adult_declaration" required /> Declaro que tenho 18 anos ou mais.</label>
-            <div className="consent-check"><input id="terms_accepted" type="checkbox" name="terms_accepted" required /><label htmlFor="terms_accepted">Li e aceito os Termos de Uso (versão experimental).</label><Link href="/termos">Ler</Link></div>
-            <div className="consent-check"><input id="privacy_accepted" type="checkbox" name="privacy_accepted" required /><label htmlFor="privacy_accepted">Li e aceito a Política de Privacidade (versão experimental).</label><Link href="/privacidade">Ler</Link></div>
+            <div className="consent-check">
+              <input id="terms_accepted" type="checkbox" name="terms_accepted" required />
+              <p><label htmlFor="terms_accepted">Li e aceito os</label> <Link href="/termos">Termos de Uso</Link> (versão experimental).</p>
+            </div>
+            <div className="consent-check">
+              <input id="privacy_accepted" type="checkbox" name="privacy_accepted" required />
+              <p><label htmlFor="privacy_accepted">Li e aceito a</label> <Link href="/privacidade">Política de Privacidade</Link> (versão experimental).</p>
+            </div>
           </div>
           <p className="auth-legal-note">Os documentos legais ainda estão em revisão. Este cadastro não representa lançamento público do Incluna.</p>
           <button type="submit">Criar conta</button>
