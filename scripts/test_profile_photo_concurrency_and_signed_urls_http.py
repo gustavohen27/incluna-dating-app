@@ -90,7 +90,7 @@ def get_url(url):
 
 def signed_url(client, path, seconds):
     result = client.storage.from_(BUCKET).create_signed_url(path, seconds)
-    data = getattr(result, "data", None) or {}
+    data = result if isinstance(result, dict) else (getattr(result, "data", None) or {})
     url = data.get("signedURL") or data.get("signedUrl")
     if not url:
         fail(f"Supabase did not return a signed URL: {data!r}")
