@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { PROFILE_GROUPS, type ProfileFieldDefinition } from "@/lib/profile-fields";
+import { PROFILE_FIELDS, PROFILE_GROUPS, type ProfileFieldDefinition } from "@/lib/profile-fields";
 
 type DiscoveryProfile = { profile_id: number; public_data: Record<string, unknown> };
 type DiscoveryMode = "friendship" | "romance";
@@ -40,7 +40,7 @@ function BrandMark() {
 }
 
 function ProfileSwitcher({ profile, profileCount, profileIndex, onChangeProfile }: { profile: DiscoveryProfile | null; profileCount: number; profileIndex: number; onChangeProfile: (direction: number) => void }) {
-  const [activePhoto] = useState(0);
+  const activePhoto = 0;
   const publicName = typeof profile?.public_data.Name === "string" ? profile.public_data.Name : "Perfil sem nome público";
   const profileDetails = [profile?.public_data.Age, profile?.public_data.City].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
 
@@ -103,7 +103,15 @@ function ProfileSwitcher({ profile, profileCount, profileIndex, onChangeProfile 
   );
 }
 
-function ProfileInformation() {
+function ProfileInformation({ profile }: { profile: DiscoveryProfile | null }) {
+  const visibleFields = profile
+    ? PROFILE_FIELDS.filter((field) => {
+        if (["basics.display_name", "basics.age", "basics.city"].includes(field.id)) return false;
+        const value = profile.public_data[field.key];
+        return (typeof value === "string" && value.trim() !== "" && value !== "Don't know")
+          || typeof value === "number";
+      })
+    : [];
   const matchCategories = [
     { label: "Personalidade", detail: "Big Five e preferências de convivência" },
     { label: "Estilo de vida", detail: "Rotina e hábitos" },
@@ -139,13 +147,24 @@ function ProfileInformation() {
         ))}
         <p className="match-disclaimer">Os percentuais aparecerão somente quando existirem dados suficientes e filtros definidos. Campos não informados não serão tratados como incompatibilidade.</p>
       </div>
-      <div className="information-empty">
-        <span className="information-symbol">✧</span>
-        <div>
-          <strong>As informações do perfil aparecem aqui.</strong>
-          <p>Personalidade, interesses, valores e estilo de vida — somente os dados que a pessoa escolher tornar públicos.</p>
+      {profile && visibleFields.length > 0 ? (
+        <div className="information-public-grid">
+          {visibleFields.map((field) => (
+            <div className="information-public-field" key={field.id}>
+              <span>{field.label}</span>
+              <strong>{String(profile.public_data[field.key])}</strong>
+            </div>
+          ))}
         </div>
-      </div>
+      ) : (
+        <div className="information-empty">
+          <span className="information-symbol">✧</span>
+          <div>
+            <strong>{profile ? "A pessoa ainda não compartilhou outros detalhes." : "As informações do perfil aparecem aqui."}</strong>
+            <p>Personalidade, interesses, valores e estilo de vida — somente os dados que a pessoa escolher tornar públicos.</p>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
@@ -257,8 +276,8 @@ export default function HomePage() {
                           <label htmlFor={"filter-" + field.id}>{field.label}</label>
                           {field.id === "basics.age" ? (
                             <div className="discovery-age-range">
-                              <input id="filter-basics-age-min" type="number" min={18} max={100} placeholder="Mín." value={filterValues["basics.age.min"] ?? ""} onChange={(event) => updateFilter("basics.age.min", event.target.value)} aria-label="Idade mínima" />
-                              <input id="filter-basics-age-max" type="number" min={18} max={100} placeholder="Máx." value={filterValues["basics.age.max"] ?? ""} onChange={(event) => updateFilter("basics.age.max", event.target.value)} aria-label="Idade máxima" />
+                              <input id="filter-basics-age-min" type="number" min={18} max={100} step={1} placeholder="Mín." value={filterValues["basics.age.min"] ?? ""} onChange={(event) => updateFilter("basics.age.min", event.target.value)} aria-label="Idade mínima" />
+                              <input id="filter-basics-age-max" type="number" min={18} max={100} step={1} placeholder="Máx." value={filterValues["basics.age.max"] ?? ""} onChange={(event) => updateFilter("basics.age.max", event.target.value)} aria-label="Idade máxima" />
                             </div>
                           ) : field.id === "basics.city" ? (
                             <input id={"filter-" + field.id} type="text" maxLength={100} placeholder="Qualquer cidade" value={filterValues[field.id] ?? ""} onChange={(event) => updateFilter(field.id, event.target.value)} />
@@ -325,7 +344,7 @@ export default function HomePage() {
           </section>
 
           <ProfileSwitcher profile={profiles[profileIndex] ?? null} profileCount={profiles.length} profileIndex={profileIndex} onChangeProfile={(direction) => setProfileIndex((current) => Math.max(0, Math.min(profiles.length - 1, current + direction)))} />
-          <ProfileInformation />
+          <ProfileInformation profile={profiles[profileIndex] ?? null} />
 
           <div className="lower-sections">
             <ProfileStrip title="Matches" description="Conexões com interesse mútuo" id="matches" />
