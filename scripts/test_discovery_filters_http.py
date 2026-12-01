@@ -142,6 +142,8 @@ def main():
 
     expect_rejected(lambda: search(viewer, {"private.secret": "x"}), "unsupported filter keys are rejected.")
     expect_rejected(lambda: search(viewer, {}, "unknown"), "invalid discovery modes are rejected.")
+    expect_rejected(lambda: search(viewer, {"basics.age": {"min": 25.5}}), "fractional age bounds are rejected.")
+    expect_rejected(lambda: search(viewer, {"basics.age": {"min": 40, "max": 20}}), "reversed age bounds are rejected.")
     print("PASS: authenticated discovery filter HTTP test completed (read-only).")
 
 
