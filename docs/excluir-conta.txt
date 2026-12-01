@@ -26,25 +26,25 @@ Storage.
 COMO EXCLUIR UMA CONTA SUA
 --------------------------
 1. Entre no Incluna usando a própria conta que deseja excluir.
-2. Quando a opção "Excluir minha conta" estiver disponível nas
-   Configurações, abra essa opção.
-3. Leia o aviso com atenção e confirme que deseja excluir a conta.
-4. O aplicativo deverá chamar a Edge Function "delete-account" usando
-   a sessão autenticada da própria conta.
-5. Aguarde a resposta de sucesso. O aplicativo deverá encerrar a sessão.
+2. Abra Configurações pelo ícone de engrenagem ou acesse /configuracoes.
+3. Leia os avisos e os documentos legais vinculados ao painel.
+4. Digite EXCLUIR e pressione "Excluir definitivamente".
+5. Aguarde a confirmação da operação. Em caso de sucesso, o aplicativo
+   encerra a sessão e retorna à tela de login.
 6. Se houver erro, não tente apagar registros manualmente. Guarde a
    mensagem de erro e investigue antes de repetir a operação.
 
 IMPORTANTE — ESTADO ATUAL
 -------------------------
-A Edge Function existe, mas o botão/fluxo completo de autoexclusão nas
-Configurações do aplicativo ainda precisa ser integrado. Portanto, até
-essa integração ser concluída, não há um caminho de autoexclusão pronto
-na interface.
+O fluxo de autoexclusão está integrado à página /configuracoes na branch
+security/profile-photo-integration. A interface exige que a pessoa digite
+EXCLUIR e chama a Edge Function delete-account com a sessão autenticada.
+A integração deve ser validada localmente e implantada junto com o frontend
+antes de ser considerada disponível no ambiente publicado.
 
-Se precisar excluir uma das suas contas antes disso, solicite a execução
-e a verificação do procedimento técnico da função delete-account.
-Não apague apenas o usuário em Authentication > Users.
+Se a interface não estiver disponível no ambiente que você está usando,
+não apague registros manualmente. Siga o manual técnico e investigue o
+estado da conta antes de qualquer intervenção.
 
 EXCLUIR A CONTA DE OUTRA PESSOA
 -------------------------------
