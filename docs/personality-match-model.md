@@ -36,14 +36,18 @@ MBTI, Enneagram, Socionics e sistemas semelhantes ficam em uma camada descritiva
 
 ## Cálculo e apresentação futuros
 
-- Calcular subpontuações por dimensão apenas quando ambos tiverem respostas válidas.
-- Normalizar diferenças em escalas comparáveis e aplicar pesos documentados, versionados e testados.
-- Renormalizar pesos apenas entre dimensões efetivamente respondidas; mostrar cobertura de dados junto do resultado.
-- Não publicar uma pontuação geral quando a cobertura mínima não for atingida.
-- Mostrar barras como estimativas de alinhamento com os filtros, não como “chance de dar certo”.
-- Testar vieses, estabilidade, sensibilidade a respostas ausentes e efeitos de diferentes pesos antes de produção.
-- Guardar a versão do algoritmo associada ao resultado para auditoria e comparação.
+- Separar semelhança descritiva, alinhamento de preferências e qualquer hipótese sobre qualidade relacional.
+- A primeira versão calcula semelhança Big Five autodeclarada (mínimo 3/5 traços), convergência de hábitos (mínimo 2/4 respostas) e alinhamento de objetivos (ao menos uma resposta compartilhada).
+- Big Five usa Low/Medium/High como escala ordinal descritiva; não é avaliação psicológica validada nem previsão de compatibilidade.
+- Hábitos e objetivos comparam respostas explícitas, sem inferir que diferenças sejam negativas.
+- Campos ausentes, privados ou desconhecidos são ignorados; cada indicador mostra cobertura.
+- Não publicar pontuação geral. Interesses e valores ficam sem pontuação até existirem perguntas estruturadas adequadas.
+- Antes de produção, validar o instrumento, testar vieses e estabilidade, e versionar o algoritmo.
+
+## Evidência científica e limites
+
+Um estudo com 1.294 casais encontrou pouca ou nenhuma associação robusta entre similaridade de traços/facetas e satisfação relacional (Weidmann et al., 2023: https://pmc.ncbi.nlm.nih.gov/articles/PMC10312100/). Um estudo longitudinal de nove anos encontrou associações dos traços individuais com satisfação, mas efeitos de parceiro negligenciáveis (Bach et al., 2025: https://doi.org/10.1016/j.paid.2024.112887). Por isso, a interface apresenta semelhança e convergência descritivas, não compatibilidade psicológica validada.
 
 ## Estado atual
 
-A interface contém apenas os espaços visuais dos indicadores. Nenhum percentual é calculado: a descoberta ainda não está conectada a perfis reais nem a filtros persistidos. O projeto não possui usuários e não foi lançado publicamente.
+Os indicadores são calculados localmente usando o perfil próprio autenticado e somente a projeção pública do candidato. Nenhum dado privado do candidato é consultado pelo cálculo. Esta é uma base inicial, não um instrumento psicométrico validado. O projeto permanece em desenvolvimento, sem usuários reais ou lançamento público.
