@@ -77,6 +77,20 @@ Deno.serve(async (request: Request) => {
     return jsonResponse(401, { error: "Invalid or expired session" });
   }
 
+  // A signed access JWT can outlive a revoked Auth session. Ask the database
+  // to validate its session_id against auth.sessions before allowing deletion.
+  const sessionClient = createClient(supabaseUrl, publicKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: {
+      headers: { Authorization: `Bearer ${tokenMatch[1]}` },
+    },
+  });
+  const { data: sessionIsActive, error: sessionError } = await sessionClient
+    .rpc("session_is_active");
+  if (sessionError || sessionIsActive !== true) {
+    return jsonResponse(401, { error: "Invalid or revoked session" });
+  }
+
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
