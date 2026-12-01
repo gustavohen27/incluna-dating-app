@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import { ProfileFieldEditor } from "./profile-field-editor";
-import { updatePhotoVisibility } from "./actions";
+import { deleteProfilePhoto, setPhotoConsent, updatePhotoVisibility } from "./actions";
+import { ProfilePhotoUpload } from "./profile-photo-upload";
 import { PROFILE_GROUPS } from "@/lib/profile-fields";
 
 
@@ -12,7 +13,7 @@ import { PROFILE_GROUPS } from "@/lib/profile-fields";
 export default async function ProfilePage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; error?: string; photo_error?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string; photo_error?: string; photo_consent?: string; photo_deleted?: string }>;
 }) {
   const params = await searchParams;
   const supabase = await createClient();
@@ -37,7 +38,7 @@ export default async function ProfilePage({
     .eq("profile_id", profile.id)
     .order("position", { ascending: true });
 
-  if (photosError) throw new Error("Não foi possível carregar suas fotos com segurança.");
+  if (photosError) throw new Error("Não foi possível carregar suas fotos com segurança.");\n\n  const { data: photoConsentActive, error: photoConsentError } = await supabase.rpc("has_active_photo_consent");\n  if (photoConsentError) throw new Error("Não foi possível verificar o consentimento de fotos.");
 
   const photoPaths = (photoRows ?? []).map((photo) => photo.path as string);
   const { data: signedPhotos, error: signedPhotosError } = photoPaths.length
@@ -76,6 +77,11 @@ export default async function ProfilePage({
         {params.error === "validation" && <p className="auth-error" role="alert">O valor informado não é válido para esse campo.</p>}
         {params.error === "save" && <p className="auth-error" role="alert">Não foi possível salvar. Nenhuma alteração foi confirmada.</p>}
         {params.photo_error === "visibility" && <p className="auth-error" role="alert">Não foi possível alterar a privacidade da foto. Verifique se o consentimento de fotos está ativo.</p>}
+        {params.photo_error === "delete" && <p className="auth-error" role="alert">Não foi possível excluir a foto. Tente novamente.</p>}
+        {params.photo_error === "consent" && <p className="auth-error" role="alert">Não foi possível atualizar o consentimento. Nenhuma alteração foi confirmada.</p>}
+        {params.photo_consent === "active" && <p className="profile-success" role="status">Consentimento registrado. Suas fotos continuam privadas até você publicá-las individualmente.</p>}
+        {params.photo_consent === "revoked" && <p className="profile-success" role="status">Consentimento revogado. Todas as suas fotos foram tornadas privadas.</p>}
+        {params.photo_deleted === "1" && <p className="profile-success" role="status">Foto excluída.</p>}
 
         <section className="profile-photos-section" aria-labelledby="profile-photos-title">
           <div className="profile-section-heading">
@@ -106,15 +112,38 @@ export default async function ProfilePage({
                         {photo.isPublic ? "Tornar privada" : "Tornar pública"}
                       </button>
                     </form>
+                    <form action={deleteProfilePhoto}>
+                      <input type="hidden" name="photo_id" value={photo.id} />
+                      <button type="submit" className="profile-photo-delete">Excluir foto</button>
+                    </form>
                   </div>
                 )}
                 {!photo && <small>{index === 0 ? "Foto principal" : "Adicionar foto"}</small>}
               </div>
             ))}
           </div>
+          <div className="profile-photo-consent">
+            {photoConsentActive ? (
+              <>
+                <p>Você autorizou o armazenamento e processamento das fotos. Elas continuam privadas até você publicá-las individualmente.</p>
+                <form action={setPhotoConsent}>
+                  <input type="hidden" name="granted" value="false" />
+                  <button type="submit" className="profile-photo-consent-revoke">Revogar consentimento de fotos</button>
+                </form>
+              </>
+            ) : (
+              <form action={setPhotoConsent} className="profile-photo-consent-form">
+                <input type="hidden" name="granted" value="true" />
+                <p>Para enviar fotos, confirme as duas declarações abaixo:</p>
+                <label><input type="checkbox" name="ownership_confirmed" value="yes" required /> Declaro que as fotos enviadas são minhas e mostram apenas a mim.</label>
+                <label><input type="checkbox" name="processing_consent" value="yes" required /> Autorizo o Incluna a armazenar e processar as fotos que eu enviar para operar as funcionalidades da plataforma.</label>
+                <button type="submit">Autorizar armazenamento e processamento</button>
+              </form>
+            )}
+          </div>
+          <ProfilePhotoUpload photoCount={photos.length} consentActive={photoConsentActive === true} />
           <p className="profile-photo-note">
-            Suas fotos são carregadas do armazenamento privado. A publicação individual depende do consentimento ativo;
-            URLs temporárias expiram em cinco minutos. O envio de novas fotos será integrado na próxima etapa.
+            As imagens são convertidas para JPEG, redimensionadas e têm metadados removidos antes do envio. O limite de seis fotos e o consentimento também são impostos pelo backend. URLs de visualização expiram em cinco minutos.
           </p>
         </section>
 
