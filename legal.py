@@ -2,7 +2,7 @@ import re
 
 # Increment this value whenever the Terms or Privacy Policy change.
 # Keep the documents in draft until the consent flow and legal review are complete.
-TERMS_VERSION = "2026-11-draft-6"
+TERMS_VERSION = "2026-12-draft-2"
 PHOTO_CONSENT_VERSION = "2026-11-photo-1"
 
 TERMS_TEXT = """
