@@ -39,28 +39,35 @@ export function ProfilePhotoUpload({
 
     setBusy(true);
     setMessage("");
+    let uploaded = 0;
+
     try {
-      const body = new FormData();
-      for (const file of files) body.append("files", file);
+      for (const file of files) {
+        const body = new FormData();
+        body.append("file", file);
 
-      const response = await fetch("/api/profile-photos", {
-        method: "POST",
-        body,
-        credentials: "same-origin",
-      });
-      const result = (await response.json().catch(() => ({}))) as {
-        error?: string;
-        message?: string;
-      };
+        const response = await fetch("/api/profile-photos", {
+          method: "POST",
+          body,
+          credentials: "same-origin",
+        });
+        const result = (await response.json().catch(() => ({}))) as {
+          error?: string;
+          message?: string;
+        };
 
-      if (!response.ok) {
-        throw new Error(result.error ?? "Não foi possível enviar as fotos.");
+        if (!response.ok) {
+          const detail = result.error ?? "Não foi possível enviar uma das fotos.";
+          throw new Error(uploaded > 0 ? uploaded + " foto(s) adicionada(s). " + detail : detail);
+        }
+        uploaded += 1;
       }
 
-      setMessage(result.message ?? "Fotos adicionadas como privadas.");
+      setMessage(uploaded === 1 ? "Foto adicionada como privada." : "Fotos adicionadas como privadas.");
       router.refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Não foi possível enviar as fotos.");
+      if (uploaded > 0) router.refresh();
     } finally {
       setBusy(false);
     }
