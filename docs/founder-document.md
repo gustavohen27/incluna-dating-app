@@ -13,6 +13,13 @@
 
 A formulação final da missão e uma eventual frase institucional ainda precisam ser aprovadas pelo fundador.
 
+## 2. Administração e créditos
+
+- **Nome público de autoria e desenvolvimento:** Gustavo Henrique.
+- **Marca e nome do projeto:** Incluna.
+- **Operação nesta fase:** administrado diretamente por pessoa física, sem pessoa jurídica ou CNPJ.
+- A identificação civil completa deve ficar restrita aos documentos legais e às situações em que seja necessária para identificar juridicamente o controlador ou fornecedor. Não deve ser repetida em créditos, documentação técnica ou materiais institucionais.
+
 ## 2. Filosofia do produto
 
 - Amizade e relacionamento amoroso são objetivos igualmente legítimos desde o início.
