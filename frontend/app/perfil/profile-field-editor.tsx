@@ -70,6 +70,12 @@ export function ProfileFieldEditor({
     }
   }, [field.id, field.type]);
 
+  function handleValueChange(nextValue: string) {
+    // Keep the ref synchronous so blur can flush the latest keystroke.
+    latestValue.current = nextValue;
+    setValue(nextValue);
+  }
+
   useEffect(() => {
     latestValue.current = value;
     if (value === savedValue.current) {
@@ -107,7 +113,8 @@ export function ProfileFieldEditor({
               id={`profile-${field.id}`}
               value={value}
               required={field.required}
-              onChange={(event) => setValue(event.target.value)}
+              onChange={(event) => handleValueChange(event.target.value)}
+              onBlur={() => void saveLatestValue()}
               aria-label={field.label}
             >
               {!field.required && <option value="">Não informado</option>}
@@ -119,7 +126,8 @@ export function ProfileFieldEditor({
               id={`profile-${field.id}`}
               type={field.type}
               value={value}
-              onChange={(event) => setValue(event.target.value)}
+              onChange={(event) => handleValueChange(event.target.value)}
+              onBlur={() => void saveLatestValue()}
               min={field.min}
               max={field.max}
               minLength={field.type === "text" ? field.min : undefined}
