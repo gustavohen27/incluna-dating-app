@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { DeleteAccountPanel } from "./delete-account-panel";
+import { signOut } from "@/app/auth/actions";
 
 export default async function SettingsPage() {
   const supabase = await createClient();
@@ -24,7 +25,12 @@ export default async function SettingsPage() {
           <strong>{user.email ?? "E-mail não disponível"}</strong>
         </div>
         <DeleteAccountPanel />
-        <p className="settings-back-link"><Link href="/perfil">Voltar ao meu perfil</Link></p>
+        <div className="settings-footer-links">
+          <Link href="/perfil">Voltar ao meu perfil</Link>
+          <form action={signOut}>
+            <button type="submit">Sair da conta</button>
+          </form>
+        </div>
       </section>
     </main>
   );
