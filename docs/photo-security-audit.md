@@ -297,3 +297,16 @@ Resultado literal do script: `ALL PHOTO-CONSENT HTTP LIFECYCLE TESTS PASSED.`
 O ledger de consentimento é append-only; os eventos sintéticos de concessão e revogação foram mantidos intencionalmente como histórico de auditoria.
 
 **Limite da evidência:** o teste comprova o bloqueio de novas requisições autenticadas e o comportamento do Storage após revogação. Não recolhe bytes já baixados nem invalida retroativamente URLs assinadas previamente emitidas ou caches externos; essa limitação permanece documentada na seção de ciclo de vida de URLs assinadas.
+
+
+## Atualização — entrega de fotos sem URLs assinadas (01/12/2026)
+
+A auditoria histórica acima registrava URLs assinadas curtas como mecanismo de entrega. Esse fluxo foi substituído nas duas interfaces mantidas no repositório:
+
+- **Next.js:** a página `/perfil` não chama mais `createSignedUrls`. As imagens próprias são solicitadas por `GET /api/profile-photos/[photoId]`. A rota valida o usuário com Auth, consulta `session_is_active()`, confirma a titularidade do perfil e do registro da foto sob RLS e baixa o objeto usando a sessão autenticada. A resposta usa `Cache-Control: private, no-store`, `Cross-Origin-Resource-Policy: same-origin` e `X-Content-Type-Options: nosniff`.
+- **Streamlit legado:** `db.photo_urls()` foi removida. Fotos próprias são baixadas em bytes somente depois da verificação de sessão ativa e da confirmação de que o caminho pertence à pasta do usuário. Fotos de descoberta exigem uma chamada atual a `can_view_profile_photo(object_name)` antes do download autenticado pelo Storage. O Streamlit recebe bytes, não uma URL bearer reutilizável.
+- **Storage:** o bucket continua privado; a rota Next.js e o cliente Streamlit não usam `service_role` para esses downloads.
+
+A mudança evita que uma URL assinada emitida anteriormente continue sendo uma credencial bearer reutilizável durante seu prazo. Ela não consegue recolher bytes já entregues ao navegador ou a outro dispositivo, nem impedir capturas de tela ou cópias locais.
+
+**Validação pendente:** ainda precisam ser executados testes de integração HTTP no Next.js e no Streamlit cobrindo sessão válida, sessão revogada, foto de outro usuário, foto privada, bloqueio, revogação de consentimento e exclusão do objeto. O código foi atualizado, mas não se declara esses testes como aprovados nesta etapa.
