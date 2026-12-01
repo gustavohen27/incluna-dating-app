@@ -39,7 +39,7 @@ function BrandMark() {
   return <span className="brand-mark" aria-hidden="true">i</span>;
 }
 
-function ProfileSwitcher({ profile, profileCount, profileIndex, onChangeProfile }: { profile: DiscoveryProfile | null; profileCount: number; profileIndex: number; onChangeProfile: (direction: number) => void }) {
+function ProfileSwitcher({ profile, profileCount, profileIndex, hasSearched, onChangeProfile }: { profile: DiscoveryProfile | null; profileCount: number; profileIndex: number; hasSearched: boolean; onChangeProfile: (direction: number) => void }) {
   const activePhoto = 0;
   const publicName = typeof profile?.public_data.Name === "string" ? profile.public_data.Name : "Perfil sem nome público";
   const profileDetails = [profile?.public_data.Age, profile?.public_data.City].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
@@ -69,9 +69,9 @@ function ProfileSwitcher({ profile, profileCount, profileIndex, onChangeProfile 
             <div className="photo-placeholder-mark">i</div>
             <div className="photo-caption">
               <span className="photo-eyebrow">SEU PRÓXIMO ENCONTRO</span>
-              <strong>{profile ? publicName : "Nenhum perfil disponível"} <span>{profileDetails}</span></strong>
+              <strong>{profile ? publicName : hasSearched ? "Nenhum perfil disponível" : "Aguardando busca"} <span>{profileDetails}</span></strong>
             </div>
-            <span className="photo-status">{profile ? "Informações públicas do perfil" : "Nenhum perfil encontrado com estes filtros"}</span>
+            <span className="photo-status">{profile ? "Informações públicas do perfil" : hasSearched ? "Nenhum perfil encontrado com estes filtros" : "Aplique os filtros para iniciar a busca"}</span>
           </div>
           <div className="photo-thumbnails" aria-label="Outras fotos do perfil">
             {[0, 1, 2, 3].map((index) => (
@@ -195,6 +195,7 @@ export default function HomePage() {
   const [profiles, setProfiles] = useState<DiscoveryProfile[]>([]);
   const [profileIndex, setProfileIndex] = useState(0);
   const [isSearching, setIsSearching] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
   const [searchMessage, setSearchMessage] = useState("Defina suas preferências e aplique os filtros para buscar perfis públicos.");
   const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -209,6 +210,7 @@ export default function HomePage() {
       });
       if (error) throw error;
       const results = (data ?? []) as DiscoveryProfile[];
+      setHasSearched(true);
       setProfiles(results);
       setProfileIndex(0);
       setSearchMessage(results.length ? results.length + " perfil(is) encontrado(s) com informações públicas compatíveis." : "Nenhum perfil público encontrado com esses critérios. Tente ampliar seus filtros.");
@@ -343,7 +345,7 @@ export default function HomePage() {
             </div>
           </section>
 
-          <ProfileSwitcher profile={profiles[profileIndex] ?? null} profileCount={profiles.length} profileIndex={profileIndex} onChangeProfile={(direction) => setProfileIndex((current) => Math.max(0, Math.min(profiles.length - 1, current + direction)))} />
+          <ProfileSwitcher profile={profiles[profileIndex] ?? null} profileCount={profiles.length} profileIndex={profileIndex} hasSearched={hasSearched} onChangeProfile={(direction) => setProfileIndex((current) => Math.max(0, Math.min(profiles.length - 1, current + direction)))} />
           <ProfileInformation profile={profiles[profileIndex] ?? null} />
 
           <div className="lower-sections">
