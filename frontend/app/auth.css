@@ -580,3 +580,107 @@
   border-color: #d18d9d;
   background: #482b36;
 }
+
+
+/* Keep photo-management controls quiet until the photo is hovered or focused. */
+.profile-photo-controls {
+  opacity: .28;
+  transition: opacity .18s ease;
+}
+.profile-photo-slot:hover .profile-photo-controls,
+.profile-photo-slot:focus-within .profile-photo-controls {
+  opacity: 1;
+}
+.profile-photo-slot .primary-photo-label { opacity: 1; }
+.photo-slot-add {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.photo-slot-add:disabled { opacity: .45; cursor: not-allowed; }
+.photo-slot-add:focus-visible {
+  outline: 2px solid #b49acb;
+  outline-offset: 5px;
+  border-radius: 8px;
+}
+.profile-photo-hidden-input { display: none; }
+.photo-staged-controls {
+  position: absolute;
+  inset: auto 8px 8px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.photo-staged-controls small {
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: rgba(20,17,26,.82);
+  color: #f0eaf5;
+  font-size: 9px;
+}
+.photo-staged-controls button {
+  min-height: 27px;
+  padding: 4px 8px;
+  border: 1px solid rgba(225,215,237,.5);
+  border-radius: 7px;
+  background: rgba(24,20,31,.9);
+  color: #f0eaf5;
+  font-size: 9px;
+  cursor: pointer;
+}
+.profile-photo-upload { width: min(100%, 540px); }
+.profile-photo-consent-form {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #40364c;
+  border-radius: 9px;
+  background: rgba(25,22,32,.55);
+  color: #c7bdcf;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.profile-photo-consent-form p { margin: 0; }
+.profile-photo-consent-form label {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  cursor: pointer;
+}
+.profile-photo-consent-form input[type="checkbox"] {
+  flex: 0 0 auto;
+  margin-top: 3px;
+  accent-color: #a78ac4;
+}
+.profile-photo-consent-status {
+  margin: 0;
+  color: #a99eb3;
+  font-size: 10px;
+  text-align: center;
+}
+.profile-photo-submit {
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 1px solid #806a98;
+  border-radius: 8px;
+  background: #8b73a5;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.profile-photo-submit:hover:not(:disabled) { background: #9b82b7; }
+.profile-photo-submit:disabled { opacity: .45; cursor: not-allowed; }
+.profile-photo-consent-active { text-align: center; }
+@media (hover: none) {
+  .profile-photo-controls { opacity: .88; }
+}
+@media (max-width: 620px) {
+  .profile-photo-controls { opacity: .9; }
+}
