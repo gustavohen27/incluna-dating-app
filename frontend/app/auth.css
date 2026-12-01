@@ -415,3 +415,47 @@
 
 .connection-mode i.romance::after { left: 17px; }
 .connection-mode button:disabled { opacity: .6; cursor: wait; }
+
+
+/* Profile disclosure uses a standard text chevron instead of the custom-drawn stroke. */
+.profile-chevron {
+  width: auto;
+  height: auto;
+  flex: 0 0 auto;
+  border: 0;
+  transform: none;
+  color: #b9a9ca;
+  font-size: 19px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 400;
+  line-height: 1;
+}
+.profile-group[open] > summary .profile-chevron,
+.profile-subgroup[open] > summary .profile-chevron {
+  transform: rotate(180deg);
+}
+
+/* Sign-out is a clearly visible secondary action with a full button surface. */
+.onboarding-signout { margin-top: 24px; text-align: center; }
+.onboarding-signout button {
+  min-width: 190px;
+  min-height: 44px;
+  padding: 11px 20px;
+  border: 1px solid #55465f;
+  border-radius: 10px;
+  background: #211d29;
+  color: #d8c9e5;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, color .18s ease;
+}
+.onboarding-signout button:hover {
+  border-color: #a58bc5;
+  background: #30283b;
+  color: #f0e8f7;
+}
+.onboarding-signout button:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 3px;
+}
