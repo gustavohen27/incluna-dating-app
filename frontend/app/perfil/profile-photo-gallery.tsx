@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
+import { ProfilePhotoLightbox } from "./profile-photo-lightbox";
 import {
   deleteProfilePhoto,
   setPrimaryProfilePhoto,
@@ -158,6 +159,7 @@ export function ProfilePhotoGallery({
                   <button type="button" onClick={() => removeStaged(index)} disabled={busy}>Remover seleção</button>
                 </div>
               )}
+              {photo && <ProfilePhotoLightbox photos={photos} initialPhotoId={photo.id} />}
               {photo && (
                 <div className="profile-photo-controls">
                   <small>{photo.url ? (photo.isPublic ? "Pública" : "Privada") : "Foto indisponível"}</small>
