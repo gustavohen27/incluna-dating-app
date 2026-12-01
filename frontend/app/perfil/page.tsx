@@ -5,6 +5,7 @@ import { signOut } from "@/app/auth/actions";
 import { ProfileFieldEditor } from "./profile-field-editor";
 import { deleteProfilePhoto, setPhotoConsent, updatePhotoVisibility, setPrimaryProfilePhoto } from "./actions";
 import { ProfilePhotoUpload } from "./profile-photo-upload";
+import { ProfilePhotoLightbox } from "./profile-photo-lightbox";
 import { PROFILE_GROUPS } from "@/lib/profile-fields";
 
 
@@ -94,7 +95,7 @@ export default async function ProfilePage({
               <span className="eyebrow">SUA GALERIA</span>
               <h2 id="profile-photos-title">Fotos do perfil</h2>
             </div>
-            <span className="profile-section-count">{photos.length} / 6</span>
+            <div className="profile-gallery-heading-actions"><span className="profile-section-count">{photos.length} / 6</span><ProfilePhotoLightbox photos={photos} /></div>
           </div>
           <div className="profile-photo-grid" aria-label="Grade para até seis fotos">
             {gallerySlots.map((photo, index) => (
