@@ -9,7 +9,6 @@ declare
     function_definition text;
     old_fragment text;
     new_fragment text;
-    patched_definition text;
 begin
     select pg_get_functiondef(
         'private.update_my_profile_field(text,jsonb)'::regprocedure
