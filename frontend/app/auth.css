@@ -684,3 +684,55 @@
 @media (max-width: 620px) {
   .profile-photo-controls { opacity: .9; }
 }
+
+
+/* Per-tile fullscreen launchers: discreet corner arrows, independent of photo actions. */
+.profile-photo-fullscreen-trigger {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border: 1px solid rgba(235,225,245,.42);
+  border-radius: 8px;
+  background: rgba(18,15,24,.72);
+  color: #f2eaf8;
+  opacity: .62;
+  cursor: zoom-in;
+  transition: opacity .18s ease, background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.profile-photo-fullscreen-trigger svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.profile-photo-fullscreen-trigger:hover,
+.profile-photo-fullscreen-trigger:focus-visible {
+  opacity: 1;
+  border-color: #d2bce7;
+  background: rgba(48,40,59,.96);
+}
+.profile-photo-fullscreen-trigger:focus-visible {
+  outline: 2px solid #b49acb;
+  outline-offset: 2px;
+}
+@media (hover: none) {
+  .profile-photo-fullscreen-trigger { opacity: .9; }
+}
+@media (max-width: 520px) {
+  .profile-photo-fullscreen-trigger {
+    top: 5px;
+    right: 5px;
+    width: 29px;
+    height: 29px;
+    padding: 6px;
+  }
+}
