@@ -161,18 +161,19 @@ def main():
             consent_changed = True
 
         print("PHASE 1 — eight simultaneous Storage uploads against a six-photo limit")
+        created_paths.extend(concurrent_paths)
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
             upload_results = list(pool.map(
                 upload_one, [(key, token, path) for path in concurrent_paths]
             ))
         accepted = [path for path, result in upload_results if 200 <= result[1][0] < 300]
         rejected = [(path, result[1][0]) for path, result in upload_results if not 200 <= result[1][0] < 300]
-        created_paths.extend(accepted)
         if len(accepted) != MAX_PHOTOS or len(rejected) != 2:
             fail(f"Expected exactly 6 accepted and 2 rejected uploads; got {len(accepted)} accepted, {len(rejected)} rejected.")
         print("PASS: exactly six of eight concurrent Storage uploads were accepted.")
 
         print("PHASE 2 — six simultaneous metadata inserts and a seventh rejection")
+        metadata_paths.extend(accepted)
         with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
             metadata_results = list(pool.map(
                 insert_metadata,
@@ -184,7 +185,6 @@ def main():
                 inserted.append(path)
             else:
                 fail(f"Metadata insert unexpectedly failed for a successful Storage upload (HTTP {result[1][0]}).")
-        metadata_paths.extend(inserted)
         if len(inserted) != MAX_PHOTOS:
             fail("Not all six metadata rows were persisted.")
 
@@ -206,7 +206,7 @@ def main():
         # Remove this phase's fixtures before the signed-URL test.
         client.table("profile_photos").delete().eq("profile_id", OWNER_PROFILE_ID).in_("path", inserted).execute()
         metadata_paths.clear()
-        client.storage.from_(BUCKET).remove(accepted)
+        client.storage.from_(BUCKET).remove(concurrent_paths)
         created_paths.clear()
         print("PASS: concurrency fixtures were removed.")
 
