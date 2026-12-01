@@ -7,7 +7,7 @@ import { PROFILE_FIELDS, PROFILE_GROUPS, type ProfileFieldDefinition } from "@/l
 import { calculateCompatibilityIndicators } from "@/lib/compatibility";
 
 type DiscoveryProfile = { profile_id: number; public_data: Record<string, unknown> };
-type DiscoveryPhoto = { profile_id: number; photo_path: string };
+type DiscoveryPhoto = { profile_id: number; photo_path: string; photo_position: number };
 type DiscoveryMode = "friendship" | "romance";
 
 const filterGroups = PROFILE_GROUPS.map((group) => {
@@ -276,7 +276,7 @@ export default function HomePage() {
       const { data: photoData, error: photoError } = await supabase.rpc("discover_profile_photos");
       if (photoError) console.error("Could not load discoverable profile photos", photoError);
       const nextPhotoPaths: Record<number, string[]> = {};
-      for (const photo of (photoData ?? []) as DiscoveryPhoto[]) {
+      for (const photo of [...((photoData ?? []) as DiscoveryPhoto[])].sort((a, b) => a.photo_position - b.photo_position)) {
         if (!results.some((profile) => profile.profile_id === photo.profile_id)) continue;
         (nextPhotoPaths[photo.profile_id] ??= []).push(photo.photo_path);
       }
