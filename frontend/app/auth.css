@@ -501,3 +501,79 @@
 }
 .profile-photo-controls button:disabled { opacity: .55; cursor: not-allowed; }
 .primary-photo-slot .profile-photo-controls { inset: auto 12px 12px; }
+
+
+/* Photo upload, explicit consent and deletion controls. */
+.profile-photo-consent {
+  width: min(100%, 540px);
+  margin: 14px auto 0;
+  padding: 14px;
+  border: 1px solid #40364c;
+  border-radius: 9px;
+  background: rgba(25,22,32,.55);
+  color: #c7bdcf;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.profile-photo-consent p { margin: 0 0 10px; }
+.profile-photo-consent-form { display: grid; gap: 10px; }
+.profile-photo-consent-form label {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  cursor: pointer;
+}
+.profile-photo-consent-form input[type="checkbox"] { margin-top: 3px; accent-color: #a78ac4; }
+.profile-photo-consent button,
+.profile-photo-upload-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 8px 13px;
+  border: 1px solid #806a98;
+  border-radius: 7px;
+  background: #30263b;
+  color: #f1e9f8;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.profile-photo-consent button:hover,
+.profile-photo-upload-button:hover:not(.disabled) { background: #40334f; border-color: #b79bce; }
+.profile-photo-consent .profile-photo-consent-revoke {
+  min-height: 30px;
+  padding: 5px 9px;
+  border-color: #66515d;
+  background: #2b222b;
+  color: #d9c6d0;
+}
+.profile-photo-upload {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  margin: 13px auto 0;
+}
+.profile-photo-upload-button { position: relative; overflow: hidden; }
+.profile-photo-upload-button input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.profile-photo-upload-button.disabled { opacity: .5; cursor: not-allowed; }
+.profile-photo-upload > small { color: #93899e; font-size: 9px; text-align: center; }
+.profile-photo-upload-message { margin: 0; color: #cdbbdd; font-size: 10px; text-align: center; }
+.profile-photo-controls { gap: 5px; }
+.profile-photo-controls .profile-photo-delete {
+  min-height: 25px;
+  padding: 4px 8px;
+  border-color: rgba(205,143,157,.5);
+  background: rgba(54,29,38,.9);
+  color: #f0cbd4;
+}
+.profile-photo-controls .profile-photo-delete:hover {
+  border-color: #d18d9d;
+  background: #482b36;
+}
