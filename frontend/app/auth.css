@@ -119,10 +119,33 @@
   font-size: clamp(13px, 1.15vw, 16px);
   font-weight: 700;
 }
+.profile-field-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-height: 16px;
+}
 .profile-field-required {
   justify-self: start;
   color: #94899f;
   font-size: clamp(10px, .9vw, 12px);
+}
+.profile-field-save-state {
+  margin-left: auto;
+  color: #94899f;
+  font-size: 11px;
+}
+.profile-field-save-state.saved { color: #9fc7a8; }
+.profile-field-save-state.error { color: #e39a9a; }
+.profile-field-retry {
+  padding: 2px 7px;
+  border: 1px solid #655274;
+  border-radius: 6px;
+  background: transparent;
+  color: #d9cde5;
+  font-size: 11px;
+  cursor: pointer;
 }
 .profile-field-privacy > small { color: #94899f; font-size: clamp(10px, .9vw, 12px); }
 .profile-field-editor input, .profile-field-editor select {
