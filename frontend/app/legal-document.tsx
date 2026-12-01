@@ -23,7 +23,7 @@ export function LegalDocument({
           Documento preliminar do protótipo. Ainda depende de revisão jurídica e de confirmação das práticas operacionais antes de qualquer lançamento público.
         </p>
         <div className="legal-body">{children}</div>
-        <p className="legal-version">Rascunho de trabalho · 1º de dezembro de 2026 · Versão técnica de consentimento: 2026-11-draft-6</p>
+        <p className="legal-version">Rascunho de trabalho · 1º de dezembro de 2026 · Versão técnica de consentimento: 2026-12-draft-1</p>
         <nav className="legal-navigation" aria-label="Documentos legais">
           <Link href="/termos">Termos de Uso</Link>
           <Link href="/privacidade">Política de Privacidade</Link>
