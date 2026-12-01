@@ -1,0 +1,1 @@
+ALTER TABLE private.invite_config ENABLE ROW LEVEL SECURITY;;
