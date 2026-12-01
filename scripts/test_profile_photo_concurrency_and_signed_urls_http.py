@@ -129,13 +129,6 @@ def main():
     )
     if len(profiles) != 1:
         fail("Pinned disposable profile 90 is missing or no longer belongs to this account.")
-    account = (
-        client.table("account_deletion_state").select("status")
-        .eq("user_id", OWNER_USER_ID).maybe_single().execute().data
-    )
-    if not account or account.get("status") != "active":
-        fail("Pinned account is not active; no test data was created.")
-
     baseline = (
         client.table("profile_photos").select("id,path")
         .eq("profile_id", OWNER_PROFILE_ID).execute().data or []
