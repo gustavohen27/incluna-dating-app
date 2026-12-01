@@ -14,7 +14,9 @@
 .auth-form button:hover, .auth-primary-link:hover { background: #9c81bb; }
 .auth-error { margin: 0 0 15px; padding: 11px 13px; border: 1px solid #805064; border-radius: 9px; background: #38232f; color: #f0c8d7; font-size: 12px; }
 .consent-list { display: grid; gap: 12px; margin-top: 17px; padding: 15px; border: 1px solid var(--line); border-radius: 10px; background: #191620; }
-.consent-check { display: flex; align-items: flex-start; gap: 9px; color: #c9c1d1; font-size: 11px; line-height: 1.5; }
+.consent-check { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 9px; color: #c9c1d1; font-size: 11px; line-height: 1.5; }
+.consent-check label { flex: 1 1 auto; cursor: pointer; }
+.consent-check a { color: #c8addf; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .consent-check input { margin-top: 2px; accent-color: #a58bc5; }
 .auth-legal-note { margin: 5px 0 0; }
 .auth-switch { margin: 22px 0 0; color: var(--muted); font-size: 12px; text-align: center; }
