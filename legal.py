@@ -12,7 +12,7 @@ O Incluna é uma plataforma online destinada a pessoas maiores de 18 anos que de
 
 Ao criar um perfil, você declara que leu e aceita estes Termos de Uso e a Política de Privacidade. O serviço é atualmente gratuito e pode exigir um código de convite para a criação de contas.
 
-O serviço é operado por Gustavo Henrique Silva de Souza. Para dúvidas, solicitações ou assuntos relacionados à sua conta e aos seus dados, entre em contato pelo e-mail incluna@protonmail.com.
+O serviço é operado por Gustavo Henrique Silva de Souza, pessoa física, nesta fase do projeto. Para dúvidas, solicitações ou assuntos relacionados à sua conta e aos seus dados, entre em contato pelo e-mail incluna@protonmail.com.
 
 ### 2. Quem pode usar
 
@@ -94,7 +94,7 @@ Aplicam-se as leis brasileiras. Fica assegurado ao usuário o foro de seu domic�
 PRIVACY_TEXT = """
 ### 1. Quem é responsável pelos dados
 
-O controlador dos dados tratados pelo Incluna é Gustavo Henrique Silva de Souza. O canal para dúvidas, solicitações e exercício de direitos relacionados a dados pessoais é incluna@protonmail.com.
+O controlador dos dados tratados pelo Incluna é Gustavo Henrique Silva de Souza, pessoa física que administra o projeto nesta fase. O canal para dúvidas, solicitações e exercício de direitos relacionados a dados pessoais é incluna@protonmail.com.
 
 ### 2. Quais dados podem ser tratados
 
