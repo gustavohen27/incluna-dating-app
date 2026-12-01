@@ -170,8 +170,8 @@ def main():
             upload_results = list(pool.map(
                 upload_one, [(key, token, path) for path in concurrent_paths]
             ))
-        accepted = [path for path, result in upload_results if 200 <= result[1][0] < 300]
-        rejected = [(path, result[1][0]) for path, result in upload_results if not 200 <= result[1][0] < 300]
+        accepted = [path for path, result in upload_results if 200 <= result[0] < 300]
+        rejected = [(path, result[0]) for path, result in upload_results if not 200 <= result[0] < 300]
         if len(accepted) != MAX_PHOTOS or len(rejected) != 2:
             def response_text(body):
                 if isinstance(body, bytes):
@@ -196,10 +196,10 @@ def main():
             ))
         inserted = []
         for path, result in metadata_results:
-            if 200 <= result[1][0] < 300:
+            if 200 <= result[0] < 300:
                 inserted.append(path)
             else:
-                fail(f"Metadata insert unexpectedly failed for a successful Storage upload (HTTP {result[1][0]}).")
+                fail(f"Metadata insert unexpectedly failed for a successful Storage upload (HTTP {result[0]}).")
         if len(inserted) != MAX_PHOTOS:
             fail("Not all six metadata rows were persisted.")
 
