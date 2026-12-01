@@ -153,12 +153,15 @@ def main():
 
     try:
         if not previous_consent:
-            client.rpc("record_profile_consent", {
+            grant_result = client.rpc("record_profile_consent", {
                 "p_consent_type": "photos",
                 "p_granted": True,
                 "p_version": "2026-11-photo-1",
             }).execute()
             consent_changed = True
+            active_after_grant = client.rpc("has_active_photo_consent").execute().data is True
+            if not active_after_grant:
+                fail(f"Photo consent grant did not become active: {grant_result.data!r}")
 
         print("PHASE 1 — eight simultaneous Storage uploads against a six-photo limit")
         created_paths.extend(concurrent_paths)
@@ -169,7 +172,13 @@ def main():
         accepted = [path for path, result in upload_results if 200 <= result[1][0] < 300]
         rejected = [(path, result[1][0]) for path, result in upload_results if not 200 <= result[1][0] < 300]
         if len(accepted) != MAX_PHOTOS or len(rejected) != 2:
-            fail(f"Expected exactly 6 accepted and 2 rejected uploads; got {len(accepted)} accepted, {len(rejected)} rejected.")
+            details = [
+                {"path": path.rsplit("/", 1)[-1], "http_status": result[1][0],
+                 "response": result[1][1].decode("utf-8", errors="replace")[:1200]}
+                for path, result in upload_results
+            ]
+            active_now = client.rpc("has_active_photo_consent").execute().data is True
+            fail(f"Expected 6 accepted and 2 rejected; got {len(accepted)} accepted, {len(rejected)} rejected. Active consent: {active_now}. HTTP details: {details!r}")
         print("PASS: exactly six of eight concurrent Storage uploads were accepted.")
 
         print("PHASE 2 — six simultaneous metadata inserts and a seventh rejection")
