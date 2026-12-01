@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import { ProfileFieldEditor } from "./profile-field-editor";
 import { deleteProfilePhoto, setPhotoConsent, updatePhotoVisibility, setPrimaryProfilePhoto } from "./actions";
-import { ProfilePhotoUpload } from "./profile-photo-upload";
+import { ProfilePhotoGallery } from "./profile-photo-gallery";
 import { ProfilePhotoLightbox } from "./profile-photo-lightbox";
 import { PROFILE_GROUPS } from "@/lib/profile-fields";
 
@@ -97,63 +97,16 @@ export default async function ProfilePage({
             </div>
             <div className="profile-gallery-heading-actions"><span className="profile-section-count">{photos.length} / 6</span><ProfilePhotoLightbox photos={photos} /></div>
           </div>
-          <div className="profile-photo-grid" aria-label="Grade para até seis fotos">
-            {gallerySlots.map((photo, index) => (
-              <div
-                className={`profile-photo-slot ${index === 0 ? "primary-photo-slot" : "secondary-photo-slot"} ${photo?.url ? "has-photo" : ""}`}
-                key={photo?.id ?? `empty-${index}`}
-                style={photo?.url ? { backgroundImage: `linear-gradient(180deg, rgba(12,10,16,.08), rgba(12,10,16,.58)), url("${photo.url}")` } : undefined}
-                role="group"
-                aria-label={photo ? `Foto ${index + 1} do perfil` : `Espaço para foto ${index + 1}`}
-              >
-                {index === 0 && <span className="primary-photo-label">FOTO PRINCIPAL</span>}
-                {!photo && <span className="photo-slot-plus">＋</span>}
-                {photo && (
-                  <div className="profile-photo-controls">
-                    <small>{photo.url ? (photo.isPublic ? "Pública" : "Privada") : "Foto indisponível"}</small>
-                    <form action={updatePhotoVisibility}>
-                      <input type="hidden" name="photo_id" value={photo.id} />
-                      <input type="hidden" name="is_public" value={String(!photo.isPublic)} />
-                      <button type="submit" disabled={!photo.url || (!photo.isPublic && photoConsentActive !== true)}>
-                        {photo.isPublic ? "Tornar privada" : "Tornar pública"}
-                      </button>
-                    </form>
-                    {index > 0 && (
-                      <form action={setPrimaryProfilePhoto}>
-                        <input type="hidden" name="photo_id" value={photo.id} />
-                        <button type="submit" className="profile-photo-primary">Definir como principal</button>
-                      </form>
-                    )}
-                    <form action={deleteProfilePhoto}>
-                      <input type="hidden" name="photo_id" value={photo.id} />
-                      <button type="submit" className="profile-photo-delete">Excluir foto</button>
-                    </form>
-                  </div>
-                )}
-                {!photo && <small>{index === 0 ? "Foto principal" : "Adicionar foto"}</small>}
-              </div>
-            ))}
-          </div>
-          <div className="profile-photo-consent">
-            {photoConsentActive ? (
-              <>
-                <p>Você autorizou o armazenamento e processamento das fotos. Elas continuam privadas até você publicá-las individualmente.</p>
-                <form action={setPhotoConsent}>
-                  <input type="hidden" name="granted" value="false" />
-                  <button type="submit" className="profile-photo-consent-revoke">Revogar consentimento de fotos</button>
-                </form>
-              </>
-            ) : (
-              <form action={setPhotoConsent} className="profile-photo-consent-form">
-                <input type="hidden" name="granted" value="true" />
-                <p>Para enviar fotos, confirme as duas declarações abaixo:</p>
-                <label><input type="checkbox" name="ownership_confirmed" value="yes" required /> Declaro que as fotos enviadas são minhas e mostram apenas a mim.</label>
-                <label><input type="checkbox" name="processing_consent" value="yes" required /> Autorizo o Incluna a armazenar e processar as fotos que eu enviar para operar as funcionalidades da plataforma.</label>
-                <button type="submit">Autorizar armazenamento e processamento</button>
+          <ProfilePhotoGallery photos={photos} consentActive={photoConsentActive === true} />
+          {photoConsentActive === true && (
+            <div className="profile-photo-consent profile-photo-consent-active">
+              <p>Você autorizou o armazenamento e processamento das fotos. Elas continuam privadas até você publicá-las individualmente.</p>
+              <form action={setPhotoConsent}>
+                <input type="hidden" name="granted" value="false" />
+                <button type="submit" className="profile-photo-consent-revoke">Revogar consentimento de fotos</button>
               </form>
-            )}
-          </div>
-          <ProfilePhotoUpload photoCount={photos.length} consentActive={photoConsentActive === true} />
+            </div>
+          )}
           <p className="profile-photo-note">
             As imagens são convertidas para JPEG, redimensionadas e têm metadados removidos antes do envio. O limite de seis fotos e o consentimento também são impostos pelo backend. URLs de visualização expiram em cinco minutos.
           </p>
