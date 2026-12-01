@@ -74,3 +74,43 @@ export async function updateProfileField(formData: FormData) {
   revalidatePath("/perfil");
   redirect("/perfil?saved=1");
 }
+
+
+export async function updatePhotoVisibility(formData: FormData) {
+  const photoIdRaw = String(formData.get("photo_id") ?? "");
+  const isPublicRaw = String(formData.get("is_public") ?? "");
+
+  if (!/^\\d+$/.test(photoIdRaw) || !["true", "false"].includes(isPublicRaw)) {
+    redirect("/perfil?photo_error=visibility");
+  }
+
+  const photoId = Number(photoIdRaw);
+  if (!Number.isSafeInteger(photoId) || photoId < 1) {
+    redirect("/perfil?photo_error=visibility");
+  }
+
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) redirect("/login");
+
+  const { data: profile, error: profileError } = await supabase
+    .from("people")
+    .select("id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (profileError || !profile) redirect("/perfil?photo_error=visibility");
+
+  const { data: updatedPhoto, error } = await supabase
+    .from("profile_photos")
+    .update({ is_public: isPublicRaw === "true" })
+    .eq("id", photoId)
+    .eq("profile_id", profile.id)
+    .select("id")
+    .maybeSingle();
+
+  if (error || !updatedPhoto) redirect("/perfil?photo_error=visibility");
+
+  revalidatePath("/perfil");
+  redirect("/perfil?saved=1");
+}
