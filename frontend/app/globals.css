@@ -405,3 +405,21 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   .match-pie-legend li { font-size: 9px; }
   .match-pie-heading { align-items: flex-start; flex-direction: column; gap: 4px; }
 }
+
+
+/* Account settings and irreversible self-deletion */
+.settings-card { max-width: 760px; }
+.settings-account-summary { display: grid; gap: 5px; margin: 24px 0; padding: 15px 17px; border: 1px solid var(--line); border-radius: 11px; background: #1c1924; }
+.settings-account-summary span { color: var(--muted); font-size: 10px; }
+.settings-account-summary strong { overflow-wrap: anywhere; font-size: 13px; }
+.account-delete-panel { display: grid; gap: 12px; margin-top: 24px; padding: 20px; border: 1px solid #67434e; border-radius: 13px; background: #211a23; }
+.account-delete-panel h2 { margin: 0; color: #f0dce4; font-size: 18px; }
+.account-delete-panel p { margin: 0; color: #b8aab4; font-size: 12px; line-height: 1.65; }
+.account-delete-panel label { margin-top: 6px; color: #e0d6df; font-size: 11px; }
+.account-delete-panel input { width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid #594652; border-radius: 8px; background: #17131b; color: var(--ink); }
+.account-delete-button { justify-self: start; min-height: 42px; padding: 0 16px; border: 1px solid #a65d70; border-radius: 8px; background: #71394b; color: #fff1f4; font-size: 11px; font-weight: 700; cursor: pointer; }
+.account-delete-button:disabled { cursor: not-allowed; opacity: .45; }
+.account-delete-panel .account-delete-error { padding: 10px 12px; border: 1px solid #8b5260; border-radius: 8px; color: #ffd9e0; background: #38212a; }
+.account-delete-panel .account-delete-note { color: #8f879a; font-size: 10px; }
+.settings-back-link { margin-top: 20px; color: #c4addf; font-size: 11px; }
+.settings-back-link a:hover { text-decoration: underline; }
