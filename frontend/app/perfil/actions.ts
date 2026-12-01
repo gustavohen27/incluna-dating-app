@@ -192,3 +192,25 @@ export async function deleteProfilePhoto(formData: FormData) {
   revalidatePath("/perfil");
   redirect("/perfil?photo_deleted=1");
 }
+
+
+export async function setPrimaryProfilePhoto(formData: FormData) {
+  const photoIdRaw = String(formData.get("photo_id") ?? "");
+  if (!/^[0-9]+$/.test(photoIdRaw)) redirect("/perfil?photo_error=primary");
+  const photoId = Number(photoIdRaw);
+  if (!Number.isSafeInteger(photoId) || photoId < 1) {
+    redirect("/perfil?photo_error=primary");
+  }
+
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) redirect("/login");
+
+  const { error } = await supabase.rpc("set_my_primary_profile_photo", {
+    p_photo_id: photoId,
+  });
+
+  if (error) redirect("/perfil?photo_error=primary");
+  revalidatePath("/perfil");
+  redirect("/perfil?photo_primary=1");
+}
