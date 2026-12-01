@@ -26,12 +26,12 @@ Este documento é a lista de acompanhamento do projeto. Marque itens como conclu
 - [x] Processamento de imagens: JPEG normalizado, limite de dimensões e remoção de EXIF.
 - [x] Exclusão de conta via Edge Function, com inventário de Storage e proteção contra corrida de uploads.
 - [x] Testes de upload e limite de tamanho do corpo da requisição.
-- [x] Histórico das 13 migrations remotas recuperado e commitado em `032c7e9`.
+- [x] Histórico inicial das 13 migrations remotas recuperado e commitado em `032c7e9`; migration adicional de otimização aplicada e versionada em `20261201195823`.
 
 ### Revisão inicial dos avisos RLS (2026-12-01)
 - [x] Leitura de grants, policies e privilégios efetivos nas quatro tabelas: nenhuma delas possui privilégio SELECT direto para `anon` ou `authenticated`; as duas tabelas em `private` também não têm USAGE de schema para `anon`. `account_deletion_state` concede a `service_role` somente SELECT e UPDATE entre os privilégios verificados. `report_retention_holds` não concede acesso direto às roles de aplicação verificadas.
 - [x] Confirmado que as quatro tabelas estão com RLS habilitado e sem policies. Isso é compatível com bloqueio por padrão e parece intencional para tabelas internas; não criar policies só para eliminar o aviso do Advisor.
-- [ ] Revisar o caminho de acesso indireto via funções SECURITY DEFINER/triggers, principalmente para `consent_events`, `invite_config` e `account_deletion_state`, incluindo autorização, grants EXECUTE e search_path.
+- [x] Revisado o caminho SQL indireto das tabelas internas: funções SECURITY DEFINER e triggers usam `search_path` fixo, as funções de escrita validam `auth.uid()`/estado da conta, e `report_retention_holds` não apareceu em funções SQL, views ou triggers. A confirmação no Dashboard mostrou `private` fora de Exposed schemas. A revisão da Edge Function de exclusão segue pendente para sessões.
 
 ### Revisão de funções SECURITY DEFINER e triggers (2026-12-01)
 - [x] Inventariadas as funções SECURITY DEFINER em `public` e `private`, com grants efetivos para `anon`, `authenticated` e `service_role`.
@@ -39,15 +39,15 @@ Este documento é a lista de acompanhamento do projeto. Marque itens como conclu
 - [x] Confirmado que as funções internas `SECURITY DEFINER` usam `search_path` fixo (`pg_catalog, private`, `pg_catalog, public`, ou vazio) e que as funções de escrita verificadas derivam o usuário de `auth.uid()` e verificam `account_can_write()`.
 - [x] Confirmado que as funções SECURITY DEFINER de trigger não têm EXECUTE concedido a `anon` ou `authenticated`; estão ligadas aos triggers esperados de Auth, profile_photos e Storage.
 - [x] Revisados os wrappers: não fazem SQL dinâmico; delegam para implementações privadas. `set_my_primary_profile_photo` valida sessão, conta ativa e propriedade da foto antes de alterar posições.
-- [ ] Confirmar nas configurações do Supabase quais schemas estão expostos pelo Data API. A consulta SQL a `pg_settings` não retornou os parâmetros do PostgREST; portanto não foi possível provar por SQL que `private` está fora da lista exposta.
+- [x] Confirmado no Dashboard que `private` não está marcado em Exposed schemas da Data API.
 - [ ] Considerar reduzir grants EXECUTE diretos em funções internas e USAGE do schema `private` somente após confirmar como os wrappers invoker dependem desses privilégios e testar a API. Não revogar permissões às cegas.
-- [ ] Completar revisão linha a linha das funções de filtros/edição e revisar chamadas indiretas de `report_retention_holds` na Edge Function de denúncias/retenção.
+- [x] Revisadas as implementações de descoberta/edição e os caminhos SQL para `report_retention_holds`; não foram encontrados usos indiretos em funções, views ou triggers. A função de exclusão foi inspecionada separadamente; invalidação estrita de JWTs permanece pendente.
 
 ### Pendências
 - [ ] Investigar os avisos do Supabase Advisor: RLS ativo sem políticas em `private.consent_events`, `private.invite_config`, `public.account_deletion_state` e `public.report_retention_holds`. Confirmar privilégios, exposição e caminhos legítimos de acesso; não criar políticas automaticamente.
-- [ ] Avaliar os 16 avisos de otimização de políticas RLS (`auth_rls_initplan`); revisar SQL e testar antes de qualquer migration.
-- [ ] Avaliar seis FKs sem índices de cobertura; verificar consultas e custo antes de criar índices.
-- [ ] Avaliar o índice `report_retention_holds_active_idx` sinalizado como não utilizado; não remover sem evidência.
+- [x] Corrigidos os 16 avisos `auth_rls_initplan`, substituindo chamadas diretas de `auth.uid()` por `(select auth.uid())` nas policies de `blocks`, `likes`, `people`, `profile_photos` e `reports`; o Advisor confirmou que os 16 avisos desapareceram.
+- [x] Criados índices de cobertura para as seis FKs sinalizadas: `blocks.blocked_id`, `likes.to_id`, `report_retention_holds.created_by`, `report_retention_holds.released_by`, `reports.reported_id` e `reports.reporter_id`.
+- [x] Mantido `report_retention_holds_active_idx`: não há evidência de que possa ser removido com segurança. O Advisor também sinaliza os novos índices como não utilizados porque as tabelas estão praticamente vazias; reavaliar após uso real.
 - [ ] Reavaliar proteção contra senhas vazadas quando houver disponibilidade no plano/configuração, sem contratar recurso pago sem necessidade.
 - [ ] Completar a matriz de testes de autorização: SELECT/INSERT/UPDATE/DELETE entre contas, identidade forjada, perfis bloqueados e estados de conta.
 - [ ] Completar testes de Storage: leitura pública/privada, URLs assinadas, revogação, exclusão, concorrência e acesso entre contas.
@@ -109,13 +109,12 @@ O script `scripts/test_account_can_write_rls_http.py` está desatualizado para o
 
 ## 5. Próxima sequência recomendada
 
-1. Confirmar no Dashboard do Supabase a lista de schemas expostos pelo Data API e completar a revisão de `report_retention_holds`.
-2. Executar o teste RLS atualizado com duas contas descartáveis válidas, escolhidas pelo usuário.
-3. Priorizar testes de Storage e autorização entre contas.
-4. Avaliar os avisos de performance RLS e FKs sem aplicar DDL sem revisão.
-5. Preparar propostas SQL/migrations para revisão explícita antes de aplicar.
-6. Retomar validação completa do frontend e onboarding.
-7. Só então avançar para matches e chat.
+1. Executar o teste RLS atualizado com duas contas descartáveis válidas.
+2. Priorizar testes de Storage e autorização entre contas.
+3. Revisar sessões e invalidação de JWTs no fluxo de exclusão.
+4. Reavaliar os índices após existir volume real de dados.
+5. Retomar validação completa do frontend e onboarding.
+6. Só então avançar para matches e chat.
 
 ## Registro de sincronização
 
@@ -124,3 +123,6 @@ O script `scripts/test_account_can_write_rls_http.py` está desatualizado para o
 
 
 - 2026-12-01: commit `36570c1` (`Make account RLS test discover profiles safely`) atualizou o teste HTTP para receber duas contas descartáveis, autenticar e descobrir cada perfil pelo próprio `user_id`; removeu e-mails, UUIDs e IDs de perfil fixos. O script não foi executado nesta etapa.
+
+
+- 2026-12-01: migration `20261201195823_optimize_rls_policies_and_fk_indexes` aplicada ao Supabase remoto e versionada na branch. Corrigiu 16 policies RLS e adicionou seis índices para FKs. Advisor pós-alteração: zero avisos `auth_rls_initplan` e zero FKs sem índice; sete avisos `unused_index` (os seis índices novos, ainda sem uso por falta de volume, e o índice pré-existente `report_retention_holds_active_idx`). Nenhum índice foi removido.
