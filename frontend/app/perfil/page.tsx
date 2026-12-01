@@ -91,7 +91,7 @@ export default async function ProfilePage({
                 className={`profile-photo-slot ${index === 0 ? "primary-photo-slot" : "secondary-photo-slot"} ${photo?.url ? "has-photo" : ""}`}
                 key={photo?.id ?? `empty-${index}`}
                 style={photo?.url ? { backgroundImage: `linear-gradient(180deg, rgba(12,10,16,.08), rgba(12,10,16,.58)), url("${photo.url}")` } : undefined}
-                role={photo?.url ? "img" : undefined}
+                role="group"
                 aria-label={photo ? `Foto ${index + 1} do perfil` : `Espaço para foto ${index + 1}`}
               >
                 {index === 0 && <span className="primary-photo-label">FOTO PRINCIPAL</span>}
