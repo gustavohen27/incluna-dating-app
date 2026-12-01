@@ -113,6 +113,9 @@ export function ProfilePhotoUpload({
       for (const file of files) {
         const normalized = await normalizePhoto(file);
         const path = user.id + "/" + crypto.randomUUID() + ".jpg";
+        // Track the intended path before the request so a lost response can
+        // still trigger best-effort cleanup of an object stored by Supabase.
+        uploadedPaths.push(path);
         const { error: uploadError } = await supabase.storage
           .from("photos")
           .upload(path, normalized, {
@@ -126,8 +129,6 @@ export function ProfilePhotoUpload({
           }
           throw new Error("Não foi possível enviar uma das fotos. Verifique o consentimento e tente novamente.");
         }
-        uploadedPaths.push(path);
-
         const { error: metadataError } = await supabase
           .from("profile_photos")
           .insert({
