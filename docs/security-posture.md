@@ -20,7 +20,9 @@ Working branch: `security/profile-photo-integration`
 - Security response headers are configured for the Next.js frontend.
 - `likes` and `blocks` have RLS enabled. Inserts are restricted to the authenticated profile owner; reads are limited to interactions involving the current user's profile; deletes are limited to interactions initiated by the current user.
 - Database constraints reject self-likes and self-blocks (`likes_no_self_like`, `blocks_no_self_block`).
-- The public consent RPC is now a `SECURITY DEFINER` wrapper with a fixed search path. Direct execution of its private implementation has been revoked from `anon` and `authenticated`.
+- The public consent RPC is a `SECURITY DEFINER` wrapper with a fixed search path. Direct execution of its private implementation is revoked from `anon` and `authenticated`.
+- Signup terms/privacy consent is accepted only when all required consent flags are present and the submitted version is exactly `2026-12-draft-2`, matching `legal.py` and the frontend signup constant.
+- Photo consent grants are accepted only for version `2026-11-photo-1`; revocation remains possible without supplying a version.
 
 ## Verification performed
 
@@ -32,6 +34,8 @@ Working branch: `security/profile-photo-integration`
 - `tests/sql/test_profile_write_privileges.sql` checks the direct-write privilege boundary.
 - `tests/sql/test_like_block_self_interaction_constraints.sql` verifies self-like and self-block attempts fail with check violations; the test transaction rolls back.
 - `tests/sql/test_private_consent_rpc_privileges.sql` verifies the authenticated role can execute only the public consent wrapper, not the private implementation.
+- `tests/sql/test_consent_version_allowlist.sql` verifies the live signup/photo version guards and rejects existing granted ledger entries with unsupported versions.
+- Migration `20261202165957_enforce_current_consent_versions` was applied and verified. The live database confirms signup uses `2026-12-draft-2`, photo grants use `2026-11-photo-1`, and there are no existing granted signup/photo ledger entries with unsupported versions.
 - The live database confirmed both self-interaction constraints are validated. Existing data had zero self-likes and zero self-blocks before applying them.
 - Live function privilege inspection confirmed `anon` cannot execute the public consent RPC, `authenticated` can execute the public wrapper, and `authenticated` cannot execute the private implementation.
 - The discovery implementation excludes both directions of block relationships from results.
@@ -45,5 +49,5 @@ Working branch: `security/profile-photo-integration`
 - One orphaned folder in the private `photos` bucket contains six objects but has no matching Auth user, profile, or deletion-state row. It is not publicly readable and anonymous Storage queries cannot see it. Remove it through the Supabase Storage API when an authorized cleanup path is available; do not delete rows directly from `storage.objects`.
 - Supabase reports four RLS-enabled tables without policies: `private.consent_events`, `private.invite_config`, `public.account_deletion_state`, and `public.report_retention_holds`. These are intentionally restricted to privileged server/database code and have no direct client table grants.
 - The current discovery UI does not yet implement like/block actions. Before those features are connected, add server-side validation that prevents likes to profiles that are undiscoverable, inactive, or blocked in either direction; consider abuse/rate limits as part of the interaction API. Current RLS ownership checks alone do not enforce those business rules.
-- Consent version strings are currently supplied by the frontend constants and stored in the audit ledger. The next consent review should enforce accepted policy-version identifiers at the database boundary and ensure the legal text/version release process remains synchronized.
+- The signup and photo consent versions are now allowlisted at the database boundary. Optional profile-field consent types (`gender`, `interested_in`, `religion`) still require a non-empty version when granted, but do not yet have their own database allowlist; define and align their legal text/version identifiers before enabling those consent flows in the frontend.
 - Security review is ongoing; these checks reduce known exposure but do not constitute a guarantee that the application is vulnerability-free.
