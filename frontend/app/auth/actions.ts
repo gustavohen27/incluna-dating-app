@@ -31,7 +31,7 @@ export async function signIn(formData: FormData) {
   if (!email || !password) redirect("/login?error=generic");
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) redirect(`/login?error=${safeErrorCode(error.message)}`);
+  if (error) redirect(`/login?error=${safeErrorCode(error.message, error.code)}`);
   redirect("/");
 }
 
