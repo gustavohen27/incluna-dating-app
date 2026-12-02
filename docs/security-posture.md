@@ -39,6 +39,7 @@ Working branch: `security/profile-photo-integration`
 - SQL tests cover profile write privileges, self-interaction constraints, consent RPC privileges, consent version allowlists, and like target eligibility.
 - Migrations `20261202171541_add_interaction_abuse_rate_limits` and `20261202171548_restrict_abuse_guard_function_execution` were applied. Live verification confirmed all three triggers, configured thresholds, private table access restrictions, fixed search paths, SECURITY DEFINER trigger functions, and denied direct execution by anon/authenticated roles.
 - The live database currently has no accounts stuck in `deleting` state. Current counts should be rechecked before operational decisions.
+- The deletion pipeline has Deno unit tests for lock ordering, every failure stage, path ownership validation, recursive/paginated Storage inventory, 100-object batching, and retries after partial Storage cleanup, profile deletion failure, and Auth deletion failure. These tests use injected dependencies and do not touch Supabase data.
 - No real account deletion was executed as part of this review; destructive end-to-end testing remains to be done with a disposable account and explicit observation of Storage/Auth cleanup.
 - No real likes, blocks, or reports were persisted during verification: all test inserts and rate-limit changes were rolled back. A full HTTP/JWT client integration test is still pending.
 
