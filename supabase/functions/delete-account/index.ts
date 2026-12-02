@@ -95,35 +95,60 @@ Deno.serve(async (request: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const userId = authData.user.id;
+  const attemptId = crypto.randomUUID();
   try {
     await deleteAccountData(userId, {
-      async beginDeletion(id) {
+      async beginDeletion(id, workerAttemptId) {
         await retryOnLockTimeout(async () => {
+          const now = new Date();
+          const leaseUntil = new Date(now.getTime() + 5 * 60 * 1000).toISOString();
+          const nowIso = now.toISOString();
           const { data, error } = await admin
             .from("account_deletion_state")
             .update({
               status: "deleting",
-              deletion_started_at: new Date().toISOString(),
+              deletion_started_at: nowIso,
+              deletion_attempt_id: workerAttemptId,
+              deletion_lease_until: leaseUntil,
             })
             .eq("user_id", id)
-            .eq("status", "active")
+            .or(`status.eq.active,and(status.eq.deleting,deletion_lease_until.is.null),and(status.eq.deleting,deletion_lease_until.lt.${nowIso})`)
             .select("user_id")
             .maybeSingle();
 
           if (error) throw error;
           if (data) return;
 
-          // A previous attempt may already have committed the deletion lock.
           const { data: existing, error: lookupError } = await admin
             .from("account_deletion_state")
             .select("user_id, status")
             .eq("user_id", id)
             .maybeSingle();
-
           if (lookupError) throw lookupError;
-          if (existing?.status === "deleting") return;
+          if (existing?.status === "deleting") {
+            throw new AccountDeletionError(
+              "deletion_lock",
+              "Account deletion is already in progress. Please wait and retry.",
+              409,
+            );
+          }
           throw new Error("Account deletion state is missing or invalid");
         });
+      },
+      async renewDeletionLease(workerAttemptId) {
+        const now = new Date();
+        const leaseUntil = new Date(now.getTime() + 5 * 60 * 1000).toISOString();
+        const { data, error } = await admin
+          .from("account_deletion_state")
+          .update({ deletion_lease_until: leaseUntil })
+          .eq("user_id", userId)
+          .eq("status", "deleting")
+          .eq("deletion_attempt_id", workerAttemptId)
+          .gt("deletion_lease_until", now.toISOString())
+          .select("user_id")
+          .maybeSingle();
+        if (error) throw error;
+        if (!data) throw new Error("Deletion lease expired or was superseded");
       },
       async getProfile(id) {
         const { data, error } = await admin
