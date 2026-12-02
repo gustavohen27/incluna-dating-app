@@ -3,7 +3,8 @@ import { signIn } from "@/app/auth/actions";
 
 const messages: Record<string, string> = {
   account_deleted: "Sua conta foi excluída. Você saiu do Incluna.",
-  credentials: "E-mail ou senha incorretos.",\n  weak_password: "Sua senha não atende mais aos requisitos de segurança atuais. Use “Esqueci minha senha” para criar uma nova senha que cumpra as regras atualizadas.",
+  credentials: "E-mail ou senha incorretos.",
+  weak_password: "Sua senha não atende mais aos requisitos de segurança atuais. Use “Esqueci minha senha” para criar uma nova senha que cumpra as regras atualizadas.",
   unconfirmed: "Confirme seu e-mail antes de entrar.",
   signout: "Não foi possível confirmar a saída da conta. Tente novamente.",
   generic: "Não foi possível entrar. Confira os dados e tente novamente.",
