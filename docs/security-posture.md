@@ -57,6 +57,9 @@ Working branch: `security/profile-photo-integration`
 
 ## Known follow-ups and limitations
 
+- **Legal retention text needs reconciliation before launch:** the current Terms of Use and Privacy Policy pages state a 180-day report-retention period, while `docs/report-retention-runbook.md` explicitly says no retention duration has been approved and prohibits cleanup until an exact cutoff is approved. Do not treat 180 days as an implemented or approved retention policy; the legal pages need owner/legal review and alignment before public launch.
+- The server action now checks the result of `supabase.auth.signOut()` and displays an error instead of silently claiming logout when Auth returns a failure. The change is committed, but local lint/build and a live sign-out failure-path test remain pending.
+
 - Supabase Auth leaked-password protection remains unavailable on the current plan. The signup server action enforces 12 characters, but this check can be bypassed by calling the public Auth API directly; set the Auth service's own minimum length to 12 in project Auth settings when available. Minimum length is not breach-password screening.
 - The previously observed orphaned Storage folder was inspected again and cleaned manually through the Supabase Dashboard. A subsequent read-only inventory confirmed that the private `photos` bucket contains zero objects. Continue to remove Storage objects only through the Storage API/Dashboard, never by deleting rows directly from `storage.objects`.
 - Supabase's security advisor reports the two new private rate-limit tables as RLS-enabled with no policies. This is intentional: application roles have no table privileges, and only privileged trigger code accesses them. The advisor also continues to report the pre-existing leaked-password protection limitation. The current discovery UI does not yet implement like/block actions.
