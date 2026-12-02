@@ -13,6 +13,7 @@ Working branch: `security/profile-photo-integration`
 - The `photos` Storage bucket is private. Object policies limit upload, read, and delete to the account owner or the separately authorized published-photo flow.
 - Photo reads re-check the current session, profile discoverability, consent, block relationships, and Storage authorization. Responses are not cacheable.
 - Photo uploads are same-origin, size-bounded, normalized, consent-gated, and limited to six photos by backend constraints.
+- Login and signup errors use generic responses for invalid credentials, unconfirmed accounts, and already-registered email addresses to reduce account enumeration.
 - Account deletion uses an authenticated Edge Function with JWT verification and a pinned Supabase SDK dependency.
 - Security response headers are configured for the Next.js frontend.
 
