@@ -5,7 +5,7 @@ export interface AccountProfile {
 
 export interface AccountDeletionDependencies {
   beginDeletion(userId: string, attemptId: string): Promise<void>;
-  renewDeletionLease(attemptId: string): Promise<void>;
+  renewDeletionLease?(attemptId: string): Promise<void>;
   getProfile(userId: string): Promise<AccountProfile | null>;
   getPhotoPaths(profileId: string): Promise<string[]>;
   listStoragePaths(userId: string): Promise<string[]>;
@@ -34,14 +34,6 @@ function isSafeOwnedPath(path: unknown, userId: string): path is string {
     !path.startsWith("/");
 }
 
-async function renewLease(dependencies: AccountDeletionDependencies): Promise<void> {
-  try {
-    await dependencies.renewDeletionLease("");
-  } catch (error) {
-    throw new AccountDeletionError("deletion_lock", "Deletion worker lease was lost", 409, error);
-  }
-}
-
 /** Runs cleanup only while this invocation owns the fenced deletion lease. */
 export async function deleteAccountData(
   userId: string,
@@ -57,7 +49,7 @@ export async function deleteAccountData(
 
   const assertLease = async () => {
     try {
-      await dependencies.renewDeletionLease(attemptId);
+      await dependencies.renewDeletionLease?.(attemptId);
     } catch (error) {
       throw new AccountDeletionError("deletion_lock", "Deletion worker lease was lost", 409, error);
     }
