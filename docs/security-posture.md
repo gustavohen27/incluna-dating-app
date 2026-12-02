@@ -69,3 +69,14 @@ Working branch: `security/profile-photo-integration`
 - The inaccessible `cryptocoin...` test account was deleted. At the time of the isolation test, the two remaining Auth users were linked to profiles 96 (discoverable; test reporter/actor) and 109 (private; second-account observer and like target).
 - Optional profile-field consent types (`gender`, `interested_in`, `religion`) still need their own legal text/version allowlists before enabling those consent flows.
 - Security review is ongoing; these checks reduce known exposure but do not guarantee the application is vulnerability-free.
+
+
+## Storage and photo authorization audit (2026-12-02)
+
+- Added `docs/storage-photo-rls-audit-2026-12-02.md` documenting a read-only review of the private `photos` bucket, Storage and profile-photo RLS, grants, upload/deletion triggers, photo authorization functions, and the active Next.js image routes.
+- The bucket is private, limited to 2 MiB and JPEG/PNG/WebP. RLS is enabled on Storage objects and the profile/deletion tables. Storage policies have no anonymous row-access policy; authenticated uploads are restricted to the caller's UUID folder, active account, and current photo consent.
+- Photo metadata insert/update policies bind the profile and object path to the caller. Public-photo reads re-check the viewer's active session, owner account state, exact published metadata path, discoverability, current photo consent, and mutual blocks. The application image routes also re-check authorization and use private no-store responses.
+- The six-photo limit is enforced by serialized Storage-object and metadata triggers. Account deletion remains deployed as Edge Function version 14 with JWT verification, live-session validation, owned-folder inventory, path validation, Storage API cleanup, and deletion fencing.
+- A read-only aggregate query found zero objects in the private `photos` bucket at audit time. No object content or names were inspected.
+- This was a catalog and code review, not a live two-account Storage HTTP penetration test. That end-to-end upload/read/revoke/block isolation test remains a follow-up when disposable photo test data is available.
+- Preserve the requirement to visually confirm in Supabase Dashboard that the `private` schema is not exposed through the Data API. Do not manipulate `storage.objects` rows directly; all object operations must use the Storage API.
