@@ -40,7 +40,7 @@ Working branch: `security/profile-photo-integration`
 - Migrations `20261202171541_add_interaction_abuse_rate_limits` and `20261202171548_restrict_abuse_guard_function_execution` were applied. Live verification confirmed all three triggers, configured thresholds, private table access restrictions, fixed search paths, SECURITY DEFINER trigger functions, and denied direct execution by anon/authenticated roles.
 - The live database currently has no accounts stuck in `deleting` state. Current counts should be rechecked before operational decisions.
 - No real account deletion was executed as part of this review; destructive end-to-end testing remains to be done with a disposable account and explicit observation of Storage/Auth cleanup.
-- Frontend lint/build and authenticated interaction integration tests are still pending for these new controls; no real likes, blocks, or reports were inserted during this structural verification.
+- No real likes, blocks, or reports were persisted during verification: all test inserts and rate-limit changes were rolled back. A full HTTP/JWT client integration test is still pending.
 
 ## Known follow-ups and limitations
 
