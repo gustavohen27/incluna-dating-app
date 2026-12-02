@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "test:compatibility": "node --experimental-strip-types --test lib/compatibility.test.ts",
-    "test:image": "node --experimental-strip-types --test lib/profile-image.test.ts",\n    "test:password": "node --experimental-strip-types --test lib/auth/password-policy.test.ts"
+    "test:image": "node --experimental-strip-types --test lib/profile-image.test.ts",
+    "test:password": "node --experimental-strip-types --test lib/auth/password-policy.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
