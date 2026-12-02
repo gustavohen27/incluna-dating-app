@@ -1,0 +1,34 @@
+# Incluna security posture
+
+Last reviewed: 2026-12-02  
+Supabase project: `jgxkfuwucshbvfbexrtl`  
+Working branch: `security/profile-photo-integration`
+
+## Enforced controls
+
+- User-owned application tables use row-level security. Anonymous direct reads of `public.people` are denied.
+- Authenticated users can read their own `people` row, but direct `INSERT`, `UPDATE`, and `DELETE` privileges on `public.people` are revoked.
+- Profile creation uses `public.create_my_profile`, which checks the authenticated active session, validates onboarding fields, and always initializes field visibility as private with discovery disabled.
+- Profile edits and visibility changes use validated RPCs rather than direct table writes.
+- The `photos` Storage bucket is private. Object policies limit upload, read, and delete to the account owner or the separately authorized published-photo flow.
+- Photo reads re-check the current session, profile discoverability, consent, block relationships, and Storage authorization. Responses are not cacheable.
+- Photo uploads are same-origin, size-bounded, normalized, consent-gated, and limited to six photos by backend constraints.
+- Account deletion uses an authenticated Edge Function with JWT verification and a pinned Supabase SDK dependency.
+- Security response headers are configured for the Next.js frontend.
+
+## Verification performed
+
+- Anonymous direct SELECT on `public.people` is denied by database privileges.
+- Anonymous access to `storage.objects` returned no rows while privileged inventory confirmed private objects exist.
+- An authenticated role with a fabricated/nonexistent session received no discovery results.
+- Authenticated direct `INSERT`, `UPDATE`, and `DELETE` privileges on `public.people` are absent.
+- The validated profile-creation RPC was exercised with a disposable test account. It created a profile with empty visibility and discovery disabled; the temporary profile was then removed.
+- `tests/sql/test_profile_write_privileges.sql` checks the direct-write privilege boundary.
+- Frontend CI includes full dependency audit, npm signature verification, ESLint, compatibility tests, image tests, and a production build.
+
+## Known follow-ups and limitations
+
+- Supabase Auth's leaked-password protection remains disabled and is reported by the Supabase security advisor. The project owner previously confirmed this control is unavailable on the current plan. The signup flow enforces a 12-character minimum, but this is not equivalent to checking passwords against known breaches.
+- One orphaned folder in the private `photos` bucket contains six objects but has no matching Auth user, profile, or deletion-state row. It is not publicly readable and anonymous Storage queries cannot see it. Remove it through the Supabase Storage API when an authorized cleanup path is available; do not delete rows directly from `storage.objects`.
+- Supabase reports four RLS-enabled tables without policies: `private.consent_events`, `private.invite_config`, `public.account_deletion_state`, and `public.report_retention_holds`. These are intentionally restricted to privileged server/database code and have no direct client table grants.
+- Security review is ongoing; these checks reduce known exposure but do not constitute a guarantee that the application is vulnerability-free.
