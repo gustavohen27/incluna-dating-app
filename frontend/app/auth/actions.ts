@@ -62,6 +62,9 @@ export async function signUp(formData: FormData) {
 
 export async function signOut() {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut();
+
+  // Never report a successful logout when Auth could not confirm revocation.
+  if (error) redirect("/login?error=signout");
   redirect("/login");
 }
