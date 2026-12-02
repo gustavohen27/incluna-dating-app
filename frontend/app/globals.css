@@ -764,3 +764,12 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   color: #928a9d;
   font-size: 10px;
 }
+
+.discovery-multi-select-trigger[aria-label^="Adicionar outra opção"] {
+  justify-content: flex-end;
+  font-size: 21px;
+  line-height: 1;
+}
+.discovery-multi-select-trigger[aria-label^="Adicionar outra opção"] > span {
+  margin-left: 3px;
+}
