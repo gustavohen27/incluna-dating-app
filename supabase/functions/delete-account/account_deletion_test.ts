@@ -542,7 +542,9 @@ Deno.test("a second deletion worker is rejected while the first owns the lease",
     },
     async removeStoragePaths() {},
     async deleteProfile() {},
-    async deleteAuthUser() {},
+    async deleteAuthUser() {
+      claimedAttempt = null; // model account_deletion_state ON DELETE CASCADE
+    },
   };
 
   const firstWorker = deleteAccountData("user-1", dependencies);
