@@ -43,6 +43,72 @@ function buildFilterPayload(values: Record<string, string | string[]>) {
   return payload;
 }
 
+function MultiSelectFilter({
+  label,
+  options,
+  selected,
+  onToggle,
+}: {
+  label: string;
+  options: readonly string[];
+  selected: string[];
+  onToggle: (option: string) => void;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const searchId = "multi-filter-search-" + label.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const filteredOptions = options.filter((option) => option.toLowerCase().includes(search.trim().toLowerCase()));
+
+  return (
+    <div className={"discovery-multi-select " + (isOpen ? "open" : "")}>
+      <div className="discovery-multi-select-box">
+        {selected.map((option) => (
+          <span className="discovery-selected-chip" key={option}>
+            {option}
+            <button type="button" onClick={() => onToggle(option)} aria-label={"Remover " + option}>×</button>
+          </span>
+        ))}
+        <button
+          type="button"
+          className="discovery-multi-select-trigger"
+          aria-expanded={isOpen}
+          aria-label={selected.length ? "Adicionar outra opção para " + label : "Selecionar " + label}
+          onClick={() => setIsOpen((open) => !open)}
+        >
+          {selected.length ? "＋" : "Selecionar..."}
+          <span aria-hidden="true">⌄</span>
+        </button>
+      </div>
+      {isOpen && (
+        <div className="discovery-multi-select-menu">
+          <label className="discovery-multi-select-search" htmlFor={searchId}>
+            <span className="sr-only">Pesquisar opções de {label}</span>
+            <input id={searchId} type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Pesquisar opções..." autoComplete="off" />
+          </label>
+          <div className="discovery-multi-select-options" role="group" aria-label={"Opções de " + label}>
+            {filteredOptions.map((option) => {
+              const active = selected.includes(option);
+              return (
+                <button
+                  type="button"
+                  className={"discovery-multi-select-option " + (active ? "selected" : "")}
+                  key={option}
+                  aria-pressed={active}
+                  onClick={() => onToggle(option)}
+                >
+                  <span className="discovery-option-indicator" aria-hidden="true">{active ? "✓" : ""}</span>
+                  {option}
+                </button>
+              );
+            })}
+            {filteredOptions.length === 0 && <span className="discovery-multi-select-empty">Nenhuma opção encontrada.</span>}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function BrandMark() {
   return <span className="brand-mark" aria-hidden="true">i</span>;
 }
@@ -303,17 +369,22 @@ export default function HomePage() {
     setFilterValues((current) => ({ ...current, [fieldId]: value }));
   }
 
-  function toggleFilterOption(fieldId: string, option: string, checked: boolean) {
+  function toggleFilterOption(fieldId: string, option: string) {
     setFilterValues((current) => {
       const selected = Array.isArray(current[fieldId]) ? current[fieldId] as string[] : [];
-      const next = checked
-        ? [...selected.filter((value) => value !== option), option]
-        : selected.filter((value) => value !== option);
+      const next = selected.includes(option)
+        ? selected.filter((value) => value !== option)
+        : [...selected, option];
       const updated = { ...current };
       if (next.length) updated[fieldId] = next;
       else delete updated[fieldId];
       return updated;
     });
+  }
+
+  function getTextFilterValue(fieldId: string) {
+    const value = filterValues[fieldId];
+    return typeof value === "string" ? value : "";
   }
 
   function handleSidebarScroll() {
@@ -368,24 +439,18 @@ export default function HomePage() {
                           {field.type === "select" ? <span className="discovery-filter-label">{field.label}</span> : <label htmlFor={field.id === "basics.age" ? "filter-basics-age-min" : "filter-" + field.id}>{field.label}</label>}
                           {field.id === "basics.age" ? (
                             <div className="discovery-age-range">
-                              <input id="filter-basics-age-min" type="number" min={18} max={100} step={1} placeholder="Mín." value={filterValues["basics.age.min"] ?? ""} onChange={(event) => updateFilter("basics.age.min", event.target.value)} aria-label="Idade mínima" />
-                              <input id="filter-basics-age-max" type="number" min={18} max={100} step={1} placeholder="Máx." value={filterValues["basics.age.max"] ?? ""} onChange={(event) => updateFilter("basics.age.max", event.target.value)} aria-label="Idade máxima" />
+                              <input id="filter-basics-age-min" type="number" min={18} max={100} step={1} placeholder="Mín." value={getTextFilterValue("basics.age.min")} onChange={(event) => updateFilter("basics.age.min", event.target.value)} aria-label="Idade mínima" />
+                              <input id="filter-basics-age-max" type="number" min={18} max={100} step={1} placeholder="Máx." value={getTextFilterValue("basics.age.max")} onChange={(event) => updateFilter("basics.age.max", event.target.value)} aria-label="Idade máxima" />
                             </div>
                           ) : field.id === "basics.city" ? (
-                            <input id={"filter-" + field.id} type="text" maxLength={100} placeholder="Qualquer cidade" value={filterValues[field.id] ?? ""} onChange={(event) => updateFilter(field.id, event.target.value)} />
+                            <input id={"filter-" + field.id} type="text" maxLength={100} placeholder="Qualquer cidade" value={getTextFilterValue(field.id)} onChange={(event) => updateFilter(field.id, event.target.value)} />
                           ) : (
-                            <div className="discovery-multi-options" role="group" aria-label={"Opções para " + field.label}>
-                              {(field.options ?? []).map((option) => (
-                                <label className="discovery-multi-option" key={option}>
-                                  <input
-                                    type="checkbox"
-                                    checked={Array.isArray(filterValues[field.id]) && (filterValues[field.id] as string[]).includes(option)}
-                                    onChange={(event) => toggleFilterOption(field.id, option, event.target.checked)}
-                                  />
-                                  <span>{option}</span>
-                                </label>
-                              ))}
-                            </div>
+                            <MultiSelectFilter
+                              label={field.label}
+                              options={field.options ?? []}
+                              selected={Array.isArray(filterValues[field.id]) ? filterValues[field.id] as string[] : []}
+                              onToggle={(option) => toggleFilterOption(field.id, option)}
+                            />
                           )}
                         </div>
                       ))}
