@@ -1,16 +1,11 @@
 name: Delete account security tests
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - security/profile-photo-integration
-    paths:
-      - "supabase/functions/delete-account/**"
-      - ".github/workflows/delete-account-tests.yml"
   pull_request:
-    paths:
-      - "supabase/functions/delete-account/**"
-      - ".github/workflows/delete-account-tests.yml"
 
 permissions:
   contents: read
