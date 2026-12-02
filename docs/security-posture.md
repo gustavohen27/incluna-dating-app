@@ -12,7 +12,7 @@ Working branch: `security/profile-photo-integration`
 - Profile edits and visibility changes use validated RPCs rather than direct table writes.
 - The `photos` Storage bucket is private. Object policies limit upload, read, and delete to the account owner or the separately authorized published-photo flow.
 - Photo reads re-check the current session, profile discoverability, consent, block relationships, and Storage authorization. Responses are not cacheable.
-- Photo uploads are same-origin, size-bounded, normalized, consent-gated, and limited to six photos by backend constraints.
+- Photo uploads are same-origin, size-bounded, normalized, consent-gated, and limited to six photos by backend constraints. The upload route validates both the JWT/user and the live Auth session before parsing the multipart body; Storage and database RLS remain independent enforcement layers.
 - Login and signup errors use generic responses for invalid credentials, unconfirmed accounts, and already-registered email addresses to reduce account enumeration.
 - Account deletion uses an authenticated Edge Function with JWT verification, validates the current Auth session against `auth.sessions`, and uses a pinned Supabase SDK dependency.
 - Account deletion first claims a per-account worker lease under the account-state row, using a unique attempt token and a ten-minute expiry. A concurrent request receives HTTP 409 instead of entering cleanup; expired leases can be reclaimed after a crashed invocation. The worker renews and verifies its fencing token before each destructive stage/batch. The same account-state row lock serializes photo uploads against deletion.
