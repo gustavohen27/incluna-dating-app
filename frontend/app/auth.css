@@ -205,9 +205,9 @@
 .profile-editing-pending { margin: 12px 0 18px; padding: 10px 12px; border: 1px solid #51465e; border-radius: 8px; background: rgba(55,45,67,.45); color: #c6b7d5; font-size: 11px; line-height: 1.5; }
 
 
-/* Wider profile workspace; the photo grid deliberately keeps its existing size. */
-.profile-page { width: 100%; padding-inline: clamp(16px, 3vw, 48px); }
-.profile-card { width: min(100%, 1180px); max-width: 1180px; padding: clamp(24px, 3vw, 42px); }
+/* Compact desktop profile workspace; retain fluid sizing on smaller screens. */
+.profile-page { width: 100%; padding-inline: clamp(16px, 3vw, 40px); }
+.profile-card { width: min(100%, 900px); max-width: 900px; padding: clamp(24px, 3vw, 36px); }
 .profile-photo-grid { width: min(100%, 540px); margin-inline: auto; }
 .profile-photo-note { margin-inline: auto; text-align: center; }
 .profile-section-heading { width: 100%; }
