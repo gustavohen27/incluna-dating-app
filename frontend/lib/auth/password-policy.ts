@@ -1,4 +1,4 @@
-import { MIN_PASSWORD_LENGTH } from "@/lib/auth/constants";
+import { MIN_PASSWORD_LENGTH } from "./constants.ts";
 
 export const PASSWORD_REQUIREMENTS = [
   `Pelo menos ${MIN_PASSWORD_LENGTH} caracteres`,
