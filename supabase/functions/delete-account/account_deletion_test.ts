@@ -558,3 +558,36 @@ Deno.test("a second deletion worker is rejected while the first owns the lease",
   await firstWorker;
   assertEquals(claimedAttempt, null, "successful worker completes without a held lease");
 });
+
+Deno.test("failed cleanup releases only the lease owned by that worker", async () => {
+  let activeAttempt: string | null = null;
+  let releasedAttempt: string | null = null;
+  const dependencies: AccountDeletionDependencies = {
+    async beginDeletion(_userId, attemptId) {
+      activeAttempt = attemptId;
+    },
+    async renewDeletionLease(attemptId) {
+      if (activeAttempt !== attemptId) throw new Error("lease lost");
+    },
+    async releaseDeletionLease(attemptId) {
+      releasedAttempt = attemptId;
+      if (activeAttempt === attemptId) activeAttempt = null;
+    },
+    async getProfile() {
+      throw new Error("simulated profile lookup failure");
+    },
+    async getPhotoPaths() { return []; },
+    async listStoragePaths() { return []; },
+    async removeStoragePaths() {},
+    async deleteProfile() {},
+    async deleteAuthUser() {},
+  };
+
+  await assertStage(
+    () => deleteAccountData("user-1", dependencies),
+    "profile_lookup",
+  );
+  if (!releasedAttempt) throw new Error("failed worker did not release its lease");
+  assertEquals(activeAttempt, null, "owned lease is released");
+  assertEquals(releasedAttempt, releasedAttempt, "release uses a concrete attempt token");
+});
