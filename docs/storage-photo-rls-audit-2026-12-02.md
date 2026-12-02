@@ -139,3 +139,22 @@ Implemented migration `20261202222404_enforce_unique_profile_photo_positions`:
 - The existing six-photo trigger remains in place and independently serializes/counts inserts. The new constraint complements it; it does not replace the six-photo cap.
 - Before applying the migration, a read-only check found no duplicate positions. After application, catalog verification confirmed the constraint is deferrable and initially immediate.
 - Extended `npm run test:photo-routes` to issue two simultaneous uploads into the same free position and require exactly one HTTP 201 and one HTTP 409, with exactly one resulting metadata row. This test still needs to be run locally against the user's running Next.js app with two disposable accounts.
+
+
+## Direct-upload bypass closure — deployed 2026-12-02
+
+Migration `20261202223719_close_direct_profile_photo_upload_bypass` was applied and verified:
+
+- Removed the authenticated INSERT policies from `storage.objects` and `public.profile_photos`. Authenticated users can no longer upload directly through the Storage SDK or insert photo metadata directly through the Data API.
+- Revoked the `authenticated` role's table-level INSERT privilege on `public.profile_photos`. The server-side `service_role` has only the additional INSERT/DELETE grants needed by the validated upload route, including sequence access for metadata IDs.
+- Replaced the nonnegative-only position check with a database constraint requiring positions 0 through 5.
+- Hardened both BEFORE INSERT trigger functions. They preserve the active-account lock and six-item limits, lock the profile row to serialize with consent changes, and require the latest photo consent event to be granted before accepting either a Storage object or metadata row. Existing trigger bindings remain in place; no direct SQL deletion from Storage is used.
+- Existing owner-scoped SELECT/UPDATE/DELETE policies remain. This preserves reading, changing publication/position, and deleting the user's own photos. The public-photo authorization policy also remains.
+
+The upload route now continues to authenticate and validate the user session, rate limit, consent, profile ownership, request size, and image normalization using the user-scoped client. Only after those checks does it use a server-only Supabase admin client for Storage upload, metadata insertion, and compensating cleanup. The secret key is read only from `SUPABASE_SECRET_KEY`; it is not a `NEXT_PUBLIC_` variable and the admin client is guarded by the `server-only` package.
+
+The local Storage SDK integration script was redesigned to assert that a signed-in owner cannot upload directly into their own folder, another signed-in user cannot upload into that folder, and the owner cannot insert photo metadata directly. The HTTP route integration test continues to exercise the supported upload route, concurrent position conflict, privacy, blocks, and consent revocation.
+
+Required deployment configuration: add the new Supabase secret API key to the server environment as `SUPABASE_SECRET_KEY`. Do not paste it into chat or commit it. The key must remain server-side. Supabase documents that secret keys replace the legacy `service_role` key for trusted server components and bypass RLS; never expose them to browser/mobile code.
+
+Pending local verification after pulling this commit: `npm run test:storage-security`, `npm run test:photo-routes`, `npm run lint`, and `npm run build`. The route integration test requires the Next.js server to be running and two disposable accounts with photo consent active, discovery enabled, a free gallery slot, and no mutual block. The Storage bypass test requires two distinct disposable accounts and active photo consent on the owner.
