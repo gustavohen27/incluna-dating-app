@@ -95,7 +95,6 @@ Deno.serve(async (request: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const userId = authData.user.id;
-  const attemptId = crypto.randomUUID();
   try {
     await deleteAccountData(userId, {
       async beginDeletion(id, workerAttemptId) {
@@ -149,6 +148,18 @@ Deno.serve(async (request: Request) => {
           .maybeSingle();
         if (error) throw error;
         if (!data) throw new Error("Deletion lease expired or was superseded");
+      },
+      async releaseDeletionLease(workerAttemptId) {
+        const { error } = await admin
+          .from("account_deletion_state")
+          .update({
+            deletion_attempt_id: null,
+            deletion_lease_until: new Date().toISOString(),
+          })
+          .eq("user_id", userId)
+          .eq("status", "deleting")
+          .eq("deletion_attempt_id", workerAttemptId);
+        if (error) throw error;
       },
       async getProfile(id) {
         const { data, error } = await admin
