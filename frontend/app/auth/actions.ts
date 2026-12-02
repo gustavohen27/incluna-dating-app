@@ -74,7 +74,12 @@ export async function updateRecoveredPassword(formData: FormData) {
   }
   const supabase = await createClient();
   const { data: { user }, error: userError } = await supabase.auth.getUser();
-  if (userError || !user) redirect("/login?error=credentials");
+  const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
+  const amr = claimsData?.claims?.amr;
+  const isRecoverySession = Array.isArray(amr) && amr.some(
+    (entry) => typeof entry === "object" && entry !== null && "method" in entry && entry.method === "recovery",
+  );
+  if (userError || claimsError || !user || !isRecoverySession) redirect("/login?error=credentials");
   const { error } = await supabase.auth.updateUser({ password });
   if (error) redirect("/redefinir-senha?error=generic");
   const { error: revokeError } = await supabase.auth.signOut({ scope: "global" });
