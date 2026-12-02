@@ -563,3 +563,204 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 @media (max-width: 720px) {
   .discovery-multi-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+
+/* Discovery filter controls: keep each disclosure arrow visually attached to its category card. */
+.filter-item {
+  margin: 7px 0;
+  overflow: hidden;
+  border: 1px solid #393244;
+  border-radius: 10px;
+  background: #1d1a25;
+}
+.filter-item > summary {
+  min-height: 46px;
+  padding: 12px 14px;
+  gap: 12px;
+  color: #eee7f5;
+  background: linear-gradient(110deg, #25202f, #201c29);
+}
+.filter-item > summary:hover,
+.filter-subgroup > summary:hover {
+  background: #30283b;
+}
+.filter-chevron {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  margin-right: 2px;
+  color: #c4addf;
+}
+.filter-subgroups {
+  margin: 0;
+  padding: 5px 10px 10px;
+  border-left: 0;
+  background: rgba(14, 12, 18, .22);
+}
+.filter-subgroup {
+  margin-top: 5px;
+  overflow: hidden;
+  border: 1px solid #342d40;
+  border-radius: 8px;
+  background: #191620;
+}
+.filter-subgroup > summary {
+  min-height: 40px;
+  padding: 10px 11px;
+  gap: 10px;
+}
+.discovery-filter-control {
+  min-width: 0;
+}
+.discovery-multi-select {
+  position: relative;
+  min-width: 0;
+}
+.discovery-multi-select-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 5px 7px;
+  border: 1px solid #494054;
+  border-radius: 9px;
+  background: #211d29;
+}
+.discovery-multi-select-box:focus-within,
+.discovery-multi-select.open .discovery-multi-select-box {
+  border-color: #9a81b6;
+  box-shadow: 0 0 0 2px rgba(165, 139, 197, .12);
+}
+.discovery-multi-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 1 1 100%;
+  min-width: 0;
+  min-height: 34px;
+  padding: 5px 9px;
+  border: 1px dashed #655575;
+  border-radius: 7px;
+  background: rgba(48, 40, 59, .55);
+  color: #cdb9e0;
+  font-size: 11px;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.discovery-multi-select-trigger:hover {
+  border-style: solid;
+  border-color: #a58bc5;
+  background: #30283b;
+}
+.discovery-multi-select-trigger:active {
+  transform: translateY(1px);
+}
+.discovery-multi-select-trigger > span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border: 1px solid #6c5a80;
+  border-radius: 7px;
+  background: #3a3048;
+  color: #e6d8f2;
+  font-size: 17px;
+  line-height: 1;
+}
+.discovery-multi-select-trigger:not(:has(span)) {
+  justify-content: center;
+}
+.discovery-selected-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 5px 7px 5px 9px;
+  border: 1px solid #655575;
+  border-radius: 7px;
+  background: #30283b;
+  color: #e4d9ef;
+  font-size: 10px;
+}
+.discovery-selected-chip button {
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: rgba(12, 10, 16, .28);
+  color: #d9c8e8;
+  font-size: 15px;
+  cursor: pointer;
+}
+.discovery-multi-select-menu {
+  position: relative;
+  z-index: 8;
+  display: grid;
+  gap: 7px;
+  margin-top: 6px;
+  padding: 9px;
+  border: 1px solid #51465f;
+  border-radius: 9px;
+  background: #211d29;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .28);
+}
+.discovery-multi-select-search input {
+  width: 100%;
+  min-height: 34px;
+  padding: 7px 9px;
+  border: 1px solid #494054;
+  border-radius: 7px;
+  background: #17141d;
+  color: #f0edf5;
+  font-size: 10px;
+}
+.discovery-multi-select-options {
+  display: grid;
+  gap: 4px;
+  max-height: 190px;
+  overflow-y: auto;
+}
+.discovery-multi-select-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #c9bfd4;
+  font-size: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+.discovery-multi-select-option:hover,
+.discovery-multi-select-option.selected {
+  border-color: #655575;
+  background: #30283b;
+  color: #f0e8f7;
+}
+.discovery-option-indicator {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  border: 1px solid #655575;
+  border-radius: 5px;
+  color: #e6d8f2;
+  font-size: 11px;
+}
+.discovery-multi-select-empty {
+  padding: 8px 4px;
+  color: #928a9d;
+  font-size: 10px;
+}
