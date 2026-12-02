@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -129,9 +130,8 @@ export async function DELETE(
     .maybeSingle();
   if (photoError || !photo || !photo.path.startsWith(user.id + "/")) return unavailable();
 
-  let admin: ReturnType<typeof import("@/lib/supabase/admin").createAdminClient>;
+  let admin: ReturnType<typeof createAdminClient>;
   try {
-    const { createAdminClient } = await import("@/lib/supabase/admin");
     admin = createAdminClient();
   } catch {
     return NextResponse.json({ error: "A exclusão de fotos não está configurada no servidor." }, { status: 503 });
