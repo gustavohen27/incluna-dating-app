@@ -175,3 +175,16 @@ Catalog verification after migration confirmed that the two DELETE policies are 
 **Storage ACL caveat:** the SQL execution role does not own `storage.objects` and is not a member of its owner role (`supabase_storage_admin`). As a result, the table-level Storage REVOKE statements in this migration did not remove the pre-existing ACL grants from `anon` and `authenticated`. This was detected during post-migration verification and is not being represented as completed. RLS remains enabled, and the migration removed the only Storage INSERT/UPDATE/DELETE application policies; only SELECT policies for owner/private and authorized published photos remain. Therefore the tested user-facing mutation paths should be denied by RLS, while the broad ACL reduction remains a separate platform-owner permission task. Do not disable Storage RLS or add mutation policies to compensate. The service-role server route continues to perform supported upload/deletion through the Storage API.
 
 Pending local verification after pulling the branch: run `npm run test:photo-routes`, `npm run test:storage-security`, `npm run lint`, and `npm run build`. The HTTP route test requires the local Next.js app running and two disposable accounts; it now creates and deletes a synthetic photo, so use accounts with a free slot and active consent.
+
+
+## Storage DELETE integration assertion correction
+
+After the first run of the extended HTTP test, the direct Storage SDK `remove()` call returned without an error even though the test could not conclude from that response alone whether RLS had removed the object. Supabase Storage SDK responses are not treated as proof of deletion or denial based only on the `error` field.
+
+The assertion in `frontend/scripts/security-photo-routes.integration.mjs` was corrected in commit `b3f0225`:
+- It first confirms the temporary test object is downloadable by its owner.
+- It attempts the direct client-side Storage `remove()`.
+- It downloads the same object again and requires that it still exists. If the object disappeared, the test fails explicitly because the direct mutation was not blocked.
+- The supported server-side deletion route is tested afterward and must remove both the object and matching metadata.
+
+This is a test-logic correction, not a database or policy change. No SQL migration was applied. The corrected live integration assertion remains pending local execution.
