@@ -191,9 +191,20 @@ try {
   check(!!directPathUpdateError, "FALHA: a proprietária conseguiu alterar diretamente o caminho do objeto da foto.");
   console.log("OK — alteração direta do caminho da foto foi bloqueada.");
 
-  const { error: directStorageDeleteError } = await owner.supabase.storage.from("photos").remove([photoPath]);
-  check(!!directStorageDeleteError, "FALHA: a proprietária conseguiu excluir diretamente o objeto do Storage.");
-  console.log("OK — exclusão direta do objeto no Storage foi bloqueada.");
+  // Storage may return no error for a policy-filtered DELETE. Verify the object itself
+  // remains downloadable instead of treating the SDK error field as the authorization result.
+  const { data: beforeDirectDelete, error: beforeDirectDeleteError } =
+    await owner.supabase.storage.from("photos").download(photoPath);
+  check(!beforeDirectDeleteError && !!beforeDirectDelete,
+    "Não foi possível confirmar que o objeto existe antes do teste de exclusão direta.");
+
+  await owner.supabase.storage.from("photos").remove([photoPath]);
+
+  const { data: afterDirectDelete, error: afterDirectDeleteError } =
+    await owner.supabase.storage.from("photos").download(photoPath);
+  check(!afterDirectDeleteError && !!afterDirectDelete,
+    "FALHA: a tentativa direta removeu o objeto do Storage; a proteção RLS não bloqueou a exclusão.");
+  console.log("OK — tentativa de exclusão direta não removeu o objeto do Storage.");
 
   const deleteUrl = baseUrl + "/api/profile-photos/" + encodeURIComponent(String(photoId));
   await expectStatus("outra conta tentando excluir a foto", await fetch(deleteUrl, {
