@@ -100,7 +100,7 @@ Deno.serve(async (request: Request) => {
       async beginDeletion(id, workerAttemptId) {
         await retryOnLockTimeout(async () => {
           const now = new Date();
-          const leaseUntil = new Date(now.getTime() + 5 * 60 * 1000).toISOString();
+          const leaseUntil = new Date(now.getTime() + 10 * 60 * 1000).toISOString();
           const nowIso = now.toISOString();
           const { data, error } = await admin
             .from("account_deletion_state")
@@ -136,7 +136,7 @@ Deno.serve(async (request: Request) => {
       },
       async renewDeletionLease(workerAttemptId) {
         const now = new Date();
-        const leaseUntil = new Date(now.getTime() + 5 * 60 * 1000).toISOString();
+        const leaseUntil = new Date(now.getTime() + 10 * 60 * 1000).toISOString();
         const { data, error } = await admin
           .from("account_deletion_state")
           .update({ deletion_lease_until: leaseUntil })
