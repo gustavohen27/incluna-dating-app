@@ -6,6 +6,7 @@ export interface AccountProfile {
 export interface AccountDeletionDependencies {
   beginDeletion(userId: string, attemptId: string): Promise<void>;
   renewDeletionLease?(attemptId: string): Promise<void>;
+  releaseDeletionLease?(attemptId: string): Promise<void>;
   getProfile(userId: string): Promise<AccountProfile | null>;
   getPhotoPaths(profileId: string): Promise<string[]>;
   listStoragePaths(userId: string): Promise<string[]>;
@@ -47,6 +48,7 @@ export async function deleteAccountData(
     throw new AccountDeletionError("deletion_lock", "Could not claim account deletion", 500, error);
   }
 
+  try {
   const assertLease = async () => {
     try {
       await dependencies.renewDeletionLease?.(attemptId);
@@ -120,5 +122,13 @@ export async function deleteAccountData(
   } catch (error) {
     if (error instanceof AccountDeletionError) throw error;
     throw new AccountDeletionError("auth_delete", "Auth deletion failed", 500, error);
+  }
+  } catch (error) {
+    try {
+      await dependencies.releaseDeletionLease?.(attemptId);
+    } catch {
+      // Lease expiry remains the recovery path if releasing the claim fails.
+    }
+    throw error;
   }
 }
