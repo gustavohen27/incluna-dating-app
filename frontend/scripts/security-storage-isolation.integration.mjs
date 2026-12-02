@@ -55,7 +55,7 @@ async function denied(label, promise) {
 const [url, key] = env();
 const owner = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 const viewer = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-let ownerId, profileId, photoId, forgedPhotoId, path, foreignProbe;
+let ownerId, profileId, photoId, forgedPhotoId, path, foreignProbe, viewerBlockCreated = false, ownerBlockCreated = false, viewerProfileId;
 
 try {
   const a = await login(owner, "proprietária (descartável)");
@@ -71,6 +71,7 @@ try {
 
   const b = await login(viewer, "visualizadora (outra descartável)");
   check(a.userId !== b.userId && a.profileId !== b.profileId, "Use duas contas diferentes.");
+  viewerProfileId = b.profileId;
   const bytes = await sharp({ create: { width: 12, height: 12, channels: 3, background: "#777777" } }).jpeg().toBuffer();
   path = ownerId + "/" + randomUUID() + ".jpg";
   const { error: up } = await owner.storage.from("photos").upload(path, bytes, { contentType: "image/jpeg", cacheControl: "0", upsert: false });
@@ -97,6 +98,38 @@ try {
   check(!publicErr && publicFile, "O Storage negou a foto que a RPC autorizou.");
   console.log("OK — a segunda conta conseguiu ler a foto publicada.");
 
+  const { error: viewerBlockError } = await viewer.from("blocks").insert({
+    blocker_id: viewerProfileId,
+    blocked_id: profileId,
+  });
+  check(!viewerBlockError, "Não foi possível criar o bloqueio no sentido visualizadora → proprietária.");
+  viewerBlockCreated = true;
+  const { data: deniedByViewerBlock, error: viewerBlockRpcError } = await viewer.rpc("can_view_profile_photo", { object_name: path });
+  check(!viewerBlockRpcError && deniedByViewerBlock === false, "FALHA: a visualizadora ainda tem autorização após bloquear a proprietária.");
+  await denied("download após a visualizadora bloquear a proprietária", viewer.storage.from("photos").download(path, { cacheNonce: randomUUID() }));
+  const { error: removeViewerBlockError } = await viewer.from("blocks").delete().eq("blocker_id", viewerProfileId).eq("blocked_id", profileId);
+  check(!removeViewerBlockError, "Não foi possível remover o bloqueio criado pela visualizadora.");
+  viewerBlockCreated = false;
+  const { data: restoredAfterViewerUnblock, error: viewerUnblockRpcError } = await viewer.rpc("can_view_profile_photo", { object_name: path });
+  check(!viewerUnblockRpcError && restoredAfterViewerUnblock === true, "FALHA: a autorização não foi restaurada após remover o bloqueio da visualizadora.");
+  console.log("OK — bloqueio da visualizadora impediu o acesso e a remoção restaurou a autorização.");
+
+  const { error: ownerBlockError } = await owner.from("blocks").insert({
+    blocker_id: profileId,
+    blocked_id: viewerProfileId,
+  });
+  check(!ownerBlockError, "Não foi possível criar o bloqueio no sentido proprietária → visualizadora.");
+  ownerBlockCreated = true;
+  const { data: deniedByOwnerBlock, error: ownerBlockRpcError } = await viewer.rpc("can_view_profile_photo", { object_name: path });
+  check(!ownerBlockRpcError && deniedByOwnerBlock === false, "FALHA: a visualizadora ainda tem autorização após ser bloqueada pela proprietária.");
+  await denied("download após a proprietária bloquear a visualizadora", viewer.storage.from("photos").download(path, { cacheNonce: randomUUID() }));
+  const { error: removeOwnerBlockError } = await owner.from("blocks").delete().eq("blocker_id", profileId).eq("blocked_id", viewerProfileId);
+  check(!removeOwnerBlockError, "Não foi possível remover o bloqueio criado pela proprietária.");
+  ownerBlockCreated = false;
+  const { data: restoredAfterOwnerUnblock, error: ownerUnblockRpcError } = await viewer.rpc("can_view_profile_photo", { object_name: path });
+  check(!ownerUnblockRpcError && restoredAfterOwnerUnblock === true, "FALHA: a autorização não foi restaurada após a proprietária remover o bloqueio.");
+  console.log("OK — bloqueio da proprietária impediu o acesso e a remoção restaurou a autorização.");
+
   const { data: privateUpdate, error: privErr } = await owner.from("profile_photos").update({ is_public: false }).eq("id", photoId).eq("profile_id", profileId).select("is_public").single();
   check(!privErr && privateUpdate?.is_public === false, "Não foi possível confirmar que a foto voltou a ser privada.");
   const { data: revoked, error: revokeErr } = await viewer.rpc("can_view_profile_photo", { object_name: path });
@@ -107,6 +140,14 @@ try {
   console.error("\nTESTE INTERROMPIDO:", e?.message ?? e);
   process.exitCode = 1;
 } finally {
+  if (viewerBlockCreated && viewerProfileId && profileId) {
+    const { error } = await viewer.from("blocks").delete().eq("blocker_id", viewerProfileId).eq("blocked_id", profileId);
+    if (error) console.error("ATENÇÃO: falha ao limpar bloqueio temporário da visualizadora.");
+  }
+  if (ownerBlockCreated && viewerProfileId && profileId) {
+    const { error } = await owner.from("blocks").delete().eq("blocker_id", profileId).eq("blocked_id", viewerProfileId);
+    if (error) console.error("ATENÇÃO: falha ao limpar bloqueio temporário da proprietária.");
+  }
   if (ownerId && path) {
     if (photoId) await owner.from("profile_photos").update({ is_public: false }).eq("id", photoId).eq("profile_id", profileId);
     const { error: rm } = await owner.storage.from("photos").remove([path, ...(foreignProbe ? [foreignProbe] : [])]);
