@@ -22,6 +22,47 @@ function loadLocalEnv() {
   return { url, key };
 }
 
+
+function readHidden(prompt) {
+  if (!stdin.isTTY || typeof stdin.setRawMode !== "function") {
+    throw new Error("A senha exige um terminal interativo para ser digitada sem exibição. Abra o PowerShell/Terminal e execute novamente.");
+  }
+
+  return new Promise((resolve, reject) => {
+    let value = "";
+    const cleanup = () => {
+      stdin.off("data", onData);
+      stdin.setRawMode(false);
+    };
+    const onData = (chunk) => {
+      for (const char of chunk.toString("utf8")) {
+        if (char === "\u0003") {
+          stdout.write("\n");
+          cleanup();
+          reject(new Error("Leitura da senha cancelada."));
+          return;
+        }
+        if (char === "\r" || char === "\n") {
+          stdout.write("\n");
+          cleanup();
+          resolve(value);
+          return;
+        }
+        if (char === "\u007f" || char === "\b") {
+          value = value.slice(0, -1);
+        } else if (char >= " ") {
+          value += char;
+        }
+      }
+    };
+
+    stdout.write(prompt);
+    stdin.setRawMode(true);
+    stdin.resume();
+    stdin.on("data", onData);
+  });
+}
+
 function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
@@ -48,7 +89,8 @@ let reportCreated = false;
 
 try {
   const email = (await rl.question("E-mail da conta descartável de teste: ")).trim();
-  const password = await rl.question("Senha dessa conta (digitada apenas no seu terminal): ");
+  rl.close();
+  const password = await readHidden("Senha dessa conta (entrada oculta): ");
   const { data: authData, error: authError } = await client.auth.signInWithPassword({ email, password });
   assert(!authError && authData.user, `Não foi possível autenticar a conta: ${authError?.message ?? "usuário não retornado"}`);
 
