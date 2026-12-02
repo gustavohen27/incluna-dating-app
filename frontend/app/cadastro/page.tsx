@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { signUp } from "@/app/auth/actions";
-import { MIN_PASSWORD_LENGTH } from "@/lib/auth/constants";
+import { PASSWORD_HELP_TEXT } from "@/lib/auth/password-policy";
 
 const messages: Record<string, string> = {
-  validation: "Preencha todos os campos, confirme os consentimentos e use uma senha com pelo menos 12 caracteres.",
+  validation: "Preencha todos os campos, confirme os consentimentos e use uma senha que cumpra todos os requisitos informados.",
   invite: "Código de convite inválido.",
   generic: "Não foi possível concluir o cadastro com esses dados. Verifique as informações e tente novamente.",
 };
