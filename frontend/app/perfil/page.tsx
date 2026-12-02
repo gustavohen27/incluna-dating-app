@@ -117,7 +117,7 @@ export default async function ProfilePage({
                       <summary><span>{subgroup.title}</span><span className="profile-chevron" aria-hidden="true">⌄</span></summary>
                       <div className="profile-fields">
                         {subgroup.fields.map((field) => (
-                          <ProfileFieldEditor key={field.id} field={field} profileData={profileData} visibility={visibility} />
+                          <ProfileFieldEditor key={field.id} field={field} />
                         ))}
                       </div>
                     </details>
