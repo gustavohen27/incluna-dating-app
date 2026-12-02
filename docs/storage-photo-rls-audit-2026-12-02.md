@@ -106,3 +106,11 @@ Database verification completed:
 - The Security Advisor no longer reports an exposed SECURITY DEFINER rate-limit RPC. Existing INFO findings for private tables with RLS and no policies remain intentional; leaked-password protection remains disabled due to the project's current plan limitation.
 
 Pending local verification: run the new HTTP integration test with a new disposable account. The test consumes that account's hourly allowance, so do not use an account needed for normal testing. Also rerun image tests, lint, and build after pulling the branch.
+Local verification completed after the upload-rate-limit changes:
+
+- `npm run test:image`: passed, 5/5 tests.
+- `npm run lint`: passed with zero errors; the same three existing `@next/next/no-img-element` warnings remain.
+- `npm run build`: passed; all 17 static pages were generated and type validation succeeded.
+- `npm run test:photo-upload-rate-limit`: passed against the local Next.js server. Twelve concurrent authenticated malformed requests produced exactly 10 HTTP 400 responses and 2 HTTP 429 responses, confirming that the attempt counter is applied before request-body parsing and handles concurrency.
+
+The disposable test account used for this HTTP test is rate-limited until its one-hour window expires. No photo was uploaded by this test.
