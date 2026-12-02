@@ -14,10 +14,13 @@ Working branch: `security/profile-photo-integration`
 - Photo reads re-check the current session, profile discoverability, consent, block relationships, and Storage authorization. Responses are not cacheable.
 - Photo uploads are same-origin, size-bounded, normalized, consent-gated, and limited to six photos by backend constraints.
 - Login and signup errors use generic responses for invalid credentials, unconfirmed accounts, and already-registered email addresses to reduce account enumeration.
-- Account deletion uses an authenticated Edge Function with JWT verification and a pinned Supabase SDK dependency.
+- Account deletion uses an authenticated Edge Function with JWT verification, validates the current Auth session against `auth.sessions`, and uses a pinned Supabase SDK dependency.
+- Account deletion first commits a `deleting` state under the same account-state row lock used to serialize photo uploads. It inventories all objects in the user's Storage folder, validates every path belongs to that user, removes objects in batches, removes the profile, and finally deletes the Auth user.
+- `people` and `account_deletion_state` reference `auth.users` with `ON DELETE CASCADE`; profile photos, likes, and blocks cascade from profile deletion. Reports preserve their records but set deleted profile references to NULL.
 - Security response headers are configured for the Next.js frontend.
 - `likes` and `blocks` have RLS enabled. Inserts are restricted to the authenticated profile owner; reads are limited to interactions involving the current user's profile; deletes are limited to interactions initiated by the current user.
-- Database constraints now reject self-likes and self-blocks (`likes_no_self_like`, `blocks_no_self_block`).
+- Database constraints reject self-likes and self-blocks (`likes_no_self_like`, `blocks_no_self_block`).
+- The public consent RPC is now a `SECURITY DEFINER` wrapper with a fixed search path. Direct execution of its private implementation has been revoked from `anon` and `authenticated`.
 
 ## Verification performed
 
@@ -28,8 +31,12 @@ Working branch: `security/profile-photo-integration`
 - The validated profile-creation RPC was exercised with a disposable test account. It created a profile with empty visibility and discovery disabled; the temporary profile was then removed.
 - `tests/sql/test_profile_write_privileges.sql` checks the direct-write privilege boundary.
 - `tests/sql/test_like_block_self_interaction_constraints.sql` verifies self-like and self-block attempts fail with check violations; the test transaction rolls back.
-- The live database confirmed both new constraints are validated. Existing data had zero self-likes and zero self-blocks before applying them.
+- `tests/sql/test_private_consent_rpc_privileges.sql` verifies the authenticated role can execute only the public consent wrapper, not the private implementation.
+- The live database confirmed both self-interaction constraints are validated. Existing data had zero self-likes and zero self-blocks before applying them.
+- Live function privilege inspection confirmed `anon` cannot execute the public consent RPC, `authenticated` can execute the public wrapper, and `authenticated` cannot execute the private implementation.
 - The discovery implementation excludes both directions of block relationships from results.
+- The live database currently has zero accounts stuck in `deleting` state. Current counts at review: 3 Auth users, 2 profiles, 6 photo metadata rows, and 4 consent events.
+- No real account deletion was executed as part of this review; destructive end-to-end testing remains to be done with a disposable account and explicit observation of Storage/Auth cleanup.
 - Frontend CI includes full dependency audit, npm signature verification, ESLint, compatibility tests, image tests, and a production build.
 
 ## Known follow-ups and limitations
@@ -38,4 +45,5 @@ Working branch: `security/profile-photo-integration`
 - One orphaned folder in the private `photos` bucket contains six objects but has no matching Auth user, profile, or deletion-state row. It is not publicly readable and anonymous Storage queries cannot see it. Remove it through the Supabase Storage API when an authorized cleanup path is available; do not delete rows directly from `storage.objects`.
 - Supabase reports four RLS-enabled tables without policies: `private.consent_events`, `private.invite_config`, `public.account_deletion_state`, and `public.report_retention_holds`. These are intentionally restricted to privileged server/database code and have no direct client table grants.
 - The current discovery UI does not yet implement like/block actions. Before those features are connected, add server-side validation that prevents likes to profiles that are undiscoverable, inactive, or blocked in either direction; consider abuse/rate limits as part of the interaction API. Current RLS ownership checks alone do not enforce those business rules.
+- Consent version strings are currently supplied by the frontend constants and stored in the audit ledger. The next consent review should enforce accepted policy-version identifiers at the database boundary and ensure the legal text/version release process remains synchronized.
 - Security review is ongoing; these checks reduce known exposure but do not constitute a guarantee that the application is vulnerability-free.
