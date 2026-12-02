@@ -181,13 +181,17 @@ function ProfileSwitcher({ profile, profileCount, profileIndex, hasSearched, pho
 }
 
 function ProfileInformation({ profile, viewerProfileData }: { profile: DiscoveryProfile | null; viewerProfileData: Record<string, unknown> | null }) {
-  const visibleFields = profile
-    ? PROFILE_FIELDS.filter((field) => {
-        if (["basics.display_name", "basics.age", "basics.city"].includes(field.id)) return false;
-        const value = profile.public_data[field.key];
-        return (typeof value === "string" && value.trim() !== "" && value !== "Don't know")
-          || typeof value === "number";
-      })
+  const visibleGroups = profile
+    ? PROFILE_GROUPS.map((group) => ({
+        title: group.title,
+        fields: ("subgroups" in group ? group.subgroups.flatMap((subgroup) => subgroup.fields) : group.fields)
+          .filter((field) => {
+            if (["basics.display_name", "basics.age", "basics.city"].includes(field.id)) return false;
+            const value = profile.public_data[field.key];
+            return (typeof value === "string" && value.trim() !== "" && value !== "Don't know")
+              || typeof value === "number";
+          }),
+      })).filter((group) => group.fields.length > 0)
     : [];
   const matchCategories = calculateCompatibilityIndicators(viewerProfileData, profile?.public_data ?? null);
 
@@ -260,13 +264,24 @@ function ProfileInformation({ profile, viewerProfileData }: { profile: Discovery
         })()}
         <p className="match-disclaimer">Cada indicador usa somente respostas que você informou e campos que a outra pessoa tornou públicos. Dados ausentes ou privados são ignorados. Semelhança não significa atração nem prevê a qualidade de uma relação; não existe pontuação geral.</p>
       </div>
-      {profile && visibleFields.length > 0 ? (
-        <div className="information-public-grid">
-          {visibleFields.map((field) => (
-            <div className="information-public-field" key={field.id}>
-              <span>{field.label}</span>
-              <strong>{String(profile.public_data[field.key])}</strong>
-            </div>
+      {profile && visibleGroups.length > 0 ? (
+        <div className="information-public-categories">
+          {visibleGroups.map((group, index) => (
+            <details className="information-public-category" key={group.title} open={index === 0}>
+              <summary>
+                <strong>{group.title}</strong>
+                <span>{group.fields.length} {group.fields.length === 1 ? "tipo" : "tipos"}</span>
+                <i aria-hidden="true" />
+              </summary>
+              <div className="information-public-grid">
+                {group.fields.map((field) => (
+                  <div className="information-public-field" key={field.id}>
+                    <span>{field.label}</span>
+                    <strong>{String(profile.public_data[field.key])}</strong>
+                  </div>
+                ))}
+              </div>
+            </details>
           ))}
         </div>
       ) : (
