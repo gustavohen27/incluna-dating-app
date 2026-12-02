@@ -10,9 +10,9 @@ function check(ok, message) {
 function readEnv() {
   const raw = readFileSync(new URL("../.env.local", import.meta.url), "utf8");
   const values = {};
-  for (const line of raw.split(/\\r?\\n/)) {
-    const match = line.match(/^\\s*(NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)\\s*=\\s*(.*)\\s*$/);
-    if (match) values[match[1]] = match[2].replace(/^(['"])(.*)\\1$/, "$2").trim();
+  for (const line of raw.split(/\r?\n/)) {
+    const match = line.match(/^\s*(NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)\s*=\s*(.*)\s*$/);
+    if (match) values[match[1]] = match[2].replace(/^(['"])(.*)\1$/, "$2").trim();
   }
   check(values.NEXT_PUBLIC_SUPABASE_URL && values.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, "Configuração pública do Supabase ausente em .env.local.");
   return values;
@@ -29,9 +29,9 @@ async function hidden(prompt) {
     };
     const onData = (chunk) => {
       for (const c of chunk.toString("utf8")) {
-        if (c === "\\u0003") { stdout.write("\\n"); done(new Error("Cancelado.")); return; }
-        if (c === "\\r" || c === "\\n") { stdout.write("\\n"); done(); return; }
-        if (c === "\\u007f" || c === "\\b") value = value.slice(0, -1);
+        if (c === "\u0003") { stdout.write("\n"); done(new Error("Cancelado.")); return; }
+        if (c === "\r" || c === "\n") { stdout.write("\n"); done(); return; }
+        if (c === "\u007f" || c === "\b") value = value.slice(0, -1);
         else if (c >= " ") value += c;
       }
     };
@@ -65,7 +65,7 @@ check(!error && data.user, "Falha ao autenticar a conta descartável" + (error?.
 const cookie = jar.map(({ name, value }) => name + "=" + value).join("; ");
 check(cookie.length > 0, "Não foi possível obter os cookies da sessão autenticada.");
 
-const baseUrl = (process.env.INCLUNA_BASE_URL || "http://localhost:3000").replace(/\\/$/, "");
+const baseUrl = (process.env.INCLUNA_BASE_URL || "http://localhost:3000").replace(/\/$/, "");
 const responses = await Promise.all(Array.from({ length: 12 }, () =>
   fetch(baseUrl + "/api/profile-photos", {
     method: "POST",
