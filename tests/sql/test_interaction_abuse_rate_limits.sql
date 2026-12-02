@@ -4,6 +4,7 @@ begin;
 do $$
 declare
   v_profile_id bigint;
+  v_target_profile_id bigint;
   v_actor_id uuid;
   v_action text;
   v_rejected boolean;
@@ -50,6 +51,36 @@ begin
 
     if v_count <> 2 then
       raise exception 'Expected two % events, found %',v_action,v_count;
+    end if;
+  end loop;
+
+  -- Exercise the real BEFORE INSERT triggers, not only the internal helper.
+  select p.id into v_target_profile_id
+  from public.people p
+  where p.user_id is not null and p.id <> v_profile_id
+  order by p.id
+  limit 1;
+
+  if v_target_profile_id is null then
+    raise exception 'Test requires a second Auth-linked profile for trigger integration';
+  end if;
+
+  delete from private.abuse_rate_limit_events
+  where actor_user_id=v_actor_id and action in ('like','block','report');
+
+  insert into public.likes(from_id,to_id)
+  values (v_profile_id,v_target_profile_id);
+  insert into public.blocks(blocker_id,blocked_id)
+  values (v_profile_id,v_target_profile_id);
+  insert into public.reports(reporter_id,reported_id,reason,details)
+  values (v_profile_id,v_target_profile_id,'Security integration test','rollback-only');
+
+  foreach v_action in array array['like','block','report'] loop
+    select count(*) into v_count
+    from private.abuse_rate_limit_events
+    where actor_user_id=v_actor_id and action=v_action;
+    if v_count <> 1 then
+      raise exception 'Expected one trigger-created % event, found %',v_action,v_count;
     end if;
   end loop;
 
