@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { PROFILE_FIELDS, PROFILE_GROUPS, type ProfileFieldDefinition } from "@/lib/profile-fields";
+import { PROFILE_GROUPS, type ProfileFieldDefinition } from "@/lib/profile-fields";
 import { calculateCompatibilityIndicators } from "@/lib/compatibility";
 
 type DiscoveryProfile = { profile_id: number; public_data: Record<string, unknown> };
