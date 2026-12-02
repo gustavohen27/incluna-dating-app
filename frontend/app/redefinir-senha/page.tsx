@@ -1,0 +1,31 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { updateRecoveredPassword } from "@/app/auth/actions";
+import { MIN_PASSWORD_LENGTH } from "@/lib/auth/constants";
+
+export default async function ResetPasswordPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const { error } = await searchParams;
+  const supabase = await createClient();
+  const { data: { user }, error: userError } = await supabase.auth.getUser();
+  if (userError || !user) redirect("/login?error=credentials");
+  return (
+    <main className="auth-page">
+      <section className="auth-card">
+        <Link className="auth-brand" href="/">◉ incluna</Link>
+        <span className="eyebrow">NOVA SENHA</span>
+        <h1>Crie uma nova senha.</h1>
+        <p className="auth-description">Escolha uma senha segura com pelo menos {MIN_PASSWORD_LENGTH} caracteres.</p>
+        {error === "validation" && <p className="auth-error" role="alert">As senhas precisam ter pelo menos {MIN_PASSWORD_LENGTH} caracteres e ser iguais.</p>}
+        {error === "generic" && <p className="auth-error" role="alert">Não foi possível atualizar a senha. Solicite um novo link e tente novamente.</p>}
+        <form action={updateRecoveredPassword} className="auth-form">
+          <label htmlFor="password">Nova senha</label>
+          <input id="password" name="password" type="password" autoComplete="new-password" minLength={MIN_PASSWORD_LENGTH} required />
+          <label htmlFor="password_confirmation">Confirme a nova senha</label>
+          <input id="password_confirmation" name="password_confirmation" type="password" autoComplete="new-password" minLength={MIN_PASSWORD_LENGTH} required />
+          <button type="submit">Salvar nova senha</button>
+        </form>
+      </section>
+    </main>
+  );
+}
