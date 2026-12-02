@@ -4,12 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ProfilePhotoLightbox } from "./profile-photo-lightbox";
-import {
-  deleteProfilePhoto,
-  setPrimaryProfilePhoto,
-  updatePhotoVisibility,
-  grantPhotoConsentForUpload,
-} from "./actions";
+import { deleteProfilePhoto, grantPhotoConsentForUpload } from "./actions";
+import { useProfileChanges } from "./profile-changes";
 
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 const MAX_PROFILE_PHOTOS = 6;
@@ -32,6 +28,11 @@ export function ProfilePhotoGallery({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const router = useRouter();
+  const { photoSettings, setPhotoVisibility, setPrimaryPhoto, isSaving } = useProfileChanges();
+  const effectivePhotos = photos.map((photo) => {
+    const setting = photoSettings.find((item) => item.id === photo.id);
+    return setting ? { ...photo, isPublic: setting.isPublic, position: setting.position } : photo;
+  }).sort((a, b) => a.position - b.position);
 
   useEffect(() => () => {
     Object.values(previewUrls.current).forEach((url) => URL.revokeObjectURL(url));
@@ -131,7 +132,7 @@ export function ProfilePhotoGallery({
     }
   }
 
-  const slots = Array.from({ length: MAX_PROFILE_PHOTOS }, (_, index) => photos.find((photo) => photo.position === index) ?? null);
+  const slots = Array.from({ length: MAX_PROFILE_PHOTOS }, (_, index) => effectivePhotos.find((photo) => photo.position === index) ?? null);
   return (
     <>
       <div className="profile-photo-grid" aria-label="Grade para até seis fotos">
@@ -148,7 +149,7 @@ export function ProfilePhotoGallery({
             >
               {index === 0 && <span className="primary-photo-label">FOTO PRINCIPAL</span>}
               {!photo && !file && (
-                <button type="button" className="photo-slot-add" onClick={() => chooseSlot(index)} disabled={busy || photos.length + Object.keys(staged).length >= MAX_PROFILE_PHOTOS}>
+                <button type="button" className="photo-slot-add" onClick={() => chooseSlot(index)} disabled={busy || isSaving || photos.length + Object.keys(staged).length >= MAX_PROFILE_PHOTOS}>
                   <span className="photo-slot-plus">＋</span>
                   <small>Adicionar foto</small>
                 </button>
@@ -159,22 +160,15 @@ export function ProfilePhotoGallery({
                   <button type="button" onClick={() => removeStaged(index)} disabled={busy}>Remover seleção</button>
                 </div>
               )}
-              {photo && <ProfilePhotoLightbox photos={photos} initialPhotoId={photo.id} />}
+              {photo && <ProfilePhotoLightbox photos={effectivePhotos} initialPhotoId={photo.id} />}
               {photo && (
                 <div className="profile-photo-controls">
                   <small>{photo.url ? (photo.isPublic ? "Pública" : "Privada") : "Foto indisponível"}</small>
-                  <form action={updatePhotoVisibility}>
-                    <input type="hidden" name="photo_id" value={photo.id} />
-                    <input type="hidden" name="is_public" value={String(!photo.isPublic)} />
-                    <button type="submit" disabled={!photo.url || (!photo.isPublic && !consentActive)}>{photo.isPublic ? "Tornar privada" : "Tornar pública"}</button>
-                  </form>
-                  {index > 0 && <form action={setPrimaryProfilePhoto}>
-                    <input type="hidden" name="photo_id" value={photo.id} />
-                    <button type="submit" className="profile-photo-primary">Definir como principal</button>
-                  </form>}
+                  <button type="button" disabled={isSaving || !photo.url || (!photo.isPublic && !consentActive)} onClick={() => setPhotoVisibility(photo.id, !photo.isPublic)}>{photo.isPublic ? "Tornar privada" : "Tornar pública"}</button>
+                  {index > 0 && <button type="button" className="profile-photo-primary" disabled={isSaving} onClick={() => setPrimaryPhoto(photo.id)}>Definir como principal</button>}
                   <form action={deleteProfilePhoto}>
                     <input type="hidden" name="photo_id" value={photo.id} />
-                    <button type="submit" className="profile-photo-delete">Excluir foto</button>
+                    <button type="submit" className="profile-photo-delete" disabled={isSaving}>Excluir foto</button>
                   </form>
                 </div>
               )}
