@@ -188,3 +188,12 @@ The assertion in `frontend/scripts/security-photo-routes.integration.mjs` was co
 - The supported server-side deletion route is tested afterward and must remove both the object and matching metadata.
 
 This is a test-logic correction, not a database or policy change. No SQL migration was applied. The corrected live integration assertion remains pending local execution.
+
+
+## Deletion verification hardened after cache-sensitive test result
+
+The next local run returned HTTP 200 from the protected DELETE route, but the test's subsequent Storage `download()` still returned an object. Because download responses may be cache-sensitive, that result alone could not distinguish an undeleted object from a cached response. The test was changed to use Storage folder listing metadata for both checks: the object must remain listed after a direct client delete attempt, and must no longer be listed after the protected route completes.
+
+The DELETE route was also hardened: after Storage API removal, it lists the exact owner folder and checks that the exact filename is absent before deleting the database metadata. If Storage cannot confirm absence, it returns HTTP 503 and preserves the metadata row so the operation can be retried safely. This prevents a successful-looking Storage response from causing an orphaned metadata/object state.
+
+No SQL migration was applied. The updated route and integration test require a fresh local run; the prior run already deleted its temporary metadata, so do not reuse that old photo ID/path or attempt ad hoc cleanup based on cached download behavior.
