@@ -1,14 +1,72 @@
--- Structural verification for the live abuse-control boundary.
+-- Run as a privileged SQL test role. All test writes are rolled back.
+begin;
+
 do $$
 declare
+  v_profile_id bigint;
+  v_actor_id uuid;
+  v_action text;
+  v_rejected boolean;
   v_count integer;
 begin
-  select count(*) into v_count from private.abuse_rate_limit_config
-  where (action='like' and max_events=60 and window_seconds=3600)
-     or (action='block' and max_events=10 and window_seconds=86400)
-     or (action='report' and max_events=5 and window_seconds=86400);
-  if v_count <> 3 then raise exception 'Unexpected or missing abuse rate-limit defaults'; end if;
+  select p.id,p.user_id into v_profile_id,v_actor_id
+  from public.people p
+  where p.user_id is not null
+  order by p.id
+  limit 1;
 
+  if v_profile_id is null or v_actor_id is null then
+    raise exception 'Test requires at least one profile linked to an Auth user';
+  end if;
+
+  perform set_config('request.jwt.claim.sub',v_actor_id::text,true);
+
+  -- Lower limits only inside this transaction, then prove the third event is rejected.
+  update private.abuse_rate_limit_config
+  set max_events=2
+  where action in ('like','block','report');
+
+  foreach v_action in array array['like','block','report'] loop
+    perform private.enforce_interaction_rate_limit_impl(v_profile_id,v_action);
+    perform private.enforce_interaction_rate_limit_impl(v_profile_id,v_action);
+
+    v_rejected := false;
+    begin
+      perform private.enforce_interaction_rate_limit_impl(v_profile_id,v_action);
+    exception when raise_exception then
+      if sqlerrm <> 'interaction_rate_limit_exceeded' then
+        raise;
+      end if;
+      v_rejected := true;
+    end;
+
+    if not v_rejected then
+      raise exception 'Third % event was not rejected',v_action;
+    end if;
+
+    select count(*) into v_count
+    from private.abuse_rate_limit_events
+    where actor_user_id=v_actor_id and action=v_action;
+
+    if v_count <> 2 then
+      raise exception 'Expected two % events, found %',v_action,v_count;
+    end if;
+  end loop;
+
+  -- Oversized report content must be rejected before a rate-limit event is recorded.
+  v_rejected := false;
+  begin
+    insert into public.reports(reporter_id,reason,details)
+    values (v_profile_id,'Other',repeat('x',2001));
+  exception when string_data_right_truncation then
+    v_rejected := true;
+  end;
+
+  if not v_rejected then
+    raise exception 'Oversized report details were not rejected';
+  end if;
+
+  -- Structural and privilege assertions.
   if not exists (select 1 from pg_trigger where tgrelid='public.likes'::regclass and tgname='likes_rate_limit_guard' and not tgisinternal)
      or not exists (select 1 from pg_trigger where tgrelid='public.blocks'::regclass and tgname='blocks_rate_limit_guard' and not tgisinternal)
      or not exists (select 1 from pg_trigger where tgrelid='public.reports'::regclass and tgname='reports_abuse_guard' and not tgisinternal) then
@@ -31,4 +89,4 @@ begin
 end;
 $$;
 
-select action,max_events,window_seconds from private.abuse_rate_limit_config order by action;
+rollback;
