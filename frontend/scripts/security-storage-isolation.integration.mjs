@@ -38,7 +38,10 @@ async function login(client, label) {
   rl.close();
   const password = await hidden("Senha (entrada oculta): ");
   const { data, error } = await client.auth.signInWithPassword({ email, password });
-  check(!error && data.user, "Falha ao autenticar " + label + ".");
+  if (error || !data.user) {
+    const details = [error?.code, error?.status, error?.message].filter(Boolean).join(" | ");
+    throw new Error("Falha ao autenticar " + label + (details ? ". Diagnóstico Supabase: " + details : "."));
+  }
   const { data: profile, error: pError } = await client.from("people").select("id,is_discoverable").single();
   check(!pError && profile, "Perfil não encontrado para " + label + ".");
   return { userId: data.user.id, profileId: profile.id, discoverable: profile.is_discoverable === true };
@@ -71,7 +74,7 @@ try {
   const bytes = await sharp({ create: { width: 12, height: 12, channels: 3, background: "#777777" } }).jpeg().toBuffer();
   path = ownerId + "/" + randomUUID() + ".jpg";
   const { error: up } = await owner.storage.from("photos").upload(path, bytes, { contentType: "image/jpeg", upsert: false });
-  check(!up, "Upload na própria pasta falhou."); uploaded = true;
+  check(!up, "Upload na própria pasta falhou.");
   const { data: meta, error: me } = await owner.from("profile_photos").insert({ profile_id: profileId, path, is_public: false, position }).select("id").single();
   check(!me && meta, "Não foi possível criar os metadados de teste."); photoId = meta.id;
   const { data: ownFile, error: ownErr } = await owner.storage.from("photos").download(path);
