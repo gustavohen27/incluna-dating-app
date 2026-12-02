@@ -176,6 +176,39 @@ try {
   const { error: privatizeError } = await owner.supabase.from("profile_photos").update({ is_public: false }).eq("id", photoId).eq("profile_id", ownerProfileId);
   check(!privatizeError, "Não foi possível tornar a foto privada novamente.");
   await expectStatus("rota após revogar a publicação", await fetch(discoveryUrl, { headers: { cookie: viewer.cookie }, cache: "no-store" }), 404);
+
+  const { data: directMetadataDelete, error: directMetadataDeleteError } = await owner.supabase
+    .from("profile_photos").delete().eq("id", photoId).eq("profile_id", ownerProfileId).select("id");
+  check(!!directMetadataDeleteError || !directMetadataDelete?.length,
+    "FALHA: a proprietária conseguiu excluir diretamente os metadados da foto.");
+  console.log("OK — exclusão direta dos metadados foi bloqueada.");
+
+  const { error: directStorageDeleteError } = await owner.supabase.storage.from("photos").remove([photoPath]);
+  check(!!directStorageDeleteError, "FALHA: a proprietária conseguiu excluir diretamente o objeto do Storage.");
+  console.log("OK — exclusão direta do objeto no Storage foi bloqueada.");
+
+  const deleteUrl = baseUrl + "/api/profile-photos/" + encodeURIComponent(String(photoId));
+  await expectStatus("outra conta tentando excluir a foto", await fetch(deleteUrl, {
+    method: "DELETE", headers: { cookie: viewer.cookie, origin: baseUrl }, cache: "no-store",
+  }), 404);
+  await expectStatus("exclusão sem autenticação", await fetch(deleteUrl, {
+    method: "DELETE", headers: { origin: baseUrl }, cache: "no-store",
+  }), 404);
+
+  const deleteResponse = await fetch(deleteUrl, {
+    method: "DELETE", headers: { cookie: owner.cookie, origin: baseUrl }, cache: "no-store",
+  });
+  await expectStatus("proprietária excluindo a foto pela rota protegida", deleteResponse, 200);
+
+  const { data: remainingMetadata, error: remainingMetadataError } = await owner.supabase
+    .from("profile_photos").select("id").eq("id", photoId).eq("profile_id", ownerProfileId);
+  check(!remainingMetadataError && remainingMetadata.length === 0, "Os metadados da foto permaneceram após a exclusão.");
+  const { data: remainingObject, error: remainingObjectError } = await owner.supabase.storage.from("photos").download(photoPath);
+  check(!!remainingObjectError && !remainingObject, "O objeto permaneceu no Storage após a exclusão.");
+  console.log("OK — exclusão pela rota removeu metadados e objeto do Storage.");
+
+  photoId = undefined;
+  photoPath = undefined;
   console.log("\nRESULTADO: integração HTTP das rotas de fotos passou.");
 } catch (error) {
   console.error("\nTESTE INTERROMPIDO:", error?.message ?? error);
@@ -189,13 +222,13 @@ try {
     const { error } = await owner.supabase.from("blocks").delete().eq("blocker_id", ownerProfileId).eq("blocked_id", viewerProfileId);
     if (error) console.error("ATENÇÃO: falha ao limpar bloqueio temporário da proprietária.");
   }
-  if (owner && photoPath) {
-    if (photoId) await owner.supabase.from("profile_photos").update({ is_public: false }).eq("id", photoId).eq("profile_id", ownerProfileId);
-    const { error: storageError } = await owner.supabase.storage.from("photos").remove([photoPath]);
-    if (storageError) console.error("ATENÇÃO: falha ao limpar imagem temporária pelo Storage API.");
-    if (photoId) {
-      const { error: metadataError } = await owner.supabase.from("profile_photos").delete().eq("id", photoId).eq("profile_id", ownerProfileId);
-      if (metadataError) console.error("ATENÇÃO: falha ao limpar metadados temporários.");
+  if (owner && photoPath && photoId) {
+    const cleanupUrl = baseUrl + "/api/profile-photos/" + encodeURIComponent(String(photoId));
+    const cleanupResponse = await fetch(cleanupUrl, {
+      method: "DELETE", headers: { cookie: owner.cookie, origin: baseUrl }, cache: "no-store",
+    }).catch(() => null);
+    if (!cleanupResponse || (cleanupResponse.status !== 200 && cleanupResponse.status !== 404)) {
+      console.error("ATENÇÃO: falha ao limpar foto temporária pela rota protegida.");
     }
   }
   if (owner) await owner.supabase.auth.signOut();
