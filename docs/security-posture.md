@@ -23,7 +23,7 @@ Working branch: `security/profile-photo-integration`
 - The public consent RPC is a `SECURITY DEFINER` wrapper with a fixed search path. Direct execution of its private implementation is revoked from `anon` and `authenticated`.
 - `public.reports` has authenticated column-level INSERT grants only for `reporter_id`, `reported_id`, `reported_name`, `reason`, and `details`; its RLS policy requires `reporter_id` to belong to the current user and an active account. Authenticated SELECT is similarly limited to the reporter's own reports.
 - `public.report_retention_holds` has no application-role policies or grants; it remains an administrative-only table. Report/profile foreign keys use `ON DELETE SET NULL`, and hold rows cascade when their report is deleted.
-- Signup terms/privacy consent is accepted only when all required consent flags are present and the submitted version is exactly `2026-12-draft-2`, matching `legal.py` and the frontend signup constant.
+- Auth user creation now requires all signup consent flags and the exact terms/privacy version `2026-12-draft-2` at the database trigger boundary; the consent ledger independently enforces the same version. This matches `legal.py`, the legal document display, and the frontend signup constant.
 - Photo consent grants are accepted only for version `2026-11-photo-1`; revocation remains possible without supplying a version.
 
 ## Verification performed
@@ -37,7 +37,7 @@ Working branch: `security/profile-photo-integration`
 - `tests/sql/test_like_block_self_interaction_constraints.sql` verifies self-like and self-block attempts fail with check violations; the test transaction rolls back.
 - `tests/sql/test_private_consent_rpc_privileges.sql` verifies the authenticated role can execute only the public consent wrapper, not the private implementation.
 - `tests/sql/test_consent_version_allowlist.sql` verifies the live signup/photo version guards and rejects existing granted ledger entries with unsupported versions.
-- Migration `20261202165957_enforce_current_consent_versions` was applied and verified. The live database confirms signup uses `2026-12-draft-2`, photo grants use `2026-11-photo-1`, and there are no existing granted signup/photo ledger entries with unsupported versions.
+- Migrations `20261202165957_enforce_current_consent_versions` and `20261202170207_require_current_signup_consent` were applied and verified. The live database confirms signup requires complete consent using `2026-12-draft-2`, photo grants use `2026-11-photo-1`, and there are no existing granted signup/photo ledger entries with unsupported versions.
 - The live database confirmed both self-interaction constraints are validated. Existing data had zero self-likes and zero self-blocks before applying them.
 - Live function privilege inspection confirmed `anon` cannot execute the public consent RPC, `authenticated` can execute the public wrapper, and `authenticated` cannot execute the private implementation.
 - The discovery implementation excludes both directions of block relationships from results.
