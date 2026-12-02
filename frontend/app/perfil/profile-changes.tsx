@@ -11,10 +11,15 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { PROFILE_FIELDS, PROFILE_UNKNOWN_VALUE } from "@/lib/profile-fields";
 
+type ProfilePhotoSetting = { id: number; isPublic: boolean; position: number };
+
 type ChangeContextValue = {
   values: Record<string, string>;
   visibility: Record<string, string>;
   isDiscoverable: boolean;
+  photoSettings: ProfilePhotoSetting[];
+  setPhotoVisibility: (photoId: number, value: boolean) => void;
+  setPrimaryPhoto: (photoId: number) => void;
   setFieldValue: (fieldId: string, value: string) => void;
   setFieldVisibility: (fieldId: string, value: "public" | "private") => void;
   setDiscoverable: (value: boolean) => void;
@@ -35,11 +40,13 @@ export function ProfileChangesProvider({
   profileData,
   visibility,
   isDiscoverable,
+  photoSettings: initialPhotoSettings,
   children,
 }: {
   profileData: Record<string, unknown>;
   visibility: Record<string, string>;
   isDiscoverable: boolean;
+  photoSettings: ProfilePhotoSetting[];
   children: ReactNode;
 }) {
   const initialValues = useMemo(() => Object.fromEntries(
@@ -51,14 +58,17 @@ export function ProfileChangesProvider({
   const [savedVisibility, setSavedVisibility] = useState(visibility);
   const [discoverable, setDiscoverableState] = useState(isDiscoverable);
   const [savedDiscoverable, setSavedDiscoverable] = useState(isDiscoverable);
+  const [photoSettings, setPhotoSettings] = useState(initialPhotoSettings);
+  const [savedPhotoSettings, setSavedPhotoSettings] = useState(initialPhotoSettings);
   const [isSaving, setIsSaving] = useState(false);
   const [status, setStatus] = useState("");
 
   const isDirty = useMemo(
     () => JSON.stringify(values) !== JSON.stringify(savedValues)
       || JSON.stringify(fieldVisibility) !== JSON.stringify(savedVisibility)
-      || discoverable !== savedDiscoverable,
-    [values, savedValues, fieldVisibility, savedVisibility, discoverable, savedDiscoverable],
+      || discoverable !== savedDiscoverable
+      || JSON.stringify(photoSettings) !== JSON.stringify(savedPhotoSettings),
+    [values, savedValues, fieldVisibility, savedVisibility, discoverable, savedDiscoverable, photoSettings, savedPhotoSettings],
   );
 
   const setFieldValue = useCallback((fieldId: string, value: string) => {
@@ -73,6 +83,25 @@ export function ProfileChangesProvider({
 
   const setDiscoverable = useCallback((value: boolean) => {
     setDiscoverableState(value);
+    setStatus("Há alterações aguardando salvamento.");
+  }, []);
+
+  const setPhotoVisibility = useCallback((photoId: number, value: boolean) => {
+    setPhotoSettings((current) => current.map((photo) => photo.id === photoId ? { ...photo, isPublic: value } : photo));
+    setStatus("Há alterações aguardando salvamento.");
+  }, []);
+
+  const setPrimaryPhoto = useCallback((photoId: number) => {
+    setPhotoSettings((current) => {
+      const sorted = [...current].sort((a, b) => a.position - b.position);
+      const selectedIndex = sorted.findIndex((photo) => photo.id === photoId);
+      if (selectedIndex <= 0) return current;
+      const first = sorted[0];
+      const selected = sorted[selectedIndex];
+      sorted[0] = { ...selected, position: first.position };
+      sorted[selectedIndex] = { ...first, position: selected.position };
+      return sorted;
+    });
     setStatus("Há alterações aguardando salvamento.");
   }, []);
 
@@ -111,6 +140,7 @@ export function ProfileChangesProvider({
         p_values: pendingValues,
         p_visibility: pendingVisibility,
         p_is_discoverable: discoverable,
+        p_photos: photoSettings.map((photo) => ({ id: photo.id, is_public: photo.isPublic, position: photo.position })),
       });
       if (error) {
         setStatus(error.message.includes("Name, age and city")
@@ -121,18 +151,22 @@ export function ProfileChangesProvider({
       setSavedValues(values);
       setSavedVisibility(fieldVisibility);
       setSavedDiscoverable(discoverable);
+      setSavedPhotoSettings(photoSettings);
       setStatus("Alterações salvas com sucesso.");
     } catch {
       setStatus("Não foi possível salvar. Nenhuma alteração foi aplicada.");
     } finally {
       setIsSaving(false);
     }
-  }, [isDirty, isSaving, values, savedValues, fieldVisibility, savedVisibility, discoverable]);
+  }, [isDirty, isSaving, values, savedValues, fieldVisibility, savedVisibility, discoverable, photoSettings]);
 
   const contextValue = useMemo(() => ({
     values,
     visibility: fieldVisibility,
     isDiscoverable: discoverable,
+    photoSettings,
+    setPhotoVisibility,
+    setPrimaryPhoto,
     setFieldValue,
     setFieldVisibility,
     setDiscoverable,
@@ -140,7 +174,7 @@ export function ProfileChangesProvider({
     isSaving,
     status,
     save,
-  }), [values, fieldVisibility, discoverable, setFieldValue, setFieldVisibility, setDiscoverable, isDirty, isSaving, status, save]);
+  }), [values, fieldVisibility, discoverable, setFieldValue, setFieldVisibility, setDiscoverable, photoSettings, setPhotoVisibility, setPrimaryPhoto, isDirty, isSaving, status, save]);
 
   return (
     <ProfileChangesContext.Provider value={contextValue}>
