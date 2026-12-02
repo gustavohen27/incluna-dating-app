@@ -3,6 +3,10 @@
 
 DO $test$
 BEGIN
+  IF has_table_privilege('anon', 'public.people', 'SELECT') THEN
+    RAISE EXCEPTION 'Anonymous users must not be able to read profiles directly';
+  END IF;
+
   IF NOT has_table_privilege('authenticated', 'public.people', 'SELECT') THEN
     RAISE EXCEPTION 'Authenticated users must retain own-profile SELECT access';
   END IF;
