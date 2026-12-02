@@ -85,3 +85,24 @@ The terminal output reported the test result as passed. The cleanup section repo
 ## HTTP test environment checks
 
 The user's local `npm run lint` completed with zero errors and three existing `@next/next/no-img-element` warnings in discovery and the profile photo lightbox. The local `npm run build` completed successfully, including type validation and generation of all 17 static pages. The warnings were left unchanged to avoid introducing image-optimization behavior or possible provider costs without a demonstrated need.
+
+## Profile-photo upload abuse controls
+
+Implemented on 2026-12-02:
+
+- Added a private per-account rolling-window counter with a maximum of 10 authenticated upload attempts per hour. The counter includes malformed requests and invalid images, and is consumed after authentication plus active-session validation but before reading the request body or decoding the image.
+- The database upsert is atomic per Auth user, so concurrent requests and multiple application instances share the same limit. The counter is capped at 11 to avoid unbounded growth and is deleted automatically when its Auth account is deleted.
+- The private counter table has RLS enabled and no client table privileges. The public RPC wrapper is SECURITY INVOKER; its narrowly scoped implementation lives in the unexposed private schema and checks auth.uid().
+- The route returns HTTP 429 with Retry-After: 3600 after the limit. If the rate-limit check itself fails, the route fails closed with HTTP 503.
+- Image normalization now decodes/resizes the original once. If the first normalized JPEG exceeds 2 MiB, subsequent quality reductions re-encode the bounded JPEG instead of repeatedly decoding the untrusted original.
+- Added npm run test:photo-upload-rate-limit, an HTTP integration test that sends 12 concurrent authenticated malformed requests and expects 10 HTTP 400 responses followed by 2 HTTP 429 responses.
+
+Database verification completed:
+
+- The counter table exists, RLS is enabled, and neither anon nor authenticated can read it directly.
+- anon cannot execute the public RPC; authenticated can execute the public invoker wrapper.
+- Account deletion cascades to the counter row.
+- A rollback-only SQL test returned exactly 10 allowed attempts and 1 blocked attempt out of 11; the test transaction was rolled back, leaving no test counter state.
+- The Security Advisor no longer reports an exposed SECURITY DEFINER rate-limit RPC. Existing INFO findings for private tables with RLS and no policies remain intentional; leaked-password protection remains disabled due to the project's current plan limitation.
+
+Pending local verification: run the new HTTP integration test with a new disposable account. The test consumes that account's hourly allowance, so do not use an account needed for normal testing. Also rerun image tests, lint, and build after pulling the branch.
