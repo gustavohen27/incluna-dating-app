@@ -365,7 +365,7 @@ export default function HomePage() {
                     <div className="discovery-filter-fields">
                       {group.fields.filter((field: ProfileFieldDefinition) => field.id !== "basics.display_name").map((field: ProfileFieldDefinition) => (
                         <div className="discovery-filter-control" key={field.id}>
-                          <label htmlFor={field.id === "basics.age" ? "filter-basics-age-min" : "filter-" + field.id}>{field.label}</label>
+                          {field.type === "select" ? <span className="discovery-filter-label">{field.label}</span> : <label htmlFor={field.id === "basics.age" ? "filter-basics-age-min" : "filter-" + field.id}>{field.label}</label>}
                           {field.id === "basics.age" ? (
                             <div className="discovery-age-range">
                               <input id="filter-basics-age-min" type="number" min={18} max={100} step={1} placeholder="Mín." value={filterValues["basics.age.min"] ?? ""} onChange={(event) => updateFilter("basics.age.min", event.target.value)} aria-label="Idade mínima" />
