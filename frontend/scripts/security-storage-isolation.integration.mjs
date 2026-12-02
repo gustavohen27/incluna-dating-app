@@ -73,11 +73,11 @@ try {
   check(a.userId !== b.userId && a.profileId !== b.profileId, "Use duas contas diferentes.");
   const bytes = await sharp({ create: { width: 12, height: 12, channels: 3, background: "#777777" } }).jpeg().toBuffer();
   path = ownerId + "/" + randomUUID() + ".jpg";
-  const { error: up } = await owner.storage.from("photos").upload(path, bytes, { contentType: "image/jpeg", upsert: false });
+  const { error: up } = await owner.storage.from("photos").upload(path, bytes, { contentType: "image/jpeg", cacheControl: "0", upsert: false });
   check(!up, "Upload na própria pasta falhou.");
   const { data: meta, error: me } = await owner.from("profile_photos").insert({ profile_id: profileId, path, is_public: false, position }).select("id").single();
   check(!me && meta, "Não foi possível criar os metadados de teste."); photoId = meta.id;
-  const { data: ownFile, error: ownErr } = await owner.storage.from("photos").download(path);
+  const { data: ownFile, error: ownErr } = await owner.storage.from("photos").download(path, { cacheNonce: randomUUID() });
   check(!ownErr && ownFile, "A proprietária não conseguiu ler a própria foto.");
   await denied("download de foto privada por outra conta", viewer.storage.from("photos").download(path));
   const { data: hiddenRows, error: he } = await viewer.from("profile_photos").select("id").eq("id", photoId);
@@ -93,13 +93,15 @@ try {
   check(!pubErr, "Não foi possível publicar a foto temporária.");
   const { data: allowed, error: allowErr } = await viewer.rpc("can_view_profile_photo", { object_name: path });
   check(!allowErr && allowed === true, "A foto publicada não foi autorizada; confira bloqueios entre as contas.");
-  const { data: publicFile, error: publicErr } = await viewer.storage.from("photos").download(path);
+  const { data: publicFile, error: publicErr } = await viewer.storage.from("photos").download(path, { cacheNonce: randomUUID() });
   check(!publicErr && publicFile, "O Storage negou a foto que a RPC autorizou.");
   console.log("OK — a segunda conta conseguiu ler a foto publicada.");
 
-  const { error: privErr } = await owner.from("profile_photos").update({ is_public: false }).eq("id", photoId).eq("profile_id", profileId);
-  check(!privErr, "Não foi possível tornar a foto privada novamente.");
-  await denied("download depois de tornar a foto privada", viewer.storage.from("photos").download(path));
+  const { data: privateUpdate, error: privErr } = await owner.from("profile_photos").update({ is_public: false }).eq("id", photoId).eq("profile_id", profileId).select("is_public").single();
+  check(!privErr && privateUpdate?.is_public === false, "Não foi possível confirmar que a foto voltou a ser privada.");
+  const { data: revoked, error: revokeErr } = await viewer.rpc("can_view_profile_photo", { object_name: path });
+  check(!revokeErr && revoked === false, "FALHA: a RPC ainda autoriza a foto depois da revogação.");
+  await denied("download depois de tornar a foto privada", viewer.storage.from("photos").download(path, { cacheNonce: randomUUID() }));
   console.log("\nRESULTADO: isolamento de fotos e Storage RLS passou.");
 } catch (e) {
   console.error("\nTESTE INTERROMPIDO:", e?.message ?? e);
