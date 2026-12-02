@@ -1,0 +1,38 @@
+# Incluna Storage and photo RLS audit — 2026-12-02
+
+Project: `jgxkfuwucshbvfbexrtl`  
+Branch: `security/profile-photo-integration`
+
+## Scope and method
+
+Read-only inspection of the `photos` bucket configuration, RLS policies and grants on `storage.objects`, RLS and grants on `public.profile_photos`, `public.people`, and `public.account_deletion_state`, relevant constraints and triggers, photo authorization functions, and the deployed account-deletion Edge Function. No object bytes, photo filenames, profile values, user identifiers, credentials, tokens, or report contents were inspected. No Storage rows were modified or deleted.
+
+## Confirmed controls
+
+- The `photos` bucket is private, with a 2 MiB upload limit and an allowlist of JPEG, PNG, and WebP MIME types.
+- RLS is enabled on `storage.objects`, `public.profile_photos`, `public.people`, and `public.account_deletion_state`.
+- Storage policies grant application access only to `authenticated`. There are no `anon` policies. Although the database role ACL reports table-level privileges for `anon` on `storage.objects`, RLS remains enabled and no anonymous policy grants row access.
+- Uploads are constrained to the caller's UUID folder, require an active writable account and current photo consent, and are limited to six active objects per account by a BEFORE INSERT trigger that serializes uploads against account deletion and concurrent uploads.
+- The photo metadata INSERT policy requires `is_public = false`, ties `profile_id` to a profile owned by `auth.uid()`, checks that the path starts with the same UUID, requires an active writable account, and requires active photo consent.
+- Photo metadata UPDATE checks ownership of both the target profile and path prefix, checks active account status, and requires active consent when setting `is_public = true`. SELECT and DELETE are limited to the caller's own profile.
+- The profile-photo limit trigger independently validates that the path belongs to the profile owner, that the account is active, and that the six-photo metadata limit is not exceeded.
+- The public photo-authorization wrapper is SECURITY INVOKER. Its private SECURITY DEFINER implementation uses a fixed search path and checks the viewer's live session and active deletion state, the owner's active deletion state, the exact published metadata path, matching owner-folder prefix, profile discoverability, current photo consent, and blocks in either direction.
+- The public photo authorization RPC is executable by authenticated users but not anon. Its private implementation is not executable by anon. Trigger functions are not executable directly by anon or authenticated.
+- The deployed `delete-account` Edge Function remains version 14 with JWT verification enabled. Its code validates the token and live Auth session before using the service role internally; it inventories only the account's own Storage folder, validates every candidate path against the account UUID, removes files through the Storage API, and uses the deletion lease/fencing mechanism.
+- A read-only aggregate check found zero objects in the `photos` bucket at audit time. No object names or contents were returned.
+
+## Application upload and image-delivery review
+
+The Next.js routes were reviewed on the active branch:
+
+- `POST /api/profile-photos` requires same-origin requests, validates the authenticated user and live session, enforces bounded request size and original image size, checks photo consent, derives the profile from the authenticated user, normalizes the image, generates the Storage path server-side under the caller's UUID, uploads with `upsert: false`, and creates private metadata. Failed metadata registration attempts compensate by deleting the metadata row and Storage object through their APIs.
+- `GET /api/profile-photos/[photoId]` validates the numeric ID, authenticates the user and live session, scopes the metadata lookup to the caller's own profile, verifies the path prefix, and downloads through Storage RLS. Responses use private no-store caching, CORP same-origin, and nosniff.
+- `GET /api/discovery-photos` accepts only a narrow two-segment UUID/file path shape, authenticates the viewer and live session, re-checks the photo authorization RPC on every request, then downloads through Storage RLS. Responses use private no-store caching, CORP same-origin, and nosniff.
+- The app does not rely on public-bucket URLs or signed URLs for these image responses.
+
+## Limitations and follow-ups
+
+- This pass verified catalog definitions and route code, but did not execute a two-account authenticated HTTP test against live Storage. The bucket currently has zero objects, and a full live upload/read/revoke/block isolation test should be performed when disposable photo test data is available.
+- The Supabase Dashboard's exposed-schema configuration is not visible through the SQL catalog queries. Preserve the earlier requirement to confirm that `private` is not in the Data API exposed-schema list before launch. Authenticated has USAGE on `private` and EXECUTE on some internal helpers needed by invoker wrappers; exposing that schema would change the attack surface.
+- No additional confirmed Storage/RLS authorization bypass was identified in this pass. This is not a guarantee that every possible attack path has been exhausted.
+- Storage metadata must remain managed through the Storage API. Never delete rows directly from `storage.objects`, because doing so can orphan the underlying object.
