@@ -154,7 +154,7 @@ Deno.serve(async (request: Request) => {
           .from("account_deletion_state")
           .update({
             deletion_attempt_id: null,
-            deletion_lease_until: new Date().toISOString(),
+            deletion_lease_until: null,
           })
           .eq("user_id", userId)
           .eq("status", "deleting")
