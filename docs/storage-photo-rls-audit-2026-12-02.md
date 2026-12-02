@@ -158,3 +158,20 @@ The local Storage SDK integration script was redesigned to assert that a signed-
 Required deployment configuration: add the new Supabase secret API key to the server environment as `SUPABASE_SECRET_KEY`. Do not paste it into chat or commit it. The key must remain server-side. Supabase documents that secret keys replace the legacy `service_role` key for trusted server components and bypass RLS; never expose them to browser/mobile code.
 
 Pending local verification after pulling this commit: `npm run test:storage-security`, `npm run test:photo-routes`, `npm run lint`, and `npm run build`. The route integration test requires the Next.js server to be running and two disposable accounts with photo consent active, discovery enabled, a free gallery slot, and no mutual block. The Storage bypass test requires two distinct disposable accounts and active photo consent on the owner.
+
+
+## Protected profile-photo mutation and deletion — deployed 2026-12-02
+
+Migration `20261202225308_harden_profile_photo_mutations` was applied:
+
+- Removed the authenticated Storage object DELETE policy and the authenticated `profile_photos` DELETE policy.
+- Revoked authenticated DELETE on `public.profile_photos`.
+- Revoked authenticated table-level UPDATE on `profile_photos` and granted only column-level UPDATE for `is_public` and `position`. Direct changes to `id`, `profile_id`, `path`, and `created_at` are not permitted.
+- Removed the client-side deletion server action. The gallery now calls `DELETE /api/profile-photos/[photoId]`, which requires a same-origin request, authenticated user, live session, owner-scoped metadata lookup, and a UUID folder prefix matching the caller. It removes the exact object through the Storage API using the server-only admin client, then deletes the matching metadata row. A retry is safe if Storage removal succeeded but metadata deletion did not.
+- Extended the HTTP integration test to assert that direct metadata deletion, direct Storage deletion, and direct path mutation are denied; another account and an unauthenticated caller cannot use the deletion route; and the owner can delete through the protected route with both metadata and object removed.
+
+Catalog verification after migration confirmed that the two DELETE policies are absent, authenticated has no table-level DELETE/UPDATE on `profile_photos`, and column-level UPDATE is limited to `is_public` and `position`. The private `photos` bucket remains private. One existing profile-photo row and one Storage object remained present; the migration did not modify user data.
+
+**Storage ACL caveat:** the SQL execution role does not own `storage.objects` and is not a member of its owner role (`supabase_storage_admin`). As a result, the table-level Storage REVOKE statements in this migration did not remove the pre-existing ACL grants from `anon` and `authenticated`. This was detected during post-migration verification and is not being represented as completed. RLS remains enabled, and the migration removed the only Storage INSERT/UPDATE/DELETE application policies; only SELECT policies for owner/private and authorized published photos remain. Therefore the tested user-facing mutation paths should be denied by RLS, while the broad ACL reduction remains a separate platform-owner permission task. Do not disable Storage RLS or add mutation policies to compensate. The service-role server route continues to perform supported upload/deletion through the Storage API.
+
+Pending local verification after pulling the branch: run `npm run test:photo-routes`, `npm run test:storage-security`, `npm run lint`, and `npm run build`. The HTTP route test requires the local Next.js app running and two disposable accounts; it now creates and deletes a synthetic photo, so use accounts with a free slot and active consent.
