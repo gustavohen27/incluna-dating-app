@@ -36,7 +36,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <p className="auth-description">Para proteger sua conta, confirme sua senha atual. A mudança só será concluída após as confirmações enviadas pelo Supabase aos endereços de e-mail envolvidos.</p>
           {params.email_error && <p className="auth-error" role="alert">{emailErrors[params.email_error] ?? emailErrors.generic}</p>}
           {params.email_pending === "1" && <p className="profile-success" role="status">Solicitação enviada. Confira as mensagens nos endereços antigo e novo para confirmar a alteração.</p>}
-          {params.email_changed === "1" && <p className="profile-success" role="status">O fluxo de confirmação foi concluído. Confira o e-mail atual da sua conta abaixo.</p>}
+          {params.email_changed === "1" && <p className="profile-success" role="status">Uma etapa de confirmação foi processada. A alteração pode exigir confirmação também no outro endereço; confira as duas caixas de entrada.</p>}
           <form action={changeAccountEmail} className="auth-form">
             <label htmlFor="new_email">Novo e-mail</label>
             <input id="new_email" name="new_email" type="email" autoComplete="email" maxLength={320} required />
