@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ProfilePhotoLightbox } from "./profile-photo-lightbox";
-import { deleteProfilePhoto, grantPhotoConsentForUpload } from "./actions";
+import { grantPhotoConsentForUpload } from "./actions";
 import { useProfileChanges } from "./profile-changes";
 
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
@@ -68,6 +68,28 @@ export function ProfilePhotoGallery({
       delete next[index];
       return next;
     });
+  }
+
+  async function deletePhoto(photoId: number) {
+    if (busy || isSaving) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/profile-photos/" + encodeURIComponent(String(photoId)), {
+        method: "DELETE",
+        credentials: "same-origin",
+      });
+      if (!response.ok) {
+        const result = (await response.json().catch(() => ({}))) as { error?: string };
+        throw new Error(result.error ?? "Não foi possível excluir a foto. Tente novamente.");
+      }
+      setMessage("Foto excluída.");
+      router.refresh();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Não foi possível excluir a foto.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function submitPhotos() {
@@ -166,10 +188,7 @@ export function ProfilePhotoGallery({
                   <small>{photo.url ? (photo.isPublic ? "Pública" : "Privada") : "Foto indisponível"}</small>
                   <button type="button" disabled={isSaving || !photo.url || (!photo.isPublic && !consentActive)} onClick={() => setPhotoVisibility(photo.id, !photo.isPublic)}>{photo.isPublic ? "Tornar privada" : "Tornar pública"}</button>
                   {index > 0 && <button type="button" className="profile-photo-primary" disabled={isSaving} onClick={() => setPrimaryPhoto(photo.id)}>Definir como principal</button>}
-                  <form action={deleteProfilePhoto}>
-                    <input type="hidden" name="photo_id" value={photo.id} />
-                    <button type="submit" className="profile-photo-delete" disabled={isSaving}>Excluir foto</button>
-                  </form>
+                  <button type="button" className="profile-photo-delete" disabled={busy || isSaving} onClick={() => void deletePhoto(photo.id)}>Excluir foto</button>
                 </div>
               )}
             </div>
