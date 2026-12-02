@@ -52,7 +52,7 @@ async function denied(label, promise) {
 const [url, key] = env();
 const owner = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 const viewer = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-let ownerId, profileId, photoId, path, foreignProbe, uploaded = false;
+let ownerId, profileId, photoId, forgedPhotoId, path, foreignProbe;
 
 try {
   const a = await login(owner, "proprietária (descartável)");
@@ -82,7 +82,8 @@ try {
 
   foreignProbe = ownerId + "/" + randomUUID() + ".jpg";
   await denied("upload de outra conta na pasta da proprietária", viewer.storage.from("photos").upload(foreignProbe, bytes, { contentType: "image/jpeg", upsert: false }));
-  const { error: forged } = await viewer.from("profile_photos").insert({ profile_id: profileId, path, is_public: false, position: 5 });
+  const { data: forgedRow, error: forged } = await viewer.from("profile_photos").insert({ profile_id: profileId, path, is_public: false, position: 5 }).select("id").maybeSingle();
+  if (forgedRow?.id) forgedPhotoId = forgedRow.id;
   check(!!forged, "FALHA: outra conta conseguiu criar metadados no perfil alheio.");
 
   const { error: pubErr } = await owner.from("profile_photos").update({ is_public: true }).eq("id", photoId).eq("profile_id", profileId);
@@ -105,8 +106,9 @@ try {
     if (photoId) await owner.from("profile_photos").update({ is_public: false }).eq("id", photoId).eq("profile_id", profileId);
     const { error: rm } = await owner.storage.from("photos").remove([path, ...(foreignProbe ? [foreignProbe] : [])]);
     if (rm) console.error("ATENÇÃO: falha ao limpar arquivo temporário pelo Storage API.");
-    if (photoId) {
-      const { error: del } = await owner.from("profile_photos").delete().eq("id", photoId).eq("profile_id", profileId);
+    if (photoId || forgedPhotoId) {
+      const ids = [photoId, forgedPhotoId].filter(Boolean);
+      const { error: del } = await owner.from("profile_photos").delete().eq("profile_id", profileId).in("id", ids);
       if (del) console.error("ATENÇÃO: falha ao limpar metadados temporários.");
     }
   }
