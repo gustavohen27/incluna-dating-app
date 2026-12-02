@@ -5,6 +5,7 @@ const messages: Record<string, string> = {
   account_deleted: "Sua conta foi excluída. Você saiu do Incluna.",
   credentials: "E-mail ou senha incorretos.",
   unconfirmed: "Confirme seu e-mail antes de entrar.",
+  signout: "Não foi possível confirmar a saída da conta. Tente novamente.",
   generic: "Não foi possível entrar. Confira os dados e tente novamente.",
 };
 
