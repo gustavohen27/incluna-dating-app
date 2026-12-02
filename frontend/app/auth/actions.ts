@@ -71,7 +71,6 @@ export async function requestPasswordReset(formData: FormData) {
   await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: new URL("/auth/callback?next=/redefinir-senha", siteUrl()).toString(),
   });
-  // Same response for known and unknown addresses to prevent account enumeration.
   redirect("/recuperar-senha?sent=1");
 }
 
@@ -90,7 +89,12 @@ export async function updateRecoveredPassword(formData: FormData) {
   );
   if (userError || claimsError || !user || !isRecoverySession) redirect("/login?error=credentials");
   const { error } = await supabase.auth.updateUser({ password });
-  if (error) redirect("/redefinir-senha?error=generic");
+  if (error) {
+    if (error.code === "same_password" || error.message.toLowerCase().includes("different from the old password")) {
+      redirect("/redefinir-senha?error=same_password");
+    }
+    redirect("/redefinir-senha?error=generic");
+  }
   const { error: revokeError } = await supabase.auth.signOut({ scope: "global" });
   if (revokeError) redirect("/login?error=signout");
   redirect("/login?password_changed=1");
@@ -104,7 +108,6 @@ export async function changeAccountEmail(formData: FormData) {
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError || !user?.email) redirect("/login");
   if (newEmail === user.email.toLowerCase()) redirect("/configuracoes?email_error=same");
-  // Reauthenticate with the current credential before a sensitive account change.
   const { error: reauthError } = await supabase.auth.signInWithPassword({ email: user.email, password });
   if (reauthError) redirect("/configuracoes?email_error=credentials");
   const { error } = await supabase.auth.updateUser({ email: newEmail }, {
