@@ -94,7 +94,7 @@ export async function POST(request: NextRequest) {
   }
 
   const contentLengthHeader = request.headers.get("content-length");
-  if (contentLengthHeader !== null && !/^\\d+$/.test(contentLengthHeader)) {
+  if (contentLengthHeader !== null && !/^\d+$/.test(contentLengthHeader)) {
     return jsonError("Cabeçalho de tamanho da requisição inválido.", 400);
   }
   if (contentLengthHeader !== null && Number(contentLengthHeader) > MAX_REQUEST_BYTES) {
