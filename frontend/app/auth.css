@@ -349,7 +349,7 @@
 /* Discovery controls: compact inputs that reuse the profile field vocabulary. */
 .discovery-filter-fields { display: grid; gap: 11px; padding: 12px 2px 3px; }
 .discovery-filter-control { display: grid; gap: 6px; min-width: 0; }
-.discovery-filter-control > label { color: #bdb0ca; font-size: 10px; font-weight: 700; }
+.discovery-filter-control > label, .discovery-filter-label { color: #bdb0ca; font-size: 10px; font-weight: 700; }
 .discovery-filter-control input,
 .discovery-filter-control select {
   width: 100%;
