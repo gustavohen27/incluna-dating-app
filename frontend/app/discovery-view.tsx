@@ -70,13 +70,13 @@ function MultiSelectFilter({
         ))}
         <button
           type="button"
-          className="discovery-multi-select-trigger"
+          className={"discovery-multi-select-trigger " + (selected.length ? "has-selection" : "is-empty")}
           aria-expanded={isOpen}
           aria-label={selected.length ? "Adicionar outra opção para " + label : "Selecionar " + label}
           onClick={() => setIsOpen((open) => !open)}
         >
-          {selected.length ? "＋" : "Selecionar..."}
-          <span aria-hidden="true">⌄</span>
+          {!selected.length && <span className="discovery-multi-select-trigger-label">Selecionar...</span>}
+          <span className="discovery-multi-select-trigger-icon" aria-hidden="true">+</span>
         </button>
       </div>
       {isOpen && (
