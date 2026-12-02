@@ -77,6 +77,15 @@ export async function POST(request: NextRequest) {
     return jsonError("Sua sessão expirou. Entre novamente.", 401);
   }
 
+  // getUser validates the JWT, while this RPC also rejects a still-valid JWT
+  // whose underlying Auth session has already been revoked.
+  const { data: sessionIsActive, error: sessionError } = await supabase.rpc(
+    "session_is_active"
+  );
+  if (sessionError || sessionIsActive !== true) {
+    return jsonError("Sua sessão expirou. Entre novamente.", 401);
+  }
+
   let formData: FormData;
   try {
     const boundedBody = await readBoundedBody(request, MAX_REQUEST_BYTES);
