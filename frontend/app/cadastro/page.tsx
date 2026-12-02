@@ -5,8 +5,7 @@ import { MIN_PASSWORD_LENGTH } from "@/lib/auth/constants";
 const messages: Record<string, string> = {
   validation: "Preencha todos os campos, confirme os consentimentos e use uma senha com pelo menos 12 caracteres.",
   invite: "Código de convite inválido.",
-  exists: "Já existe uma conta com esse e-mail.",
-  generic: "Não foi possível criar a conta. Confira os dados e tente novamente.",
+  generic: "Não foi possível concluir o cadastro com esses dados. Verifique as informações e tente novamente.",
 };
 
 export default async function SignUpPage({
