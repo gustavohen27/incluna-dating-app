@@ -160,56 +160,6 @@ export async function setPhotoConsent(formData: FormData) {
   redirect(granted ? "/perfil?photo_consent=active" : "/perfil?photo_consent=revoked");
 }
 
-export async function deleteProfilePhoto(formData: FormData) {
-  const photoIdRaw = String(formData.get("photo_id") ?? "");
-  if (!/^[0-9]+$/.test(photoIdRaw)) redirect("/perfil?photo_error=delete");
-  const photoId = Number(photoIdRaw);
-  if (!Number.isSafeInteger(photoId) || photoId < 1) {
-    redirect("/perfil?photo_error=delete");
-  }
-
-  const supabase = await createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) redirect("/login");
-
-  const { data: profile, error: profileError } = await supabase
-    .from("people")
-    .select("id")
-    .eq("user_id", user.id)
-    .maybeSingle();
-  if (profileError || !profile) redirect("/perfil?photo_error=delete");
-
-  const { data: photo, error: photoError } = await supabase
-    .from("profile_photos")
-    .select("id, path")
-    .eq("id", photoId)
-    .eq("profile_id", profile.id)
-    .maybeSingle();
-  if (photoError || !photo || !photo.path.startsWith(user.id + "/")) {
-    redirect("/perfil?photo_error=delete");
-  }
-
-  // Remove the private object first. If the metadata delete fails, retrying is
-  // safe because Storage removal of an already absent path is idempotent.
-  const { error: storageError } = await supabase.storage
-    .from("photos")
-    .remove([photo.path]);
-  if (storageError) redirect("/perfil?photo_error=delete");
-
-  const { data: deletedPhoto, error: deleteError } = await supabase
-    .from("profile_photos")
-    .delete()
-    .eq("id", photoId)
-    .eq("profile_id", profile.id)
-    .select("id")
-    .maybeSingle();
-  if (deleteError || !deletedPhoto) redirect("/perfil?photo_error=delete");
-
-  revalidatePath("/perfil");
-  redirect("/perfil?photo_deleted=1");
-}
-
-
 export async function setPrimaryProfilePhoto(formData: FormData) {
   const photoIdRaw = String(formData.get("photo_id") ?? "");
   if (!/^[0-9]+$/.test(photoIdRaw)) redirect("/perfil?photo_error=primary");
