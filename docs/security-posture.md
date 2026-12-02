@@ -20,7 +20,7 @@ Working branch: `security/profile-photo-integration`
 - Security response headers are configured for the Next.js frontend.
 - `likes` and `blocks` have RLS enabled. Inserts are restricted to the authenticated profile owner; reads are limited to interactions involving the current user's profile; deletes are limited to interactions initiated by the current user.
 - Database constraints reject self-likes and self-blocks (`likes_no_self_like`, `blocks_no_self_block`).
-- The public consent RPC is a `SECURITY DEFINER` wrapper with a fixed search path. Direct execution of its private implementation is revoked from `anon` and `authenticated`.
+- The public consent RPC is a `SECURITY INVOKER` wrapper with a fixed search path. It delegates to a private-schema `SECURITY DEFINER` implementation; execution of that implementation is granted only to `authenticated`, and revoked from `PUBLIC` and `anon`.
 - `public.reports` has authenticated column-level INSERT grants only for `reporter_id`, `reported_id`, `reported_name`, `reason`, and `details`; its RLS policy requires `reporter_id` to belong to the current user and an active account. Authenticated SELECT is similarly limited to the reporter's own reports.
 - `public.report_retention_holds` has no application-role policies or grants; it remains an administrative-only table. Report/profile foreign keys use `ON DELETE SET NULL`, and hold rows cascade when their report is deleted.
 - Auth user creation now requires all signup consent flags and the exact terms/privacy version `2026-12-draft-2` at the database trigger boundary; the consent ledger independently enforces the same version. This matches `legal.py`, the legal document display, and the frontend signup constant.
@@ -35,11 +35,11 @@ Working branch: `security/profile-photo-integration`
 - The validated profile-creation RPC was exercised with a disposable test account. It created a profile with empty visibility and discovery disabled; the temporary profile was then removed.
 - `tests/sql/test_profile_write_privileges.sql` checks the direct-write privilege boundary.
 - `tests/sql/test_like_block_self_interaction_constraints.sql` verifies self-like and self-block attempts fail with check violations; the test transaction rolls back.
-- `tests/sql/test_private_consent_rpc_privileges.sql` verifies the authenticated role can execute only the public consent wrapper, not the private implementation.
+- `tests/sql/test_private_consent_rpc_privileges.sql` asserts the public wrapper is SECURITY INVOKER, the private implementation remains SECURITY DEFINER, authenticated can execute both, and anon can execute neither.
 - `tests/sql/test_consent_version_allowlist.sql` verifies the live signup/photo version guards and rejects existing granted ledger entries with unsupported versions.
 - Migrations `20261202165957_enforce_current_consent_versions` and `20261202170207_require_current_signup_consent` were applied and verified. The live database confirms signup requires complete consent using `2026-12-draft-2`, photo grants use `2026-11-photo-1`, and there are no existing granted signup/photo ledger entries with unsupported versions.
 - The live database confirmed both self-interaction constraints are validated. Existing data had zero self-likes and zero self-blocks before applying them.
-- Live function privilege inspection confirmed `anon` cannot execute the public consent RPC, `authenticated` can execute the public wrapper, and `authenticated` cannot execute the private implementation.
+- Live function privilege inspection confirmed the public consent wrapper is SECURITY INVOKER, the private implementation is SECURITY DEFINER, authenticated can execute both, and anon can execute neither. The Supabase security advisor no longer reports an exposed SECURITY DEFINER consent wrapper.
 - The discovery implementation excludes both directions of block relationships from results.
 - The live database currently has zero accounts stuck in `deleting` state. Current counts at review: 3 Auth users, 2 profiles, 6 photo metadata rows, and 4 consent events.
 - Report-retention review found 1 report, 0 active investigation holds, and 0 reports past the 180-day normal retention window without a hold. The report contents were not inspected. There are currently no active Auth sessions joined to profiles, so a realistic authenticated report-submission test was not run during this review.
