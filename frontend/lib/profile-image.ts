@@ -52,19 +52,27 @@ export async function normalizeProfileImage(input: Buffer): Promise<Buffer> {
       throw new PhotoImageValidationError("Imagens animadas não são aceitas.");
     }
 
-    for (const quality of [85, 75, 65, 55]) {
-      const output = await sharp(input, options)
-        .rotate()
-        .resize({
-          width: 1080,
-          height: 1080,
-          fit: "inside",
-          withoutEnlargement: true,
-        })
-        .flatten({ background: "#ffffff" })
+    // Decode/resize the untrusted original only once. If the first JPEG is
+    // unusually large, recompress that bounded 1080px result instead of
+    // decoding the original image repeatedly.
+    let output = await sharp(input, options)
+      .rotate()
+      .resize({
+        width: 1080,
+        height: 1080,
+        fit: "inside",
+        withoutEnlargement: true,
+      })
+      .flatten({ background: "#ffffff" })
+      .jpeg({ quality: 85, mozjpeg: true })
+      .toBuffer();
+
+    if (output.length <= MAX_PROCESSED_PHOTO_BYTES) return output;
+
+    for (const quality of [75, 65, 55]) {
+      output = await sharp(output, options)
         .jpeg({ quality, mozjpeg: true })
         .toBuffer();
-
       if (output.length <= MAX_PROCESSED_PHOTO_BYTES) return output;
     }
 
