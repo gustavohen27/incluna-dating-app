@@ -355,7 +355,6 @@ export default function HomePage() {
       const supabase = createClient();
       const { data, error } = await supabase.rpc("discover_profiles_filtered", {
         p_filters: buildFilterPayload(nextValues),
-        p_mode: "friendship",
       });
       if (error) throw error;
       const results = (data ?? []) as DiscoveryProfile[];
