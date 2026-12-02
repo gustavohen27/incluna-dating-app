@@ -1,13 +1,12 @@
 export type CompatibilityIndicator = { id: string; label: string; detail: string; score: number | null; coverage: string };
 type Data = Record<string, unknown>;
-type Mode = "friendship" | "romance";
 const BIG_FIVE=["Big 5 Extraversion","Big 5 Neuroticism","Big 5 Conscientiousness","Big 5 Agreeableness","Big 5 Openness"] as const;
 const HABITS=["Gym","Children","Drink","Smoke"] as const;
 const LEVELS:Record<string,number>={Low:0,Medium:1,High:2};
 function read(data:Data,key:string):string|null { const v=data[key]; if(typeof v!=="string") return null; const s=v.trim(); return !s||s==="Don't know"||s==="Prefer not to say"?null:s; }
 function compare(a:Data,b:Data,fields:readonly string[],minimum:number) { let shared=0,matches=0; for(const f of fields){const x=read(a,f),y=read(b,f);if(x===null||y===null)continue;shared++;if(x.toLowerCase()===y.toLowerCase())matches++;} return {score:shared>=minimum?Math.round(matches/shared*100):null,shared}; }
 /** Descriptive alignment only; never predicts attraction or relationship success. */
-export function calculateCompatibilityIndicators(viewer:Data|null,candidate:Data|null,mode:Mode) {
+export function calculateCompatibilityIndicators(viewer:Data|null,candidate:Data|null) {
  const unavailable=(id:string,label:string,detail:string,coverage="Dados insuficientes")=>({id,label,detail,score:null,coverage});
  if(!viewer||!candidate)return [
   unavailable("personality","Personalidade","Semelhança descritiva nos cinco traços Big Five autodeclarados"),
@@ -19,7 +18,7 @@ export function calculateCompatibilityIndicators(viewer:Data|null,candidate:Data
  const habits=compare(viewer,candidate,HABITS,2);
  const goals:boolean[]=[];
  const ai=read(viewer,"Looking for"),bi=read(candidate,"Looking for");
- if(ai&&bi){const allowed=mode==="friendship"?["friendship","mutual connection"]:["life partner","marriage","dating","mutual connection"];goals.push(allowed.includes(ai)&&allowed.includes(bi));}
+ if(ai&&bi){goals.push(ai.toLowerCase()===bi.toLowerCase());}
  const at=read(viewer,"Relationship type"),bt=read(candidate,"Relationship type");
  if(at&&bt)goals.push(at.toLowerCase()===bt.toLowerCase());
  return [
