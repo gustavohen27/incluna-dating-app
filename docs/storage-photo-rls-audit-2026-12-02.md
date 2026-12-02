@@ -127,3 +127,15 @@ Implemented and deployed migration `20261202223000_prune_expired_interaction_rat
 - Verification confirmed the private implementation remains SECURITY DEFINER with a fixed search path, is not executable by anon/authenticated directly, and remains executable by service_role for trigger-mediated execution.
 - A rollback-only SQL test inserted an expired event, invoked the function, verified the expired event was pruned and a fresh event inserted, then rolled back all test writes.
 - Security Advisor continues to show the existing intentional RLS-without-policy INFO findings and the known leaked-password-protection warning. Performance Advisor continues to show four unused-index INFO findings; no indexes were removed.
+
+
+## Concurrent gallery-position protection
+
+Implemented migration `20261202222404_enforce_unique_profile_photo_positions`:
+
+- Added a database-enforced unique constraint on `(profile_id, position)`, so two concurrent requests cannot register different photos in the same gallery slot.
+- The constraint is `DEFERRABLE INITIALLY IMMEDIATE`. This preserves the existing primary-photo swap operation, which updates two positions in one SQL statement, while checking uniqueness at statement completion.
+- The upload route recognizes a violation of this specific constraint after its compensating metadata/Storage cleanup and returns HTTP 409 with a refresh-and-retry message. Other unique violations are not reclassified as position conflicts.
+- The existing six-photo trigger remains in place and independently serializes/counts inserts. The new constraint complements it; it does not replace the six-photo cap.
+- Before applying the migration, a read-only check found no duplicate positions. After application, catalog verification confirmed the constraint is deferrable and initially immediate.
+- Extended `npm run test:photo-routes` to issue two simultaneous uploads into the same free position and require exactly one HTTP 201 and one HTTP 409, with exactly one resulting metadata row. This test still needs to be run locally against the user's running Next.js app with two disposable accounts.
