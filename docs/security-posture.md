@@ -33,6 +33,9 @@ Working branch: `security/profile-photo-integration`
 ## Verification performed
 
 - Anonymous direct SELECT on `public.people` is denied by database privileges.
+- A fresh catalog audit found no ordinary tables or partitioned tables in the exposed `public` schema with RLS disabled. The three `SECURITY DEFINER` functions remaining in `public` are trigger-returning functions only; their EXECUTE privilege is revoked from `PUBLIC`, `anon`, and `authenticated`. All application-facing `SECURITY DEFINER` routines inspected for this pass are in the non-exposed `private` schema and use an explicit restricted search path.
+- The live `reports` SELECT policy restricts rows to reports whose `reporter_id` belongs to the caller's authenticated `people.user_id`; the table grants authenticated users SELECT only. The cross-user HTTP/JWT denial test remains pending, so this is a database-policy inspection rather than an end-to-end verification.
+- The security integration script now reads the account password through a hidden terminal prompt and refuses non-interactive input rather than echoing the password.
 - Anonymous access to `storage.objects` returned no rows while privileged inventory confirmed private objects exist.
 - Authenticated direct `INSERT`, `UPDATE`, and `DELETE` privileges on `public.people` are absent.
 - The validated profile-creation RPC was exercised with a disposable test account. It created a profile with empty visibility and discovery disabled; the temporary profile was then removed.
