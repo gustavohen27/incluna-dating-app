@@ -1059,3 +1059,15 @@
 }
 .information-public-category .information-public-field span { font-size: 9px; }
 .information-public-category .information-public-field strong { font-size: 10px; }
+
+
+/* Account recovery and email security controls reuse the existing auth palette. */
+.auth-inline-link { display: flex; justify-content: flex-end; margin-top: 2px; font-size: 11px; }
+.auth-inline-link a { color: #c8addf; font-weight: 700; text-decoration: none; }
+.auth-inline-link a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.settings-security-section { margin: 24px 0; padding: 18px; border: 1px solid var(--line); border-radius: 11px; background: rgba(25,22,32,.55); }
+.settings-security-section h2 { margin: 0 0 10px; color: #eee8f5; font-size: 16px; }
+.settings-security-section .auth-description { margin-bottom: 14px; }
+.settings-security-section .auth-form { gap: 8px; }
+.settings-security-section .auth-form button { width: 100%; }
+@media (max-width: 520px) { .settings-security-section { padding: 14px; } }
