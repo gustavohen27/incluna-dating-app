@@ -20,15 +20,16 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
         <Link className="auth-brand" href="/">◉ incluna</Link>
         <span className="eyebrow">NOVA SENHA</span>
         <h1>Crie uma nova senha.</h1>
-        <p className="auth-description">Escolha uma senha segura que cumpra todos os requisitos: {PASSWORD_HELP_TEXT}</p>
+        <p className="auth-description">Escolha uma senha segura que cumpra todos os requisitos.</p>
         {error === "validation" && <p className="auth-error" role="alert">As senhas precisam cumprir todos os requisitos informados e ser iguais.</p>}
         {error === "same_password" && <p className="auth-error" role="alert">A nova senha precisa ser diferente da senha que você já utiliza. Escolha outra senha e tente novamente.</p>}
         {error === "generic" && <p className="auth-error" role="alert">Não foi possível atualizar a senha. Se o problema continuar, solicite um novo link.</p>}
         <form action={updateRecoveredPassword} className="auth-form">
           <label htmlFor="password">Nova senha</label>
           <input id="password" name="password" type="password" autoComplete="new-password" minLength={12} required />
-          <small>{PASSWORD_HELP_TEXT}</small>\n          <label htmlFor="password_confirmation">Confirme a nova senha</label>
-          <input id="password_confirmation" name="password_confirmation" type="password" autoComplete="new-password" minLength={MIN_PASSWORD_LENGTH} required />
+          <small>{PASSWORD_HELP_TEXT}</small>
+          <label htmlFor="password_confirmation">Confirme a nova senha</label>
+          <input id="password_confirmation" name="password_confirmation" type="password" autoComplete="new-password" minLength={12} required />
           <button type="submit">Salvar nova senha</button>
         </form>
       </section>
