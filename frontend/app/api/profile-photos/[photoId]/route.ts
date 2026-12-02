@@ -84,3 +84,84 @@ export async function GET(
     },
   });
 }
+
+
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ photoId: string }> }
+) {
+  const origin = request.headers.get("origin");
+  try {
+    if (!origin || new URL(origin).origin !== request.nextUrl.origin) {
+      return new NextResponse(null, { status: 403, headers: { "Cache-Control": "no-store" } });
+    }
+  } catch {
+    return new NextResponse(null, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
+
+  const { photoId: rawPhotoId } = await params;
+  if (!/^[1-9][0-9]{0,18}$/.test(rawPhotoId)) return unavailable();
+  const photoId = Number(rawPhotoId);
+  if (!Number.isSafeInteger(photoId)) return unavailable();
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+  if (authError || !user) return unavailable();
+
+  const { data: sessionIsActive, error: sessionError } = await supabase.rpc("session_is_active");
+  if (sessionError || sessionIsActive !== true) return unavailable();
+
+  const { data: profile, error: profileError } = await supabase
+    .from("people")
+    .select("id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (profileError || !profile) return unavailable();
+
+  const { data: photo, error: photoError } = await supabase
+    .from("profile_photos")
+    .select("id,path")
+    .eq("id", photoId)
+    .eq("profile_id", profile.id)
+    .maybeSingle();
+  if (photoError || !photo || !photo.path.startsWith(user.id + "/")) return unavailable();
+
+  let admin: ReturnType<typeof import("@/lib/supabase/admin").createAdminClient>;
+  try {
+    const { createAdminClient } = await import("@/lib/supabase/admin");
+    admin = createAdminClient();
+  } catch {
+    return NextResponse.json({ error: "A exclusão de fotos não está configurada no servidor." }, { status: 503 });
+  }
+
+  // Remove the object first. If metadata deletion fails, retry is safe:
+  // Storage removal is idempotent and the still-present row remains owner-only.
+  const { error: storageError } = await admin.storage.from("photos").remove([photo.path]);
+  if (storageError) {
+    return NextResponse.json({ error: "Não foi possível remover o arquivo da foto." }, { status: 500 });
+  }
+
+  const { data: deletedPhoto, error: deleteError } = await admin
+    .from("profile_photos")
+    .delete()
+    .eq("id", photoId)
+    .eq("profile_id", profile.id)
+    .eq("path", photo.path)
+    .select("id")
+    .maybeSingle();
+
+  if (deleteError || !deletedPhoto) {
+    return NextResponse.json(
+      { error: "O arquivo foi removido, mas o registro ainda precisa ser finalizado. Tente excluir novamente." },
+      { status: 503 }
+    );
+  }
+
+  return NextResponse.json({ success: true }, {
+    status: 200,
+    headers: { "Cache-Control": "private, no-store, max-age=0, must-revalidate" },
+  });
+}
