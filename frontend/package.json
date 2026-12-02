@@ -11,7 +11,8 @@
     "test:image": "node --experimental-strip-types --test lib/profile-image.test.ts",
     "test:password": "node --experimental-strip-types --test lib/auth/password-policy.test.ts",
     "test:storage-security": "node scripts/security-storage-isolation.integration.mjs",
-    "test:photo-routes": "node scripts/security-photo-routes.integration.mjs"
+    "test:photo-routes": "node scripts/security-photo-routes.integration.mjs",
+    "test:photo-upload-rate-limit": "node scripts/security-photo-upload-rate-limit.integration.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
