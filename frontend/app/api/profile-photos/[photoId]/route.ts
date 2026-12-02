@@ -139,9 +139,26 @@ export async function DELETE(
 
   // Remove the object first. If metadata deletion fails, retry is safe:
   // Storage removal is idempotent and the still-present row remains owner-only.
+  const pathParts = photo.path.split("/");
+  const objectName = pathParts.pop();
+  const folder = pathParts.join("/");
+  if (!objectName || !folder || folder !== user.id) return unavailable();
+
   const { error: storageError } = await admin.storage.from("photos").remove([photo.path]);
   if (storageError) {
     return NextResponse.json({ error: "Não foi possível remover o arquivo da foto." }, { status: 500 });
+  }
+
+  // Do not delete the database reference merely because Storage.remove returned
+  // no error: confirm the exact object is absent from the owner's folder.
+  const { data: remainingObjects, error: verifyStorageError } = await admin.storage
+    .from("photos")
+    .list(folder, { search: objectName, limit: 100 });
+  if (verifyStorageError || remainingObjects?.some((item) => item.name === objectName)) {
+    return NextResponse.json(
+      { error: "O Storage não confirmou a remoção do arquivo. O registro foi preservado para uma nova tentativa." },
+      { status: 503 }
+    );
   }
 
   const { data: deletedPhoto, error: deleteError } = await admin
