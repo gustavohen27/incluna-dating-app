@@ -2,7 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { MIN_PASSWORD_LENGTH, TERMS_VERSION } from "@/lib/auth/constants";
+import { TERMS_VERSION } from "@/lib/auth/constants";
+import { isPasswordValid } from "@/lib/auth/password-policy";
 
 function safeErrorCode(message: string): string {
   const normalized = message.toLowerCase();
@@ -41,7 +42,7 @@ export async function signUp(formData: FormData) {
   const adult = formData.get("adult_declaration") === "on";
   const terms = formData.get("terms_accepted") === "on";
   const privacy = formData.get("privacy_accepted") === "on";
-  if (!email || password.length < MIN_PASSWORD_LENGTH || !inviteCode || !adult || !terms || !privacy) {
+  if (!email || !isPasswordValid(password) || !inviteCode || !adult || !terms || !privacy) {
     redirect("/cadastro?error=validation");
   }
   const supabase = await createClient();
@@ -77,7 +78,7 @@ export async function requestPasswordReset(formData: FormData) {
 export async function updateRecoveredPassword(formData: FormData) {
   const password = String(formData.get("password") ?? "");
   const confirmation = String(formData.get("password_confirmation") ?? "");
-  if (password.length < MIN_PASSWORD_LENGTH || password !== confirmation) {
+  if (!isPasswordValid(password) || password !== confirmation) {
     redirect("/redefinir-senha?error=validation");
   }
   const supabase = await createClient();
