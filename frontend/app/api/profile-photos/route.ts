@@ -258,6 +258,16 @@ export async function POST(request: NextRequest) {
     ) {
       return jsonError("O limite de seis fotos foi atingido.", 409);
     }
+    if (
+      metadataError.code === "23505" &&
+      (metadataError.message.includes("profile_photos_profile_position_key") ||
+        metadataError.details?.includes("(profile_id, position)"))
+    ) {
+      return jsonError(
+        "Essa posição da galeria acabou de ser ocupada. Atualize a galeria e tente novamente.",
+        409
+      );
+    }
     return jsonError("Não foi possível registrar a imagem enviada.", 400);
   }
 
