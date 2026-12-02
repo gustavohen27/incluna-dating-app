@@ -500,3 +500,59 @@ Deno.test("recovers on retry after profile deletion fails and Storage paths are 
     "retry repeats cleanup safely before completing deletion",
   );
 });
+
+Deno.test("a second deletion worker is rejected while the first owns the lease", async () => {
+  let claimedAttempt: string | null = null;
+  let releaseProfileLookup!: () => void;
+  let profileLookupStarted!: () => void;
+  const lookupStarted = new Promise<void>((resolve) => {
+    profileLookupStarted = resolve;
+  });
+  const holdLookup = new Promise<void>((resolve) => {
+    releaseProfileLookup = resolve;
+  });
+
+  const dependencies: AccountDeletionDependencies = {
+    async beginDeletion(_userId, attemptId) {
+      if (claimedAttempt !== null) {
+        throw new AccountDeletionError(
+          "deletion_lock",
+          "Account deletion is already in progress",
+          409,
+        );
+      }
+      claimedAttempt = attemptId;
+    },
+    async renewDeletionLease(attemptId) {
+      if (claimedAttempt !== attemptId) throw new Error("lease lost");
+    },
+    async releaseDeletionLease(attemptId) {
+      if (claimedAttempt === attemptId) claimedAttempt = null;
+    },
+    async getProfile() {
+      profileLookupStarted();
+      await holdLookup;
+      return null;
+    },
+    async getPhotoPaths() {
+      return [];
+    },
+    async listStoragePaths() {
+      return [];
+    },
+    async removeStoragePaths() {},
+    async deleteProfile() {},
+    async deleteAuthUser() {},
+  };
+
+  const firstWorker = deleteAccountData("user-1", dependencies);
+  await lookupStarted;
+  await assertStage(
+    () => deleteAccountData("user-1", dependencies),
+    "deletion_lock",
+    409,
+  );
+  releaseProfileLookup();
+  await firstWorker;
+  assertEquals(claimedAttempt, null, "successful worker completes without a held lease");
+});
