@@ -15,7 +15,14 @@ begin
   end if;
 
   if has_function_privilege('anon', 'private.can_like_profile_impl(bigint)', 'EXECUTE')
-     or has_function_privilege('public', 'private.can_like_profile_impl(bigint)', 'EXECUTE') then
+     or exists (
+       select 1
+       from pg_proc p,
+            lateral aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) acl
+       where p.oid = 'private.can_like_profile_impl(bigint)'::regprocedure
+         and acl.grantee = 0
+         and acl.privilege_type = 'EXECUTE'
+     ) then
     raise exception 'anon/PUBLIC must not execute the private like guard';
   end if;
 
