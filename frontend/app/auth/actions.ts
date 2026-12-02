@@ -5,8 +5,10 @@ import { createClient } from "@/lib/supabase/server";
 import { TERMS_VERSION } from "@/lib/auth/constants";
 import { isPasswordValid } from "@/lib/auth/password-policy";
 
-function safeErrorCode(message: string): string {
+function safeErrorCode(message: string, code?: string): string {
+  if (code === "weak_password") return "weak_password";
   const normalized = message.toLowerCase();
+  if (normalized.includes("weak_password") || normalized.includes("weak password")) return "weak_password";
   if (normalized.includes("valid invitation code")) return "invite";
   if (normalized.includes("invalid login credentials") || normalized.includes("email not confirmed")) return "credentials";
   return "generic";
