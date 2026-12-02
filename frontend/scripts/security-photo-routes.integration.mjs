@@ -106,7 +106,7 @@ try {
   check(position !== undefined && existing.length < 6, "A conta proprietária precisa ter um espaço livre na galeria.");
 
   const { data: blocksA, error: blocksAError } = await owner.supabase.from("blocks").select("blocker_id").eq("blocker_id", ownerProfileId).eq("blocked_id", viewerProfileId);
-  const { data: blocksB, error: blocksBError } = await owner.supabase.from("blocks").select("blocker_id").eq("blocker_id", viewerProfileId).eq("blocked_id", ownerProfileId);
+  const { data: blocksB, error: blocksBError } = await viewer.supabase.from("blocks").select("blocker_id").eq("blocker_id", viewerProfileId).eq("blocked_id", ownerProfileId);
   check(!blocksAError && !blocksBError && blocksA.length === 0 && blocksB.length === 0, "Remova previamente qualquer bloqueio existente entre as duas contas de teste.");
 
   // Upload through the actual Next.js handler.
