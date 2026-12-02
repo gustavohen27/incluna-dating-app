@@ -12,7 +12,16 @@ function safeErrorCode(message: string): string {
 }
 
 function siteUrl() {
-  return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (configuredUrl) {
+    const parsedUrl = new URL(configuredUrl);
+    if (parsedUrl.protocol === "https:" || (process.env.NODE_ENV !== "production" && parsedUrl.protocol === "http:")) {
+      return parsedUrl.origin;
+    }
+  }
+
+  if (process.env.NODE_ENV === "development") return "http://localhost:3000";
+  throw new Error("NEXT_PUBLIC_SITE_URL must be configured with the canonical HTTPS site origin.");
 }
 
 export async function signIn(formData: FormData) {
