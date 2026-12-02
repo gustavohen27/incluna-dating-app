@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import { ProfileFieldEditor } from "./profile-field-editor";
 import { ProfileChangesPanel, ProfileChangesProvider } from "./profile-changes";
-import { deleteProfilePhoto, setPhotoConsent, updatePhotoVisibility, setPrimaryProfilePhoto } from "./actions";
+import { setPhotoConsent } from "./actions";
 import { ProfilePhotoGallery } from "./profile-photo-gallery";
 import { PROFILE_GROUPS } from "@/lib/profile-fields";
 
@@ -54,7 +54,7 @@ export default async function ProfilePage({
   const gallerySlots = Array.from({ length: 6 }, (_, index) => photos[index] ?? null);
 
   return (
-    <ProfileChangesProvider profileData={profileData} visibility={visibility} isDiscoverable={profile.is_discoverable === true}>
+    <ProfileChangesProvider profileData={profileData} visibility={visibility} isDiscoverable={profile.is_discoverable === true} photoSettings={photos.map((photo) => ({ id: photo.id, isPublic: photo.isPublic, position: photo.position }))}>
     <main className="auth-page profile-page">
       <section className="auth-card auth-card-wide profile-card">
         <div className="profile-page-top">
