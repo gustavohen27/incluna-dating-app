@@ -635,45 +635,59 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .discovery-multi-select-trigger {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid #806a98;
+  border-radius: 8px;
+  background: #3a3048;
+  color: #f0e8f7;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+.discovery-multi-select-trigger:hover {
+  border-color: #b49aca;
+  background: #514064;
+  box-shadow: 0 0 0 2px rgba(165, 139, 197, .13);
+}
+.discovery-multi-select-trigger:active {
+  transform: translateY(1px);
+}
+.discovery-multi-select-trigger.is-empty {
   justify-content: space-between;
-  gap: 12px;
   flex: 1 1 100%;
+  width: auto;
   min-width: 0;
-  min-height: 34px;
-  padding: 5px 9px;
-  border: 1px dashed #655575;
-  border-radius: 7px;
+  height: 34px;
+  padding: 0 5px 0 9px;
+  border-style: dashed;
   background: rgba(48, 40, 59, .55);
   color: #cdb9e0;
   font-size: 11px;
   font-weight: 650;
   text-align: left;
-  cursor: pointer;
-  transition: background .16s ease, border-color .16s ease, transform .16s ease;
 }
-.discovery-multi-select-trigger:hover {
-  border-style: solid;
-  border-color: #a58bc5;
-  background: #30283b;
+.discovery-multi-select-trigger-label {
+  min-width: 0;
 }
-.discovery-multi-select-trigger:active {
-  transform: translateY(1px);
-}
-.discovery-multi-select-trigger > span {
+.discovery-multi-select-trigger-icon {
   display: grid;
   place-items: center;
   width: 24px;
   height: 24px;
   flex: 0 0 24px;
-  border: 1px solid #6c5a80;
-  border-radius: 7px;
-  background: #3a3048;
-  color: #e6d8f2;
-  font-size: 17px;
+  border: 1px solid #806a98;
+  border-radius: 6px;
+  background: #514064;
+  color: #f0e8f7;
+  font-size: 20px;
+  font-weight: 500;
   line-height: 1;
 }
-.discovery-multi-select-trigger:not(:has(span)) {
-  justify-content: center;
+.discovery-multi-select-trigger.has-selection .discovery-multi-select-trigger-icon {
+  font-size: 23px;
 }
 .discovery-selected-chip {
   display: inline-flex;
@@ -765,11 +779,3 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   font-size: 10px;
 }
 
-.discovery-multi-select-trigger[aria-label^="Adicionar outra opção"] {
-  justify-content: flex-end;
-  font-size: 21px;
-  line-height: 1;
-}
-.discovery-multi-select-trigger[aria-label^="Adicionar outra opção"] > span {
-  margin-left: 3px;
-}
