@@ -79,11 +79,13 @@ export function ProfileChangesProvider({
   const save = useCallback(async () => {
     if (!isDirty || isSaving) return;
 
-    const requiredIds = ["basics.display_name", "basics.age", "basics.city"];
-    for (const id of requiredIds) {
-      if (!values[id]?.trim()) {
-        setStatus("Preencha nome, idade e cidade antes de salvar.");
-        return;
+    if (discoverable) {
+      const requiredIds = ["basics.display_name", "basics.age", "basics.city"];
+      for (const id of requiredIds) {
+        if (!values[id]?.trim()) {
+          setStatus("Preencha nome, idade e cidade antes de ativar a descoberta.");
+          return;
+        }
       }
     }
 
