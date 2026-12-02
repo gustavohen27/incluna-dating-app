@@ -1,4 +1,4 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import { listOwnedStoragePaths } from "./storage_inventory.ts";
 import { AccountDeletionError, deleteAccountData } from "./account_deletion.ts";
 import { retryOnLockTimeout } from "./deletion_lock.ts";
