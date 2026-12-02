@@ -21,6 +21,8 @@ Working branch: `security/profile-photo-integration`
 - `likes` and `blocks` have RLS enabled. Inserts are restricted to the authenticated profile owner; reads are limited to interactions involving the current user's profile; deletes are limited to interactions initiated by the current user.
 - Database constraints reject self-likes and self-blocks (`likes_no_self_like`, `blocks_no_self_block`).
 - The public consent RPC is a `SECURITY DEFINER` wrapper with a fixed search path. Direct execution of its private implementation is revoked from `anon` and `authenticated`.
+- `public.reports` has authenticated column-level INSERT grants only for `reporter_id`, `reported_id`, `reported_name`, `reason`, and `details`; its RLS policy requires `reporter_id` to belong to the current user and an active account. Authenticated SELECT is similarly limited to the reporter's own reports.
+- `public.report_retention_holds` has no application-role policies or grants; it remains an administrative-only table. Report/profile foreign keys use `ON DELETE SET NULL`, and hold rows cascade when their report is deleted.
 - Signup terms/privacy consent is accepted only when all required consent flags are present and the submitted version is exactly `2026-12-draft-2`, matching `legal.py` and the frontend signup constant.
 - Photo consent grants are accepted only for version `2026-11-photo-1`; revocation remains possible without supplying a version.
 
@@ -40,6 +42,7 @@ Working branch: `security/profile-photo-integration`
 - Live function privilege inspection confirmed `anon` cannot execute the public consent RPC, `authenticated` can execute the public wrapper, and `authenticated` cannot execute the private implementation.
 - The discovery implementation excludes both directions of block relationships from results.
 - The live database currently has zero accounts stuck in `deleting` state. Current counts at review: 3 Auth users, 2 profiles, 6 photo metadata rows, and 4 consent events.
+- Report-retention review found 1 report, 0 active investigation holds, and 0 reports past the 180-day normal retention window without a hold. The report contents were not inspected. There are currently no active Auth sessions joined to profiles, so a realistic authenticated report-submission test was not run during this review.
 - No real account deletion was executed as part of this review; destructive end-to-end testing remains to be done with a disposable account and explicit observation of Storage/Auth cleanup.
 - Frontend CI includes full dependency audit, npm signature verification, ESLint, compatibility tests, image tests, and a production build.
 
@@ -49,5 +52,6 @@ Working branch: `security/profile-photo-integration`
 - One orphaned folder in the private `photos` bucket contains six objects but has no matching Auth user, profile, or deletion-state row. It is not publicly readable and anonymous Storage queries cannot see it. Remove it through the Supabase Storage API when an authorized cleanup path is available; do not delete rows directly from `storage.objects`.
 - Supabase reports four RLS-enabled tables without policies: `private.consent_events`, `private.invite_config`, `public.account_deletion_state`, and `public.report_retention_holds`. These are intentionally restricted to privileged server/database code and have no direct client table grants.
 - The current discovery UI does not yet implement like/block actions. Before those features are connected, add server-side validation that prevents likes to profiles that are undiscoverable, inactive, or blocked in either direction; consider abuse/rate limits as part of the interaction API. Current RLS ownership checks alone do not enforce those business rules.
+- Report storage and retention controls are present, but end-to-end report submission, profile-deletion FK behavior, and the manual retention cleanup procedure still need controlled tests with a disposable account/report.
 - The signup and photo consent versions are now allowlisted at the database boundary. Optional profile-field consent types (`gender`, `interested_in`, `religion`) still require a non-empty version when granted, but do not yet have their own database allowlist; define and align their legal text/version identifiers before enabling those consent flows in the frontend.
 - Security review is ongoing; these checks reduce known exposure but do not constitute a guarantee that the application is vulnerability-free.
