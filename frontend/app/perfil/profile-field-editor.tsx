@@ -7,8 +7,6 @@ export function ProfileFieldEditor({
   field,
 }: {
   field: ProfileFieldDefinition;
-  profileData: Record<string, unknown>;
-  visibility: Record<string, string>;
 }) {
   const { values, visibility, setFieldValue, setFieldVisibility, isSaving } = useProfileChanges();
   const value = values[field.id] ?? "";
