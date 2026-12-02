@@ -45,16 +45,14 @@ export async function saveOnboardingProfile(formData: FormData) {
   if (lookupError) redirect("/onboarding?error=generic");
   if (existingProfile) redirect("/");
 
-  // user_id is intentionally omitted: the database default auth.uid() and
-  // the existing INSERT RLS policy bind this row to the authenticated account.
-  const { error } = await supabase.from("people").insert({
-    data: {
-      Name: name,
-      Age: ageValue,
-      City: city,
-      "Looking for": lookingFor,
-      "Relationship status": relationshipStatus,
-    },
+  // Profile creation is restricted to a validated database RPC. Direct
+  // INSERT/UPDATE/DELETE privileges on people are intentionally unavailable.
+  const { error } = await supabase.rpc("create_my_profile", {
+    p_name: name,
+    p_age: ageValue,
+    p_city: city,
+    p_looking_for: lookingFor,
+    p_relationship_status: relationshipStatus,
   });
 
   if (error) {
