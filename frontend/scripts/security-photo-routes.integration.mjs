@@ -183,6 +183,14 @@ try {
     "FALHA: a proprietária conseguiu excluir diretamente os metadados da foto.");
   console.log("OK — exclusão direta dos metadados foi bloqueada.");
 
+  const { error: directPathUpdateError } = await owner.supabase
+    .from("profile_photos")
+    .update({ path: owner.userId + "/" + randomUUID() + ".jpg" })
+    .eq("id", photoId)
+    .eq("profile_id", ownerProfileId);
+  check(!!directPathUpdateError, "FALHA: a proprietária conseguiu alterar diretamente o caminho do objeto da foto.");
+  console.log("OK — alteração direta do caminho da foto foi bloqueada.");
+
   const { error: directStorageDeleteError } = await owner.supabase.storage.from("photos").remove([photoPath]);
   check(!!directStorageDeleteError, "FALHA: a proprietária conseguiu excluir diretamente o objeto do Storage.");
   console.log("OK — exclusão direta do objeto no Storage foi bloqueada.");
