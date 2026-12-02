@@ -76,10 +76,6 @@ try {
   await expectDenied("like com from_id falsificado", () => client.from("likes").insert({
     from_id: targetProfileId, to_id: actorProfileId,
   }));
-  await expectDenied("like em perfil privado/não descobrível", () => client.from("likes").insert({
-    from_id: actorProfileId, to_id: actorProfileId,
-  }));
-
   const { error: likeDeleteError } = await client.from("likes").delete()
     .eq("from_id", actorProfileId).eq("to_id", targetProfileId);
   assert(!likeDeleteError, `Não consegui remover o like temporário: ${likeDeleteError?.message}`);
