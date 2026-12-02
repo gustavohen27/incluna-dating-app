@@ -9,7 +9,7 @@ on:
       - security/profile-photo-integration
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: frontend-ci-${{ github.ref }}
@@ -38,6 +38,16 @@ jobs:
       - name: Install dependencies
         run: npm install --ignore-scripts --no-audit --no-fund
 
+      - name: Commit refreshed lockfile (temporary maintenance step)
+        working-directory: .
+        run: |
+          if ! git diff --quiet -- frontend/package-lock.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add frontend/package-lock.json
+            git commit -m "chore: sync frontend lockfile"
+            git push
+          fi
       - name: Run ESLint
         run: npm run lint
 
