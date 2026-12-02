@@ -191,18 +191,21 @@ try {
   check(!!directPathUpdateError, "FALHA: a proprietária conseguiu alterar diretamente o caminho do objeto da foto.");
   console.log("OK — alteração direta do caminho da foto foi bloqueada.");
 
-  // Storage may return no error for a policy-filtered DELETE. Verify the object itself
-  // remains downloadable instead of treating the SDK error field as the authorization result.
+  // Use Storage list metadata instead of download(), which may be served from cache.
+  const [storageFolder, storageObjectName] = photoPath.split("/");
+  check(!!storageFolder && !!storageObjectName && !photoPath.includes("/", photoPath.indexOf("/") + 1),
+    "Caminho inesperado para o objeto temporário.");
+
   const { data: beforeDirectDelete, error: beforeDirectDeleteError } =
-    await owner.supabase.storage.from("photos").download(photoPath);
-  check(!beforeDirectDeleteError && !!beforeDirectDelete,
+    await owner.supabase.storage.from("photos").list(storageFolder, { search: storageObjectName, limit: 100 });
+  check(!beforeDirectDeleteError && beforeDirectDelete.some((item) => item.name === storageObjectName),
     "Não foi possível confirmar que o objeto existe antes do teste de exclusão direta.");
 
   await owner.supabase.storage.from("photos").remove([photoPath]);
 
   const { data: afterDirectDelete, error: afterDirectDeleteError } =
-    await owner.supabase.storage.from("photos").download(photoPath);
-  check(!afterDirectDeleteError && !!afterDirectDelete,
+    await owner.supabase.storage.from("photos").list(storageFolder, { search: storageObjectName, limit: 100 });
+  check(!afterDirectDeleteError && afterDirectDelete.some((item) => item.name === storageObjectName),
     "FALHA: a tentativa direta removeu o objeto do Storage; a proteção RLS não bloqueou a exclusão.");
   console.log("OK — tentativa de exclusão direta não removeu o objeto do Storage.");
 
@@ -222,8 +225,10 @@ try {
   const { data: remainingMetadata, error: remainingMetadataError } = await owner.supabase
     .from("profile_photos").select("id").eq("id", photoId).eq("profile_id", ownerProfileId);
   check(!remainingMetadataError && remainingMetadata.length === 0, "Os metadados da foto permaneceram após a exclusão.");
-  const { data: remainingObject, error: remainingObjectError } = await owner.supabase.storage.from("photos").download(photoPath);
-  check(!!remainingObjectError && !remainingObject, "O objeto permaneceu no Storage após a exclusão.");
+  const { data: remainingObjects, error: remainingObjectsError } = await owner.supabase.storage
+    .from("photos").list(storageFolder, { search: storageObjectName, limit: 100 });
+  check(!remainingObjectsError && !remainingObjects.some((item) => item.name === storageObjectName),
+    "O objeto permaneceu listado no Storage após a exclusão.");
   console.log("OK — exclusão pela rota removeu metadados e objeto do Storage.");
 
   photoId = undefined;
