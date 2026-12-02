@@ -227,7 +227,8 @@
 .profile-field {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 11px;
+  gap: 7px;
+  padding: 12px 14px;
 }
 .profile-field-heading {
   display: flex;
@@ -295,7 +296,7 @@
   }
   .profile-field-privacy { justify-content: flex-end; }
   .profile-field-privacy form { justify-content: flex-end; }
-  .visibility-switch { height: 54px; }
+  .visibility-switch { height: 42px; min-height: 42px; }
 }
 
 /* One-step privacy switch: private on the left, public on the right. */
@@ -1014,3 +1015,47 @@
   white-space: nowrap;
   border: 0;
 }
+
+
+/* Compact expandable groups for public profile types in discovery. */
+.information-public-categories { display: grid; gap: 8px; margin-top: 14px; }
+.information-public-category {
+  overflow: hidden;
+  border: 1px solid #40364c;
+  border-radius: 9px;
+  background: rgba(25,22,32,.58);
+}
+.information-public-category > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 8px 12px;
+  color: #e5dcec;
+  cursor: pointer;
+  list-style: none;
+}
+.information-public-category > summary::-webkit-details-marker { display: none; }
+.information-public-category > summary strong { font-size: 11px; }
+.information-public-category > summary span { margin-left: auto; color: #9e91ad; font-size: 9px; }
+.information-public-category > summary i {
+  width: 7px; height: 7px; margin: 0 3px 3px 2px;
+  border-right: 1.5px solid #b9a9ca; border-bottom: 1.5px solid #b9a9ca;
+  transform: rotate(45deg); transition: transform .18s ease;
+}
+.information-public-category[open] > summary i { transform: rotate(225deg); }
+.information-public-category .information-public-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 6px;
+  padding: 0 9px 9px;
+}
+.information-public-category .information-public-field {
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid #393143;
+  border-radius: 6px;
+  background: #191620;
+}
+.information-public-category .information-public-field span { font-size: 9px; }
+.information-public-category .information-public-field strong { font-size: 10px; }
