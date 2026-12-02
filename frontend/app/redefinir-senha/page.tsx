@@ -8,7 +8,12 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
   const { error } = await searchParams;
   const supabase = await createClient();
   const { data: { user }, error: userError } = await supabase.auth.getUser();
-  if (userError || !user) redirect("/login?error=credentials");
+  const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
+  const amr = claimsData?.claims?.amr;
+  const isRecoverySession = Array.isArray(amr) && amr.some(
+    (entry) => typeof entry === "object" && entry !== null && "method" in entry && entry.method === "recovery",
+  );
+  if (userError || claimsError || !user || !isRecoverySession) redirect("/login?error=credentials");
   return (
     <main className="auth-page">
       <section className="auth-card">
