@@ -36,3 +36,11 @@ The Next.js routes were reviewed on the active branch:
 - The Supabase Dashboard's exposed-schema configuration is not visible through the SQL catalog queries. Preserve the earlier requirement to confirm that `private` is not in the Data API exposed-schema list before launch. Authenticated has USAGE on `private` and EXECUTE on some internal helpers needed by invoker wrappers; exposing that schema would change the attack surface.
 - No additional confirmed Storage/RLS authorization bypass was identified in this pass. This is not a guarantee that every possible attack path has been exhausted.
 - Storage metadata must remain managed through the Storage API. Never delete rows directly from `storage.objects`, because doing so can orphan the underlying object.
+
+## Additional catalog checks
+
+- No ordinary or materialized views were found in the `public` or `graphql_public` schemas, so this pass found no view whose default view-owner RLS behavior could expose underlying rows.
+- The `storage.objects` table ACL reports table-level privileges for `anon`, but there is no `anon` RLS policy. All project-specific Storage policies target `authenticated`; anonymous row access remains denied by RLS. This is defense-in-depth dependent: do not add anonymous policies or disable RLS. Consider reducing the broad table ACL only after confirming it does not interfere with Storage's service operation model.
+- The active Storage policies include owner-folder SELECT/DELETE, owner-folder INSERT with active-account and photo-consent checks, and an additional SELECT policy for currently authorized published photos. There is no client UPDATE policy for Storage objects, and the app uploads with `upsert: false`.
+- The platform's `storage.protect_delete()` statement trigger rejects direct SQL DELETE on Storage tables unless the Storage API has set its internal allow flag. This confirms why object cleanup must continue through Storage API/Dashboard rather than SQL.
+- The app's photo deletion action first removes the exact owner-scoped object through the Storage API and then deletes the matching metadata row under the same profile. If metadata deletion fails, retrying the action is designed to be safe because removing an already-absent object is idempotent.
