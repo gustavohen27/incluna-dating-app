@@ -114,3 +114,16 @@ Local verification completed after the upload-rate-limit changes:
 - `npm run test:photo-upload-rate-limit`: passed against the local Next.js server. Twelve concurrent authenticated malformed requests produced exactly 10 HTTP 400 responses and 2 HTTP 429 responses, confirming that the attempt counter is applied before request-body parsing and handles concurrency.
 
 The disposable test account used for this HTTP test is rate-limited until its one-hour window expires. No photo was uploaded by this test.
+
+## Interaction rate-limit event retention
+
+Implemented and deployed migration `20261202223000_prune_expired_interaction_rate_limit_events`:
+
+- The existing interaction rate-limit function now prunes expired rows for the same authenticated account and action before counting active events.
+- Cleanup runs only after acquiring the same per-account/per-action transaction advisory lock used by the counter and insert. This preserves the existing concurrency guarantee.
+- The deletion is scoped to one actor/action and only rows at or before that action's configured sliding-window cutoff. Active events for all other accounts/actions are untouched.
+- Existing limits remain unchanged: likes 60/hour, blocks 10/day, reports 5/day.
+- No scheduled job or paid service is required; cleanup occurs lazily when a user performs the corresponding interaction.
+- Verification confirmed the private implementation remains SECURITY DEFINER with a fixed search path, is not executable by anon/authenticated directly, and remains executable by service_role for trigger-mediated execution.
+- A rollback-only SQL test inserted an expired event, invoked the function, verified the expired event was pruned and a fresh event inserted, then rolled back all test writes.
+- Security Advisor continues to show the existing intentional RLS-without-policy INFO findings and the known leaked-password-protection warning. Performance Advisor continues to show four unused-index INFO findings; no indexes were removed.
