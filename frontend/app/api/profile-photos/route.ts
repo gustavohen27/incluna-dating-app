@@ -59,14 +59,6 @@ export async function POST(request: NextRequest) {
     return jsonError("Origem da requisição não autorizada.", 403);
   }
 
-  const contentLengthHeader = request.headers.get("content-length");
-  if (contentLengthHeader !== null && !/^\d+$/.test(contentLengthHeader)) {
-    return jsonError("Cabeçalho de tamanho da requisição inválido.", 400);
-  }
-  if (contentLengthHeader !== null && Number(contentLengthHeader) > MAX_REQUEST_BYTES) {
-    return jsonError("O envio ultrapassa o limite permitido.", 413);
-  }
-
   const supabase = await createClient();
   const {
     data: { user },
@@ -84,6 +76,29 @@ export async function POST(request: NextRequest) {
   );
   if (sessionError || sessionIsActive !== true) {
     return jsonError("Sua sessão expirou. Entre novamente.", 401);
+  }
+
+  // Count every authenticated attempt before reading/parsing the body or decoding an image.
+  // The database counter is atomic across concurrent requests and app instances.
+  const { data: uploadAllowed, error: rateLimitError } = await supabase.rpc(
+    "consume_profile_photo_upload_rate_limit"
+  );
+  if (rateLimitError) {
+    return jsonError("Não foi possível validar o limite de envios. Tente novamente mais tarde.", 503);
+  }
+  if (uploadAllowed !== true) {
+    return NextResponse.json(
+      { error: "Você atingiu o limite de 10 tentativas de envio por hora. Tente novamente mais tarde." },
+      { status: 429, headers: { "Retry-After": "3600" } }
+    );
+  }
+
+  const contentLengthHeader = request.headers.get("content-length");
+  if (contentLengthHeader !== null && !/^\\d+$/.test(contentLengthHeader)) {
+    return jsonError("Cabeçalho de tamanho da requisição inválido.", 400);
+  }
+  if (contentLengthHeader !== null && Number(contentLengthHeader) > MAX_REQUEST_BYTES) {
+    return jsonError("O envio ultrapassa o limite permitido.", 413);
   }
 
   let formData: FormData;
