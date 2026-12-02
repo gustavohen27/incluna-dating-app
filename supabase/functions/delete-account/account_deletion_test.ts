@@ -561,10 +561,12 @@ Deno.test("a second deletion worker is rejected while the first owns the lease",
 
 Deno.test("failed cleanup releases only the lease owned by that worker", async () => {
   let activeAttempt: string | null = null;
+  let claimedAttempt: string | null = null;
   let releasedAttempt: string | null = null;
   const dependencies: AccountDeletionDependencies = {
     async beginDeletion(_userId, attemptId) {
       activeAttempt = attemptId;
+      claimedAttempt = attemptId;
     },
     async renewDeletionLease(attemptId) {
       if (activeAttempt !== attemptId) throw new Error("lease lost");
@@ -589,5 +591,5 @@ Deno.test("failed cleanup releases only the lease owned by that worker", async (
   );
   if (!releasedAttempt) throw new Error("failed worker did not release its lease");
   assertEquals(activeAttempt, null, "owned lease is released");
-  assertEquals(releasedAttempt, releasedAttempt, "release uses a concrete attempt token");
+  assertEquals(releasedAttempt, claimedAttempt, "release uses the same attempt token that claimed the lease");
 });
