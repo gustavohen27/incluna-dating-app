@@ -27,19 +27,19 @@ export default async function SignUpPage({
           <label htmlFor="email">E-mail</label>
           <input id="email" name="email" type="email" autoComplete="email" required />
           <label htmlFor="password">Senha</label>
-          <input id="password" name="password" type="password" autoComplete="new-password" minLength={MIN_PASSWORD_LENGTH} required />
-          <small>Use pelo menos {MIN_PASSWORD_LENGTH} caracteres.</small>
+          <input id="password" name="password" type="password" autoComplete="new-password" minLength={12} required />
+          <small>{PASSWORD_HELP_TEXT}</small>
           <label htmlFor="invite_code">Código de convite</label>
           <input id="invite_code" name="invite_code" type="password" autoComplete="off" required />
           <div className="consent-list">
             <label className="consent-check"><input type="checkbox" name="adult_declaration" required /> Declaro que tenho 18 anos ou mais.</label>
             <div className="consent-check">
               <input id="terms_accepted" type="checkbox" name="terms_accepted" required />
-              <p><label htmlFor="terms_accepted">Li e aceito os</label> <Link href="/termos" >Termos de uso</Link> (versão experimental).</p>
+              <p><label htmlFor="terms_accepted">Li e aceito os</label> <Link href="/termos">Termos de uso</Link> (versão experimental).</p>
             </div>
             <div className="consent-check">
               <input id="privacy_accepted" type="checkbox" name="privacy_accepted" required />
-              <p><label htmlFor="privacy_accepted">Li e aceito a</label> <Link href="/privacidade" >Política de privacidade</Link> (versão experimental).</p>
+              <p><label htmlFor="privacy_accepted">Li e aceito a</label> <Link href="/privacidade">Política de privacidade</Link> (versão experimental).</p>
             </div>
           </div>
           <p className="auth-legal-note">Os documentos legais ainda estão em revisão. Este cadastro não representa lançamento público do Incluna.</p>
