@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import {
   MAX_PHOTO_BYTES,
   MAX_PROFILE_PHOTOS,
@@ -69,8 +70,6 @@ export async function POST(request: NextRequest) {
     return jsonError("Sua sessão expirou. Entre novamente.", 401);
   }
 
-  // getUser validates the JWT, while this RPC also rejects a still-valid JWT
-  // whose underlying Auth session has already been revoked.
   const { data: sessionIsActive, error: sessionError } = await supabase.rpc(
     "session_is_active"
   );
@@ -78,8 +77,6 @@ export async function POST(request: NextRequest) {
     return jsonError("Sua sessão expirou. Entre novamente.", 401);
   }
 
-  // Count every authenticated attempt before reading/parsing the body or decoding an image.
-  // The database counter is atomic across concurrent requests and app instances.
   const { data: uploadAllowed, error: rateLimitError } = await supabase.rpc(
     "consume_profile_photo_upload_rate_limit"
   );
@@ -184,9 +181,16 @@ export async function POST(request: NextRequest) {
     return jsonError("Não foi possível processar a imagem.", 422);
   }
 
+  let admin: ReturnType<typeof createAdminClient>;
+  try {
+    admin = createAdminClient();
+  } catch {
+    return jsonError("O envio de fotos ainda não está configurado no servidor.", 503);
+  }
+
   const path = user.id + "/" + crypto.randomUUID() + ".jpg";
 
-  const { error: uploadError } = await supabase.storage
+  const { error: uploadError } = await admin.storage
     .from("photos")
     .upload(path, normalized, {
       contentType: "image/jpeg",
@@ -195,16 +199,11 @@ export async function POST(request: NextRequest) {
     });
 
   if (uploadError) {
-    // A transport failure can hide a successful write. Remove the intended
-    // path as a best-effort compensation before returning an error.
-    const { error: cleanupError } = await supabase.storage
+    const { error: cleanupError } = await admin.storage
       .from("photos")
       .remove([path]);
     if (cleanupError) {
-      return jsonError(
-        "O envio falhou e um arquivo temporário pode precisar de limpeza.",
-        500
-      );
+      return jsonError("O envio falhou e um arquivo temporário pode precisar de limpeza.", 500);
     }
     if (
       uploadError.message.includes("23514") ||
@@ -212,13 +211,13 @@ export async function POST(request: NextRequest) {
     ) {
       return jsonError("O limite de seis fotos foi atingido.", 409);
     }
-    return jsonError(
-      "Não foi possível enviar a imagem. Verifique o consentimento e tente novamente.",
-      400
-    );
+    if (uploadError.message.includes("Active photo consent")) {
+      return jsonError("Autorize o armazenamento e processamento das fotos antes de enviar.", 403);
+    }
+    return jsonError("Não foi possível enviar a imagem. Tente novamente.", 400);
   }
 
-  const { error: metadataError } = await supabase
+  const { error: metadataError } = await admin
     .from("profile_photos")
     .insert({
       profile_id: profile.id,
@@ -228,28 +227,22 @@ export async function POST(request: NextRequest) {
     });
 
   if (metadataError) {
-    const { error: metadataCleanupError } = await supabase
+    const { error: metadataCleanupError } = await admin
       .from("profile_photos")
       .delete()
       .eq("profile_id", profile.id)
       .eq("path", path);
 
     if (metadataCleanupError) {
-      return jsonError(
-        "O registro da imagem falhou e precisa de verificação antes de tentar novamente.",
-        500
-      );
+      return jsonError("O registro da imagem falhou e precisa de verificação antes de tentar novamente.", 500);
     }
 
-    const { error: storageCleanupError } = await supabase.storage
+    const { error: storageCleanupError } = await admin.storage
       .from("photos")
       .remove([path]);
 
     if (storageCleanupError) {
-      return jsonError(
-        "O registro falhou e um arquivo temporário pode precisar de limpeza.",
-        500
-      );
+      return jsonError("O registro falhou e um arquivo temporário pode precisar de limpeza.", 500);
     }
 
     if (
@@ -257,6 +250,9 @@ export async function POST(request: NextRequest) {
       metadataError.message.toLowerCase().includes("at most 6")
     ) {
       return jsonError("O limite de seis fotos foi atingido.", 409);
+    }
+    if (metadataError.message.includes("Active photo consent")) {
+      return jsonError("O consentimento de fotos foi revogado antes da conclusão do envio.", 403);
     }
     if (
       metadataError.code === "23505" &&
@@ -272,10 +268,7 @@ export async function POST(request: NextRequest) {
   }
 
   return NextResponse.json(
-    {
-      success: true,
-      message: "Foto adicionada como privada.",
-    },
+    { success: true, message: "Foto adicionada como privada." },
     { status: 201 }
   );
 }
