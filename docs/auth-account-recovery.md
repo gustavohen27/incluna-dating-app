@@ -10,11 +10,12 @@
 - Supabase secure email change should remain enabled. Its default flow confirms the old and new addresses. Do not disable it to simplify the UI.
 - Signup confirmation page supports a resend request. The response does not disclose whether an address is registered or confirmed.
 - The stable Auth user ID remains the account identifier; email remains the login identifier; no username is required.
+- Local development uses `http://localhost:3000` when `NEXT_PUBLIC_SITE_URL` is absent. Outside development, the app fails closed unless `NEXT_PUBLIC_SITE_URL` is configured with the canonical HTTPS origin; it will not send production email links back to localhost.
 
 ## Before live end-to-end testing
 
 1. In Supabase Auth URL Configuration, add the exact deployed and local callback URLs to the redirect allowlist, including `/auth/callback`.
-2. Verify the project Site URL and `NEXT_PUBLIC_SITE_URL` match the intended environment.
+2. Verify the project Site URL and `NEXT_PUBLIC_SITE_URL` match the intended environment. Set `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS site origin in production.
 3. Verify email confirmation and secure email change are enabled.
 4. Verify SMTP/email delivery and templates for confirmation, recovery, email change, and password-change notification. The default hosted mail service may have sending restrictions; do not assume production delivery until tested.
 5. Test recovery with a disposable account: unknown email response, known email delivery, expired/used link rejection, successful password update, and revocation of other sessions.
