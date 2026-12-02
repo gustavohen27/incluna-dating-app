@@ -1,0 +1,32 @@
+name: Delete account security tests
+
+on:
+  push:
+    branches:
+      - security/profile-photo-integration
+    paths:
+      - "supabase/functions/delete-account/**"
+      - ".github/workflows/delete-account-tests.yml"
+  pull_request:
+    paths:
+      - "supabase/functions/delete-account/**"
+      - ".github/workflows/delete-account-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deno-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Run deletion unit and concurrency tests
+        run: |
+          deno test --no-check supabase/functions/delete-account/account_deletion_test.ts
+          deno test --no-check supabase/functions/delete-account/storage_inventory_test.ts
+          deno test --no-check supabase/functions/delete-account/deletion_lock_test.ts
