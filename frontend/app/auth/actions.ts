@@ -8,9 +8,8 @@ function safeErrorCode(message: string): string {
   const normalized = message.toLowerCase();
 
   if (normalized.includes("valid invitation code")) return "invite";
-  if (normalized.includes("already registered") || normalized.includes("already exists")) return "exists";
-  if (normalized.includes("invalid login credentials")) return "credentials";
-  if (normalized.includes("email not confirmed")) return "unconfirmed";
+  // Do not reveal whether an email is registered or confirmed.
+  if (normalized.includes("invalid login credentials") || normalized.includes("email not confirmed")) return "credentials";
   return "generic";
 }
 
