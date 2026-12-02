@@ -33,9 +33,9 @@ async function hidden(prompt) {
     };
     const onData = (chunk) => {
       for (const c of chunk.toString("utf8")) {
-        if (c === "\u0003") { stdout.write("\\n"); done(new Error("Cancelado.")); return; }
-        if (c === "\r" || c === "\n") { stdout.write("\\n"); done(); return; }
-        if (c === "\u007f" || c === "\\b") value = value.slice(0, -1);
+        if (c === "\u0003") { stdout.write("\n"); done(new Error("Cancelado.")); return; }
+        if (c === "\r" || c === "\n") { stdout.write("\n"); done(); return; }
+        if (c === "\u007f" || c === "\b") value = value.slice(0, -1);
         else if (c >= " ") value += c;
       }
     };
@@ -93,7 +93,7 @@ try {
 
   const probeBytes = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
   ownerProbePath = ownerId + "/" + randomUUID() + ".jpg";
-  foreignProbePath = viewerId + "/" + randomUUID() + ".jpg";
+  foreignProbePath = ownerId + "/" + randomUUID() + ".jpg";
 
   await expectDenied(
     "upload direto de foto na própria pasta",
@@ -104,7 +104,7 @@ try {
 
   await expectDenied(
     "upload direto na pasta de outra conta",
-    viewer.storage.from("photos").upload(ownerId + "/" + randomUUID() + ".jpg", probeBytes, {
+    viewer.storage.from("photos").upload(foreignProbePath, probeBytes, {
       contentType: "image/jpeg", cacheControl: "0", upsert: false,
     })
   );
@@ -122,9 +122,9 @@ try {
     })
   );
 
-  console.log("\\nRESULTADO: os caminhos diretos de upload e inserção de metadados foram bloqueados.");
+  console.log("\nRESULTADO: os caminhos diretos de upload e inserção de metadados foram bloqueados.");
 } catch (error) {
-  console.error("\\nTESTE INTERROMPIDO:", error?.message ?? error);
+  console.error("\nTESTE INTERROMPIDO:", error?.message ?? error);
   process.exitCode = 1;
 } finally {
   // Defensive cleanup only if a supposedly blocked operation unexpectedly succeeded.
@@ -137,9 +137,9 @@ try {
     const { error } = await owner.storage.from("photos").remove([ownerProbePath]);
     if (error) console.error("ATENÇÃO: falha ao limpar objeto inesperado pelo Storage API.");
   }
-  if (viewer && foreignProbePath) {
-    const { error } = await viewer.storage.from("photos").remove([foreignProbePath]);
-    if (error) console.error("ATENÇÃO: falha ao limpar objeto inesperado da conta visualizadora.");
+  if (owner && foreignProbePath) {
+    const { error } = await owner.storage.from("photos").remove([foreignProbePath]);
+    if (error) console.error("ATENÇÃO: falha ao limpar objeto inesperado pelo Storage API.");
   }
   await owner.auth.signOut();
   await viewer.auth.signOut();
