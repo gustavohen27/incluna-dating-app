@@ -12,10 +12,9 @@ const messages: Record<string, string> = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; account_deleted?: string }>;
+  searchParams: Promise<{ error?: string; account_deleted?: string; password_changed?: string }>;
 }) {
-  const { error, account_deleted } = await searchParams;
-
+  const { error, account_deleted, password_changed } = await searchParams;
   return (
     <main className="auth-page">
       <section className="auth-card">
@@ -24,12 +23,14 @@ export default async function LoginPage({
         <h1>Entre na sua conta.</h1>
         <p className="auth-description">Continue sua jornada por conexões com mais significado.</p>
         {account_deleted === "1" && <p className="profile-success" role="status">{messages.account_deleted}</p>}
+        {password_changed === "1" && <p className="profile-success" role="status">Senha atualizada. Entre novamente com sua nova senha.</p>}
         {error && <p className="auth-error" role="alert">{messages[error] ?? messages.generic}</p>}
         <form action={signIn} className="auth-form">
           <label htmlFor="email">E-mail</label>
           <input id="email" name="email" type="email" autoComplete="email" required />
           <label htmlFor="password">Senha</label>
           <input id="password" name="password" type="password" autoComplete="current-password" required />
+          <div className="auth-inline-link"><Link href="/recuperar-senha">Esqueci minha senha</Link></div>
           <button type="submit">Entrar</button>
         </form>
         <p className="auth-switch">Ainda não tem uma conta? <Link href="/cadastro">Criar conta</Link></p>
