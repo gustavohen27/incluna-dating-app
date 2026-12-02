@@ -22,7 +22,8 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
         <h1>Crie uma nova senha.</h1>
         <p className="auth-description">Escolha uma senha segura com pelo menos {MIN_PASSWORD_LENGTH} caracteres.</p>
         {error === "validation" && <p className="auth-error" role="alert">As senhas precisam ter pelo menos {MIN_PASSWORD_LENGTH} caracteres e ser iguais.</p>}
-        {error === "generic" && <p className="auth-error" role="alert">Não foi possível atualizar a senha. Solicite um novo link e tente novamente.</p>}
+        {error === "same_password" && <p className="auth-error" role="alert">A nova senha precisa ser diferente da senha que você já utiliza. Escolha outra senha e tente novamente.</p>}
+        {error === "generic" && <p className="auth-error" role="alert">Não foi possível atualizar a senha. Se o problema continuar, solicite um novo link.</p>}
         <form action={updateRecoveredPassword} className="auth-form">
           <label htmlFor="password">Nova senha</label>
           <input id="password" name="password" type="password" autoComplete="new-password" minLength={MIN_PASSWORD_LENGTH} required />
