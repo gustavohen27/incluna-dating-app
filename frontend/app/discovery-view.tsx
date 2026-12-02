@@ -8,7 +8,6 @@ import { calculateCompatibilityIndicators } from "@/lib/compatibility";
 
 type DiscoveryProfile = { profile_id: number; public_data: Record<string, unknown> };
 type DiscoveryPhoto = { profile_id: number; photo_path: string; photo_position: number };
-type DiscoveryMode = "friendship" | "romance";
 
 const filterGroups = PROFILE_GROUPS.map((group) => {
   if ("subgroups" in group) return { title: group.title, groups: group.subgroups };
@@ -24,15 +23,22 @@ const filterGroups = PROFILE_GROUPS.map((group) => {
   return { title: group.title, groups: [{ title: group.title, fields: group.fields }] };
 });
 
-function buildFilterPayload(values: Record<string, string>) {
-  const payload: Record<string, string | { min?: number; max?: number }> = {};
+function buildFilterPayload(values: Record<string, string | string[]>) {
+  const payload: Record<string, string | string[] | { min?: number; max?: number }> = {};
   const age: { min?: number; max?: number } = {};
-  if (values["basics.age.min"]?.trim()) age.min = Number(values["basics.age.min"]);
-  if (values["basics.age.max"]?.trim()) age.max = Number(values["basics.age.max"]);
+  const minAge = values["basics.age.min"];
+  const maxAge = values["basics.age.max"];
+  if (typeof minAge === "string" && minAge.trim()) age.min = Number(minAge);
+  if (typeof maxAge === "string" && maxAge.trim()) age.max = Number(maxAge);
   if (age.min !== undefined || age.max !== undefined) payload["basics.age"] = age;
   for (const [fieldId, value] of Object.entries(values)) {
-    if (fieldId.startsWith("basics.age.") || !value.trim()) continue;
-    payload[fieldId] = value.trim();
+    if (fieldId.startsWith("basics.age.")) continue;
+    if (Array.isArray(value)) {
+      const selected = value.filter((option) => option.trim().length > 0);
+      if (selected.length) payload[fieldId] = selected;
+    } else if (value.trim()) {
+      payload[fieldId] = value.trim();
+    }
   }
   return payload;
 }
@@ -108,7 +114,7 @@ function ProfileSwitcher({ profile, profileCount, profileIndex, hasSearched, pho
   );
 }
 
-function ProfileInformation({ profile, viewerProfileData, mode }: { profile: DiscoveryProfile | null; viewerProfileData: Record<string, unknown> | null; mode: DiscoveryMode }) {
+function ProfileInformation({ profile, viewerProfileData }: { profile: DiscoveryProfile | null; viewerProfileData: Record<string, unknown> | null }) {
   const visibleFields = profile
     ? PROFILE_FIELDS.filter((field) => {
         if (["basics.display_name", "basics.age", "basics.city"].includes(field.id)) return false;
@@ -117,7 +123,7 @@ function ProfileInformation({ profile, viewerProfileData, mode }: { profile: Dis
           || typeof value === "number";
       })
     : [];
-  const matchCategories = calculateCompatibilityIndicators(viewerProfileData, profile?.public_data ?? null, mode);
+  const matchCategories = calculateCompatibilityIndicators(viewerProfileData, profile?.public_data ?? null);
 
   return (
     <section className="profile-information">
@@ -231,8 +237,7 @@ function ProfileStrip({ title, description, id }: { title: string; description: 
 export default function HomePage() {
   const [filtersOpen, setFiltersOpen] = useState(true);
   const [sidebarScrolling, setSidebarScrolling] = useState(false);
-  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
-  const [mode, setMode] = useState<DiscoveryMode>("friendship");
+  const [filterValues, setFilterValues] = useState<Record<string, string | string[]>>({});
   const [profiles, setProfiles] = useState<DiscoveryProfile[]>([]);
   const [viewerProfileData, setViewerProfileData] = useState<Record<string, unknown> | null>(null);
   const [profileIndex, setProfileIndex] = useState(0);
@@ -262,14 +267,14 @@ export default function HomePage() {
     return () => { cancelled = true; };
   }, []);
 
-  async function searchProfiles(nextMode: DiscoveryMode = mode, nextValues = filterValues) {
+  async function searchProfiles(nextValues = filterValues) {
     setIsSearching(true);
     setSearchMessage("Buscando perfis...");
     try {
       const supabase = createClient();
       const { data, error } = await supabase.rpc("discover_profiles_filtered", {
         p_filters: buildFilterPayload(nextValues),
-        p_mode: nextMode,
+        p_mode: "friendship",
       });
       if (error) throw error;
       const results = (data ?? []) as DiscoveryProfile[];
@@ -296,6 +301,19 @@ export default function HomePage() {
 
   function updateFilter(fieldId: string, value: string) {
     setFilterValues((current) => ({ ...current, [fieldId]: value }));
+  }
+
+  function toggleFilterOption(fieldId: string, option: string, checked: boolean) {
+    setFilterValues((current) => {
+      const selected = Array.isArray(current[fieldId]) ? current[fieldId] as string[] : [];
+      const next = checked
+        ? [...selected.filter((value) => value !== option), option]
+        : selected.filter((value) => value !== option);
+      const updated = { ...current };
+      if (next.length) updated[fieldId] = next;
+      else delete updated[fieldId];
+      return updated;
+    });
   }
 
   function handleSidebarScroll() {
@@ -356,10 +374,18 @@ export default function HomePage() {
                           ) : field.id === "basics.city" ? (
                             <input id={"filter-" + field.id} type="text" maxLength={100} placeholder="Qualquer cidade" value={filterValues[field.id] ?? ""} onChange={(event) => updateFilter(field.id, event.target.value)} />
                           ) : (
-                            <select id={"filter-" + field.id} value={filterValues[field.id] ?? ""} onChange={(event) => updateFilter(field.id, event.target.value)}>
-                              <option value="">Qualquer opção</option>
-                              {(field.options ?? []).map((option) => <option key={option} value={option}>{option}</option>)}
-                            </select>
+                            <div className="discovery-multi-options" role="group" aria-label={"Opções para " + field.label}>
+                              {(field.options ?? []).map((option) => (
+                                <label className="discovery-multi-option" key={option}>
+                                  <input
+                                    type="checkbox"
+                                    checked={Array.isArray(filterValues[field.id]) && (filterValues[field.id] as string[]).includes(option)}
+                                    onChange={(event) => toggleFilterOption(field.id, option, event.target.checked)}
+                                  />
+                                  <span>{option}</span>
+                                </label>
+                              ))}
+                            </div>
                           )}
                         </div>
                       ))}
@@ -370,7 +396,7 @@ export default function HomePage() {
             </details>
           ))}
           <div className="discovery-filter-actions">
-            <button type="button" onClick={() => { setFilterValues({}); void searchProfiles(mode, {}); }} disabled={isSearching}>Limpar filtros</button>
+            <button type="button" onClick={() => { setFilterValues({}); void searchProfiles({}); }} disabled={isSearching}>Limpar filtros</button>
             <button type="button" className="apply-discovery-filters" onClick={() => void searchProfiles()} disabled={isSearching}>{isSearching ? "Buscando..." : "Aplicar filtros"}</button>
           </div>
           <p className="discovery-search-message" role="status" aria-live="polite">{searchMessage}</p>
@@ -386,11 +412,6 @@ export default function HomePage() {
         <header className="topbar">
           <div className="breadcrumb">Incluna <span>/</span> Descobrir</div>
           <div className="topbar-right">
-            <div className="connection-mode" role="group" aria-label="Modo de descoberta">
-              <button type="button" className={mode === "friendship" ? "active" : ""} aria-pressed={mode === "friendship"} disabled={isSearching} onClick={() => { setMode("friendship"); void searchProfiles("friendship"); }}>Amizade</button>
-              <i className={mode} aria-hidden="true" />
-              <button type="button" className={mode === "romance" ? "active" : ""} aria-pressed={mode === "romance"} disabled={isSearching} onClick={() => { setMode("romance"); void searchProfiles("romance"); }}>Romance</button>
-            </div>
             <button className="messages-link" type="button" disabled aria-label="Messages — em breve" title="Chat global — em breve">Messages <span aria-hidden="true">✉</span></button>
             <Link className="profile-link" href="/perfil">Perfil <span>↗</span></Link>
             <Link className="settings-link" href="/configuracoes" aria-label="Configurações" title="Configurações">⚙</Link>
@@ -418,7 +439,7 @@ export default function HomePage() {
           </section>
 
           <ProfileSwitcher profile={profiles[profileIndex] ?? null} profileCount={profiles.length} profileIndex={profileIndex} hasSearched={hasSearched} photoPaths={photoPathsByProfile[profiles[profileIndex]?.profile_id ?? -1] ?? []} activePhotoIndex={activePhotoIndex} onChangeProfile={(direction) => { setProfileIndex((current) => Math.max(0, Math.min(profiles.length - 1, current + direction))); setActivePhotoIndex(0); }} onChangePhoto={setActivePhotoIndex} />
-          <ProfileInformation profile={profiles[profileIndex] ?? null} viewerProfileData={viewerProfileData} mode={mode} />
+          <ProfileInformation profile={profiles[profileIndex] ?? null} viewerProfileData={viewerProfileData} />
 
           <div className="lower-sections">
             <ProfileStrip title="Matches" description="Conexões com interesse mútuo" id="matches" />
