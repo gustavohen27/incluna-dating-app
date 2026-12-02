@@ -55,3 +55,9 @@ A fresh Supabase issue check completed all security, performance, and health cat
 - No critical or warning-level database performance/health finding was returned in this check.
 
 The current Supabase docs also recommend reviewing Auth CAPTCHA/bot protection and production rate limits before public launch. Their current Dashboard values were not available through the connected project tools in this pass; no settings were changed.
+
+## Authenticated Storage integration test prepared
+
+Added `frontend/scripts/security-storage-isolation.integration.mjs` and the `npm run test:storage-security` command. The test uses two disposable accounts and the publishable key from the local frontend environment; passwords are entered through a hidden terminal prompt and are never printed. It creates one tiny synthetic JPEG, verifies owner upload/read, cross-account denial for private images and metadata, rejection of uploads into another account's folder, authorized publication/read by the second account, and denial again after the owner makes the image private. Its cleanup removes only the exact random object paths and metadata IDs created by that run, through the Storage API and authenticated metadata API.
+
+The script has been committed but has **not yet been executed**. Preconditions: use two distinct disposable accounts; the owner account must have photo consent active, discovery enabled, and at least one free gallery slot. The two accounts must not block each other. If any precondition is missing, the script stops before creating test objects. Do not paste passwords, tokens, or environment-file contents into chat.
