@@ -126,7 +126,7 @@ export default async function ProfilePage({
               ) : (
                 <div className="profile-fields">
                   {group.fields.map((field) => (
-                    <ProfileFieldEditor key={field.id} field={field} profileData={profileData} visibility={visibility} />
+                    <ProfileFieldEditor key={field.id} field={field} />
                   ))}
                 </div>
               )}
