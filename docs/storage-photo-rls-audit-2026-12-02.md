@@ -44,3 +44,14 @@ The Next.js routes were reviewed on the active branch:
 - The active Storage policies include owner-folder SELECT/DELETE, owner-folder INSERT with active-account and photo-consent checks, and an additional SELECT policy for currently authorized published photos. There is no client UPDATE policy for Storage objects, and the app uploads with `upsert: false`.
 - The platform's `storage.protect_delete()` statement trigger rejects direct SQL DELETE on Storage tables unless the Storage API has set its internal allow flag. This confirms why object cleanup must continue through Storage API/Dashboard rather than SQL.
 - The app's photo deletion action first removes the exact owner-scoped object through the Storage API and then deletes the matching metadata row under the same profile. If metadata deletion fails, retrying the action is designed to be safe because removing an already-absent object is idempotent.
+
+## Project-wide advisor snapshot (2026-12-02)
+
+A fresh Supabase issue check completed all security, performance, and health categories:
+
+- One security warning remains: leaked-password protection is disabled on the current Auth configuration. The owner previously confirmed this is unavailable on the current Free plan. Password length and character-class checks are enforced in the application and configured Auth password policy, but this does not replace breached-password screening.
+- Six RLS-without-policy INFO findings remain on intentionally restricted administrative/private tables. Application roles do not have direct table privileges for those stores; the findings are not evidence of anonymous or authenticated row access.
+- Four unused-index INFO findings were reported on likes, reports, and report-retention metadata. The app has not launched and has very little production-like query traffic, so these indexes should not be removed based on a cold usage counter. Revisit after representative workload measurements.
+- No critical or warning-level database performance/health finding was returned in this check.
+
+The current Supabase docs also recommend reviewing Auth CAPTCHA/bot protection and production rate limits before public launch. Their current Dashboard values were not available through the connected project tools in this pass; no settings were changed.
