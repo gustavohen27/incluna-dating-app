@@ -5,7 +5,7 @@ Branch: `security/profile-photo-integration`
 
 ## Scope and method
 
-Read-only inspection of the `photos` bucket configuration, RLS policies and grants on `storage.objects`, RLS and grants on `public.profile_photos`, `public.people`, and `public.account_deletion_state`, relevant constraints and triggers, photo authorization functions, and the deployed account-deletion Edge Function. No object bytes, photo filenames, profile values, user identifiers, credentials, tokens, or report contents were inspected. No Storage rows were modified or deleted.
+Read-only inspection of the `photos` bucket configuration, RLS policies and grants on `storage.objects`, RLS and grants on `public.profile_photos`, `public.people`, and `public.account_deletion_state`, relevant constraints and triggers, photo authorization functions, and the deployed account-deletion Edge Function. No object bytes, photo filenames, profile values, user identifiers, credentials, tokens, or report contents were inspected. No Storage rows were modified or deleted during the static catalog inspection.
 
 ## Confirmed controls
 
@@ -32,7 +32,8 @@ The Next.js routes were reviewed on the active branch:
 
 ## Limitations and follow-ups
 
-- A live two-account authenticated Storage integration test was subsequently executed successfully on 2026-12-02 using two disposable accounts. It verified owner upload/read, cross-account denial for a private photo, rejection of a foreign-folder upload, authorized read while published, and denial again after the owner made the photo private. The script also checked that the authorization RPC returned false after revocation and used unique cache-busting values for each download to avoid reusing a previously cached response. The test's cleanup completed without reporting an error. This validates the tested Storage/RLS path; it does not establish that every possible cache layer or delivery path has been exhaustively tested.
+- The live two-account Storage SDK integration test passed on 2026-12-02 using two disposable accounts. It verified owner upload/read, cross-account denial for a private photo, rejection of a foreign-folder upload, authorized read while published, and denial again after the owner made the photo private. It also checked that the authorization RPC returned false after revocation and used unique cache-busting values for downloads. Cleanup completed without reporting an error.
+- The live two-account HTTP integration test for the Next.js routes also passed on 2026-12-02. See the detailed test record below. This validates the exercised routes and scenarios; it does not establish that every possible cache layer, delivery path, or attack path has been exhaustively tested.
 - The Supabase Dashboard's exposed-schema configuration is not visible through the SQL catalog queries. Preserve the earlier requirement to confirm that `private` is not in the Data API exposed-schema list before launch. Authenticated has USAGE on `private` and EXECUTE on some internal helpers needed by invoker wrappers; exposing that schema would change the attack surface.
 - No additional confirmed Storage/RLS authorization bypass was identified in this pass. This is not a guarantee that every possible attack path has been exhausted.
 - Storage metadata must remain managed through the Storage API. Never delete rows directly from `storage.objects`, because doing so can orphan the underlying object.
@@ -56,16 +57,31 @@ A fresh Supabase issue check completed all security, performance, and health cat
 
 The current Supabase docs also recommend reviewing Auth CAPTCHA/bot protection and production rate limits before public launch. Their current Dashboard values were not available through the connected project tools in this pass; no settings were changed.
 
-## Authenticated Storage integration test prepared
+## Authenticated Storage integration test — passed
 
 Added `frontend/scripts/security-storage-isolation.integration.mjs` and the `npm run test:storage-security` command. The test uses two disposable accounts and the publishable key from the local frontend environment; passwords are entered through a hidden terminal prompt and are never printed. It creates one tiny synthetic JPEG, verifies owner upload/read, cross-account denial for private images and metadata, rejection of uploads into another account's folder, authorized publication/read by the second account, and denial again after the owner makes the image private. Its cleanup removes only the exact random object paths and metadata IDs created by that run, through the Storage API and authenticated metadata API.
 
 The script was executed successfully on 2026-12-02 using two distinct disposable accounts. All assertions passed: private-photo download denied to the other account; foreign-folder upload denied; published-photo download allowed; and download denied again after the owner made the photo private. The test verified the post-revocation authorization RPC returned false and used a unique cache-busting value for each download. Cleanup completed without reporting an error. The test uses the publishable key and hidden terminal password prompts; no passwords or tokens are printed. Preconditions for future runs remain: owner photo consent active, discovery enabled, at least one free gallery slot, and no mutual block.
 
+## Authenticated HTTP route integration test — passed
 
-## Authenticated HTTP route integration test prepared
+Added `frontend/scripts/security-photo-routes.integration.mjs` and exposed it as `npm run test:photo-routes`. Unlike the Storage SDK test, this script signs in through the SSR cookie format and sends real HTTP requests to the running Next.js app.
 
-- Added `frontend/scripts/security-photo-routes.integration.mjs`, exposed as `npm run test:photo-routes`. Unlike the Storage SDK test above, this script signs in through the SSR cookie format and sends real HTTP requests to the running Next.js app.
-- The test exercises the upload handler, owner-only profile-photo delivery, cross-account ID denial, unauthenticated denial, discovery denial while private, discovery access while published, denial after blocks in either direction, access restoration after unblocking, denial after privatization, path-traversal rejection, and response cache/security headers.
-- It uses two disposable accounts, requires active photo consent, discovery enabled, one free gallery slot, and no pre-existing block between the accounts. It uploads a synthetic 24×24 JPEG through the app and removes the exact test object and metadata through the Storage and authenticated database APIs in its cleanup block.
-- **Prepared but not yet executed.** Run the app locally and execute `npm run test:photo-routes` in a second terminal. A successful run is required before recording these HTTP behaviors as verified. The test does not use service-role credentials or print passwords.
+Executed successfully on 2026-12-02 with two distinct disposable accounts. All assertions passed:
+
+- Upload through `POST /api/profile-photos` returned HTTP 201.
+- The owner retrieved the private photo through `GET /api/profile-photos/[photoId]` (HTTP 200); expected security/cache headers and JPEG content were verified.
+- A different authenticated account could not retrieve the private photo by ID (HTTP 404).
+- Unauthenticated access to the profile-photo route was denied (HTTP 404).
+- The discovery route denied the private photo (HTTP 404).
+- A path-traversal attempt was rejected (HTTP 404).
+- The viewer could retrieve the published photo through the discovery route (HTTP 200), with expected headers and JPEG content.
+- A block created by the viewer denied delivery (HTTP 404); removing it restored delivery (HTTP 200).
+- A block created by the owner also denied delivery (HTTP 404); removing it restored delivery (HTTP 200).
+- Making the photo private revoked discovery delivery (HTTP 404).
+
+The terminal output reported the test result as passed. The cleanup section reported no cleanup error. The test used a synthetic 24×24 JPEG, hidden password prompts, the publishable key, and the local running Next.js server; it did not use service-role credentials or print passwords/tokens. Preconditions for future runs remain: active photo consent, discovery enabled, a free gallery slot, and no pre-existing block between the accounts.
+
+## HTTP test environment checks
+
+The user's local `npm run lint` completed with zero errors and three existing `@next/next/no-img-element` warnings in discovery and the profile photo lightbox. The local `npm run build` completed successfully, including type validation and generation of all 17 static pages. The warnings were left unchanged to avoid introducing image-optimization behavior or possible provider costs without a demonstrated need.
