@@ -109,21 +109,32 @@ try {
   const { data: blocksB, error: blocksBError } = await viewer.supabase.from("blocks").select("blocker_id").eq("blocker_id", viewerProfileId).eq("blocked_id", ownerProfileId);
   check(!blocksAError && !blocksBError && blocksA.length === 0 && blocksB.length === 0, "Remova previamente qualquer bloqueio existente entre as duas contas de teste.");
 
-  // Upload through the actual Next.js handler.
+  // Send two requests for the same free slot at once. Exactly one may win.
   const jpeg = await sharp({ create: { width: 24, height: 24, channels: 3, background: "#777777" } }).jpeg().toBuffer();
   const previousIds = new Set(existing.map((row) => String(row.id)));
-  const form = new FormData();
-  form.append("file", new Blob([jpeg], { type: "image/jpeg" }), "http-route-test.jpg");
-  form.append("position", String(position));
-  const upload = await fetch(baseUrl + "/api/profile-photos", {
-    method: "POST", headers: { cookie: owner.cookie, origin: baseUrl }, body: form, cache: "no-store",
-  });
-  await expectStatus("upload pelo endpoint /api/profile-photos", upload, 201);
+  const makeUpload = (filename) => {
+    const form = new FormData();
+    form.append("file", new Blob([jpeg], { type: "image/jpeg" }), filename);
+    form.append("position", String(position));
+    return fetch(baseUrl + "/api/profile-photos", {
+      method: "POST", headers: { cookie: owner.cookie, origin: baseUrl }, body: form, cache: "no-store",
+    });
+  };
+  const uploadResponses = await Promise.all([
+    makeUpload("concurrent-slot-a.jpg"),
+    makeUpload("concurrent-slot-b.jpg"),
+  ]);
+  const statuses = uploadResponses.map((response) => response.status).sort((a, b) => a - b);
+  check(statuses[0] === 201 && statuses[1] === 409,
+    "Envios simultâneos para a mesma posição devem retornar exatamente um HTTP 201 e um HTTP 409; recebidos: " + statuses.join(", ") + ".");
+  console.log("OK — dois envios simultâneos à mesma posição produziram um HTTP 201 e um HTTP 409.");
 
   const { data: after, error: afterError } = await owner.supabase.from("profile_photos").select("id,path,position").eq("profile_id", ownerProfileId);
   check(!afterError && after, "Não foi possível localizar a foto criada pelo endpoint.");
-  const created = after.find((row) => !previousIds.has(String(row.id)));
-  check(created && created.position === position, "O endpoint não criou a foto esperada.");
+  const createdRows = after.filter((row) => !previousIds.has(String(row.id)));
+  check(createdRows.length === 1 && createdRows[0].position === position,
+    "A concorrência deixou quantidade ou posição inesperada de fotos.");
+  const created = createdRows[0];
   photoId = created.id;
   photoPath = created.path;
   check(photoPath.startsWith(owner.userId + "/"), "O caminho criado não pertence à pasta da proprietária.");
