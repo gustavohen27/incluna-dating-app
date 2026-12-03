@@ -82,6 +82,7 @@ export function ChatView() {
   const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState("");
   const [mobileConversationOpen, setMobileConversationOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const selectedIdRef = useRef<string | null>(null);
   selectedIdRef.current = selectedId;
@@ -149,7 +150,15 @@ export function ChatView() {
   }, [loadConversations, supabase]);
 
   useEffect(() => {
-    if (!selectedId) {
+    const media = window.matchMedia("(max-width: 760px)");
+    const updateViewport = () => setIsMobile(media.matches);
+    updateViewport();
+    media.addEventListener("change", updateViewport);
+    return () => media.removeEventListener("change", updateViewport);
+  }, []);
+
+  useEffect(() => {
+    if (!selectedId || (isMobile && !mobileConversationOpen)) {
       setMessages([]);
       return;
     }
@@ -172,7 +181,7 @@ export function ChatView() {
         if (active) setLoadingMessages(false);
       });
     return () => { active = false; };
-  }, [selectedId, loadConversations, loadMessages, supabase]);
+  }, [selectedId, loadConversations, loadMessages, supabase, isMobile, mobileConversationOpen]);
 
   useEffect(() => {
     if (profileId === null) return;
@@ -191,7 +200,7 @@ export function ChatView() {
         const incoming = readBroadcastMessage(payload);
         if (!incoming) return;
         const openConversationId = selectedIdRef.current;
-        if (incoming.conversation_id === openConversationId) {
+        if (incoming.conversation_id === openConversationId && (!isMobile || mobileConversationOpen)) {
           setMessages((current) => current.some((item) => item.id === incoming.id) ? current : [...current, incoming]);
           if (incoming.sender_profile_id !== profileId) {
             void supabase.rpc("mark_conversation_read", { p_conversation_id: incoming.conversation_id }).then(() => loadConversations());
@@ -216,7 +225,7 @@ export function ChatView() {
       active = false;
       if (channel) void supabase.removeChannel(channel);
     };
-  }, [profileId, supabase, loadConversations]);
+  }, [profileId, supabase, loadConversations, isMobile, mobileConversationOpen]);
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages.length, selectedId]);
