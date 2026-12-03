@@ -1,0 +1,362 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { createClient } from "@/lib/supabase/client";
+
+type ChatConversation = {
+  conversation_id: string;
+  other_profile_id: number;
+  other_public_data: Record<string, unknown>;
+  last_message_text: string | null;
+  last_message_at: string;
+  unread_count: number;
+};
+
+type ChatMessage = {
+  id: number;
+  conversation_id: string;
+  sender_profile_id: number;
+  body: string;
+  created_at: string;
+};
+
+function displayName(conversation: ChatConversation) {
+  const name = conversation.other_public_data?.Name;
+  return typeof name === "string" && name.trim() ? name.trim() : "Perfil";
+}
+
+function initials(name: string) {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toLocaleUpperCase("pt-BR") ?? "").join("") || "I";
+}
+
+function formatTime(value: string | null | undefined) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const today = new Date();
+  if (date.toDateString() === today.toDateString()) {
+    return date.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  }
+  return date.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+}
+
+function messageTime(value: string) {
+  return new Date(value).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+}
+
+function readBroadcastMessage(value: unknown): ChatMessage | null {
+  if (!value || typeof value !== "object") return null;
+  const event = value as {
+    payload?: { record?: unknown; new?: unknown };
+    record?: unknown;
+    new?: unknown;
+  };
+  const candidate = event.payload?.record ?? event.payload?.new ?? event.record ?? event.new;
+  if (!candidate || typeof candidate !== "object") return null;
+  const message = candidate as Partial<ChatMessage>;
+  if (
+    typeof message.id !== "number" &&
+    typeof message.id !== "string"
+  ) return null;
+  if (
+    typeof message.conversation_id !== "string" ||
+    typeof message.sender_profile_id !== "number" ||
+    typeof message.body !== "string" ||
+    typeof message.created_at !== "string"
+  ) return null;
+  return { ...message, id: Number(message.id) } as ChatMessage;
+}
+
+export function ChatView() {
+  const supabase = useMemo(() => createClient(), []);
+  const [profileId, setProfileId] = useState<number | null>(null);
+  const [conversations, setConversations] = useState<ChatConversation[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [draft, setDraft] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [loadingMessages, setLoadingMessages] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const [error, setError] = useState("");
+  const [mobileConversationOpen, setMobileConversationOpen] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+
+  const selectedConversation = conversations.find((item) => item.conversation_id === selectedId) ?? null;
+
+  const loadConversations = useCallback(async () => {
+    const { data, error: queryError } = await supabase.rpc("list_my_conversations");
+    if (queryError) throw queryError;
+    const rows = (data ?? []) as ChatConversation[];
+    setConversations(rows);
+    setSelectedId((current) => current && rows.some((row) => row.conversation_id === current)
+      ? current
+      : rows[0]?.conversation_id ?? null);
+    if (!rows.length) {
+      setMessages([]);
+      setSelectedId(null);
+    }
+    return rows;
+  }, [supabase]);
+
+  const loadMessages = useCallback(async (conversationId: string, before?: string) => {
+    const { data, error: queryError } = await supabase.rpc("list_conversation_messages", {
+      p_conversation_id: conversationId,
+      p_before: before ?? null,
+      p_limit: 50,
+    });
+    if (queryError) throw queryError;
+    const rows = ((data ?? []) as ChatMessage[]).reverse();
+    if (before) {
+      setMessages((current) => [...rows, ...current.filter((item) => !rows.some((row) => row.id === item.id))]);
+    } else {
+      setMessages(rows);
+    }
+    setHasMore(rows.length === 50);
+    return rows;
+  }, [supabase]);
+
+  useEffect(() => {
+    let active = true;
+    async function initialize() {
+      try {
+        const { data: authData, error: authError } = await supabase.auth.getUser();
+        if (authError || !authData.user) {
+          window.location.assign("/login?next=/chat");
+          return;
+        }
+        const { data: profile, error: profileError } = await supabase
+          .from("people")
+          .select("id")
+          .eq("user_id", authData.user.id)
+          .maybeSingle();
+        if (profileError || !profile) throw new Error("Não foi possível localizar seu perfil.");
+        if (!active) return;
+        setProfileId(Number(profile.id));
+        await loadConversations();
+      } catch (cause) {
+        if (active) setError(cause instanceof Error ? cause.message : "Não foi possível carregar o chat.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    void initialize();
+    return () => { active = false; };
+  }, [loadConversations, supabase]);
+
+  useEffect(() => {
+    if (!selectedId) {
+      setMessages([]);
+      return;
+    }
+    let active = true;
+    setLoadingMessages(true);
+    setError("");
+    void loadMessages(selectedId)
+      .then(async () => {
+        if (!active) return;
+        const { error: readError } = await supabase.rpc("mark_conversation_read", {
+          p_conversation_id: selectedId,
+        });
+        if (readError) throw readError;
+        await loadConversations();
+      })
+      .catch((cause) => {
+        if (active) setError(cause instanceof Error ? cause.message : "Não foi possível carregar as mensagens.");
+      })
+      .finally(() => {
+        if (active) setLoadingMessages(false);
+      });
+    return () => { active = false; };
+  }, [selectedId, loadConversations, loadMessages, supabase]);
+
+  useEffect(() => {
+    if (!selectedId) return;
+    let active = true;
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    async function subscribe() {
+      await supabase.realtime.setAuth();
+      if (!active) return;
+      channel = supabase
+        .channel("conversation:" + selectedId, { config: { private: true } })
+        .on("broadcast", { event: "message" }, (payload) => {
+          const incoming = readBroadcastMessage(payload);
+          if (!incoming || incoming.conversation_id !== selectedId) return;
+          setMessages((current) => current.some((item) => item.id === incoming.id) ? current : [...current, incoming]);
+          void loadConversations();
+          if (incoming.sender_profile_id !== profileId) {
+            void supabase.rpc("mark_conversation_read", { p_conversation_id: selectedId });
+          }
+        })
+        .subscribe((status) => {
+          if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            setError("A conexão em tempo real foi interrompida. Atualize a página para tentar novamente.");
+          }
+        });
+    }
+    void subscribe();
+    return () => {
+      active = false;
+      if (channel) void supabase.removeChannel(channel);
+    };
+  }, [selectedId, profileId, supabase, loadConversations]);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages.length, selectedId]);
+
+  function selectConversation(conversationId: string) {
+    setSelectedId(conversationId);
+    setMobileConversationOpen(true);
+    setDraft("");
+  }
+
+  async function loadOlderMessages() {
+    if (!selectedId || !messages.length || loadingOlder) return;
+    setLoadingOlder(true);
+    try {
+      await loadMessages(selectedId, messages[0].created_at);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Não foi possível carregar mensagens anteriores.");
+    } finally {
+      setLoadingOlder(false);
+    }
+  }
+
+  async function sendMessage(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const body = draft.trim();
+    if (!selectedId || !body || sending || body.length > 4000) return;
+    setSending(true);
+    setError("");
+    try {
+      const { data, error: sendError } = await supabase.rpc("send_message", {
+        p_conversation_id: selectedId,
+        p_body: body,
+      });
+      if (sendError) throw sendError;
+      const sent = (data as ChatMessage[] | null)?.[0];
+      if (sent) {
+        setMessages((current) => current.some((item) => item.id === sent.id) ? current : [...current, sent]);
+      }
+      setDraft("");
+      await loadConversations();
+      await supabase.rpc("mark_conversation_read", { p_conversation_id: selectedId });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Não foi possível enviar a mensagem.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  function handleComposerKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      event.currentTarget.form?.requestSubmit();
+    }
+  }
+
+  return (
+    <main className="chat-page">
+      <header className="chat-topbar">
+        <div className="chat-topbar-side">
+          <Link href="/" className="chat-home-button"><span aria-hidden="true">←</span> Início</Link>
+        </div>
+        <Link href="/" className="chat-brand" aria-label="Incluna — página inicial">
+          <span className="chat-brand-mark" aria-hidden="true">✳</span>
+          <span>incluna</span>
+        </Link>
+        <div className="chat-topbar-side chat-topbar-right">
+          <span className="chat-topbar-caption">Mensagens</span>
+        </div>
+      </header>
+
+      <section className={"chat-layout" + (mobileConversationOpen ? " mobile-conversation-open" : "")}>
+        <aside className="chat-matches-panel">
+          <div className="chat-panel-heading">
+            <div><span className="eyebrow">SUAS CONEXÕES</span><h1>Matches</h1></div>
+            <span className="chat-count">{conversations.length}</span>
+          </div>
+          <div className="chat-matches-list">
+            {loading ? <div className="chat-empty-state">Carregando matches…</div> :
+              conversations.length === 0 ? <div className="chat-empty-state"><span className="chat-empty-icon">✳</span><strong>Seus matches aparecerão aqui.</strong><span>Quando houver uma conexão mútua, vocês poderão conversar.</span></div> :
+              conversations.map((conversation) => {
+                const name = displayName(conversation);
+                return (
+                  <button
+                    type="button"
+                    key={conversation.conversation_id}
+                    className={"chat-match-item" + (selectedId === conversation.conversation_id ? " selected" : "")}
+                    onClick={() => selectConversation(conversation.conversation_id)}
+                    aria-pressed={selectedId === conversation.conversation_id}
+                  >
+                    <span className="chat-avatar">{initials(name)}</span>
+                    <span className="chat-match-copy">
+                      <span className="chat-match-line"><strong>{name}</strong><time>{formatTime(conversation.last_message_at)}</time></span>
+                      <span className="chat-match-preview">{conversation.last_message_text || "Vocês deram match! Envie uma mensagem."}</span>
+                    </span>
+                    {conversation.unread_count > 0 && <span className="chat-unread-count">{conversation.unread_count > 99 ? "99+" : conversation.unread_count}</span>}
+                  </button>
+                );
+              })}
+          </div>
+        </aside>
+
+        <section className="chat-conversation-panel">
+          {!selectedConversation ? (
+            <div className="chat-no-selection">
+              <span className="chat-empty-icon">✳</span>
+              <h2>Uma conversa começa aqui.</h2>
+              <p>Selecione um match para trocar mensagens.</p>
+            </div>
+          ) : (
+            <>
+              <header className="chat-conversation-header">
+                <button type="button" className="chat-mobile-back" onClick={() => setMobileConversationOpen(false)} aria-label="Voltar para matches">←</button>
+                <span className="chat-avatar">{initials(displayName(selectedConversation))}</span>
+                <div className="chat-contact-info">
+                  <strong>{displayName(selectedConversation)}</strong>
+                  <span>{typeof selectedConversation.other_public_data?.Age === "string" || typeof selectedConversation.other_public_data?.Age === "number" ? String(selectedConversation.other_public_data.Age) + " anos" : "Match do Incluna"}</span>
+                </div>
+              </header>
+              <div className="chat-messages-area">
+                {hasMore && <button type="button" className="chat-load-older" onClick={() => void loadOlderMessages()} disabled={loadingOlder}>{loadingOlder ? "Carregando…" : "Carregar mensagens anteriores"}</button>}
+                {loadingMessages ? <div className="chat-empty-state">Carregando mensagens…</div> :
+                  messages.length === 0 ? <div className="chat-first-message"><span>✳</span><strong>Vocês deram match!</strong><p>Que tal começar com um olá?</p></div> :
+                  messages.map((message) => {
+                    const own = message.sender_profile_id === profileId;
+                    return (
+                      <article key={message.id} className={"chat-message-row" + (own ? " own" : " received")}>
+                        <div className="chat-message-bubble">
+                          <p>{message.body}</p>
+                          <time>{messageTime(message.created_at)}</time>
+                        </div>
+                      </article>
+                    );
+                  })}
+                <div ref={messagesEndRef} />
+              </div>
+              {error && <p className="chat-error" role="alert">{error}</p>}
+              <form className="chat-composer" onSubmit={(event) => void sendMessage(event)}>
+                <textarea
+                  value={draft}
+                  onChange={(event) => setDraft(event.target.value)}
+                  onKeyDown={handleComposerKeyDown}
+                  placeholder="Escreva uma mensagem…"
+                  rows={1}
+                  maxLength={4000}
+                  aria-label="Escreva uma mensagem"
+                />
+                <button type="submit" disabled={!draft.trim() || sending || draft.trim().length > 4000} aria-label="Enviar mensagem">{sending ? "…" : "➤"}</button>
+              </form>
+              <span className="chat-composer-hint">Somente mensagens de texto · Enter para enviar · Shift + Enter para pular linha</span>
+            </>
+          )}
+        </section>
+      </section>
+      {!selectedConversation && error && <p className="chat-page-error" role="alert">{error}</p>}
+    </main>
+  );
+}
