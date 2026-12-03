@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { PROFILE_GROUPS, type ProfileFieldDefinition } from "@/lib/profile-fields";
-import { calculateCompatibilityIndicators, rankRecommendationCandidates } from "@/lib/compatibility";
+import { calculateSimilaritySummary, rankRecommendationCandidates } from "@/lib/compatibility";
 
 type DiscoveryProfile = { profile_id: number; public_data: Record<string, unknown> };
 type DiscoveryPhoto = { profile_id: number; photo_path: string; photo_position: number };
@@ -232,12 +232,12 @@ function ProfileInformation({ profile, viewerProfileData }: { profile: Discovery
           }),
       })).filter((group) => group.fields.length > 0)
     : [];
-  const matchCategories = calculateCompatibilityIndicators(viewerProfileData, profile?.public_data ?? null);
+  const similaritySummary = calculateSimilaritySummary(viewerProfileData, profile?.public_data ?? null);\n  const matchCategories = similaritySummary.indicators;
   const compatibilityGroups = [
     { id: "goals", label: "Objetivos", description: "O que cada pessoa procura", indicators: matchCategories.filter((item) => item.id.startsWith("basics.")) },
     { id: "signs", label: "Signos", description: "Astrologia ocidental e chinesa", indicators: matchCategories.filter((item) => item.id === "lifestyle.zodiac" || item.id === "lifestyle.chinese_zodiac") },
     { id: "personality", label: "Personalidade", description: "Sistemas de personalidade informados", indicators: matchCategories.filter((item) => item.id.startsWith("personality.")) },
-  ].filter((group) => group.indicators.length > 0 && group.indicators.some((item) => item.score !== null));
+  ].filter((group) => group.score !== null && group.indicators.length > 0);
 
   return (
     <section className="profile-information">
@@ -264,7 +264,7 @@ function ProfileInformation({ profile, viewerProfileData }: { profile: Discovery
           <details className="match-category" key={group.id}>
             <summary>
               <span className="match-category-copy"><strong>{group.label}</strong><small>{group.description}</small></span>
-              <span className="match-category-count">{group.indicators.length} {group.indicators.length === 1 ? "comparação" : "comparações"}</span>
+              <span className="match-category-count">{group.indicators.length} {group.indicators.length === 1 ? "comparação" : "comparações"}</span>\n              <span className="match-category-score">{group.score}%</span>
               <i aria-hidden="true" />
             </summary>
             <div className="match-category-indicators">
@@ -285,7 +285,7 @@ function ProfileInformation({ profile, viewerProfileData }: { profile: Discovery
           </details>
         )) : <p className="match-no-data">Nenhuma resposta pública em comum para comparar.</p>}
 
-        <p className="match-disclaimer">Cada indicador usa somente respostas que você informou e campos que a outra pessoa tornou públicos. Dados ausentes ou privados são ignorados. Semelhança não significa atração nem prevê a qualidade de uma relação; não existe pontuação geral.</p>
+        <p className="match-disclaimer">As três categorias têm o mesmo peso. Dentro de Personalidade, sistemas relacionados são agrupados para reduzir contagem duplicada. Respostas ausentes ou privadas são ignoradas; signos são apenas uma referência recreativa. Semelhança não significa atração nem prevê a qualidade de uma relação.</p>
       </div>
       {profile && visibleGroups.length > 0 ? (
         <div className="information-public-categories">
@@ -779,7 +779,7 @@ export default function HomePage() {
 
           <section className="recommendations" id="recomendados">
             <div className="section-title">
-              <div><span className="eyebrow">CURADORIA</span><h3>Talvez você combine com...</h3></div>
+              <div><span className="eyebrow">CURADORIA</span><h3>Perfis com respostas parecidas</h3></div>
               <span className="muted-label">Recomendações</span>
             </div>
             {(() => {
@@ -793,7 +793,7 @@ export default function HomePage() {
               return (
                 <>
                   <div className="recommendation-grid">
-                    {ranked.map(({ profile, indicators, comparableCategories }) => {
+                    {ranked.map(({ profile, indicators, comparableCategories, comparableIndicators, similarity }) => {
                       const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Perfil";
                       const details = [profile.public_data.Age, profile.public_data.City].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
                       const photoPath = photoPathsByProfile[profile.profile_id]?.[0];
@@ -813,7 +813,7 @@ export default function HomePage() {
                             <div className="recommendation-indicators" aria-label="Categorias comparadas">
                               {indicatorCounts.map((group) => <span key={group.id}>{group.label} <strong>{group.count}</strong></span>)}
                             </div>
-                            <span className="recommendation-coverage">{comparableCategories} {comparableCategories === 1 ? "comparação disponível" : "comparações disponíveis"}</span>
+                            <span className="recommendation-similarity">{similarity.overallScore === null ? "Semelhança geral indisponível" : "Semelhança geral: " + similarity.overallScore + "%"}</span>\n                            <span className="recommendation-coverage">{comparableCategories} de 3 categorias · {comparableIndicators} {comparableIndicators === 1 ? "comparação" : "comparações"}</span>
                             <button type="button" onClick={() => {
                               const index = profiles.findIndex((item) => item.profile_id === profile.profile_id);
                               if (index < 0) return;
@@ -826,7 +826,7 @@ export default function HomePage() {
                       );
                     })}
                   </div>
-                  <p className="recommendation-note">Ordenação baseada nas categorias com dados suficientes e na convergência observada. As porcentagens são indicadores separados; não existe nota geral de compatibilidade.</p>
+                  <p className="recommendation-note">A ordenação prioriza a semelhança geral quando pelo menos duas categorias estão disponíveis. Perfis com dados em apenas uma categoria continuam visíveis, mas não recebem uma nota geral.</p>
                 </>
               );
             })()}
