@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ProfilePhotoLightbox } from "./profile-photo-lightbox";
-import { grantPhotoConsent, savePhotoVisibility } from "./actions";
+import { grantPhotoConsent } from "./actions";
 import { useProfileChanges } from "./profile-changes";
 
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
@@ -29,7 +29,6 @@ export function ProfilePhotoGallery({
   const [message, setMessage] = useState("");
   const router = useRouter();
   const { photoSettings, setPhotoVisibility, setPrimaryPhoto, isSaving } = useProfileChanges();
-  const [visibilityBusyId, setVisibilityBusyId] = useState<number | null>(null);
   const effectivePhotos = photos.map((photo) => {
     const setting = photoSettings.find((item) => item.id === photo.id);
     return setting ? { ...photo, isPublic: setting.isPublic, position: setting.position } : photo;
@@ -39,20 +38,10 @@ export function ProfilePhotoGallery({
     Object.values(previewUrls.current).forEach((url) => URL.revokeObjectURL(url));
   }, []);
 
-  async function changePhotoVisibility(photoId: number, nextValue: boolean) {
-    if (visibilityBusyId !== null || busy || isSaving) return;
-    setVisibilityBusyId(photoId);
-    setMessage("");
-    try {
-      const result = await savePhotoVisibility(photoId, nextValue);
-      if (!result.ok) throw new Error("Não foi possível alterar a privacidade da foto. Verifique o consentimento e tente novamente.");
-      setPhotoVisibility(photoId, nextValue);
-      setMessage("Privacidade da foto atualizada.");
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Não foi possível alterar a privacidade da foto.");
-    } finally {
-      setVisibilityBusyId(null);
-    }
+  function changePhotoVisibility(photoId: number, nextValue: boolean) {
+    if (busy || isSaving) return;
+    setPhotoVisibility(photoId, nextValue);
+    setMessage("Privacidade da foto alterada. Clique em “Salvar alterações” para confirmar.");
   }
 
   function chooseSlot(index: number) {
@@ -219,7 +208,7 @@ export function ProfilePhotoGallery({
               {photo && (
                 <div className="profile-photo-controls">
                   <small>{photo.url ? (photo.isPublic ? "Pública" : "Privada") : "Foto indisponível"}</small>
-                  <button type="button" disabled={isSaving || visibilityBusyId !== null || !photo.url || (!photo.isPublic && !consentActive)} onClick={() => void changePhotoVisibility(photo.id, !photo.isPublic)}>{visibilityBusyId === photo.id ? "Salvando…" : photo.isPublic ? "Tornar privada" : "Tornar pública"}</button>
+                  <button type="button" disabled={busy || isSaving || !photo.url || (!photo.isPublic && !consentActive)} onClick={() => changePhotoVisibility(photo.id, !photo.isPublic)}>{photo.isPublic ? "Tornar privada" : "Tornar pública"}</button>
                   {index > 0 && <button type="button" className="profile-photo-primary" disabled={isSaving} onClick={() => setPrimaryPhoto(photo.id)}>Definir como principal</button>}
                   <button type="button" className="profile-photo-delete" disabled={busy || isSaving} onClick={() => void deletePhoto(photo.id)}>Excluir foto</button>
                 </div>
