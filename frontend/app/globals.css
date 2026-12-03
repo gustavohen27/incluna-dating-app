@@ -1647,3 +1647,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .profile-action-menu-status{display:block;max-width:220px}
 .interaction-profile-card,.passed-card{position:relative}
 .interaction-profile-card>.profile-action-menu-root,.passed-card>.profile-action-menu-root{top:10px;right:10px}
+
+
+.main-profile-frame,.chat-conversation-header,.profile-view-heading{position:relative}
+.chat-conversation-header{padding-right:52px}
+.profile-view-heading{padding-right:48px}
