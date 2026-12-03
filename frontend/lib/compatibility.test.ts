@@ -144,7 +144,7 @@ test("recommendations prioritize overall similarity and then category coverage",
       { profile_id: 3, public_data: { MBTI: "ESTJ", "Looking for": "dating" } },
       { profile_id: 2, public_data: { MBTI: "INFP", "Looking for": "dating" } },
       { profile_id: 1, public_data: { MBTI: "INFP" } },
-      { profile_id: 4, public_data: { Enneagram: "7w8" } },
+      { profile_id: 4, public_data: { "Looking for": "dating" } },
     ],
   );
   assert.deepEqual(ranked.map((item) => item.profile.profile_id), [2, 3, 1, 4]);
