@@ -1,94 +1,103 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { calculateCompatibilityIndicators } from "./compatibility.ts";
-const get=(items:ReturnType<typeof calculateCompatibilityIndicators>,id:string)=>items.find(x=>x.id===id)!;
-test("missing profiles never produce percentages",()=>assert.equal(calculateCompatibilityIndicators(null,{}).every(x=>x.score===null),true));
-test("Big Five requires three shared traits",()=>{const a={"Big 5 Extraversion":"High","Big 5 Openness":"Low"},b={"Big 5 Extraversion":"High","Big 5 Openness":"High"};assert.equal(get(calculateCompatibilityIndicators(a,b),"personality").score,null);assert.equal(get(calculateCompatibilityIndicators({...a,"Big 5 Agreeableness":"Medium"},{...b,"Big 5 Agreeableness":"Medium"}),"personality").score,67);});
-test("missing and private fields are unknown",()=>{const r=calculateCompatibilityIndicators({Gym:"sometimes",Drink:"socially","Big 5 Openness":"High"},{"Big 5 Openness":"High"});assert.equal(get(r,"lifestyle").score,null);assert.equal(get(r,"personality").score,null);});
-test("habits compare only shared answers",()=>{const r=calculateCompatibilityIndicators({Gym:"sometimes",Drink:"socially",Smoke:"never"},{Gym:"sometimes",Drink:"never",Smoke:"never"});assert.equal(get(r,"lifestyle").score,67);});
-test("goals compare only explicit shared answers",()=>{const r=calculateCompatibilityIndicators({"Looking for":"friendship","Relationship type":"monogamous"},{"Looking for":"mutual connection","Relationship type":"monogamous"});assert.equal(get(r,"goals").score,50); const partial=calculateCompatibilityIndicators({"Looking for":"friendship"},{"Looking for":"friendship"}); assert.equal(get(partial,"goals").score,100);});
-test("no overall match score is produced",()=>{const r=calculateCompatibilityIndicators({Gym:"sometimes",Drink:"socially"},{Gym:"sometimes",Drink:"socially"});assert.equal(r.some(x=>x.id==="overall"),false);});
+import { calculateCompatibilityIndicators, rankRecommendationCandidates } from "./compatibility.ts";
 
+const byId = (items: ReturnType<typeof calculateCompatibilityIndicators>, id: string) => items.find((item) => item.id === id);
 
-import { rankRecommendationCandidates } from "./compatibility.ts";
+test("exact answers produce 100 and different answers produce 0", () => {
+  const result = calculateCompatibilityIndicators(
+    { MBTI: "INFP", "Big 5 (SLOAN)": "SCUAI", Enneagram: "7w8", Gym: "sometimes", "Looking for": "marriage" },
+    { MBTI: "INFP", "Big 5 (SLOAN)": "RCOEI", Enneagram: "7w8", Gym: "never", "Looking for": "marriage" },
+  );
+  assert.equal(byId(result, "personality.mbti")?.score, 100);
+  assert.equal(byId(result, "personality.big_five_sloan")?.score, 0);
+  assert.equal(byId(result, "personality.enneagram")?.score, 100);
+  assert.equal(byId(result, "lifestyle.gym")?.score, 0);
+  assert.equal(byId(result, "basics.looking_for")?.score, 100);
+});
 
-test("recommendations exclude candidates without comparable categories", () => {
+test("all personality systems are compared independently", () => {
+  const values = {
+    MBTI: "ESFJ",
+    "Big 5 (SLOAN)": "SCUEI",
+    "Big 5 Extraversion": "Medium",
+    "Big 5 Neuroticism": "High",
+    "Big 5 Conscientiousness": "Low",
+    "Big 5 Agreeableness": "High",
+    "Big 5 Openness": "High",
+    Enneagram: "7w6",
+    Socionics: "LSE",
+    Alignment: "True Neutral",
+    "Instinctual Variant": "sx/so",
+    Tritype: "278",
+    Temperaments: "Choleric",
+    "Classic Jungian": "Fi",
+  };
+  const result = calculateCompatibilityIndicators(values, { ...values });
+  for (const id of [
+    "personality.mbti", "personality.big_five_sloan", "personality.big_five_extraversion",
+    "personality.big_five_neuroticism", "personality.big_five_conscientiousness",
+    "personality.big_five_agreeableness", "personality.big_five_openness",
+    "personality.enneagram", "personality.socionics", "personality.alignment",
+    "personality.instinctual_variant", "personality.tritype", "personality.temperaments",
+    "personality.classic_jungian",
+  ]) assert.equal(byId(result, id)?.score, 100, id);
+});
+
+test("missing, unknown and private fields are not treated as mismatches", () => {
+  const result = calculateCompatibilityIndicators(
+    { MBTI: "INFP", Gym: "sometimes", Smoke: "Don't know" },
+    { Gym: "sometimes", Smoke: "often" },
+  );
+  assert.equal(byId(result, "personality.mbti"), undefined);
+  assert.equal(byId(result, "lifestyle.smoke"), undefined);
+  assert.equal(byId(result, "lifestyle.gym")?.score, 100);
+});
+
+test("Big Five levels require exact equality", () => {
+  const result = calculateCompatibilityIndicators(
+    { "Big 5 Extraversion": "High", "Big 5 Openness": "Low" },
+    { "Big 5 Extraversion": "Medium", "Big 5 Openness": "Low" },
+  );
+  assert.equal(byId(result, "personality.big_five_extraversion")?.score, 0);
+  assert.equal(byId(result, "personality.big_five_openness")?.score, 100);
+});
+
+test("lifestyle and goals fields are compared individually", () => {
+  const result = calculateCompatibilityIndicators(
+    { Gym: "sometimes", Children: "I'd like to have", Drink: "never", Smoke: "never", "Education level": "undergraduate", Zodiac: "Aries", "Chinese zodiac": "Dragon", "Looking for": "marriage", "Relationship type": "monogamous" },
+    { Gym: "sometimes", Children: "I have no kids", Drink: "never", Smoke: "often", "Education level": "undergraduate", Zodiac: "Taurus", "Chinese zodiac": "Dragon", "Looking for": "dating", "Relationship type": "monogamous" },
+  );
+  assert.equal(byId(result, "lifestyle.gym")?.score, 100);
+  assert.equal(byId(result, "lifestyle.children")?.score, 0);
+  assert.equal(byId(result, "lifestyle.education_level")?.score, 100);
+  assert.equal(byId(result, "lifestyle.zodiac")?.score, 0);
+  assert.equal(byId(result, "lifestyle.chinese_zodiac")?.score, 100);
+  assert.equal(byId(result, "basics.looking_for")?.score, 0);
+  assert.equal(byId(result, "basics.relationship_type")?.score, 100);
+});
+
+test("profiles with no comparable answers return no percentage", () => {
+  const result = calculateCompatibilityIndicators({ MBTI: "INFP" }, { Gym: "sometimes" });
+  assert.equal(result.length, 1);
+  assert.equal(result[0].score, null);
+});
+
+test("recommendations prioritize comparable answers, then exact matches", () => {
   const ranked = rankRecommendationCandidates(
-    { "Big 5 Extraversion": "High", "Big 5 Openness": "High", "Big 5 Agreeableness": "Medium", Gym: "often", Drink: "never" },
+    { MBTI: "INFP", Gym: "often" },
     [
-      { profile_id: 1, public_data: { Name: "Sem dados" } },
-      { profile_id: 2, public_data: { "Big 5 Extraversion": "High", "Big 5 Openness": "High", "Big 5 Agreeableness": "Medium", Gym: "often", Drink: "never" } },
+      { profile_id: 3, public_data: { MBTI: "ESTJ", Gym: "never" } },
+      { profile_id: 2, public_data: { MBTI: "INFP", Gym: "never" } },
+      { profile_id: 1, public_data: { MBTI: "INFP" } },
+      { profile_id: 4, public_data: { Enneagram: "7w8" } },
     ],
   );
-  assert.deepEqual(ranked.map((item) => item.profile.profile_id), [2]);
-  assert.equal(ranked[0].comparableCategories, 2);
+  assert.deepEqual(ranked.map((item) => item.profile.profile_id), [2, 3, 1]);
   assert.equal(ranked[0].indicators.every((item) => item.score !== null), true);
 });
 
-test("recommendations prioritize category breadth, then strongest alignment and shared coverage", () => {
-  const viewer = {
-    "Big 5 Extraversion": "High",
-    "Big 5 Openness": "High",
-    "Big 5 Agreeableness": "Medium",
-    "Big 5 Neuroticism": "Low",
-    Gym: "often",
-    Drink: "never",
-  };
-  const ranked = rankRecommendationCandidates(viewer, [
-    { profile_id: 3, public_data: { "Big 5 Extraversion": "Low", "Big 5 Openness": "Low", "Big 5 Agreeableness": "Low" } },
-    { profile_id: 2, public_data: { "Big 5 Extraversion": "High", "Big 5 Openness": "High", "Big 5 Agreeableness": "Medium", Gym: "often", Drink: "never" } },
-    { profile_id: 1, public_data: { "Big 5 Extraversion": "High", "Big 5 Openness": "High", "Big 5 Agreeableness": "Medium" } },
-    { profile_id: 4, public_data: { "Big 5 Extraversion": "High", "Big 5 Openness": "High", "Big 5 Agreeableness": "Medium", "Big 5 Neuroticism": "Low" } },
-  ]);
-  assert.deepEqual(ranked.map((item) => item.profile.profile_id), [2, 4, 1, 3]);
-  assert.equal("overall" in ranked[0], false);
-});
-
-
-const account109 = {
-  "Big 5 Extraversion": "Low", "Big 5 Neuroticism": "Low",
-  "Big 5 Conscientiousness": "Low", "Big 5 Agreeableness": "Low",
-  "Big 5 Openness": "Medium", Gym: "almost never", Children: "I'd like to have",
-  Drink: "sober", Smoke: "sometimes", "Looking for": "life partner",
-  "Relationship type": "polygamous",
-};
-const account112 = {
-  "Big 5 Extraversion": "Medium", "Big 5 Neuroticism": "High",
-  "Big 5 Conscientiousness": "Low", "Big 5 Agreeableness": "Low",
-  "Big 5 Openness": "Low", Gym: "sometimes", Children: "I have no kids",
-  Drink: "sober", Smoke: "often", "Looking for": "marriage",
-  "Relationship type": "monogamous",
-};
-const account114 = {
-  "Big 5 Extraversion": "Medium", "Big 5 Neuroticism": "High",
-  "Big 5 Conscientiousness": "Low", "Big 5 Agreeableness": "High",
-  "Big 5 Openness": "High", Gym: "almost never", Children: "I'd like to have",
-  Drink: "often", "Looking for": "mutual connection",
-  "Relationship type": "open-relationship",
-};
-
-test("real test accounts 112 and 114 produce the expected descriptive indicators", () => {
-  const result = calculateCompatibilityIndicators(account112, account114);
-  assert.equal(get(result, "personality").score, 60);
-  assert.equal(get(result, "personality").coverage, "5/5 traços compartilhados");
-  assert.equal(get(result, "lifestyle").score, 0);
-  assert.equal(get(result, "lifestyle").coverage, "3/4 hábitos comparáveis");
-  assert.equal(get(result, "goals").score, 0);
-  assert.equal(get(result, "goals").coverage, "2/2 respostas comparáveis");
-});
-
-test("real test accounts 114 and 109 produce the expected descriptive indicators", () => {
-  const result = calculateCompatibilityIndicators(account114, account109);
-  assert.equal(get(result, "personality").score, 60);
-  assert.equal(get(result, "lifestyle").score, 67);
-  assert.equal(get(result, "lifestyle").coverage, "3/4 hábitos comparáveis");
-  assert.equal(get(result, "goals").score, 0);
-});
-
-test("real test accounts 112 and 109 produce the expected descriptive indicators", () => {
-  const result = calculateCompatibilityIndicators(account112, account109);
-  assert.equal(get(result, "personality").score, 70);
-  assert.equal(get(result, "lifestyle").score, 25);
-  assert.equal(get(result, "lifestyle").coverage, "4/4 hábitos comparáveis");
-  assert.equal(get(result, "goals").score, 0);
+test("no aggregate compatibility indicator is produced", () => {
+  const result = calculateCompatibilityIndicators({ MBTI: "INFP" }, { MBTI: "INFP" });
+  assert.equal(result.some((item) => item.id === "overall"), false);
 });
