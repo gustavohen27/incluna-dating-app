@@ -32,7 +32,7 @@ export function ProfileFieldEditor({
             >
               {!field.required && <option value="">Não informado</option>}
               {value && !isKnownOption && <option value={value}>{value} (valor atual)</option>}
-              {field.options?.map((option) => <option value={option} key={option}>{option}</option>)}
+              {field.options?.map((option) => <option value={option} key={option}>{field.optionLabels?.[option] ?? option}</option>)}
             </select>
           ) : (
             <input
