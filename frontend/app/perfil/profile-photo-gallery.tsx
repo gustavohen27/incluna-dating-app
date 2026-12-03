@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ProfilePhotoLightbox } from "./profile-photo-lightbox";
-import { grantPhotoConsentForUpload, savePhotoVisibility, setPhotoConsent } from "./actions";
+import { grantPhotoConsentForUpload, savePhotoVisibility } from "./actions";
 import { useProfileChanges } from "./profile-changes";
 
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
@@ -221,15 +221,7 @@ export function ProfilePhotoGallery({
               <label><input type="checkbox" checked={ownershipConfirmed} onChange={(event) => setOwnershipConfirmed(event.target.checked)} disabled={busy} /> Declaro que as fotos enviadas são minhas e mostram apenas a mim.</label>
               <label><input type="checkbox" checked={processingConsent} onChange={(event) => setProcessingConsent(event.target.checked)} disabled={busy} /> Autorizo o Incluna a armazenar e processar as fotos que eu enviar para operar as funcionalidades da plataforma.</label>
             </div>
-          ) : (
-            <div className="profile-photo-consent-form profile-photo-consent-form-active">
-              <p className="profile-photo-consent-status">Consentimento ativo · suas fotos permanecem privadas até você publicá-las.</p>
-              <form action={setPhotoConsent}>
-                <input type="hidden" name="granted" value="false" />
-                <button type="submit" className="profile-photo-consent-revoke" disabled={busy}>Revogar consentimento</button>
-              </form>
-            </div>
-          )}
+          ) : null}
         </div>
         <button type="button" className="profile-photo-submit" onClick={submitPhotos} disabled={busy || !Object.keys(staged).length || (!consentActive && (!ownershipConfirmed || !processingConsent))}>
           {busy ? "Enviando fotos…" : "Enviar fotos"}
