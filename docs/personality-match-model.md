@@ -57,7 +57,7 @@ Essas regras são heurísticas simples de semelhança estrutural, não fórmulas
 
 ## Recomendações
 
-Os perfis são ordenados primeiro pela quantidade de indicadores calculáveis e depois pela soma das porcentagens individuais. A soma é apenas um critério interno de ordenação: não é exibida como nota geral. Empates são resolvidos pelo identificador do perfil. Diferenças não excluem perfis da descoberta.
+Os perfis são ordenados primeiro pela quantidade de indicadores calculáveis e depois pela quantidade de correspondências completas (100%). Não existe soma de porcentagens nem nota geral, inclusive para a ordenação. Empates são resolvidos pelo identificador do perfil. Diferenças não excluem perfis da descoberta.
 
 ## Privacidade e dados insuficientes
 
