@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { PROFILE_GROUPS, type ProfileFieldDefinition } from "@/lib/profile-fields";
 import { calculateSimilaritySummary, rankRecommendationCandidates } from "@/lib/compatibility";
+import { ProfileActionMenu } from "@/app/components/profile-action-menu";
 
 type DiscoveryProfile = { profile_id: number; public_data: Record<string, unknown> };
 type DiscoveryPhoto = { profile_id: number; photo_path: string; photo_position: number };
@@ -133,7 +134,7 @@ function BrandMark() {
   return <span className="brand-mark" aria-hidden="true">i</span>;
 }
 
-function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, profileIndex, hasSearched, photoPaths, previousPhotoPath, nextPhotoPath, activePhotoIndex, isActing, canLike, actionNotice, likedYou, viewerIsDiscoverable, onChangeProfile, onChangePhoto, onLike, onPass }: { profile: DiscoveryProfile | null; previousProfile: DiscoveryProfile | null; nextProfile: DiscoveryProfile | null; profileCount: number; profileIndex: number; hasSearched: boolean; photoPaths: string[]; previousPhotoPath: string | null; nextPhotoPath: string | null; activePhotoIndex: number; isActing: boolean; canLike: boolean; actionNotice: string; likedYou: boolean; viewerIsDiscoverable: boolean | null; onChangeProfile: (direction: number) => void; onChangePhoto: (index: number) => void; onLike: () => void; onPass: () => void }) {
+function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, profileIndex, hasSearched, photoPaths, previousPhotoPath, nextPhotoPath, activePhotoIndex, isActing, canLike, actionNotice, likedYou, viewerIsDiscoverable, ownProfileId, onChangeProfile, onChangePhoto, onLike, onPass }: { ownProfileId: number | null; profile: DiscoveryProfile | null; previousProfile: DiscoveryProfile | null; nextProfile: DiscoveryProfile | null; profileCount: number; profileIndex: number; hasSearched: boolean; photoPaths: string[]; previousPhotoPath: string | null; nextPhotoPath: string | null; activePhotoIndex: number; isActing: boolean; canLike: boolean; actionNotice: string; likedYou: boolean; viewerIsDiscoverable: boolean | null; onChangeProfile: (direction: number) => void; onChangePhoto: (index: number) => void; onLike: () => void; onPass: () => void }) {
   const activePhoto = activePhotoIndex;
   const activePhotoPath = photoPaths[activePhoto] ?? null;
   const photoUrl = (path: string) => "/api/discovery-photos?path=" + encodeURIComponent(path);
@@ -330,7 +331,7 @@ function ProfileInformation({ profile, viewerProfileData }: { profile: Discovery
 
 type InteractionProfile = { profile_id: number; public_data: Record<string, unknown> };
 
-function InteractionCarousel({ items, kind, photos, busyProfileId, onLikeBack }: {
+function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId, onLikeBack, onActionComplete }: {
   items: InteractionProfile[];
   kind: "incoming" | "match";
   photos: Record<number, string>;
@@ -442,7 +443,7 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
   }, [loadInteractions]);
   useEffect(() => () => { if (celebrationTimer.current) clearTimeout(celebrationTimer.current); }, []);
 
-  async function likeBack(profile: InteractionProfile) {
+  function handleProfileAction(profile: InteractionProfile, action: "unmatch" | "cancel-like" | "block" | "report") {\n    if (action === "block" || action === "unmatch") setMatches((current) => current.filter((item) => item.profile_id !== profile.profile_id));\n    if (action === "block" || action === "report") setIncomingLikes((current) => current.filter((item) => item.profile_id !== profile.profile_id));\n    window.dispatchEvent(new Event("incluna:interactions-changed"));\n  }\n\n  async function likeBack(profile: InteractionProfile) {
     if (viewerProfileId === null || busyProfileId !== null || matchCelebration) return;
     setBusyProfileId(profile.profile_id);
     try {
@@ -471,12 +472,12 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
     <div className="interaction-sections">
       <section className="strip-section" id="matches">
         <div className="strip-heading"><div><h3>Matches</h3><p>Conexões com interesse mútuo</p></div>{refreshButton}</div>
-        {loading ? <div className="empty-strip">Carregando seus Matches...</div> : matches.length ? <InteractionCarousel items={matches} kind="match" photos={photos} busyProfileId={busyProfileId} onLikeBack={likeBack} /> : <div className="empty-strip"><span className="empty-avatar">♡</span><span>Seus Matches aparecerão aqui quando houver curtidas mútuas.</span></div>}
+        {loading ? <div className="empty-strip">Carregando seus Matches...</div> : matches.length ? <InteractionCarousel items={matches} kind="match" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">♡</span><span>Seus Matches aparecerão aqui quando houver curtidas mútuas.</span></div>}
       </section>
       <section className="strip-section" id="curtidas">
         <div className="strip-heading"><div><h3>Curtiram você</h3><p>Pessoas que demonstraram interesse</p></div>{refreshButton}</div>
         {loadError && <p className="interaction-error" role="alert">{loadError}</p>}
-        {loading ? <div className="empty-strip">Carregando curtidas...</div> : incomingLikes.length ? <InteractionCarousel items={incomingLikes} kind="incoming" photos={photos} busyProfileId={busyProfileId} onLikeBack={likeBack} /> : <div className="empty-strip"><span className="empty-avatar">✧</span><span>Quando alguém curtir seu perfil, aparecerá aqui.</span></div>}
+        {loading ? <div className="empty-strip">Carregando curtidas...</div> : incomingLikes.length ? <InteractionCarousel items={incomingLikes} kind="incoming" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">✧</span><span>Quando alguém curtir seu perfil, aparecerá aqui.</span></div>}
       </section>
       {matchCelebration && <div className="match-celebration" role="status" aria-live="assertive"><span>Match!</span></div>}
     </div>
@@ -842,7 +843,7 @@ export default function HomePage() {
             })()}
           </section>
 
-          <ProfileSwitcher viewerIsDiscoverable={viewerIsDiscoverable} likedYou={likedYouProfileIds.includes(profiles[profileIndex]?.profile_id ?? -1)} profile={profiles[profileIndex] ?? null} previousProfile={profiles[profileIndex - 1] ?? null} nextProfile={profiles[profileIndex + 1] ?? null} profileCount={profiles.length} profileIndex={profileIndex} hasSearched={hasSearched} photoPaths={photoPathsByProfile[profiles[profileIndex]?.profile_id ?? -1] ?? []} previousPhotoPath={photoPathsByProfile[profiles[profileIndex - 1]?.profile_id ?? -1]?.[0] ?? null} nextPhotoPath={photoPathsByProfile[profiles[profileIndex + 1]?.profile_id ?? -1]?.[0] ?? null} activePhotoIndex={activePhotoIndex} isActing={isActing} canLike={viewerProfileId !== null} actionNotice={actionNotice} onChangeProfile={changeProfile} onChangePhoto={setActivePhotoIndex} onLike={() => void likeProfile()} onPass={passProfile} />
+          <ProfileSwitcher ownProfileId={viewerProfileId} viewerIsDiscoverable={viewerIsDiscoverable} likedYou={likedYouProfileIds.includes(profiles[profileIndex]?.profile_id ?? -1)} profile={profiles[profileIndex] ?? null} previousProfile={profiles[profileIndex - 1] ?? null} nextProfile={profiles[profileIndex + 1] ?? null} profileCount={profiles.length} profileIndex={profileIndex} hasSearched={hasSearched} photoPaths={photoPathsByProfile[profiles[profileIndex]?.profile_id ?? -1] ?? []} previousPhotoPath={photoPathsByProfile[profiles[profileIndex - 1]?.profile_id ?? -1]?.[0] ?? null} nextPhotoPath={photoPathsByProfile[profiles[profileIndex + 1]?.profile_id ?? -1]?.[0] ?? null} activePhotoIndex={activePhotoIndex} isActing={isActing} canLike={viewerProfileId !== null} actionNotice={actionNotice} onChangeProfile={changeProfile} onChangePhoto={setActivePhotoIndex} onLike={() => void likeProfile()} onPass={passProfile} />
           <ProfileInformation profile={profiles[profileIndex] ?? null} viewerProfileData={viewerProfileData} />
 
           <div className="lower-sections">
