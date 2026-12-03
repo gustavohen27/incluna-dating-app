@@ -22,12 +22,31 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   const { data: sessionActive, error: sessionError } = await supabase.rpc("session_is_active");
   if (sessionError || sessionActive !== true) redirect("/login");
 
-  const [{ data: profiles, error }, { data: photoRows, error: photosError }] = await Promise.all([
+  const [
+    { data: discoveryProfiles, error: discoveryError },
+    { data: incomingLikes, error: incomingError },
+    { data: matches, error: matchesError },
+    { data: passedProfiles, error: passedError },
+    { data: photoRows, error: photosError },
+  ] = await Promise.all([
     supabase.rpc("discover_profiles_filtered", { p_filters: {} }),
+    supabase.rpc("list_incoming_likes"),
+    supabase.rpc("list_my_matches"),
+    supabase.rpc("list_passed_profiles"),
     supabase.rpc("discover_profile_photos"),
   ]);
-  if (error || photosError) throw new Error("Não foi possível carregar este perfil com segurança.");
-  const profile = ((profiles ?? []) as PublicProfile[]).find((item) => item.profile_id === profileId);
+  if (discoveryError || incomingError || matchesError || passedError || photosError) {
+    throw new Error("Não foi possível carregar este perfil com segurança.");
+  }
+  // A profile can be opened from discovery, incoming likes, matches, or passed profiles.
+  // Each RPC returns only the backend-approved public projection.
+  const profiles = [
+    ...((discoveryProfiles ?? []) as PublicProfile[]),
+    ...((incomingLikes ?? []) as PublicProfile[]),
+    ...((matches ?? []) as PublicProfile[]),
+    ...((passedProfiles ?? []) as PublicProfile[]),
+  ];
+  const profile = profiles.find((item) => item.profile_id === profileId);
   if (!profile) notFound();
 
   const fields = PROFILE_FIELDS.flatMap((field) => {
