@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { calculateCompatibilityIndicators, rankRecommendationCandidates } from "./compatibility.ts";
+import { calculateCompatibilityIndicators, calculateSimilaritySummary, rankRecommendationCandidates } from "./compatibility.ts";
 
 const byId = (items: ReturnType<typeof calculateCompatibilityIndicators>, id: string) => items.find((item) => item.id === id);
 
-test("goals use exact equality only", () => {
+test("goals measure exact answer similarity only", () => {
   const result = calculateCompatibilityIndicators(
     { "Looking for": "marriage", "Relationship type": "monogamous" },
     { "Looking for": "dating", "Relationship type": "monogamous" },
@@ -13,21 +13,18 @@ test("goals use exact equality only", () => {
   assert.equal(byId(result, "basics.relationship_type")?.score, 100);
 });
 
-test("western zodiac compares element and modality using the documented weights", () => {
-  const result = calculateCompatibilityIndicators(
-    { Zodiac: "Aries" },
-    { Zodiac: "Leo" },
-  );
-  assert.equal(byId(result, "lifestyle.zodiac")?.score, 85);
-  const compatibleElements = calculateCompatibilityIndicators({ Zodiac: "Aries" }, { Zodiac: "Gemini" });
-  assert.equal(byId(compatibleElements, "lifestyle.zodiac")?.score, 68);
+test("western zodiac measures shared sign attributes, not astrological compatibility", () => {
+  assert.equal(byId(calculateCompatibilityIndicators({ Zodiac: "Aries" }, { Zodiac: "aries" }), "lifestyle.zodiac")?.score, 100);
+  assert.equal(byId(calculateCompatibilityIndicators({ Zodiac: "Aries" }, { Zodiac: "Leo" }), "lifestyle.zodiac")?.score, 70);
+  assert.equal(byId(calculateCompatibilityIndicators({ Zodiac: "Aries" }, { Zodiac: "Cancer" }), "lifestyle.zodiac")?.score, 30);
+  assert.equal(byId(calculateCompatibilityIndicators({ Zodiac: "Aries" }, { Zodiac: "Gemini" }), "lifestyle.zodiac")?.score, 0);
 });
 
-test("Chinese zodiac uses traditional triads, secret friends and clashes", () => {
-  assert.equal(byId(calculateCompatibilityIndicators({ "Chinese zodiac": "Rat" }, { "Chinese zodiac": "Dragon" }), "lifestyle.chinese_zodiac")?.score, 100);
-  assert.equal(byId(calculateCompatibilityIndicators({ "Chinese zodiac": "Rat" }, { "Chinese zodiac": "Ox" }), "lifestyle.chinese_zodiac")?.score, 85);
+test("Chinese zodiac measures same animal and shared traditional triad only", () => {
+  assert.equal(byId(calculateCompatibilityIndicators({ "Chinese zodiac": "Rat" }, { "Chinese zodiac": "rat" }), "lifestyle.chinese_zodiac")?.score, 100);
+  assert.equal(byId(calculateCompatibilityIndicators({ "Chinese zodiac": "Rat" }, { "Chinese zodiac": "Dragon" }), "lifestyle.chinese_zodiac")?.score, 50);
+  assert.equal(byId(calculateCompatibilityIndicators({ "Chinese zodiac": "Rat" }, { "Chinese zodiac": "Ox" }), "lifestyle.chinese_zodiac")?.score, 0);
   assert.equal(byId(calculateCompatibilityIndicators({ "Chinese zodiac": "Rat" }, { "Chinese zodiac": "Horse" }), "lifestyle.chinese_zodiac")?.score, 0);
-  assert.equal(byId(calculateCompatibilityIndicators({ "Chinese zodiac": "Rat" }, { "Chinese zodiac": "Tiger" }), "lifestyle.chinese_zodiac")?.score, 50);
 });
 
 test("MBTI and SLOAN use the proportion of matching letters", () => {
@@ -48,7 +45,7 @@ test("Big Five levels use distance between Low, Medium and High", () => {
   assert.equal(byId(result, "personality.big_five_openness")?.score, 0);
 });
 
-test("Enneagram gives weight to core type and wing separately", () => {
+test("Enneagram compares core type and wing as separate dimensions", () => {
   const result = calculateCompatibilityIndicators(
     { Enneagram: "7w6" },
     { Enneagram: "7w8" },
@@ -56,13 +53,14 @@ test("Enneagram gives weight to core type and wing separately", () => {
   assert.equal(byId(result, "personality.enneagram")?.score, 70);
 });
 
-test("Socionics and alignment use simple structural similarity", () => {
+test("Socionics and alignment compare their shared answer dimensions", () => {
   const result = calculateCompatibilityIndicators(
     { Socionics: "ILE", Alignment: "Lawful Good" },
     { Socionics: "LIE", Alignment: "Lawful Neutral" },
   );
   assert.equal(byId(result, "personality.socionics")?.score, 33);
   assert.equal(byId(result, "personality.alignment")?.score, 50);
+  assert.equal(byId(calculateCompatibilityIndicators({ Alignment: "True Neutral" }, { Alignment: "Neutral Good" }), "personality.alignment")?.score, 50);
 });
 
 test("instincts, tritype, temperament and Jungian functions are compared transparently", () => {
@@ -76,24 +74,25 @@ test("instincts, tritype, temperament and Jungian functions are compared transpa
   assert.equal(byId(result, "personality.classic_jungian")?.score, 50);
 });
 
-test("Lifestyle fields and relationship status are excluded from calculations", () => {
+test("Lifestyle fields and relationship status remain excluded from calculations", () => {
   const result = calculateCompatibilityIndicators(
     { Gym: "sometimes", Children: "I have no kids", "Relationship status": "single", Zodiac: "Aries" },
-    { Gym: "never", Children: "I have no kids", "Relationship status": "married", Zodiac: "Taurus" },
+    { Gym: "never", Children: "I have no kids", "Relationship status": "married", Zodiac: "Leo" },
   );
   assert.equal(byId(result, "lifestyle.gym"), undefined);
   assert.equal(byId(result, "lifestyle.children"), undefined);
   assert.equal(byId(result, "basics.relationship_status"), undefined);
-  assert.equal(byId(result, "lifestyle.zodiac")?.score, 33);
+  assert.equal(byId(result, "lifestyle.zodiac")?.score, 70);
 });
 
 test("missing, unknown and private fields are not treated as mismatches", () => {
   const result = calculateCompatibilityIndicators(
     { MBTI: "INFP", Gym: "sometimes", Smoke: "Don't know" },
-    { Gym: "sometimes", Smoke: "often" },
+    { Gym: "sometimes", Smoke: "often", Enneagram: "Prefer not to say" },
   );
   assert.equal(byId(result, "personality.mbti"), undefined);
   assert.equal(byId(result, "lifestyle.smoke"), undefined);
+  assert.equal(byId(result, "personality.enneagram"), undefined);
 });
 
 test("profiles with no comparable answers return no percentage", () => {
@@ -102,7 +101,34 @@ test("profiles with no comparable answers return no percentage", () => {
   assert.equal(result[0].score, null);
 });
 
-test("recommendations rank by comparable indicators and then exact matches", () => {
+test("overall similarity gives equal weight to the three available categories", () => {
+  const summary = calculateSimilaritySummary(
+    { "Looking for": "marriage", Zodiac: "Aries", MBTI: "INFP" },
+    { "Looking for": "marriage", Zodiac: "Leo", MBTI: "INTJ" },
+  );
+  assert.equal(summary.categories.find((item) => item.id === "goals")?.score, 100);
+  assert.equal(summary.categories.find((item) => item.id === "signs")?.score, 70);
+  assert.equal(summary.categories.find((item) => item.id === "personality")?.score, 50);
+  assert.equal(summary.overallScore, 73);
+  assert.equal(summary.availableCategoryCount, 3);
+});
+
+test("related Big Five and SLOAN fields share one equally weighted personality family", () => {
+  const summary = calculateSimilaritySummary(
+    { "Big 5 (SLOAN)": "SCUAI", "Big 5 Extraversion": "High", "Big 5 Neuroticism": "High", "Big 5 Conscientiousness": "High", "Big 5 Agreeableness": "High", "Big 5 Openness": "High" },
+    { "Big 5 (SLOAN)": "RCLEN", "Big 5 Extraversion": "High", "Big 5 Neuroticism": "High", "Big 5 Conscientiousness": "High", "Big 5 Agreeableness": "High", "Big 5 Openness": "High" },
+  );
+  assert.equal(summary.categories.find((item) => item.id === "personality")?.score, 50);
+});
+
+test("overall similarity is withheld when fewer than two categories are available", () => {
+  const summary = calculateSimilaritySummary({ MBTI: "INFP" }, { MBTI: "INFP" });
+  assert.equal(summary.overallScore, null);
+  assert.equal(summary.availableCategoryCount, 1);
+  assert.equal(summary.categories.find((item) => item.id === "personality")?.score, 100);
+});
+
+test("recommendations prioritize overall similarity and then category coverage", () => {
   const ranked = rankRecommendationCandidates(
     { MBTI: "INFP", "Looking for": "marriage" },
     [
@@ -112,11 +138,7 @@ test("recommendations rank by comparable indicators and then exact matches", () 
       { profile_id: 4, public_data: { Enneagram: "7w8" } },
     ],
   );
-  assert.deepEqual(ranked.map((item) => item.profile.profile_id), [2, 3, 1]);
-  assert.equal(ranked[0].indicators.every((item) => item.score !== null), true);
-});
-
-test("no aggregate compatibility indicator is produced", () => {
-  const result = calculateCompatibilityIndicators({ MBTI: "INFP" }, { MBTI: "INFP" });
-  assert.equal(result.some((item) => item.id === "overall"), false);
+  assert.deepEqual(ranked.map((item) => item.profile.profile_id), [2, 3, 1, 4]);
+  assert.equal(ranked[0].similarity.overallScore, 50);
+  assert.equal(ranked[2].similarity.overallScore, null);
 });
