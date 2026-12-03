@@ -838,6 +838,7 @@ export default function HomePage() {
                       ].filter((group) => group.count > 0);
                       return (
                         <article className="recommendation-card" key={profile.profile_id}>
+                          <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={viewerProfileId} context="discovery" onComplete={(action) => { if (action === "block") window.dispatchEvent(new Event("incluna:interactions-changed")); }} />
                           <Link className="recommendation-card-photo" href={"/perfil/" + profile.profile_id} aria-label={"Ver perfil completo de " + name}>
                             {photoPath ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(photoPath)} alt="" loading="lazy" decoding="async" /> : <span>i</span>}
                           </Link>
