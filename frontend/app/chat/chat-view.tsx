@@ -187,7 +187,7 @@ export function ChatView() {
           setMessages((current) => current.some((item) => item.id === incoming.id) ? current : [...current, incoming]);
           void loadConversations();
           if (incoming.sender_profile_id !== profileId) {
-            void supabase.rpc("mark_conversation_read", { p_conversation_id: selectedId });
+            void supabase.rpc("mark_conversation_read", { p_conversation_id: selectedId }).then(() => loadConversations());
           }
         })
         .subscribe((status) => {
