@@ -58,7 +58,7 @@ function MultiSelectFilter({
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
   const searchId = "multi-filter-search-" + label.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  const filteredOptions = options.filter((option) => option.toLowerCase().includes(search.trim().toLowerCase()));
+  const filteredOptions = options.filter((option) => (optionLabels?.[option] ?? option).toLowerCase().includes(search.trim().toLowerCase()));
 
   return (
     <div className={"discovery-multi-select " + (isOpen ? "open" : "")}>
