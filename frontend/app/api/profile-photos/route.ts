@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -146,7 +147,7 @@ export async function POST(request: NextRequest) {
 
   const { data: currentPhotos, error: photosError } = await supabase
     .from("profile_photos")
-    .select("position")
+    .select("position, path")
     .eq("profile_id", profile.id)
     .order("position", { ascending: true });
 
@@ -186,6 +187,24 @@ export async function POST(request: NextRequest) {
     admin = createAdminClient();
   } catch {
     return jsonError("O envio de fotos ainda não está configurado no servidor.", 503);
+  }
+
+  const incomingDigest = createHash("sha256").update(normalized).digest("hex");
+  for (const existingPhoto of currentPhotos ?? []) {
+    const { data: existingFile, error: existingFileError } = await admin.storage
+      .from("photos")
+      .download(existingPhoto.path);
+
+    // Fail closed: do not accept another image if the existing gallery cannot be checked.
+    if (existingFileError || !existingFile) {
+      return jsonError("Não foi possível conferir as fotos já existentes. Tente novamente.", 503);
+    }
+
+    const existingBytes = Buffer.from(await existingFile.arrayBuffer());
+    const existingDigest = createHash("sha256").update(existingBytes).digest("hex");
+    if (existingDigest === incomingDigest) {
+      return jsonError("Essa foto já está na sua galeria. Escolha uma imagem diferente.", 409);
+    }
   }
 
   const path = user.id + "/" + crypto.randomUUID() + ".jpg";
