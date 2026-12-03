@@ -1233,3 +1233,13 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   .profile-view-thumbnails { gap: 6px; }
   .profile-view-thumbnail { flex-basis: 38px; width: 38px; height: 47px; }
 }
+
+
+/* Age track uses a gradient so the visible endpoints and thumb centers coincide. */
+.age-range-control { width: 88%; max-width: 320px; margin-inline: auto; }
+.age-range-track { left: 7px; right: 7px; background: linear-gradient(to right, #40394b 0%, #40394b var(--age-range-left), #a58bc5 var(--age-range-left), #a58bc5 calc(var(--age-range-left) + var(--age-range-width)), #40394b calc(var(--age-range-left) + var(--age-range-width)), #40394b 100%); }
+.age-range-selected { display: none; }
+.age-range-slider input[type="range"] { left: 7px; width: calc(100% - 14px); }
+.main-photo { position: relative; }
+.main-photo-profile-link { position: absolute; z-index: 1; inset: 0; border-radius: inherit; }
+.photo-caption, .photo-status, .discovery-liked-you-tag { z-index: 2; pointer-events: none; }
