@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { ProfileActionMenu } from "@/app/components/profile-action-menu";
 
 type ChatConversation = {
   conversation_id: string;
