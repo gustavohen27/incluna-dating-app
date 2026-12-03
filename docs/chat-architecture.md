@@ -1,0 +1,57 @@
+# Incluna — arquitetura do chat (v1)
+
+## Escopo
+
+- Conversas individuais entre dois perfis com Match mútuo.
+- Somente mensagens de texto, até 4.000 caracteres por mensagem.
+- Histórico persistente, carregado em páginas de até 50 mensagens.
+- Atualização em tempo real com Supabase Realtime Broadcast em canal privado.
+- Contador de mensagens não lidas por participante.
+- Limite de envio: 30 mensagens por conta em uma janela móvel de um minuto.
+
+## Regras de acesso
+
+- Uma conversa ativa só existe enquanto os dois likes recíprocos existem e não há bloqueio entre os perfis.
+- A criação da conversa ocorre automaticamente no banco quando o segundo like é registrado.
+- Remover qualquer like encerra a conversa. Bloquear também encerra a conversa.
+- Conversas encerradas deixam de aparecer para ambos e não aceitam novas mensagens.
+- Mensagens e metadados históricos permanecem armazenados para segurança e moderação.
+- A exclusão de uma conta encerra as conversas sem apagar o histórico; os IDs de perfil ficam como referências históricas, sem FK para `people`.
+- A leitura e o envio passam por RPCs protegidas. O cliente não recebe permissão direta de SELECT/INSERT/UPDATE/DELETE nas tabelas de chat.
+- O canal Realtime só autoriza participantes de uma conversa ativa, com sessão válida, contas ativas, Match mútuo e ausência de bloqueio.
+- `private.conversation_reads` e `private.message_send_rate_limits` não são acessíveis diretamente pelo cliente.
+
+## Estruturas
+
+- `public.conversations`: par ordenado de perfis, estado e timestamps.
+- `public.messages`: mensagens imutáveis de texto.
+- `private.conversation_reads`: último instante lido por participante.
+- `private.message_send_rate_limits`: controle atômico de envio por conta.
+
+## RPCs expostas
+
+- `list_my_conversations()`
+- `list_conversation_messages(p_conversation_id, p_before, p_limit)`
+- `send_message(p_conversation_id, p_body)`
+- `mark_conversation_read(p_conversation_id)`
+
+As implementações privilegiadas ficam no schema `private`, com `search_path` fixo, permissões restritas e validação de sessão/participação.
+
+## Testes manuais após atualizar o frontend
+
+1. Entre com duas contas de teste que tenham Match mútuo.
+2. Abra Mensagens nas duas contas; a conversa deve aparecer em ambas.
+3. Envie texto em uma conta e confirme o recebimento sem atualizar a página na outra.
+4. Atualize a página e confirme que o histórico continua presente.
+5. Abra uma conversa com mais de 50 mensagens e use “Carregar mensagens anteriores”.
+6. Confirme que mensagens recebidas aumentam o contador de não lidas na lista e que abrir a conversa zera o contador.
+7. Remova o Match ou bloqueie a outra conta: a conversa deve desaparecer e o envio deve ser recusado.
+8. Tente abrir o mesmo UUID de conversa com uma terceira conta: a RPC e o canal privado devem negar o acesso.
+9. Tente enviar uma mensagem vazia ou maior que 4.000 caracteres: o banco deve rejeitar.
+10. Envie mais de 30 mensagens em um minuto na mesma conta: o envio adicional deve ser bloqueado temporariamente.
+
+## Observações
+
+- A UI não oferece ainda anexos, imagens, áudio, chamadas, indicador de digitação, recibos detalhados de leitura ou busca no histórico.
+- A política de bloqueio adotada na v1 encerra e oculta a conversa para ambos; o histórico continua preservado no servidor.
+- O comportamento de retenção e acesso a mensagens após exclusão de conta deve ser revisado com a política de privacidade antes do lançamento público.
