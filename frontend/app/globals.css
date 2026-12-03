@@ -1243,3 +1243,161 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .main-photo { position: relative; }
 .main-photo-profile-link { position: absolute; z-index: 1; inset: 0; border-radius: inherit; }
 .photo-caption, .photo-status, .discovery-liked-you-tag { z-index: 2; pointer-events: none; }
+
+
+/* Age range: both thumb centers map exactly to the visible track endpoints. */
+.age-range-control {
+  width: 88%;
+  max-width: 320px;
+  margin: 0 auto 14px;
+  padding: 0;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.age-range-slider {
+  position: relative;
+  width: 100%;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.age-range-track {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 99px;
+  background: #40394b;
+}
+.age-range-selected {
+  position: absolute;
+  top: 50%;
+  left: calc(7px + (100% - 14px) * var(--age-range-left) / 100);
+  width: calc((100% - 14px) * var(--age-range-width) / 100);
+  height: 4px;
+  transform: translateY(-50%);
+  border-radius: 99px;
+  background: #a58bc5;
+  display: block;
+  pointer-events: none;
+}
+.age-range-slider input[type="range"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: auto;
+  width: 100%;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0 !important;
+  border-radius: 0;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  pointer-events: none;
+}
+.age-range-slider input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border: 0;
+  background: transparent;
+}
+.age-range-slider input[type="range"]::-moz-range-track {
+  height: 4px;
+  border: 0;
+  background: transparent;
+}
+.age-range-slider input[type="range"]::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 2px solid #e9def4;
+  border-radius: 50%;
+  background: #8d72ad;
+  box-shadow: none;
+  pointer-events: auto;
+  cursor: grab;
+}
+.age-range-slider input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #e9def4;
+  border-radius: 50%;
+  background: #8d72ad;
+  box-shadow: none;
+  pointer-events: auto;
+  cursor: grab;
+}
+.age-range-slider input[type="range"]:focus,
+.age-range-slider input[type="range"]:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Slide-like profile photo presentation: smaller contained image, fixed empty canvas. */
+.profile-view-photo-stage {
+  height: clamp(340px, 48vw, 540px);
+  background: #111017;
+}
+.profile-view-active-photo {
+  width: auto;
+  height: auto;
+  max-width: 68%;
+  max-height: 68%;
+  object-fit: contain;
+}
+
+/* Compact, icon-only link to the full profile from the discovery information heading. */
+.profile-information-heading {
+  align-items: center;
+}
+.profile-information-heading-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.profile-information-open-link {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #51475e;
+  border-radius: 9px;
+  background: #24202e;
+  color: #dfd1eb;
+  text-decoration: none;
+  transition: background .15s ease, border-color .15s ease;
+}
+.profile-information-open-link:hover {
+  border-color: #a58bc5;
+  background: #30283b;
+}
+.profile-information-open-link svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (max-width: 560px) {
+  .profile-view-active-photo { max-width: 72%; max-height: 70%; }
+  .profile-information-heading-main { gap: 8px; }
+}
