@@ -88,8 +88,7 @@ export function ProfileChangesProvider({
 
   const setPhotoVisibility = useCallback((photoId: number, value: boolean) => {
     setPhotoSettings((current) => current.map((photo) => photo.id === photoId ? { ...photo, isPublic: value } : photo));
-    setSavedPhotoSettings((current) => current.map((photo) => photo.id === photoId ? { ...photo, isPublic: value } : photo));
-    setStatus("Privacidade da foto atualizada.");
+    setStatus("Há alterações aguardando salvamento.");
   }, []);
 
   const setPrimaryPhoto = useCallback((photoId: number) => {
