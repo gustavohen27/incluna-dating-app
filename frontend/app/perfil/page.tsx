@@ -6,6 +6,7 @@ import { ProfileFieldEditor } from "./profile-field-editor";
 import { ProfileChangesPanel, ProfileChangesProvider } from "./profile-changes";
 import { ProfilePhotoGallery } from "./profile-photo-gallery";
 import { PROFILE_GROUPS } from "@/lib/profile-fields";
+import { setPhotoConsent } from "./actions";
 
 
 
@@ -75,7 +76,7 @@ export default async function ProfilePage({
         {params.photo_error === "delete" && <p className="auth-error" role="alert">Não foi possível excluir a foto. Tente novamente.</p>}
         {params.photo_error === "consent" && <p className="auth-error" role="alert">Não foi possível atualizar o consentimento. Nenhuma alteração foi confirmada.</p>}
         {params.photo_consent === "active" && <p className="profile-success" role="status">Consentimento registrado. Suas fotos continuam privadas até você publicá-las individualmente.</p>}
-        {params.photo_consent === "revoked" && <p className="profile-success" role="status">Consentimento revogado. Todas as suas fotos foram tornadas privadas.</p>}
+        {params.photo_consent === "revoked" && photoConsentActive !== true && <p className="profile-success" role="status">Consentimento revogado. Todas as suas fotos foram tornadas privadas.</p>}
         {params.photo_deleted === "1" && <p className="profile-success" role="status">Foto excluída.</p>}
         {params.photo_primary === "1" && <p className="profile-success" role="status">Foto principal atualizada.</p>}
         {params.photo_error === "primary" && <p className="auth-error" role="alert">Não foi possível definir essa foto como principal. Atualize a página e tente novamente.</p>}
@@ -92,6 +93,15 @@ export default async function ProfilePage({
           <p className="profile-photo-note">
             As imagens são convertidas para JPEG, redimensionadas e têm metadados removidos antes do envio. O limite de seis fotos e o consentimento também são impostos pelo backend. A visualização das fotos verifica sua sessão e suas permissões a cada solicitação, sem gerar URLs compartilháveis.
           </p>
+          {photoConsentActive === true && (
+            <div className="profile-photo-consent-footer">
+              <p>Consentimento ativo · suas fotos permanecem privadas até você publicá-las.</p>
+              <form action={setPhotoConsent}>
+                <input type="hidden" name="granted" value="false" />
+                <button type="submit" className="profile-photo-consent-revoke">Revogar consentimento</button>
+              </form>
+            </div>
+          )}
         </section>
 
         <div className="profile-groups">
