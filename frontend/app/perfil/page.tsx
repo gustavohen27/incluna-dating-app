@@ -63,6 +63,7 @@ export default async function ProfilePage({
         </div>
         <span className="eyebrow">SEU ESPAÇO, SUAS ESCOLHAS</span>
         <h1>Meu perfil</h1>
+        <div className="profile-preview-actions"><Link className="profile-preview-link" href="/perfil/visualizar">Visualizar meu perfil ↗</Link></div>
         <p className="auth-description">
           Organize suas informações por categoria e escolha individualmente o que poderá aparecer
           para outras pessoas. Tudo começa privado.
