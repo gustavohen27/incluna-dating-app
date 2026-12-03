@@ -180,3 +180,21 @@ export async function setPrimaryProfilePhoto(formData: FormData) {
   revalidatePath("/perfil");
   redirect("/perfil?photo_primary=1");
 }
+
+
+export async function savePhotoVisibility(photoId: number, isPublic: boolean): Promise<{ ok: boolean }> {
+  if (!Number.isSafeInteger(photoId) || photoId < 1 || typeof isPublic !== "boolean") return { ok: false };
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) return { ok: false };
+  const { data: profile, error: profileError } = await supabase
+    .from("people").select("id").eq("user_id", user.id).maybeSingle();
+  if (profileError || !profile) return { ok: false };
+  const { data: updatedPhoto, error } = await supabase
+    .from("profile_photos").update({ is_public: isPublic })
+    .eq("id", photoId).eq("profile_id", profile.id).select("id").maybeSingle();
+  if (error || !updatedPhoto) return { ok: false };
+  revalidatePath("/perfil");
+  revalidatePath("/perfil/visualizar");
+  return { ok: true };
+}
