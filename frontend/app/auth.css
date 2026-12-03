@@ -1115,3 +1115,23 @@
 .profile-photo-consent-form {
   min-height: 0;
 }
+
+
+/* Photo controls are fully hidden until hover or keyboard focus. */
+.profile-photo-controls {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .18s ease, visibility .18s ease;
+}
+.profile-photo-slot:hover .profile-photo-controls,
+.profile-photo-slot:focus-within .profile-photo-controls {
+  opacity: 1;
+  visibility: visible;
+}
+@media (hover: none) {
+  .profile-photo-slot:active .profile-photo-controls,
+  .profile-photo-slot:focus-within .profile-photo-controls {
+    opacity: 1;
+    visibility: visible;
+  }
+}
