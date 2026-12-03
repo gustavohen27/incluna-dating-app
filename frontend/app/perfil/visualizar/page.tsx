@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PROFILE_FIELDS } from "@/lib/profile-fields";
 import { ProfileViewer } from "../profile-viewer";
 
+export const metadata = { robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
