@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { ProfileActionMenu } from "@/app/components/profile-action-menu";
 
 type PassedProfile = {
   profile_id: number;
@@ -18,6 +19,7 @@ type DiscoveryPhoto = {
 
 export default function PassedProfilesView() {
   const [profiles, setProfiles] = useState<PassedProfile[]>([]);
+  const [ownProfileId, setOwnProfileId] = useState<number | null>(null);
   const [photos, setPhotos] = useState<Record<number, string>>({});
   const [loading, setLoading] = useState(true);
   const [actingId, setActingId] = useState<number | null>(null);
@@ -33,6 +35,11 @@ export default function PassedProfilesView() {
     setError("");
     try {
       const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Sessão não encontrada.");
+      const { data: ownProfile, error: ownProfileError } = await supabase.from("people").select("id").eq("user_id", user.id).maybeSingle();
+      if (ownProfileError || !ownProfile) throw new Error("Perfil não encontrado.");
+      setOwnProfileId(Number(ownProfile.id));
       const [{ data, error: passError }, { data: photoData, error: photoError }] = await Promise.all([
         supabase.rpc("list_passed_profiles"),
         supabase.rpc("discover_profile_photos"),
