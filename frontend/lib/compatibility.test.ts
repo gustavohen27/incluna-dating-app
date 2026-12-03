@@ -25,7 +25,7 @@ test("recommendations exclude candidates without comparable categories", () => {
   assert.equal(ranked[0].indicators.every((item) => item.score !== null), true);
 });
 
-test("recommendations rank by descriptive alignment and use coverage as tie-breaker", () => {
+test("recommendations prioritize category breadth, then strongest alignment and shared coverage", () => {
   const viewer = {
     "Big 5 Extraversion": "High",
     "Big 5 Openness": "High",
@@ -37,7 +37,8 @@ test("recommendations rank by descriptive alignment and use coverage as tie-brea
     { profile_id: 3, public_data: { "Big 5 Extraversion": "Low", "Big 5 Openness": "Low", "Big 5 Agreeableness": "Low" } },
     { profile_id: 2, public_data: { "Big 5 Extraversion": "High", "Big 5 Openness": "High", "Big 5 Agreeableness": "Medium", Gym: "often", Drink: "never" } },
     { profile_id: 1, public_data: { "Big 5 Extraversion": "High", "Big 5 Openness": "High", "Big 5 Agreeableness": "Medium" } },
+    { profile_id: 4, public_data: { "Big 5 Extraversion": "High", "Big 5 Openness": "High", "Big 5 Agreeableness": "Medium", "Big 5 Neuroticism": "Low" } },
   ]);
-  assert.deepEqual(ranked.map((item) => item.profile.profile_id), [2, 1, 3]);
+  assert.deepEqual(ranked.map((item) => item.profile.profile_id), [2, 4, 1, 3]);
   assert.equal("overall" in ranked[0], false);
 });
