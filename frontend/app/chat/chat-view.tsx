@@ -345,6 +345,7 @@ export function ChatView() {
                   <strong>{displayName(selectedConversation)}</strong>
                   <span>{typeof selectedConversation.other_public_data?.Age === "string" || typeof selectedConversation.other_public_data?.Age === "number" ? String(selectedConversation.other_public_data.Age) + " anos" : "Match do Incluna"}</span>
                 </div>
+                <ProfileActionMenu targetProfileId={selectedConversation.other_profile_id} ownProfileId={profileId} context="chat" onComplete={(action) => { if (action === "unmatch" || action === "block") { setConversations((current) => current.filter((item) => item.conversation_id !== selectedConversation.conversation_id)); setSelectedId(null); setMessages([]); setMobileConversationOpen(false); } }} />
               </header>
               <div className="chat-messages-area">
                 {hasMore && <button type="button" className="chat-load-older" onClick={() => void loadOlderMessages()} disabled={loadingOlder}>{loadingOlder ? "Carregando…" : "Carregar mensagens anteriores"}</button>}
