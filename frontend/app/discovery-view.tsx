@@ -463,7 +463,9 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
     if (action === "block") setIncomingLikes((current) => current.filter((item) => item.profile_id !== profile.profile_id));
     if (action === "block" || action === "cancel-like") setSentLikes((current) => current.filter((item) => item.profile_id !== profile.profile_id));
     window.dispatchEvent(new Event("incluna:interactions-changed"));
-  }\n\n  async function likeBack(profile: InteractionProfile) {
+  }
+
+  async function likeBack(profile: InteractionProfile) {
     if (viewerProfileId === null || busyProfileId !== null || matchCelebration) return;
     setBusyProfileId(profile.profile_id);
     try {
