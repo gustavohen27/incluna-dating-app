@@ -172,3 +172,32 @@ test("field-id-shaped data remains readable as a fallback", () => {
   assert.equal(summary.categories.find((item) => item.id === "goals")?.score, 100);
   assert.equal(summary.categories.find((item) => item.id === "signs")?.score, 70);
 });
+
+test("unavailable answers are omitted from category averages instead of lowering scores", () => {
+  const summary = calculateSimilaritySummary(
+    { "Looking for": "marriage", "Relationship type": "Don't know", Zodiac: "Aries", "Chinese zodiac": "Prefer not to say" },
+    { "Looking for": "marriage", "Relationship type": "monogamous", Zodiac: "Leo", "Chinese zodiac": "Rat" },
+  );
+  assert.equal(summary.categories.find((item) => item.id === "goals")?.score, 100);
+  assert.equal(summary.categories.find((item) => item.id === "signs")?.score, 70);
+  assert.equal(summary.overallScore, 85);
+  assert.equal(summary.comparableIndicatorCount, 2);
+});
+
+test("recommendation ordering uses overall score first, then category and indicator coverage", () => {
+  const ranked = rankRecommendationCandidates(
+    { "Looking for": "marriage", "Relationship type": "monogamous", Zodiac: "Aries", MBTI: "INFP" },
+    [
+      { profile_id: 10, public_data: { "Looking for": "marriage", Zodiac: "Leo", MBTI: "INFP" } },
+      { profile_id: 11, public_data: { "Looking for": "marriage", "Relationship type": "monogamous", Zodiac: "Leo" } },
+      { profile_id: 12, public_data: { "Looking for": "dating", "Relationship type": "open", Zodiac: "Cancer" } },
+      { profile_id: 13, public_data: { MBTI: "INFP" } },
+    ],
+  );
+  assert.deepEqual(ranked.map((item) => item.profile.profile_id), [10, 11, 12, 13]);
+  assert.equal(ranked[0].similarity.availableCategoryCount, 3);
+  assert.equal(ranked[1].similarity.availableCategoryCount, 2);
+  assert.equal(ranked[2].similarity.overallScore, 0);
+  assert.equal(ranked[3].similarity.overallScore, null);
+});
+
