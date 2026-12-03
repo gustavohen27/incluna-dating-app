@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type PassedProfile = {
@@ -23,6 +23,10 @@ export default function PassedProfilesView() {
   const [actingId, setActingId] = useState<number | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarScrolling, setSidebarScrolling] = useState(false);
+  const [carouselPage, setCarouselPage] = useState(0);
+  const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const loadProfiles = useCallback(async () => {
     setLoading(true);
@@ -115,12 +119,12 @@ export default function PassedProfilesView() {
 
   return (
     <main className="app-shell">
-      <aside className="sidebar">
+      <aside className={"sidebar " + (sidebarOpen ? "" : "is-collapsed") + (sidebarScrolling ? " is-scrolling" : "")} onScroll={handleSidebarScroll}>
         <Link className="brand" href="/" aria-label="Incluna início">
           <span className="brand-mark" aria-hidden="true">i</span>
           <span>incluna</span>
         </Link>
-        <div className="sidebar-intro">
+        <button className="sidebar-toggle" type="button" onClick={() => setSidebarOpen((open) => !open)} aria-label={sidebarOpen ? "Recolher navegação" : "Expandir navegação"} aria-expanded={sidebarOpen} title={sidebarOpen ? "Recolher navegação" : "Expandir navegação"}><span aria-hidden="true">{sidebarOpen ? "←" : "→"}</span></button>\n        <div className="sidebar-intro">
           <span className="eyebrow">ENCONTRE SUA SINTONIA</span>
           <h1>Conexões que fazem sentido.</h1>
           <p>Mais afinidade. Menos julgamentos.</p>
@@ -146,7 +150,7 @@ export default function PassedProfilesView() {
 
       <div className="main-column">
         <header className="topbar">
-          <div className="breadcrumb">Incluna <span>/</span> Perfis passados</div>
+          <div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Perfis passados</div>
           <div className="topbar-right">
             <button className="messages-link" type="button" disabled aria-label="Mensagens — em breve" title="Chat global — em breve">Messages <span aria-hidden="true">✉</span></button>
             <Link className="profile-link" href="/perfil">Perfil <span>↗</span></Link>
@@ -165,7 +169,7 @@ export default function PassedProfilesView() {
 
           <div className="passed-toolbar">
             <span>{profiles.length} {profiles.length === 1 ? "perfil" : "perfis"} na sua lista</span>
-            <button type="button" onClick={() => void loadProfiles()} disabled={loading || actingId !== null}>Atualizar lista</button>
+            <button className="interaction-refresh-icon" type="button" onClick={() => void loadProfiles()} disabled={loading || actingId !== null} aria-label="Atualizar perfis passados" title="Atualizar perfis passados"><span aria-hidden="true">⟳</span></button>
           </div>
 
           {notice && <p className="passed-notice" role="status" aria-live="polite">{notice}</p>}
