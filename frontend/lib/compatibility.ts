@@ -27,8 +27,10 @@ function normalized(value: string): string {
   return value.trim().toLocaleLowerCase();
 }
 
-function read(data: Data, key: string): string | null {
-  const value = data[key];
+function read(data: Data, key: string, fieldId?: string): string | null {
+  const pathValue = fieldId?.split(".").reduce<unknown>((current, part) =>
+    current && typeof current === "object" ? (current as Record<string, unknown>)[part] : undefined, data);
+  const value = data[key] ?? (fieldId ? data[fieldId] : undefined) ?? pathValue;
   if (typeof value !== "string") return null;
   const result = value.trim();
   if (!result || ["don't know", "prefer not to say"].includes(normalized(result))) return null;
@@ -51,8 +53,8 @@ function ordinalSimilarity(left: string, right: string): number {
 }
 
 function letterSimilarity(left: string, right: string): number {
-  const a = normalized(left).replace(/\\s+/g, "");
-  const b = normalized(right).replace(/\\s+/g, "");
+  const a = normalized(left).replace(/\s+/g, "");
+  const b = normalized(right).replace(/\s+/g, "");
   if (a.length !== b.length || !a.length) return exactScore(left, right);
   const same = [...a].filter((letter, index) => letter === b[index]).length;
   return Math.round((same / a.length) * 100);
@@ -188,7 +190,7 @@ export function calculateCompatibilityIndicators(viewer: Data | null, candidate:
   const addField = (id: string, detail: string, scoreFn: (a: string, b: string) => number) => {
     const field = fields.get(id);
     if (!field) return;
-    const indicator = makeIndicator(id, field.label, detail, read(viewer, field.key), read(candidate, field.key), scoreFn);
+    const indicator = makeIndicator(id, field.label, detail, read(viewer, field.key, field.id), read(candidate, field.key, field.id), scoreFn);
     if (indicator) indicators.push(indicator);
   };
 
