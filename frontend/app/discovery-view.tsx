@@ -631,16 +631,21 @@ export default function HomePage() {
     setSearchMessage("Buscando perfis...");
     try {
       const supabase = createClient();
-      const [{ data, error }, { data: incomingData, error: incomingError }, { data: passedData, error: passedError }] = await Promise.all([
+      const [{ data, error }, { data: incomingData, error: incomingError }, { data: passedData, error: passedError }, { data: sentLikesData, error: sentLikesError }] = await Promise.all([
         supabase.rpc("discover_profiles_filtered", { p_filters: buildFilterPayload(nextValues) }),
         supabase.rpc("list_incoming_likes"),
         supabase.rpc("list_passed_profiles"),
+        supabase.from("likes").select("to_id").eq("from_id", viewerProfileId ?? -1),
       ]);
       if (error) throw error;
       if (incomingError) throw incomingError;
       if (passedError) throw passedError;
-      const results = (data ?? []) as DiscoveryProfile[];
+      if (sentLikesError) throw sentLikesError;
       const passedIds = new Set(((passedData ?? []) as Array<{ profile_id: number }>).map((item) => item.profile_id));
+      const sentLikeIds = new Set(((sentLikesData ?? []) as Array<{ to_id: number }>).map((item) => item.to_id));
+      const results = ((data ?? []) as DiscoveryProfile[]).filter(
+        (profile) => !passedIds.has(profile.profile_id) && !sentLikeIds.has(profile.profile_id),
+      );
       setLikedYouProfileIds(((incomingData ?? []) as InteractionProfile[]).filter((item) => !passedIds.has(item.profile_id)).map((item) => item.profile_id));
       const { data: photoData, error: photoError } = await supabase.rpc("discover_profile_photos");
       if (photoError) console.error("Could not load discoverable profile photos", photoError);
