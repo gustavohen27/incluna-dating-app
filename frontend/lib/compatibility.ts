@@ -54,7 +54,7 @@ export function rankRecommendationCandidates<T extends { profile_id: number; pub
         ? indicators.reduce((sum, indicator) => sum + (indicator.score ?? 0), 0) / comparableCategories
         : -1;
       const sharedCoverage = indicators.reduce((sum, indicator) => {
-        const match = indicator.coverage.match(/^(\\d+)\\//);
+        const match = indicator.coverage.match(/^(\d+)\//);
         return sum + (match ? Number(match[1]) : 0);
       }, 0);
       return { profile, indicators, comparableCategories, sharedCoverage, average };
