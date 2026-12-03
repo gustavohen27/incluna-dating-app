@@ -83,6 +83,8 @@ export function ChatView() {
   const [error, setError] = useState("");
   const [mobileConversationOpen, setMobileConversationOpen] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const selectedIdRef = useRef<string | null>(null);
+  selectedIdRef.current = selectedId;
 
   const selectedConversation = conversations.find((item) => item.conversation_id === selectedId) ?? null;
 
@@ -173,22 +175,26 @@ export function ChatView() {
   }, [selectedId, loadConversations, loadMessages, supabase]);
 
   useEffect(() => {
-    if (!selectedId) return;
+    if (profileId === null) return;
     let active = true;
     let channel: ReturnType<typeof supabase.channel> | null = null;
     async function subscribe() {
       await supabase.realtime.setAuth();
       if (!active) return;
       channel = supabase
-        .channel("conversation:" + selectedId, { config: { private: true } })
+        .channel("inbox:" + profileId, { config: { private: true } })
         .on("broadcast", { event: "message" }, (payload) => {
           const incoming = readBroadcastMessage(payload);
-          if (!incoming || incoming.conversation_id !== selectedId) return;
-          setMessages((current) => current.some((item) => item.id === incoming.id) ? current : [...current, incoming]);
-          void loadConversations();
-          if (incoming.sender_profile_id !== profileId) {
-            void supabase.rpc("mark_conversation_read", { p_conversation_id: selectedId }).then(() => loadConversations());
+          if (!incoming) return;
+          const openConversationId = selectedIdRef.current;
+          if (incoming.conversation_id === openConversationId) {
+            setMessages((current) => current.some((item) => item.id === incoming.id) ? current : [...current, incoming]);
+            if (incoming.sender_profile_id !== profileId) {
+              void supabase.rpc("mark_conversation_read", { p_conversation_id: incoming.conversation_id }).then(() => loadConversations());
+              return;
+            }
           }
+          void loadConversations();
         })
         .subscribe((status) => {
           if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
@@ -201,8 +207,7 @@ export function ChatView() {
       active = false;
       if (channel) void supabase.removeChannel(channel);
     };
-  }, [selectedId, profileId, supabase, loadConversations]);
-
+  }, [profileId, supabase, loadConversations]);
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages.length, selectedId]);
