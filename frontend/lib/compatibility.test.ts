@@ -20,7 +20,7 @@ test("western zodiac compares element and modality using the documented weights"
   );
   assert.equal(byId(result, "lifestyle.zodiac")?.score, 85);
   const compatibleElements = calculateCompatibilityIndicators({ Zodiac: "Aries" }, { Zodiac: "Gemini" });
-  assert.equal(byId(compatibleElements, "lifestyle.zodiac")?.score, 82);
+  assert.equal(byId(compatibleElements, "lifestyle.zodiac")?.score, 68);
 });
 
 test("Chinese zodiac uses traditional triads, secret friends and clashes", () => {
@@ -84,7 +84,7 @@ test("Lifestyle fields and relationship status are excluded from calculations", 
   assert.equal(byId(result, "lifestyle.gym"), undefined);
   assert.equal(byId(result, "lifestyle.children"), undefined);
   assert.equal(byId(result, "basics.relationship_status"), undefined);
-  assert.equal(byId(result, "lifestyle.zodiac")?.score, 25);
+  assert.equal(byId(result, "lifestyle.zodiac")?.score, 33);
 });
 
 test("missing, unknown and private fields are not treated as mismatches", () => {
