@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ProfilePhotoLightbox } from "./profile-photo-lightbox";
-import { grantPhotoConsentForUpload, savePhotoVisibility } from "./actions";
+import { grantPhotoConsent, savePhotoVisibility } from "./actions";
 import { useProfileChanges } from "./profile-changes";
 
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
@@ -109,6 +109,27 @@ export function ProfilePhotoGallery({
     }
   }
 
+  async function acceptPhotoConsent() {
+    if (busy || !ownershipConfirmed || !processingConsent) {
+      setMessage("Marque as duas declarações para aceitar os termos.");
+      return;
+    }
+    setBusy(true);
+    setMessage("");
+    try {
+      const result = await grantPhotoConsent(ownershipConfirmed, processingConsent);
+      if (!result.ok) throw new Error("Não foi possível registrar o consentimento. Tente novamente.");
+      setOwnershipConfirmed(false);
+      setProcessingConsent(false);
+      setMessage("Consentimento registrado. Agora você pode enviar suas fotos quando quiser.");
+      router.refresh();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Não foi possível registrar o consentimento.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function submitPhotos() {
     const selected = Object.entries(staged)
       .map(([slot, file]) => ({ slot: Number(slot), file }))
@@ -118,8 +139,8 @@ export function ProfilePhotoGallery({
       setMessage("Você pode manter no máximo seis fotos.");
       return;
     }
-    if (!consentActive && (!ownershipConfirmed || !processingConsent)) {
-      setMessage("Marque as duas declarações para continuar.");
+    if (!consentActive) {
+      setMessage("Aceite os termos de consentimento antes de enviar fotos.");
       return;
     }
 
@@ -127,11 +148,6 @@ export function ProfilePhotoGallery({
     setMessage("");
     let uploaded = 0;
     try {
-      if (!consentActive) {
-        const consentResult = await grantPhotoConsentForUpload();
-        if (!consentResult.ok) throw new Error("Não foi possível registrar o consentimento. Nenhuma foto foi enviada.");
-      }
-
       for (const item of selected) {
         const body = new FormData();
         body.append("file", item.file);
@@ -214,16 +230,17 @@ export function ProfilePhotoGallery({
       </div>
       <input ref={inputRef} className="profile-photo-hidden-input" type="file" accept="image/jpeg,image/png,image/webp" onChange={onFileChange} aria-label="Selecionar foto para o espaço escolhido" />
       <div className="profile-photo-upload">
-        <div className="profile-photo-consent-slot" aria-live="polite">
-          {!consentActive ? (
-            <div className="profile-photo-consent-form">
-              <p>Antes de enviar, confirme as duas declarações:</p>
-              <label><input type="checkbox" checked={ownershipConfirmed} onChange={(event) => setOwnershipConfirmed(event.target.checked)} disabled={busy} /> Declaro que as fotos enviadas são minhas e mostram apenas a mim.</label>
-              <label><input type="checkbox" checked={processingConsent} onChange={(event) => setProcessingConsent(event.target.checked)} disabled={busy} /> Autorizo o Incluna a armazenar e processar as fotos que eu enviar para operar as funcionalidades da plataforma.</label>
-            </div>
-          ) : null}
-        </div>
-        <button type="button" className="profile-photo-submit" onClick={submitPhotos} disabled={busy || !Object.keys(staged).length || (!consentActive && (!ownershipConfirmed || !processingConsent))}>
+        {!consentActive && (
+          <div className="profile-photo-consent-form" aria-live="polite">
+            <p>Antes de enviar fotos, confirme as duas declarações:</p>
+            <label><input type="checkbox" checked={ownershipConfirmed} onChange={(event) => setOwnershipConfirmed(event.target.checked)} disabled={busy} /> Declaro que as fotos enviadas são minhas e mostram apenas a mim.</label>
+            <label><input type="checkbox" checked={processingConsent} onChange={(event) => setProcessingConsent(event.target.checked)} disabled={busy} /> Autorizo o Incluna a armazenar e processar as fotos que eu enviar para operar as funcionalidades da plataforma.</label>
+            <button type="button" className="profile-photo-submit" onClick={acceptPhotoConsent} disabled={busy || !ownershipConfirmed || !processingConsent}>
+              {busy ? "Registrando…" : "Aceitar termos"}
+            </button>
+          </div>
+        )}
+        <button type="button" className="profile-photo-submit" onClick={submitPhotos} disabled={busy || !Object.keys(staged).length || !consentActive}>
           {busy ? "Enviando fotos…" : "Enviar fotos"}
         </button>
         <small>JPEG, PNG ou WebP · até 2 MB por imagem · máximo de seis fotos</small>
