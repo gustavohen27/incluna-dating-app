@@ -8,7 +8,7 @@ import { calculateCompatibilityIndicators } from "@/lib/compatibility";
 
 type DiscoveryProfile = { profile_id: number; public_data: Record<string, unknown> };
 type DiscoveryPhoto = { profile_id: number; photo_path: string; photo_position: number };
-type CardMotion = "exit-left" | "exit-right" | "enter-from-left" | "enter-from-right" | null;
+type CardMotion = "next" | "previous" | null;
 
 const filterGroups = PROFILE_GROUPS.map((group) => {
   if ("subgroups" in group) return { title: group.title, groups: group.subgroups };
@@ -114,12 +114,23 @@ function BrandMark() {
   return <span className="brand-mark" aria-hidden="true">i</span>;
 }
 
-function ProfileSwitcher({ profile, profileCount, profileIndex, hasSearched, photoPaths, activePhotoIndex, cardMotion, isActing, canLike, actionNotice, onChangeProfile, onChangePhoto, onLike, onPass }: { profile: DiscoveryProfile | null; profileCount: number; profileIndex: number; hasSearched: boolean; photoPaths: string[]; activePhotoIndex: number; cardMotion: CardMotion; isActing: boolean; canLike: boolean; actionNotice: string; onChangeProfile: (direction: number) => void; onChangePhoto: (index: number) => void; onLike: () => void; onPass: () => void }) {
+function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, profileIndex, hasSearched, photoPaths, previousPhotoPath, nextPhotoPath, activePhotoIndex, cardMotion, isActing, canLike, actionNotice, onChangeProfile, onChangePhoto, onLike, onPass }: { profile: DiscoveryProfile | null; previousProfile: DiscoveryProfile | null; nextProfile: DiscoveryProfile | null; profileCount: number; profileIndex: number; hasSearched: boolean; photoPaths: string[]; previousPhotoPath: string | null; nextPhotoPath: string | null; activePhotoIndex: number; cardMotion: CardMotion; isActing: boolean; canLike: boolean; actionNotice: string; onChangeProfile: (direction: number) => void; onChangePhoto: (index: number) => void; onLike: () => void; onPass: () => void }) {
   const activePhoto = activePhotoIndex;
   const activePhotoPath = photoPaths[activePhoto] ?? null;
   const photoUrl = (path: string) => "/api/discovery-photos?path=" + encodeURIComponent(path);
   const publicName = typeof profile?.public_data.Name === "string" ? profile.public_data.Name : "Perfil sem nome público";
   const profileDetails = [profile?.public_data.Age, profile?.public_data.City].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
+  const previewLabel = (item: DiscoveryProfile | null) => {
+    const name = typeof item?.public_data.Name === "string" ? item.public_data.Name : "Perfil";
+    const details = [item?.public_data.Age, item?.public_data.City].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
+    return details ? name + " · " + details : name;
+  };
+  const previewCard = (item: DiscoveryProfile | null, imagePath: string | null, side: "left" | "right") => item ? (
+    <div className={"neighbor-card neighbor-" + side} aria-hidden="true">
+      {imagePath ? <img className="neighbor-card-image" src={photoUrl(imagePath)} alt="" /> : <div className="neighbor-photo"><span>i</span></div>}
+      <div className="neighbor-card-caption"><strong>{previewLabel(item)}</strong></div>
+    </div>
+  ) : null;
 
   return (
     <section className="switcher-section" aria-label="Visualizador de perfis recomendados">
@@ -131,17 +142,14 @@ function ProfileSwitcher({ profile, profileCount, profileIndex, hasSearched, pho
         <span className="switcher-count">{profileCount ? (profileIndex + 1) + " / " + profileCount : "— / —"}</span>
       </div>
 
-      <div className="profile-stage">
-        <div className="neighbor-card neighbor-left" aria-hidden="true">
-          <div className="neighbor-photo"><span>?</span></div>
-          <div className="neighbor-meta"><i /><i /></div>
-        </div>
+      <div className={"profile-stage" + (cardMotion ? " carousel-moving-" + cardMotion : "")}>
+        {previewCard(previousProfile, previousPhotoPath, "left")}
 
         <button className="switch-arrow previous" type="button" onClick={() => onChangeProfile(-1)} disabled={profileCount < 2 || profileIndex === 0 || isActing || cardMotion !== null} aria-label="Voltar ao perfil anterior">
           <span>‹</span>
         </button>
 
-        <div className={"main-profile-frame" + (cardMotion ? " card-motion-" + cardMotion : "")}>
+        <div className="main-profile-frame">
           <div className="main-photo">
             {activePhotoPath ? <img className="discovery-main-photo-image" src={photoUrl(activePhotoPath)} alt={"Foto " + (activePhoto + 1) + " de " + publicName} /> : <div className="photo-placeholder-mark">i</div>}
             <div className="photo-caption">
@@ -178,10 +186,7 @@ function ProfileSwitcher({ profile, profileCount, profileIndex, hasSearched, pho
           <span>›</span>
         </button>
 
-        <div className="neighbor-card neighbor-right" aria-hidden="true">
-          <div className="neighbor-photo"><span>?</span></div>
-          <div className="neighbor-meta"><i /><i /></div>
-        </div>
+        {previewCard(nextProfile, nextPhotoPath, "right")}
       </div>
 
       {actionNotice && <p className="profile-action-notice" role="status" aria-live="polite">{actionNotice}</p>}
@@ -370,17 +375,14 @@ export default function HomePage() {
   function animateToProfile(nextIndex: number, exitDirection: "left" | "right") {
     if (transitionLock.current || nextIndex < 0 || nextIndex >= profiles.length) return;
     transitionLock.current = true;
-    setCardMotion(exitDirection === "left" ? "exit-left" : "exit-right");
+    setCardMotion(exitDirection === "left" ? "next" : "previous");
     if (transitionTimer.current) clearTimeout(transitionTimer.current);
     transitionTimer.current = setTimeout(() => {
       setProfileIndex(nextIndex);
       setActivePhotoIndex(0);
-      setCardMotion(exitDirection === "left" ? "enter-from-right" : "enter-from-left");
-      transitionTimer.current = setTimeout(() => {
-        setCardMotion(null);
-        transitionLock.current = false;
-      }, 300);
-    }, 220);
+      setCardMotion(null);
+      transitionLock.current = false;
+    }, 420);
   }
 
   function changeProfile(direction: number) {
@@ -393,21 +395,19 @@ export default function HomePage() {
   function animateRemoveCurrentProfile(profileId: number) {
     if (transitionLock.current) return;
     transitionLock.current = true;
-    setCardMotion("exit-left");
+    const moveDirection = profileIndex < profiles.length - 1 ? "next" : "previous";
+    setCardMotion(moveDirection);
     if (transitionTimer.current) clearTimeout(transitionTimer.current);
     transitionTimer.current = setTimeout(() => {
       setProfiles((current) => current.filter((item) => item.profile_id !== profileId));
-      setProfileIndex(Math.max(0, Math.min(profileIndex, profiles.length - 2)));
+      setProfileIndex((currentIndex) => moveDirection === "previous" ? Math.max(0, currentIndex - 1) : currentIndex);
       setActivePhotoIndex(0);
       if (profiles.length <= 1) {
         setSearchMessage("Você já avaliou todos os perfis desta busca. Aplique os filtros novamente para atualizar.");
       }
-      setCardMotion("enter-from-right");
-      transitionTimer.current = setTimeout(() => {
-        setCardMotion(null);
-        transitionLock.current = false;
-      }, 300);
-    }, 220);
+      setCardMotion(null);
+      transitionLock.current = false;
+    }, 420);
   }
 
   async function passProfile() {
@@ -656,7 +656,7 @@ export default function HomePage() {
             </div>
           </section>
 
-          <ProfileSwitcher profile={profiles[profileIndex] ?? null} profileCount={profiles.length} profileIndex={profileIndex} hasSearched={hasSearched} photoPaths={photoPathsByProfile[profiles[profileIndex]?.profile_id ?? -1] ?? []} activePhotoIndex={activePhotoIndex} cardMotion={cardMotion} isActing={isActing} canLike={viewerProfileId !== null} actionNotice={actionNotice} onChangeProfile={changeProfile} onChangePhoto={setActivePhotoIndex} onLike={() => void likeProfile()} onPass={passProfile} />
+          <ProfileSwitcher profile={profiles[profileIndex] ?? null} previousProfile={profiles[profileIndex - 1] ?? null} nextProfile={profiles[profileIndex + 1] ?? null} profileCount={profiles.length} profileIndex={profileIndex} hasSearched={hasSearched} photoPaths={photoPathsByProfile[profiles[profileIndex]?.profile_id ?? -1] ?? []} previousPhotoPath={photoPathsByProfile[profiles[profileIndex - 1]?.profile_id ?? -1]?.[0] ?? null} nextPhotoPath={photoPathsByProfile[profiles[profileIndex + 1]?.profile_id ?? -1]?.[0] ?? null} activePhotoIndex={activePhotoIndex} cardMotion={cardMotion} isActing={isActing} canLike={viewerProfileId !== null} actionNotice={actionNotice} onChangeProfile={changeProfile} onChangePhoto={setActivePhotoIndex} onLike={() => void likeProfile()} onPass={passProfile} />
           <ProfileInformation profile={profiles[profileIndex] ?? null} viewerProfileData={viewerProfileData} />
 
           <div className="lower-sections">
