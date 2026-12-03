@@ -516,12 +516,12 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
       </section>
       <section className="strip-section" id="curtidas-enviadas">
         <div className="strip-heading"><div><h3>Curtidas enviadas</h3><p>Perfis que você curtiu e ainda não deram Match</p></div>{refreshButton}</div>
-        {loading ? <div className="empty-strip">Carregando curtidas enviadas...</div> : sentLikes.length ? <InteractionCarousel items={sentLikes} kind="sent" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">♡</span><span>Os perfis que você curtir aparecerão aqui até que haja um Match.</span></div>}
+        {loading ? <div className="empty-strip">Carregando curtidas enviadas...</div> : sentLikes.length ? <InteractionCarousel items={sentLikes} kind="sent" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onPass={passIncoming} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">♡</span><span>Os perfis que você curtir aparecerão aqui até que haja um Match.</span></div>}
       </section>
       <section className="strip-section" id="curtidas">
         <div className="strip-heading"><div><h3>Curtiram você</h3><p>Pessoas que demonstraram interesse</p></div>{refreshButton}</div>
         {loadError && <p className="interaction-error" role="alert">{loadError}</p>}
-        {loading ? <div className="empty-strip">Carregando curtidas...</div> : incomingLikes.length ? <InteractionCarousel items={incomingLikes} kind="incoming" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">✧</span><span>Quando alguém curtir seu perfil, aparecerá aqui.</span></div>}
+        {loading ? <div className="empty-strip">Carregando curtidas...</div> : incomingLikes.length ? <InteractionCarousel items={incomingLikes} kind="incoming" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onPass={passIncoming} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">✧</span><span>Quando alguém curtir seu perfil, aparecerá aqui.</span></div>}
       </section>
       {matchCelebration && <div className="match-celebration" role="status" aria-live="assertive"><span>Match!</span></div>}
     </div>
