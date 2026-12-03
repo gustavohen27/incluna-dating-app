@@ -61,7 +61,7 @@ export function ProfileViewer({ name, age, city, fields, photos, ownProfile }: P
             <summary><h2>{group.title}</h2><span>{group.fields.length} {group.fields.length === 1 ? "tipo" : "tipos"}</span><i aria-hidden="true" /></summary>
             <div className="profile-view-fields">
               {group.fields.map(({ field, value, visibility }) => <article className="profile-view-field" key={field.id}>
-                <div><span>{field.label}</span><strong>{String(value)}</strong></div>
+                <div><span>{field.label}</span><strong>{field.optionLabels?.[String(value)] ?? String(value)}</strong></div>
                 {ownProfile && <small className={visibility === "public" ? "is-public" : "is-private"}>{visibility === "public" ? "Público" : "Privado"}</small>}
               </article>)}
             </div>
