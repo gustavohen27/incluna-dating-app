@@ -183,7 +183,13 @@ export function ChatView() {
       if (!active) return;
       channel = supabase
         .channel("inbox:" + profileId, { config: { private: true } })
-        .on("broadcast", { event: "message" }, (payload) => {
+        .on("broadcast", { event: "*" }, (payload) => {
+          const eventName = (payload as { event?: string }).event;
+          if (eventName === "conversation_started" || eventName === "conversation_ended") {
+            void loadConversations();
+            return;
+          }
+          if (eventName !== "message") return;
           const incoming = readBroadcastMessage(payload);
           if (!incoming) return;
           const openConversationId = selectedIdRef.current;
