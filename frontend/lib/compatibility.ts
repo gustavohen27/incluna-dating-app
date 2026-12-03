@@ -28,3 +28,43 @@ export function calculateCompatibilityIndicators(viewer:Data|null,candidate:Data
   unavailable("values","Interesses e valores","Ainda não há perguntas estruturadas suficientes","Em preparação"),
  ];
 }
+
+
+export type RecommendationCandidate<T extends { profile_id: number; public_data: Data }> = {
+  profile: T;
+  indicators: CompatibilityIndicator[];
+  comparableCategories: number;
+  sharedCoverage: number;
+};
+
+/**
+ * Orders eligible discovery candidates using only sufficiently comparable,
+ * publicly shared compatibility categories. No overall score is created or exposed.
+ */
+export function rankRecommendationCandidates<T extends { profile_id: number; public_data: Data }>(
+  viewer: Data | null,
+  candidates: T[],
+): RecommendationCandidate<T>[] {
+  return candidates
+    .map((profile) => {
+      const indicators = calculateCompatibilityIndicators(viewer, profile.public_data)
+        .filter((indicator) => indicator.score !== null);
+      const comparableCategories = indicators.length;
+      const average = comparableCategories
+        ? indicators.reduce((sum, indicator) => sum + (indicator.score ?? 0), 0) / comparableCategories
+        : -1;
+      const sharedCoverage = indicators.reduce((sum, indicator) => {
+        const match = indicator.coverage.match(/^(\\d+)\\//);
+        return sum + (match ? Number(match[1]) : 0);
+      }, 0);
+      return { profile, indicators, comparableCategories, sharedCoverage, average };
+    })
+    .filter((candidate) => candidate.comparableCategories > 0)
+    .sort((a, b) =>
+      b.average - a.average
+      || b.comparableCategories - a.comparableCategories
+      || b.sharedCoverage - a.sharedCoverage
+      || a.profile.profile_id - b.profile.profile_id
+    )
+    .map(({ average: _average, ...candidate }) => candidate);
+}
