@@ -213,7 +213,6 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
 
       {viewerIsDiscoverable === false && <p className="profile-visibility-warning" role="status">Seu perfil não está público. Você pode curtir outras pessoas, mas elas não verão sua curtida em “Curtiram você” enquanto seu perfil permanecer privado.</p>}
       {actionNotice && <p className="profile-action-notice" role="status" aria-live="polite">{actionNotice}</p>}
-      {profile && <Link className="profile-full-view-link" href={"/perfil/" + profile.profile_id}>Ver perfil completo ↗</Link>}
       <p className="switcher-hint">Use as setas para navegar ou os botões do cartão para curtir ou passar. Os perfis vizinhos ficam desfocados até serem selecionados.</p>
     </section>
   );
@@ -237,9 +236,16 @@ function ProfileInformation({ profile, viewerProfileData }: { profile: Discovery
   return (
     <section className="profile-information">
       <div className="profile-information-heading">
-        <div>
-          <span className="eyebrow">ALÉM DA PRIMEIRA IMPRESSÃO</span>
-          <h2>Conheça melhor</h2>
+        <div className="profile-information-heading-main">
+          <div>
+            <span className="eyebrow">ALÉM DA PRIMEIRA IMPRESSÃO</span>
+            <h2>Conheça melhor</h2>
+          </div>
+          {profile && (
+            <Link className="profile-information-open-link" href={"/perfil/" + profile.profile_id} aria-label="Ver perfil completo" title="Ver perfil completo">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6M19 5l-9 9"/><path d="M18 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+            </Link>
+          )}
         </div>
         <span className="private-note">Informações compartilhadas pela pessoa</span>
       </div>
