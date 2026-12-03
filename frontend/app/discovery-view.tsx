@@ -312,21 +312,112 @@ function ProfileInformation({ profile, viewerProfileData }: { profile: Discovery
   );
 }
 
-function ProfileStrip({ title, description, id }: { title: string; description: string; id: string }) {
-  return (
-    <section className="strip-section" id={id}>
-      <div className="strip-heading">
-        <div>
-          <h3>{title}</h3>
-          <p>{description}</p>
+type InteractionProfile = { profile_id: number; public_data: Record<string, unknown> };
+
+function InteractionSections({ viewerProfileId }: { viewerProfileId: number | null }) {
+  const [incomingLikes, setIncomingLikes] = useState<InteractionProfile[]>([]);
+  const [matches, setMatches] = useState<InteractionProfile[]>([]);
+  const [photos, setPhotos] = useState<Record<number, string>>({});
+  const [loading, setLoading] = useState(true);
+  const [busyProfileId, setBusyProfileId] = useState<number | null>(null);
+  const [notice, setNotice] = useState("");
+  const [loadError, setLoadError] = useState("");
+
+  async function loadInteractions() {
+    if (viewerProfileId === null) { setLoading(false); return; }
+    setLoading(true);
+    setLoadError("");
+    try {
+      const supabase = createClient();
+      const [incomingResult, matchesResult, photoResult] = await Promise.all([
+        supabase.rpc("list_incoming_likes"),
+        supabase.rpc("list_my_matches"),
+        supabase.rpc("discover_profile_photos"),
+      ]);
+      if (incomingResult.error) throw incomingResult.error;
+      if (matchesResult.error) throw matchesResult.error;
+      const incoming = (incomingResult.data ?? []) as InteractionProfile[];
+      const mutual = (matchesResult.data ?? []) as InteractionProfile[];
+      setIncomingLikes(incoming);
+      setMatches(mutual);
+      if (photoResult.error) {
+        console.error("Could not load interaction profile photos", photoResult.error);
+        setPhotos({});
+      } else {
+        const allowedIds = new Set([...incoming, ...mutual].map((item) => item.profile_id));
+        const nextPhotos: Record<number, string> = {};
+        for (const photo of [...((photoResult.data ?? []) as DiscoveryPhoto[])].sort((a, b) => a.photo_position - b.photo_position)) {
+          if (allowedIds.has(photo.profile_id) && !nextPhotos[photo.profile_id]) nextPhotos[photo.profile_id] = photo.photo_path;
+        }
+        setPhotos(nextPhotos);
+      }
+    } catch (error) {
+      console.error("Could not load likes and matches", error);
+      setLoadError("Não foi possível carregar suas conexões agora. Tente atualizar.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => { void loadInteractions(); }, [viewerProfileId]);
+
+  async function likeBack(profile: InteractionProfile) {
+    if (viewerProfileId === null || busyProfileId !== null) return;
+    setBusyProfileId(profile.profile_id);
+    setNotice("");
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.from("likes").insert({ from_id: viewerProfileId, to_id: profile.profile_id });
+      if (error && error.code !== "23505") throw error;
+      setIncomingLikes((current) => current.filter((item) => item.profile_id !== profile.profile_id));
+      setMatches((current) => current.some((item) => item.profile_id === profile.profile_id) ? current : [profile, ...current]);
+      setNotice("É um Match! Vocês curtiram um ao outro.");
+    } catch (error) {
+      console.error("Could not like back", error);
+      setNotice("Não foi possível enviar a curtida. Tente novamente.");
+    } finally {
+      setBusyProfileId(null);
+    }
+  }
+
+  const renderCards = (items: InteractionProfile[], kind: "incoming" | "match") => items.map((item) => {
+    const name = typeof item.public_data.Name === "string" ? item.public_data.Name : "Perfil";
+    const details = [item.public_data.Age, item.public_data.City].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
+    const photoPath = photos[item.profile_id];
+    return (
+      <article className="interaction-profile-card" key={item.profile_id}>
+        <div className="interaction-profile-photo">
+          {photoPath ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(photoPath)} alt="" /> : <span>i</span>}
+          <span className="interaction-profile-tag">{kind === "match" ? "Match" : "Curtiu você"}</span>
         </div>
-        <span className="strip-arrow" aria-hidden="true">↗</span>
-      </div>
-      <div className="empty-strip">
-        <span className="empty-avatar">✳</span>
-        <span>Este espaço será preenchido quando houver conexões.</span>
-      </div>
-    </section>
+        <div className="interaction-profile-body">
+          <div><strong>{name}</strong><span>{details || "Informações públicas limitadas"}</span></div>
+          {kind === "incoming" ? (
+            <button type="button" onClick={() => void likeBack(item)} disabled={busyProfileId !== null}>
+              {busyProfileId === item.profile_id ? "Enviando..." : "Curtir de volta"}
+            </button>
+          ) : (
+            <span className="interaction-match-confirmed">Interesse mútuo</span>
+          )}
+        </div>
+      </article>
+    );
+  });
+
+  return (
+    <div className="interaction-sections">
+      <section className="strip-section" id="matches">
+        <div className="strip-heading"><div><h3>Matches</h3><p>Conexões com interesse mútuo</p></div><span className="strip-arrow" aria-hidden="true">↗</span></div>
+        {loading ? <div className="empty-strip">Carregando seus Matches...</div> : matches.length ? <div className="interaction-profile-grid">{renderCards(matches, "match")}</div> : <div className="empty-strip"><span className="empty-avatar">♡</span><span>Seus Matches aparecerão aqui quando houver curtidas mútuas.</span></div>}
+      </section>
+      <section className="strip-section" id="curtidas">
+        <div className="strip-heading"><div><h3>Curtiram você</h3><p>Pessoas que demonstraram interesse</p></div><span className="strip-arrow" aria-hidden="true">↗</span></div>
+        {notice && <p className="interaction-notice" role="status">{notice}</p>}
+        {loadError && <p className="interaction-error" role="alert">{loadError}</p>}
+        {loading ? <div className="empty-strip">Carregando curtidas...</div> : incomingLikes.length ? <div className="interaction-profile-grid">{renderCards(incomingLikes, "incoming")}</div> : <div className="empty-strip"><span className="empty-avatar">✧</span><span>Quando alguém curtir seu perfil, aparecerá aqui.</span></div>}
+        <button className="interaction-refresh" type="button" onClick={() => void loadInteractions()} disabled={loading || busyProfileId !== null}>Atualizar</button>
+      </section>
+    </div>
   );
 }
 
@@ -660,8 +751,7 @@ export default function HomePage() {
           <ProfileInformation profile={profiles[profileIndex] ?? null} viewerProfileData={viewerProfileData} />
 
           <div className="lower-sections">
-            <ProfileStrip title="Matches" description="Conexões com interesse mútuo" id="matches" />
-            <ProfileStrip title="Curtiram você" description="Pessoas que demonstraram interesse" id="curtidas" />
+            <InteractionSections viewerProfileId={viewerProfileId} />
           </div>
 
           <footer className="page-footer">
