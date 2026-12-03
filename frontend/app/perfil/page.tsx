@@ -4,7 +4,6 @@ import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import { ProfileFieldEditor } from "./profile-field-editor";
 import { ProfileChangesPanel, ProfileChangesProvider } from "./profile-changes";
-import { setPhotoConsent } from "./actions";
 import { ProfilePhotoGallery } from "./profile-photo-gallery";
 import { PROFILE_GROUPS } from "@/lib/profile-fields";
 
@@ -90,15 +89,6 @@ export default async function ProfilePage({
             <span className="profile-section-count">{photos.length} / 6</span>
           </div>
           <ProfilePhotoGallery photos={photos} consentActive={photoConsentActive === true} />
-          {photoConsentActive === true && (
-            <div className="profile-photo-consent profile-photo-consent-active">
-              <p>Você autorizou o armazenamento e processamento das fotos. Elas continuam privadas até você publicá-las individualmente.</p>
-              <form action={setPhotoConsent}>
-                <input type="hidden" name="granted" value="false" />
-                <button type="submit" className="profile-photo-consent-revoke">Revogar consentimento de fotos</button>
-              </form>
-            </div>
-          )}
           <p className="profile-photo-note">
             As imagens são convertidas para JPEG, redimensionadas e têm metadados removidos antes do envio. O limite de seis fotos e o consentimento também são impostos pelo backend. A visualização das fotos verifica sua sessão e suas permissões a cada solicitação, sem gerar URLs compartilháveis.
           </p>
