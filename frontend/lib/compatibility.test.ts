@@ -14,10 +14,10 @@ import { rankRecommendationCandidates } from "./compatibility.ts";
 
 test("recommendations exclude candidates without comparable categories", () => {
   const ranked = rankRecommendationCandidates(
-    { "Big 5 Extraversion": "High", "Big 5 Openness": "High", Gym: "often", Drink: "never" },
+    { "Big 5 Extraversion": "High", "Big 5 Openness": "High", "Big 5 Agreeableness": "Medium", Gym: "often", Drink: "never" },
     [
       { profile_id: 1, public_data: { Name: "Sem dados" } },
-      { profile_id: 2, public_data: { "Big 5 Extraversion": "High", "Big 5 Openness": "High", Gym: "often", Drink: "never" } },
+      { profile_id: 2, public_data: { "Big 5 Extraversion": "High", "Big 5 Openness": "High", "Big 5 Agreeableness": "Medium", Gym: "often", Drink: "never" } },
     ],
   );
   assert.deepEqual(ranked.map((item) => item.profile.profile_id), [2]);
