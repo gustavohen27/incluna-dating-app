@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { PROFILE_GROUPS, type ProfileFieldDefinition } from "@/lib/profile-fields";
-import { calculateCompatibilityIndicators } from "@/lib/compatibility";
+import { calculateCompatibilityIndicators, rankRecommendationCandidates } from "@/lib/compatibility";
 
 type DiscoveryProfile = { profile_id: number; public_data: Record<string, unknown> };
 type DiscoveryPhoto = { profile_id: number; photo_path: string; photo_position: number };
@@ -150,7 +150,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
   ) : null;
 
   return (
-    <section className="switcher-section" aria-label="Visualizador de perfis recomendados">
+    <section className="switcher-section" id="visualizador-perfis" aria-label="Visualizador de perfis recomendados">
       <div className="switcher-heading">
         <div>
           <span className="eyebrow">DESCUBRA COM CALMA</span>
@@ -800,10 +800,50 @@ export default function HomePage() {
               <div><span className="eyebrow">CURADORIA</span><h3>Talvez você combine com...</h3></div>
               <span className="muted-label">Recomendações</span>
             </div>
-            <div className="recommendation-empty">
-              <span className="sparkle">✳</span>
-              <span>As recomendações aparecerão aqui quando essa etapa estiver conectada aos dados reais.</span>
-            </div>
+            {(() => {
+              const ranked = rankRecommendationCandidates(viewerProfileData, profiles).slice(0, 3);
+              if (!hasSearched) {
+                return <div className="recommendation-empty"><span className="sparkle">✳</span><span>Aplique os filtros para encontrar perfis e organizar recomendações com base nas informações públicas comparáveis.</span></div>;
+              }
+              if (!ranked.length) {
+                return <div className="recommendation-empty"><span className="sparkle">✧</span><span>Não há dados compartilhados suficientes para ordenar recomendações nesta busca. Isso não significa incompatibilidade.</span></div>;
+              }
+              return (
+                <>
+                  <div className="recommendation-grid">
+                    {ranked.map(({ profile, indicators, comparableCategories }) => {
+                      const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Perfil";
+                      const details = [profile.public_data.Age, profile.public_data.City].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
+                      const photoPath = photoPathsByProfile[profile.profile_id]?.[0];
+                      const visibleIndicators = [...indicators].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, 2);
+                      return (
+                        <article className="recommendation-card" key={profile.profile_id}>
+                          <Link className="recommendation-card-photo" href={"/perfil/" + profile.profile_id} aria-label={"Ver perfil completo de " + name}>
+                            {photoPath ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(photoPath)} alt="" /> : <span>i</span>}
+                          </Link>
+                          <div className="recommendation-card-content">
+                            <Link className="recommendation-card-name" href={"/perfil/" + profile.profile_id}>{name}</Link>
+                            <span className="recommendation-card-details">{details || "Informações públicas limitadas"}</span>
+                            <div className="recommendation-indicators">
+                              {visibleIndicators.map((indicator) => <span key={indicator.id}>{indicator.label} <strong>{indicator.score}%</strong></span>)}
+                            </div>
+                            <span className="recommendation-coverage">{comparableCategories} {comparableCategories === 1 ? "categoria comparável" : "categorias comparáveis"}</span>
+                            <button type="button" onClick={() => {
+                              const index = profiles.findIndex((item) => item.profile_id === profile.profile_id);
+                              if (index < 0) return;
+                              setProfileIndex(index);
+                              setActivePhotoIndex(0);
+                              document.getElementById("visualizador-perfis")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                            }}>Ver na descoberta</button>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                  <p className="recommendation-note">Ordenação baseada nas categorias com dados suficientes e na convergência observada. As porcentagens são indicadores separados; não existe nota geral de compatibilidade.</p>
+                </>
+              );
+            })()}
           </section>
 
           <ProfileSwitcher viewerIsDiscoverable={viewerIsDiscoverable} likedYou={likedYouProfileIds.includes(profiles[profileIndex]?.profile_id ?? -1)} profile={profiles[profileIndex] ?? null} previousProfile={profiles[profileIndex - 1] ?? null} nextProfile={profiles[profileIndex + 1] ?? null} profileCount={profiles.length} profileIndex={profileIndex} hasSearched={hasSearched} photoPaths={photoPathsByProfile[profiles[profileIndex]?.profile_id ?? -1] ?? []} previousPhotoPath={photoPathsByProfile[profiles[profileIndex - 1]?.profile_id ?? -1]?.[0] ?? null} nextPhotoPath={photoPathsByProfile[profiles[profileIndex + 1]?.profile_id ?? -1]?.[0] ?? null} activePhotoIndex={activePhotoIndex} isActing={isActing} canLike={viewerProfileId !== null} actionNotice={actionNotice} onChangeProfile={changeProfile} onChangePhoto={setActivePhotoIndex} onLike={() => void likeProfile()} onPass={passProfile} />
