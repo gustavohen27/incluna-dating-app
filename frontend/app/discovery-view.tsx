@@ -358,6 +358,7 @@ function InteractionCarousel({ items, kind, photos, busyProfileId, onLikeBack }:
           const photoPath = photos[item.profile_id];
           return (
             <article className="interaction-profile-card" key={item.profile_id}>
+              <Link className="profile-card-click-overlay" href={"/perfil/" + item.profile_id} aria-label={"Visualizar perfil de " + name} />
               <div className="interaction-profile-photo">
                 {photoPath ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(photoPath)} alt="" /> : <span>i</span>}
                 <span className="interaction-profile-tag">{kind === "match" ? "Match" : "Curtiu você"}</span>
