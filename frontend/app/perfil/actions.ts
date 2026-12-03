@@ -117,7 +117,12 @@ export async function updatePhotoVisibility(formData: FormData) {
 }
 
 
-export async function grantPhotoConsentForUpload(): Promise<{ ok: boolean }> {
+export async function grantPhotoConsent(
+  ownershipConfirmed: boolean,
+  processingConsent: boolean
+): Promise<{ ok: boolean }> {
+  if (ownershipConfirmed !== true || processingConsent !== true) return { ok: false };
+
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return { ok: false };
