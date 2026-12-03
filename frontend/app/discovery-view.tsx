@@ -137,7 +137,7 @@ function ProfileSwitcher({ profile, profileCount, profileIndex, hasSearched, pho
           <div className="neighbor-meta"><i /><i /></div>
         </div>
 
-        <button className="switch-arrow previous" type="button" onClick={() => onChangeProfile(-1)} disabled={profileCount < 2 || profileIndex === 0} aria-label="Voltar ao perfil anterior">
+        <button className="switch-arrow previous" type="button" onClick={() => onChangeProfile(-1)} disabled={profileCount < 2 || profileIndex === 0 || isActing || cardMotion !== null} aria-label="Voltar ao perfil anterior">
           <span>‹</span>
         </button>
 
@@ -174,7 +174,7 @@ function ProfileSwitcher({ profile, profileCount, profileIndex, hasSearched, pho
           </div>
         </div>
 
-        <button className="switch-arrow next" type="button" onClick={() => onChangeProfile(1)} disabled={profileCount < 2 || profileIndex >= profileCount - 1} aria-label="Ir para o próximo perfil">
+        <button className="switch-arrow next" type="button" onClick={() => onChangeProfile(1)} disabled={profileCount < 2 || profileIndex >= profileCount - 1 || isActing || cardMotion !== null} aria-label="Ir para o próximo perfil">
           <span>›</span>
         </button>
 
@@ -407,11 +407,21 @@ export default function HomePage() {
     setActionNotice("");
     try {
       const supabase = createClient();
-      const { error: likeError } = await supabase.from("likes").insert({
-        from_id: viewerProfileId,
-        to_id: profile.profile_id,
-      });
-      if (likeError && likeError.code !== "23505") throw likeError;
+      const { data: existingLike, error: existingLikeError } = await supabase
+        .from("likes")
+        .select("to_id")
+        .eq("from_id", viewerProfileId)
+        .eq("to_id", profile.profile_id)
+        .maybeSingle();
+      if (existingLikeError) throw existingLikeError;
+
+      if (!existingLike) {
+        const { error: likeError } = await supabase.from("likes").insert({
+          from_id: viewerProfileId,
+          to_id: profile.profile_id,
+        });
+        if (likeError && likeError.code !== "23505") throw likeError;
+      }
 
       const { data: reciprocalLike, error: reciprocalError } = await supabase
         .from("likes")
@@ -425,7 +435,7 @@ export default function HomePage() {
       } else if (reciprocalLike) {
         setActionNotice("É um Match! Vocês curtiram um ao outro.");
       } else {
-        setActionNotice("Curtida enviada.");
+        setActionNotice(existingLike ? "Você já havia curtido este perfil." : "Curtida enviada.");
       }
       animateToProfile(profileIndex + 1, "right");
     } catch (error) {
@@ -574,8 +584,8 @@ export default function HomePage() {
             </details>
           ))}
           <div className="discovery-filter-actions">
-            <button type="button" onClick={() => { setFilterValues({}); void searchProfiles({}); }} disabled={isSearching}>Limpar filtros</button>
-            <button type="button" className="apply-discovery-filters" onClick={() => void searchProfiles()} disabled={isSearching}>{isSearching ? "Buscando..." : "Aplicar filtros"}</button>
+            <button type="button" onClick={() => { setFilterValues({}); void searchProfiles({}); }} disabled={isSearching || isActing}>Limpar filtros</button>
+            <button type="button" className="apply-discovery-filters" onClick={() => void searchProfiles()} disabled={isSearching || isActing}>{isSearching ? "Buscando..." : "Aplicar filtros"}</button>
           </div>
           <p className="discovery-search-message" role="status" aria-live="polite">{searchMessage}</p>
           <p className="privacy-hint"><span>♧</span> A busca considera somente informações que a pessoa escolheu compartilhar. Campos privados ou não preenchidos não são usados como incompatibilidade.</p>
