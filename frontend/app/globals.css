@@ -1046,3 +1046,42 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   .profile-stage.carousel-moving-settling-next .main-profile-frame,
   .profile-stage.carousel-moving-settling-previous .main-profile-frame { animation-duration: 1ms !important; }
 }
+
+
+/* Final interaction sizing: keep cards compact and proportional to discovery. */
+.interaction-profile-photo { aspect-ratio: 4 / 4.7; max-height: 245px; }
+.interaction-profile-card { min-width: 0; }
+.interaction-profile-body { gap: 8px; padding: 10px; }
+.interaction-profile-body > div strong { font-size: 12px; }
+.interaction-profile-body > div span { font-size: 9px; }
+.interaction-profile-body button { min-height: 32px; padding: 6px 8px; font-size: 9px; }
+.interaction-carousel { align-items: center; }
+.interaction-carousel-arrow { flex: 0 0 32px; width: 32px; height: 32px; }
+.passed-carousel { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr) 32px; align-items: center; gap: 10px; }
+.passed-carousel .passed-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.passed-carousel .passed-card-photo { aspect-ratio: 4 / 4.7; max-height: 245px; }
+.passed-carousel .interaction-carousel-page { grid-column: 1 / -1; }
+.passed-toolbar { align-items: center; }
+.passed-toolbar .interaction-refresh-icon { display: grid; place-items: center; width: 34px; height: 34px; min-height: 34px; padding: 0; border: 1px solid #51475e; border-radius: 9px; background: #292431; color: #d9c8e8; font-size: 20px; line-height: 1; }
+.passed-toolbar .interaction-refresh-icon:hover:not(:disabled) { border-color: #a58bc5; background: #30283b; }
+.passed-toolbar .interaction-refresh-icon:disabled { opacity: .45; cursor: not-allowed; }
+.breadcrumb-home { color: #c9bfd4; transition: color .15s ease; }
+.breadcrumb-home:hover { color: #e9def4; text-decoration: underline; text-underline-offset: 3px; }
+.profile-stage.carousel-moving-settling-next .main-profile-frame,
+.profile-stage.carousel-moving-settling-previous .main-profile-frame { transform: translateX(0); opacity: 1; filter: none; }
+.profile-stage.carousel-moving-settling-next .neighbor-left,
+.profile-stage.carousel-moving-settling-previous .neighbor-right { transform: translateY(-50%) scale(.86); opacity: .43; filter: blur(4px); }
+.profile-stage.carousel-moving-settling-next .neighbor-right,
+.profile-stage.carousel-moving-settling-previous .neighbor-left { transform: translateY(-50%) scale(.86); opacity: .43; filter: blur(4px); }
+@keyframes profile-card-settle { from { transform: translateX(var(--settle-from, 0)); opacity: .7; } to { transform: translateX(0); opacity: 1; } }
+.auth-confirm-login-link { display: flex; width: 100%; margin-inline: auto; }
+@media (max-width: 720px) {
+  .passed-carousel { grid-template-columns: 28px minmax(0, 1fr) 28px; gap: 6px; }
+  .passed-carousel .passed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .passed-carousel .passed-card:nth-child(3) { display: none; }
+  .passed-carousel .passed-card-photo { max-height: 210px; }
+}
+@media (max-width: 460px) {
+  .passed-carousel .passed-grid { grid-template-columns: minmax(0, 1fr); }
+  .passed-carousel .passed-card:nth-child(n+2) { display: none; }
+}
