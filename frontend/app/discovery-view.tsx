@@ -813,7 +813,7 @@ export default function HomePage() {
                             <div className="recommendation-indicators" aria-label="Categorias comparadas">
                               {indicatorCounts.map((group) => <span key={group.id}>{group.label} <strong>{group.count}</strong></span>)}
                             </div>
-                            <span className="recommendation-coverage">{comparableCategories} {comparableCategories === 1 ? "categoria comparável" : "categorias comparáveis"}</span>
+                            <span className="recommendation-coverage">{comparableCategories} {comparableCategories === 1 ? "comparação disponível" : "comparações disponíveis"}</span>
                             <button type="button" onClick={() => {
                               const index = profiles.findIndex((item) => item.profile_id === profile.profile_id);
                               if (index < 0) return;
