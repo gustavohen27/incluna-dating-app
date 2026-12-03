@@ -465,6 +465,7 @@ export default function HomePage() {
   const [actionNotice, setActionNotice] = useState("");
   const transitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const transitionLock = useRef(false);
+  const searchInFlight = useRef(false);
   const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -609,7 +610,8 @@ export default function HomePage() {
   }, []);
 
   async function searchProfiles(nextValues = filterValues) {
-    if (isActing) return;
+    if (isActing || searchInFlight.current) return;
+    searchInFlight.current = true;
     if (transitionTimer.current) clearTimeout(transitionTimer.current);
     transitionLock.current = false;
     setCardMotion(null);
@@ -643,6 +645,7 @@ export default function HomePage() {
       setSearchMessage("Não foi possível realizar a busca agora. Tente novamente.");
     } finally {
       setIsSearching(false);
+      searchInFlight.current = false;
     }
   }
 
