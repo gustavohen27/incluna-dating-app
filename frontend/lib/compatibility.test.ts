@@ -151,3 +151,24 @@ test("recommendations prioritize overall similarity and then category coverage",
   assert.equal(ranked[0].similarity.overallScore, 50);
   assert.equal(ranked[2].similarity.overallScore, null);
 });
+
+
+test("goals and both zodiac fields calculate from the public profile projection shape", () => {
+  const summary = calculateSimilaritySummary(
+    { "Looking for": "marriage", "Relationship type": "monogamous", Zodiac: "Aries", "Chinese zodiac": "Rat" },
+    { "Looking for": "marriage", "Relationship type": "open-relationship", Zodiac: "Leo", "Chinese zodiac": "Dragon" },
+  );
+  assert.equal(summary.categories.find((item) => item.id === "goals")?.score, 50);
+  assert.equal(summary.categories.find((item) => item.id === "signs")?.score, 60);
+  assert.equal(summary.availableCategoryCount, 2);
+  assert.equal(summary.overallScore, 55);
+});
+
+test("field-id-shaped data remains readable as a fallback", () => {
+  const summary = calculateSimilaritySummary(
+    { "basics.looking_for": "dating", "basics.relationship_type": "monogamous", "lifestyle.zodiac": "Aries" },
+    { "basics.looking_for": "dating", "basics.relationship_type": "monogamous", "lifestyle.zodiac": "Leo" },
+  );
+  assert.equal(summary.categories.find((item) => item.id === "goals")?.score, 100);
+  assert.equal(summary.categories.find((item) => item.id === "signs")?.score, 70);
+});
