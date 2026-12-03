@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { PROFILE_GROUPS, type ProfileFieldDefinition } from "@/lib/profile-fields";
 import { calculateCompatibilityIndicators } from "@/lib/compatibility";
@@ -323,7 +323,7 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
   const [notice, setNotice] = useState("");
   const [loadError, setLoadError] = useState("");
 
-  async function loadInteractions() {
+  const loadInteractions = useCallback(async () => {
     if (viewerProfileId === null) { setLoading(false); return; }
     setLoading(true);
     setLoadError("");
@@ -357,9 +357,9 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
     } finally {
       setLoading(false);
     }
-  }
+  }, [viewerProfileId]);
 
-  useEffect(() => { void loadInteractions(); }, [viewerProfileId]);
+  useEffect(() => { void loadInteractions(); }, [loadInteractions]);
 
   async function likeBack(profile: InteractionProfile) {
     if (viewerProfileId === null || busyProfileId !== null) return;
