@@ -31,8 +31,6 @@ export function ProfileActionMenu({ targetProfileId, ownProfileId, context, onCo
   const supabase = createClient();
   const canUnmatch = context === "match" || context === "chat";
   const canCancelLike = context === "sent-like";
-  const canLikeOrPass = context === "discovery" || context === "incoming";
-  const showReport = context !== "sent-like" || true;
 
   async function run(action: "unmatch" | "cancel-like" | "block" | "report") {
     if (!ownProfileId || busy || disabled) return;
@@ -76,7 +74,6 @@ export function ProfileActionMenu({ targetProfileId, ownProfileId, context, onCo
         <div className="profile-action-menu-panel" role="menu">
           {canUnmatch && <button type="button" role="menuitem" disabled={busy} onClick={() => { if (window.confirm("Desfazer este Match? A conversa será encerrada para ambos, mas o histórico será preservado no servidor.")) void run("unmatch"); }}>Desfazer Match</button>}
           {canCancelLike && <button type="button" role="menuitem" disabled={busy} onClick={() => { if (window.confirm("Cancelar sua curtida neste perfil? Se houver Match, ele também será encerrado.")) void run("cancel-like"); }}>Cancelar curtida</button>}
-          {canLikeOrPass && <button type="button" role="menuitem" disabled={busy} onClick={() => setMessage("Use os botões Curtir e Passar do cartão.")}>Curtir / Passar pelo cartão</button>}
           <button type="button" role="menuitem" disabled={busy} onClick={() => { if (window.confirm("Bloquear este perfil? A conexão e a conversa serão encerradas para ambos.")) void run("block"); }}>Bloquear</button>
           <button type="button" role="menuitem" disabled={busy} onClick={() => setReportOpen((value) => !value)}>Denunciar</button>
           {reportOpen && (
