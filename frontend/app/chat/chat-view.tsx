@@ -245,7 +245,7 @@ export function ChatView() {
       await loadConversations();
       await supabase.rpc("mark_conversation_read", { p_conversation_id: selectedId });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Não foi possível enviar a mensagem.");
+      setError(cause instanceof Error && cause.message.includes("message_rate_limited") ? "Você enviou mensagens muito rapidamente. Aguarde um minuto antes de tentar novamente." : cause instanceof Error && cause.message.includes("conversation_not_available") ? "Esta conversa não está mais disponível." : cause instanceof Error ? cause.message : "Não foi possível enviar a mensagem.");
     } finally {
       setSending(false);
     }
