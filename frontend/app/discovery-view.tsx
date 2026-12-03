@@ -8,7 +8,7 @@ import { calculateCompatibilityIndicators } from "@/lib/compatibility";
 
 type DiscoveryProfile = { profile_id: number; public_data: Record<string, unknown> };
 type DiscoveryPhoto = { profile_id: number; photo_path: string; photo_position: number };
-type CardMotion = "next" | "previous" | null;
+type CardMotion = "next" | "previous" | "settling-next" | "settling-previous" | null;
 
 const filterGroups = PROFILE_GROUPS.map((group) => {
   if ("subgroups" in group) return { title: group.title, groups: group.subgroups };
@@ -21,7 +21,7 @@ const filterGroups = PROFILE_GROUPS.map((group) => {
       ],
     };
   }
-  return { title: group.title, groups: [{ title: group.title, fields: group.fields }] };
+  return { title: group.title, groups: [{ title: "", fields: group.fields }] };
 });
 
 function buildFilterPayload(values: Record<string, string | string[]>) {
@@ -497,9 +497,13 @@ export default function HomePage() {
     transitionTimer.current = setTimeout(() => {
       setProfileIndex(nextIndex);
       setActivePhotoIndex(0);
-      setCardMotion(null);
-      transitionLock.current = false;
-    }, 420);
+      setCardMotion(exitDirection === "left" ? "settling-next" : "settling-previous");
+      transitionTimer.current = setTimeout(() => {
+        setCardMotion(null);
+        transitionLock.current = false;
+        transitionTimer.current = null;
+      }, 300);
+    }, 260);
   }
 
   function changeProfile(direction: number) {
@@ -521,10 +525,18 @@ export default function HomePage() {
       setActivePhotoIndex(0);
       if (profiles.length <= 1) {
         setSearchMessage("Você já avaliou todos os perfis desta busca. Aplique os filtros novamente para atualizar.");
+        setCardMotion(null);
+        transitionLock.current = false;
+        transitionTimer.current = null;
+        return;
       }
-      setCardMotion(null);
-      transitionLock.current = false;
-    }, 420);
+      setCardMotion(moveDirection === "next" ? "settling-next" : "settling-previous");
+      transitionTimer.current = setTimeout(() => {
+        setCardMotion(null);
+        transitionLock.current = false;
+        transitionTimer.current = null;
+      }, 300);
+    }, 260);
   }
 
   async function passProfile() {
