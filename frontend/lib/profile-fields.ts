@@ -7,6 +7,7 @@ export type ProfileFieldDefinition = {
   type: ProfileFieldType;
   required?: boolean;
   options?: readonly string[];
+  optionLabels?: Readonly<Record<string, string>>;
   min?: number;
   max?: number;
 };
@@ -103,7 +104,7 @@ export const PROFILE_GROUPS: readonly ProfileGroupDefinition[] = [
     title: "Lifestyle",
     fields: [
       { id: "lifestyle.gym", key: "Gym", label: "Academia", type: "select", options: ["never", "almost never", "sometimes", "every day"] },
-      { id: "lifestyle.children", key: "Children", label: "Filhos", type: "select", options: ["I have no kids", "I don't want", "I'd like to have", "I have kids and I want more", "I have kids and I don't want more"] },
+      { id: "lifestyle.children", key: "Children", label: "Filhos", type: "select", options: ["I have no kids", "I don't want", "I'd like to have", "I have kids and I want more", "I have kids and I don't want more"], optionLabels: { "I have no kids": "I don't have children", "I don't want": "I don't want children", "I'd like to have": "I want children", "I have kids and I want more": "I have children and want more", "I have kids and I don't want more": "I have children and don't want more" } },
       { id: "lifestyle.education_level", key: "Education level", label: "Escolaridade", type: "select", options: ["elementary Education", "high School", "undergraduate", "postgraduate", "technical education", "homeschooling", "none", "other"] },
       { id: "lifestyle.drink", key: "Drink", label: "Bebidas", type: "select", options: ["never", "often", "sometimes", "sober", "trying to stop", "socially"] },
       { id: "lifestyle.smoke", key: "Smoke", label: "Tabagismo", type: "select", options: ["never", "often", "sometimes", "trying to stop", "socially"] },
