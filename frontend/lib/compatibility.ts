@@ -219,7 +219,7 @@ export type RecommendationCandidate<T extends { profile_id: number; public_data:
   sharedCoverage: number;
 };
 
-/** Ranks profiles by comparable indicators, then by the sum of their individual similarity scores. */
+/** Ranks profiles by comparable indicators, then by the number of exact/full matches. */
 export function rankRecommendationCandidates<T extends { profile_id: number; public_data: Data }>(
   viewer: Data | null,
   candidates: T[],
@@ -229,7 +229,7 @@ export function rankRecommendationCandidates<T extends { profile_id: number; pub
       const indicators = calculateCompatibilityIndicators(viewer, profile.public_data)
         .filter((indicator) => indicator.score !== null);
       const comparableCategories = indicators.length;
-      const sharedCoverage = indicators.reduce((total, indicator) => total + (indicator.score ?? 0), 0);
+      const sharedCoverage = indicators.filter((indicator) => indicator.score === 100).length;
       return { profile, indicators, comparableCategories, sharedCoverage };
     })
     .filter((candidate) => candidate.comparableCategories > 0)
