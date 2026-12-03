@@ -43,3 +43,52 @@ test("recommendations prioritize category breadth, then strongest alignment and 
   assert.deepEqual(ranked.map((item) => item.profile.profile_id), [2, 4, 1, 3]);
   assert.equal("overall" in ranked[0], false);
 });
+
+
+const account109 = {
+  "Big 5 Extraversion": "Low", "Big 5 Neuroticism": "Low",
+  "Big 5 Conscientiousness": "Low", "Big 5 Agreeableness": "Low",
+  "Big 5 Openness": "Medium", Gym: "almost never", Children: "I'd like to have",
+  Drink: "sober", Smoke: "sometimes", "Looking for": "life partner",
+  "Relationship type": "polygamous",
+};
+const account112 = {
+  "Big 5 Extraversion": "Medium", "Big 5 Neuroticism": "High",
+  "Big 5 Conscientiousness": "Low", "Big 5 Agreeableness": "Low",
+  "Big 5 Openness": "Low", Gym: "sometimes", Children: "I have no kids",
+  Drink: "sober", Smoke: "often", "Looking for": "marriage",
+  "Relationship type": "monogamous",
+};
+const account114 = {
+  "Big 5 Extraversion": "Medium", "Big 5 Neuroticism": "High",
+  "Big 5 Conscientiousness": "Low", "Big 5 Agreeableness": "High",
+  "Big 5 Openness": "High", Gym: "almost never", Children: "I'd like to have",
+  Drink: "often", "Looking for": "mutual connection",
+  "Relationship type": "open-relationship",
+};
+
+test("real test accounts 112 and 114 produce the expected descriptive indicators", () => {
+  const result = calculateCompatibilityIndicators(account112, account114);
+  assert.equal(get(result, "personality").score, 60);
+  assert.equal(get(result, "personality").coverage, "5/5 traços compartilhados");
+  assert.equal(get(result, "lifestyle").score, 0);
+  assert.equal(get(result, "lifestyle").coverage, "3/4 hábitos comparáveis");
+  assert.equal(get(result, "goals").score, 0);
+  assert.equal(get(result, "goals").coverage, "2/2 respostas comparáveis");
+});
+
+test("real test accounts 114 and 109 produce the expected descriptive indicators", () => {
+  const result = calculateCompatibilityIndicators(account114, account109);
+  assert.equal(get(result, "personality").score, 60);
+  assert.equal(get(result, "lifestyle").score, 67);
+  assert.equal(get(result, "lifestyle").coverage, "3/4 hábitos comparáveis");
+  assert.equal(get(result, "goals").score, 0);
+});
+
+test("real test accounts 112 and 109 produce the expected descriptive indicators", () => {
+  const result = calculateCompatibilityIndicators(account112, account109);
+  assert.equal(get(result, "personality").score, 70);
+  assert.equal(get(result, "lifestyle").score, 25);
+  assert.equal(get(result, "lifestyle").coverage, "4/4 hábitos comparáveis");
+  assert.equal(get(result, "goals").score, 0);
+});
