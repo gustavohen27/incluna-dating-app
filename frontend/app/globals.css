@@ -397,6 +397,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   }
   .match-row { grid-template-columns: minmax(110px, 1fr) minmax(70px, 1.2fr) 20px; gap: 8px; }
   .match-overview { padding: 14px 12px; }
+  .match-overall-score { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .match-overall-score p { max-width: none; text-align: left; }
   .match-row-copy small { font-size: 8px; }
 }
 
