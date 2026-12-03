@@ -121,6 +121,15 @@ test("related Big Five and SLOAN fields share one equally weighted personality f
   assert.equal(summary.categories.find((item) => item.id === "personality")?.score, 50);
 });
 
+test("overall similarity averages only the categories with comparable answers", () => {
+  const summary = calculateSimilaritySummary(
+    { "Looking for": "marriage", Zodiac: "Aries" },
+    { "Looking for": "marriage", Zodiac: "Leo" },
+  );
+  assert.equal(summary.availableCategoryCount, 2);
+  assert.equal(summary.overallScore, 85);
+});
+
 test("overall similarity is withheld when fewer than two categories are available", () => {
   const summary = calculateSimilaritySummary({ MBTI: "INFP" }, { MBTI: "INFP" });
   assert.equal(summary.overallScore, null);
