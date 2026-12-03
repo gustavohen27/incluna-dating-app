@@ -30,6 +30,7 @@ test("recommendations prioritize category breadth, then strongest alignment and 
     "Big 5 Extraversion": "High",
     "Big 5 Openness": "High",
     "Big 5 Agreeableness": "Medium",
+    "Big 5 Neuroticism": "Low",
     Gym: "often",
     Drink: "never",
   };
