@@ -47,11 +47,13 @@ function MultiSelectFilter({
   options,
   selected,
   onToggle,
+  optionLabels,
 }: {
   label: string;
   options: readonly string[];
   selected: string[];
   onToggle: (option: string) => void;
+  optionLabels?: Readonly<Record<string, string>>;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -96,7 +98,7 @@ function MultiSelectFilter({
                   onClick={() => onToggle(option)}
                 >
                   <span className="discovery-option-indicator" aria-hidden="true">{active ? "✓" : ""}</span>
-                  {option}
+                  {optionLabels?.[option] ?? option}
                 </button>
               );
             })}
@@ -306,7 +308,7 @@ function ProfileInformation({ profile, viewerProfileData }: { profile: Discovery
                 {group.fields.map((field) => (
                   <div className="information-public-field" key={field.id}>
                     <span>{field.label}</span>
-                    <strong>{String(profile.public_data[field.key])}</strong>
+                    <strong>{field.optionLabels?.[String(profile.public_data[field.key])] ?? String(profile.public_data[field.key])}</strong>
                   </div>
                 ))}
               </div>
@@ -735,6 +737,7 @@ export default function HomePage() {
                               options={field.options ?? []}
                               selected={Array.isArray(filterValues[field.id]) ? filterValues[field.id] as string[] : []}
                               onToggle={(option) => toggleFilterOption(field.id, option)}
+                              optionLabels={field.optionLabels}
                             />
                           )}
                         </div>
