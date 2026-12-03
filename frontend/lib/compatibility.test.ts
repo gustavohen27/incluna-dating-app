@@ -8,3 +8,36 @@ test("missing and private fields are unknown",()=>{const r=calculateCompatibilit
 test("habits compare only shared answers",()=>{const r=calculateCompatibilityIndicators({Gym:"sometimes",Drink:"socially",Smoke:"never"},{Gym:"sometimes",Drink:"never",Smoke:"never"});assert.equal(get(r,"lifestyle").score,67);});
 test("goals compare only explicit shared answers",()=>{const r=calculateCompatibilityIndicators({"Looking for":"friendship","Relationship type":"monogamous"},{"Looking for":"mutual connection","Relationship type":"monogamous"});assert.equal(get(r,"goals").score,50); const partial=calculateCompatibilityIndicators({"Looking for":"friendship"},{"Looking for":"friendship"}); assert.equal(get(partial,"goals").score,100);});
 test("no overall match score is produced",()=>{const r=calculateCompatibilityIndicators({Gym:"sometimes",Drink:"socially"},{Gym:"sometimes",Drink:"socially"});assert.equal(r.some(x=>x.id==="overall"),false);});
+
+
+import { rankRecommendationCandidates } from "./compatibility.ts";
+
+test("recommendations exclude candidates without comparable categories", () => {
+  const ranked = rankRecommendationCandidates(
+    { "Big 5 Extraversion": "High", "Big 5 Openness": "High", Gym: "often", Drink: "never" },
+    [
+      { profile_id: 1, public_data: { Name: "Sem dados" } },
+      { profile_id: 2, public_data: { "Big 5 Extraversion": "High", "Big 5 Openness": "High", Gym: "often", Drink: "never" } },
+    ],
+  );
+  assert.deepEqual(ranked.map((item) => item.profile.profile_id), [2]);
+  assert.equal(ranked[0].comparableCategories, 2);
+  assert.equal(ranked[0].indicators.every((item) => item.score !== null), true);
+});
+
+test("recommendations rank by descriptive alignment and use coverage as tie-breaker", () => {
+  const viewer = {
+    "Big 5 Extraversion": "High",
+    "Big 5 Openness": "High",
+    "Big 5 Agreeableness": "Medium",
+    Gym: "often",
+    Drink: "never",
+  };
+  const ranked = rankRecommendationCandidates(viewer, [
+    { profile_id: 3, public_data: { "Big 5 Extraversion": "Low", "Big 5 Openness": "Low", "Big 5 Agreeableness": "Low" } },
+    { profile_id: 2, public_data: { "Big 5 Extraversion": "High", "Big 5 Openness": "High", "Big 5 Agreeableness": "Medium", Gym: "often", Drink: "never" } },
+    { profile_id: 1, public_data: { "Big 5 Extraversion": "High", "Big 5 Openness": "High", "Big 5 Agreeableness": "Medium" } },
+  ]);
+  assert.deepEqual(ranked.map((item) => item.profile.profile_id), [2, 1, 3]);
+  assert.equal("overall" in ranked[0], false);
+});
