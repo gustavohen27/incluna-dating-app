@@ -108,11 +108,29 @@ function MultiSelectFilter({
   );
 }
 
+function AgeRangeFilter({ minValue, maxValue, onChange }: { minValue: string; maxValue: string; onChange: (field: string, value: string) => void }) {
+  const min = Math.max(18, Math.min(100, Number(minValue) || 18));
+  const max = Math.max(min, Math.min(100, Number(maxValue) || 100));
+  const left = ((min - 18) / 82) * 100;
+  const width = ((max - min) / 82) * 100;
+  return (
+    <div className="age-range-control">
+      <div className="age-range-values"><span>{minValue || "18"} anos</span><span>{maxValue || "100"} anos</span></div>
+      <div className="age-range-slider" style={{ "--age-range-left": left + "%", "--age-range-width": width + "%" } as React.CSSProperties}>
+        <div className="age-range-track" />
+        <div className="age-range-selected" />
+        <input aria-label="Idade mínima" type="range" min={18} max={100} step={1} value={min} onChange={(event) => onChange("basics.age.min", String(Math.min(Number(event.target.value), max)))} />
+        <input aria-label="Idade máxima" type="range" min={18} max={100} step={1} value={max} onChange={(event) => onChange("basics.age.max", String(Math.max(Number(event.target.value), min)))} />
+      </div>
+    </div>
+  );
+}
+
 function BrandMark() {
   return <span className="brand-mark" aria-hidden="true">i</span>;
 }
 
-function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, profileIndex, hasSearched, photoPaths, previousPhotoPath, nextPhotoPath, activePhotoIndex, isActing, canLike, actionNotice, likedYou, onChangeProfile, onChangePhoto, onLike, onPass }: { profile: DiscoveryProfile | null; previousProfile: DiscoveryProfile | null; nextProfile: DiscoveryProfile | null; profileCount: number; profileIndex: number; hasSearched: boolean; photoPaths: string[]; previousPhotoPath: string | null; nextPhotoPath: string | null; activePhotoIndex: number; isActing: boolean; canLike: boolean; actionNotice: string; likedYou: boolean; onChangeProfile: (direction: number) => void; onChangePhoto: (index: number) => void; onLike: () => void; onPass: () => void }) {
+function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, profileIndex, hasSearched, photoPaths, previousPhotoPath, nextPhotoPath, activePhotoIndex, isActing, canLike, actionNotice, likedYou, viewerIsDiscoverable, onChangeProfile, onChangePhoto, onLike, onPass }: { profile: DiscoveryProfile | null; previousProfile: DiscoveryProfile | null; nextProfile: DiscoveryProfile | null; profileCount: number; profileIndex: number; hasSearched: boolean; photoPaths: string[]; previousPhotoPath: string | null; nextPhotoPath: string | null; activePhotoIndex: number; isActing: boolean; canLike: boolean; actionNotice: string; likedYou: boolean; viewerIsDiscoverable: boolean | null; onChangeProfile: (direction: number) => void; onChangePhoto: (index: number) => void; onLike: () => void; onPass: () => void }) {
   const activePhoto = activePhotoIndex;
   const activePhotoPath = photoPaths[activePhoto] ?? null;
   const photoUrl = (path: string) => "/api/discovery-photos?path=" + encodeURIComponent(path);
@@ -192,7 +210,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
         {previewCard(nextProfile, nextPhotoPath, "right")}
       </div>
 
-      {actionNotice && <p className="profile-action-notice" role="status" aria-live="polite">{actionNotice}</p>}
+      {viewerIsDiscoverable === false && <p className="profile-visibility-warning" role="status">Seu perfil não está público. Você pode curtir outras pessoas, mas elas não verão sua curtida em “Curtiram você” enquanto seu perfil permanecer privado.</p>}\n      {actionNotice && <p className="profile-action-notice" role="status" aria-live="polite">{actionNotice}</p>}
       <p className="switcher-hint">Use as setas para navegar ou os botões do cartão para curtir ou passar. Os perfis vizinhos ficam desfocados até serem selecionados.</p>
     </section>
   );
@@ -476,6 +494,7 @@ export default function HomePage() {
   const [profiles, setProfiles] = useState<DiscoveryProfile[]>([]);
   const [viewerProfileData, setViewerProfileData] = useState<Record<string, unknown> | null>(null);
   const [viewerProfileId, setViewerProfileId] = useState<number | null>(null);
+  const [viewerIsDiscoverable, setViewerIsDiscoverable] = useState<boolean | null>(null);
   const [profileIndex, setProfileIndex] = useState(0);
   const [photoPathsByProfile, setPhotoPathsByProfile] = useState<Record<number, string[]>>({});
   const [likedYouProfileIds, setLikedYouProfileIds] = useState<number[]>([]);
@@ -495,10 +514,11 @@ export default function HomePage() {
         const supabase = createClient();
         const { data: { user }, error: authError } = await supabase.auth.getUser();
         if (authError || !user) return;
-        const { data, error } = await supabase.from("people").select("id, data").eq("user_id", user.id).maybeSingle();
+        const { data, error } = await supabase.from("people").select("id, data, is_discoverable").eq("user_id", user.id).maybeSingle();
         if (error) throw error;
         if (!cancelled) {
           setViewerProfileId(data?.id ?? null);
+          setViewerIsDiscoverable(data?.is_discoverable === true);
           setViewerProfileData((data?.data ?? {}) as Record<string, unknown>);
         }
       } catch (error) {
@@ -700,18 +720,14 @@ export default function HomePage() {
             <details className="filter-item" key={filter.title}>
               <summary><span>{filter.title}</span><span className="filter-chevron" aria-hidden="true" /></summary>
               <div className="filter-subgroups">
-                {filter.groups.map((group) => (
-                  <details className="filter-subgroup" key={group.title}>
-                    <summary><span>{group.title}</span><span className="filter-chevron" aria-hidden="true" /></summary>
+                {filter.groups.map((group) => {
+                  const fields = (
                     <div className="discovery-filter-fields">
                       {group.fields.filter((field: ProfileFieldDefinition) => field.id !== "basics.display_name").map((field: ProfileFieldDefinition) => (
                         <div className="discovery-filter-control" key={field.id}>
                           {field.type === "select" ? <span className="discovery-filter-label">{field.label}</span> : <label htmlFor={field.id === "basics.age" ? "filter-basics-age-min" : "filter-" + field.id}>{field.label}</label>}
                           {field.id === "basics.age" ? (
-                            <div className="discovery-age-range">
-                              <input id="filter-basics-age-min" type="number" min={18} max={100} step={1} placeholder="Mín." value={getTextFilterValue("basics.age.min")} onChange={(event) => updateFilter("basics.age.min", event.target.value)} aria-label="Idade mínima" />
-                              <input id="filter-basics-age-max" type="number" min={18} max={100} step={1} placeholder="Máx." value={getTextFilterValue("basics.age.max")} onChange={(event) => updateFilter("basics.age.max", event.target.value)} aria-label="Idade máxima" />
-                            </div>
+                            <AgeRangeFilter minValue={getTextFilterValue("basics.age.min")} maxValue={getTextFilterValue("basics.age.max")} onChange={updateFilter} />
                           ) : field.id === "basics.city" ? (
                             <input id={"filter-" + field.id} type="text" maxLength={100} placeholder="Qualquer cidade" value={getTextFilterValue(field.id)} onChange={(event) => updateFilter(field.id, event.target.value)} />
                           ) : (
@@ -725,8 +741,14 @@ export default function HomePage() {
                         </div>
                       ))}
                     </div>
-                  </details>
-                ))}
+                  );
+                  return group.title ? (
+                    <details className="filter-subgroup" key={group.title}>
+                      <summary><span>{group.title}</span><span className="filter-chevron" aria-hidden="true" /></summary>
+                      {fields}
+                    </details>
+                  ) : <div className="filter-subgroup filter-subgroup-flat" key={filter.title + "-fields"}>{fields}</div>;
+                })}
               </div>
             </details>
           ))}
@@ -735,7 +757,7 @@ export default function HomePage() {
             <button type="button" className="apply-discovery-filters" onClick={() => void searchProfiles()} disabled={isSearching || isActing}>{isSearching ? "Buscando..." : "Aplicar filtros"}</button>
           </div>
           <p className="discovery-search-message" role="status" aria-live="polite">{searchMessage}</p>
-          <p className="privacy-hint"><span>♧</span> A busca considera somente informações que a pessoa escolheu compartilhar. Campos privados ou não preenchidos não são usados como incompatibilidade.</p>
+          <p className="privacy-hint">A busca considera somente informações que a pessoa escolheu compartilhar. Campos privados ou não preenchidos não são usados como incompatibilidade.</p>
         </div>
 
         <div className="sidebar-bottom">
@@ -773,7 +795,7 @@ export default function HomePage() {
             </div>
           </section>
 
-          <ProfileSwitcher likedYou={likedYouProfileIds.includes(profiles[profileIndex]?.profile_id ?? -1)} profile={profiles[profileIndex] ?? null} previousProfile={profiles[profileIndex - 1] ?? null} nextProfile={profiles[profileIndex + 1] ?? null} profileCount={profiles.length} profileIndex={profileIndex} hasSearched={hasSearched} photoPaths={photoPathsByProfile[profiles[profileIndex]?.profile_id ?? -1] ?? []} previousPhotoPath={photoPathsByProfile[profiles[profileIndex - 1]?.profile_id ?? -1]?.[0] ?? null} nextPhotoPath={photoPathsByProfile[profiles[profileIndex + 1]?.profile_id ?? -1]?.[0] ?? null} activePhotoIndex={activePhotoIndex} isActing={isActing} canLike={viewerProfileId !== null} actionNotice={actionNotice} onChangeProfile={changeProfile} onChangePhoto={setActivePhotoIndex} onLike={() => void likeProfile()} onPass={passProfile} />
+          <ProfileSwitcher viewerIsDiscoverable={viewerIsDiscoverable} likedYou={likedYouProfileIds.includes(profiles[profileIndex]?.profile_id ?? -1)} profile={profiles[profileIndex] ?? null} previousProfile={profiles[profileIndex - 1] ?? null} nextProfile={profiles[profileIndex + 1] ?? null} profileCount={profiles.length} profileIndex={profileIndex} hasSearched={hasSearched} photoPaths={photoPathsByProfile[profiles[profileIndex]?.profile_id ?? -1] ?? []} previousPhotoPath={photoPathsByProfile[profiles[profileIndex - 1]?.profile_id ?? -1]?.[0] ?? null} nextPhotoPath={photoPathsByProfile[profiles[profileIndex + 1]?.profile_id ?? -1]?.[0] ?? null} activePhotoIndex={activePhotoIndex} isActing={isActing} canLike={viewerProfileId !== null} actionNotice={actionNotice} onChangeProfile={changeProfile} onChangePhoto={setActivePhotoIndex} onLike={() => void likeProfile()} onPass={passProfile} />
           <ProfileInformation profile={profiles[profileIndex] ?? null} viewerProfileData={viewerProfileData} />
 
           <div className="lower-sections">
