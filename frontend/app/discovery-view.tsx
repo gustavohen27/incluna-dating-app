@@ -336,6 +336,8 @@ function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId,
   kind: "incoming" | "match";
   photos: Record<number, string>;
   busyProfileId: number | null;
+  ownProfileId: number | null;
+  onActionComplete: (profile: InteractionProfile, action: "unmatch" | "cancel-like" | "block" | "report") => void;
   onLikeBack: (profile: InteractionProfile) => void;
 }) {
   const [page, setPage] = useState(0);
@@ -353,6 +355,7 @@ function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId,
           const photoPath = photos[item.profile_id];
           return (
             <article className="interaction-profile-card" key={item.profile_id}>
+              <ProfileActionMenu targetProfileId={item.profile_id} ownProfileId={ownProfileId} context={kind === "match" ? "match" : "incoming"} disabled={busyProfileId !== null} onComplete={(action) => onActionComplete(item, action)} />
               <Link className="profile-card-click-overlay" href={"/perfil/" + item.profile_id} aria-label={"Visualizar perfil de " + name} />
               <div className="interaction-profile-photo">
                 {photoPath ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(photoPath)} alt="" loading="lazy" decoding="async" /> : <span>i</span>}
@@ -443,7 +446,11 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
   }, [loadInteractions]);
   useEffect(() => () => { if (celebrationTimer.current) clearTimeout(celebrationTimer.current); }, []);
 
-  function handleProfileAction(profile: InteractionProfile, action: "unmatch" | "cancel-like" | "block" | "report") {\n    if (action === "block" || action === "unmatch") setMatches((current) => current.filter((item) => item.profile_id !== profile.profile_id));\n    if (action === "block" || action === "report") setIncomingLikes((current) => current.filter((item) => item.profile_id !== profile.profile_id));\n    window.dispatchEvent(new Event("incluna:interactions-changed"));\n  }\n\n  async function likeBack(profile: InteractionProfile) {
+  function handleProfileAction(profile: InteractionProfile, action: "unmatch" | "cancel-like" | "block" | "report") {
+    if (action === "block" || action === "unmatch") setMatches((current) => current.filter((item) => item.profile_id !== profile.profile_id));
+    if (action === "block" || action === "report") setIncomingLikes((current) => current.filter((item) => item.profile_id !== profile.profile_id));
+    window.dispatchEvent(new Event("incluna:interactions-changed"));
+  }\n\n  async function likeBack(profile: InteractionProfile) {
     if (viewerProfileId === null || busyProfileId !== null || matchCelebration) return;
     setBusyProfileId(profile.profile_id);
     try {
