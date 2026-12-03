@@ -1502,3 +1502,21 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .profile-photo-consent-footer p { margin:0; color:#bdb2c9; font-size:11px; line-height:1.45; }
 .profile-photo-consent-footer form { display:flex; justify-content:center; width:100%; margin:0; }
 .profile-photo-consent-footer .profile-photo-consent-revoke { display:inline-flex; align-items:center; justify-content:center; min-height:30px; padding:6px 12px; font-size:10px; }
+
+
+/* Compatibility indicators are grouped to keep the profile overview readable. */
+.match-category { border-top: 1px solid #302b3b; }
+.match-category > summary { display: flex; align-items: center; gap: 10px; padding: 10px 2px; cursor: pointer; list-style: none; }
+.match-category > summary::-webkit-details-marker { display: none; }
+.match-category-copy { display: grid; gap: 3px; min-width: 0; }
+.match-category-copy strong { color: #e1d7eb; font-size: 11px; }
+.match-category-copy small { color: #928a9d; font-size: 9px; }
+.match-category-count { margin-left: auto; color: #b9a9c8; font-size: 9px; white-space: nowrap; }
+.match-category > summary i { width: 7px; height: 7px; flex: 0 0 7px; border-right: 1px solid #a99ab7; border-bottom: 1px solid #a99ab7; transform: rotate(45deg); transition: transform .18s ease; }
+.match-category[open] > summary i { transform: rotate(225deg); }
+.match-category-indicators { display: grid; gap: 11px; padding: 2px 0 12px 10px; }
+.match-no-data { margin: 0; color: #928a9d; font-size: 10px; line-height: 1.5; }
+@media (max-width: 560px) {
+  .match-category > summary { gap: 7px; }
+  .match-category-count { font-size: 8px; }
+}
