@@ -145,7 +145,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
       <div className={"profile-stage" + (cardMotion ? " carousel-moving-" + cardMotion : "")}>
         {previewCard(previousProfile, previousPhotoPath, "left")}
 
-        <button className="switch-arrow previous" type="button" onClick={() => onChangeProfile(-1)} disabled={profileCount < 2 || profileIndex === 0 || isActing || cardMotion !== null} aria-label="Voltar ao perfil anterior">
+        <button className="switch-arrow previous" type="button" onClick={() => onChangeProfile(-1)} disabled={profileCount < 2 || profileIndex === 0 || isActing || false} aria-label="Voltar ao perfil anterior">
           <span>‹</span>
         </button>
 
@@ -411,7 +411,12 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
 
   useEffect(() => { void loadInteractions(); }, [loadInteractions]);
   useEffect(() => {
-    const refresh = () => { void loadInteractions(); };
+    const refresh = () => {
+      void (async () => {
+        if (loadInFlight.current) await loadInFlight.current;
+        await loadInteractions();
+      })();
+    };
     window.addEventListener("incluna:interactions-changed", refresh);
     return () => window.removeEventListener("incluna:interactions-changed", refresh);
   }, [loadInteractions]);
@@ -472,11 +477,9 @@ export default function HomePage() {
   const [isSearching, setIsSearching] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [searchMessage, setSearchMessage] = useState("Defina suas preferências e aplique os filtros para buscar perfis públicos.");
-  const [cardMotion, setCardMotion] = useState<CardMotion>(null);
+  const cardMotion: CardMotion = null;
   const [isActing, setIsActing] = useState(false);
   const [actionNotice, setActionNotice] = useState("");
-  const transitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const transitionLock = useRef(false);
   const searchInFlight = useRef(false);
   const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -511,18 +514,16 @@ export default function HomePage() {
   }
 
   function animateRemoveCurrentProfile(profileId: number) {
-    setProfiles((current) => {
-      const next = current.filter((item) => item.profile_id !== profileId);
-      setProfileIndex((currentIndex) => Math.min(currentIndex, Math.max(0, next.length - 1)));
-      if (next.length === 0) setSearchMessage("Você já avaliou todos os perfis desta busca. Aplique os filtros novamente para atualizar.");
-      return next;
-    });
+    const nextProfiles = profiles.filter((item) => item.profile_id !== profileId);
+    setProfiles(nextProfiles);
+    setProfileIndex(Math.min(profileIndex, Math.max(0, nextProfiles.length - 1)));
+    if (nextProfiles.length === 0) setSearchMessage("Você já avaliou todos os perfis desta busca. Aplique os filtros novamente para atualizar.");
     setActivePhotoIndex(0);
   }
 
   async function passProfile() {
     const profile = profiles[profileIndex];
-    if (isActing || transitionLock.current || !profile) return;
+    if (isActing || !profile) return;
     setIsActing(true);
     setActionNotice("");
     try {
@@ -542,7 +543,7 @@ export default function HomePage() {
 
   async function likeProfile() {
     const profile = profiles[profileIndex];
-    if (!profile || viewerProfileId === null || isActing || transitionLock.current) return;
+    if (!profile || viewerProfileId === null || isActing) return;
     setIsActing(true);
     setActionNotice("");
     try {
@@ -764,7 +765,7 @@ export default function HomePage() {
             </div>
           </section>
 
-          <ProfileSwitcher likedYou={likedYouProfileIds.includes(profiles[profileIndex]?.profile_id ?? -1)} profile={profiles[profileIndex] ?? null} previousProfile={profiles[profileIndex - 1] ?? null} nextProfile={profiles[profileIndex + 1] ?? null} profileCount={profiles.length} profileIndex={profileIndex} hasSearched={hasSearched} photoPaths={photoPathsByProfile[profiles[profileIndex]?.profile_id ?? -1] ?? []} previousPhotoPath={photoPathsByProfile[profiles[profileIndex - 1]?.profile_id ?? -1]?.[0] ?? null} nextPhotoPath={photoPathsByProfile[profiles[profileIndex + 1]?.profile_id ?? -1]?.[0] ?? null} activePhotoIndex={activePhotoIndex} cardMotion={cardMotion} isActing={isActing} canLike={viewerProfileId !== null} actionNotice={actionNotice} onChangeProfile={changeProfile} onChangePhoto={setActivePhotoIndex} onLike={() => void likeProfile()} onPass={passProfile} />
+          <ProfileSwitcher likedYou={likedYouProfileIds.includes(profiles[profileIndex]?.profile_id ?? -1)} profile={profiles[profileIndex] ?? null} previousProfile={profiles[profileIndex - 1] ?? null} nextProfile={profiles[profileIndex + 1] ?? null} profileCount={profiles.length} profileIndex={profileIndex} hasSearched={hasSearched} photoPaths={photoPathsByProfile[profiles[profileIndex]?.profile_id ?? -1] ?? []} previousPhotoPath={photoPathsByProfile[profiles[profileIndex - 1]?.profile_id ?? -1]?.[0] ?? null} nextPhotoPath={photoPathsByProfile[profiles[profileIndex + 1]?.profile_id ?? -1]?.[0] ?? null} activePhotoIndex={activePhotoIndex} isActing={isActing} canLike={viewerProfileId !== null} actionNotice={actionNotice} onChangeProfile={changeProfile} onChangePhoto={setActivePhotoIndex} onLike={() => void likeProfile()} onPass={passProfile} />
           <ProfileInformation profile={profiles[profileIndex] ?? null} viewerProfileData={viewerProfileData} />
 
           <div className="lower-sections">
