@@ -390,14 +390,43 @@ export default function HomePage() {
     animateToProfile(nextIndex, direction > 0 ? "left" : "right");
   }
 
-  function passProfile() {
-    if (isActing || transitionLock.current || !profiles[profileIndex]) return;
+  function animateRemoveCurrentProfile(profileId: number) {
+    if (transitionLock.current) return;
+    transitionLock.current = true;
+    setCardMotion("exit-left");
+    if (transitionTimer.current) clearTimeout(transitionTimer.current);
+    transitionTimer.current = setTimeout(() => {
+      setProfiles((current) => current.filter((item) => item.profile_id !== profileId));
+      setProfileIndex(Math.max(0, Math.min(profileIndex, profiles.length - 2)));
+      setActivePhotoIndex(0);
+      if (profiles.length <= 1) {
+        setSearchMessage("Você já avaliou todos os perfis desta busca. Aplique os filtros novamente para atualizar.");
+      }
+      setCardMotion("enter-from-right");
+      transitionTimer.current = setTimeout(() => {
+        setCardMotion(null);
+        transitionLock.current = false;
+      }, 300);
+    }, 220);
+  }
+
+  async function passProfile() {
+    const profile = profiles[profileIndex];
+    if (isActing || transitionLock.current || !profile) return;
+    setIsActing(true);
     setActionNotice("");
-    if (profileIndex >= profiles.length - 1) {
-      setActionNotice("Você chegou ao fim dos perfis desta busca.");
-      return;
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.rpc("pass_profile", { p_target_profile_id: profile.profile_id });
+      if (error) throw error;
+      setActionNotice("Perfil movido para Perfis passados.");
+      animateRemoveCurrentProfile(profile.profile_id);
+    } catch (error) {
+      console.error("Could not save profile pass", error);
+      setActionNotice("Não foi possível registrar o desinteresse. Tente novamente.");
+    } finally {
+      setIsActing(false);
     }
-    animateToProfile(profileIndex + 1, "left");
   }
 
   async function likeProfile() {
@@ -437,7 +466,7 @@ export default function HomePage() {
       } else {
         setActionNotice(existingLike ? "Você já havia curtido este perfil." : "Curtida enviada.");
       }
-      animateToProfile(profileIndex + 1, "right");
+      animateRemoveCurrentProfile(profile.profile_id);
     } catch (error) {
       console.error("Could not like discovery profile", error);
       setActionNotice("Não foi possível enviar a curtida. Tente novamente.");
@@ -537,6 +566,7 @@ export default function HomePage() {
         <nav className="main-nav" aria-label="Navegação principal">
           <a className="nav-link active" href="#descobrir"><span>◈</span> Descobrir</a>
           <a className="nav-link" href="#recomendados"><span>✧</span> Recomendações</a>
+          <Link className="nav-link" href="/perfis-passados"><span>↶</span> Perfis passados</Link>
           <a className="nav-link" href="#matches"><span>♡</span> Matches</a>
           <a className="nav-link" href="#curtidas"><span>◎</span> Curtiram você</a>
         </nav>
