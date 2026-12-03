@@ -116,7 +116,7 @@ test("overall similarity gives equal weight to the three available categories", 
 test("related Big Five and SLOAN fields share one equally weighted personality family", () => {
   const summary = calculateSimilaritySummary(
     { "Big 5 (SLOAN)": "SCUAI", "Big 5 Extraversion": "High", "Big 5 Neuroticism": "High", "Big 5 Conscientiousness": "High", "Big 5 Agreeableness": "High", "Big 5 Openness": "High" },
-    { "Big 5 (SLOAN)": "RCLEN", "Big 5 Extraversion": "High", "Big 5 Neuroticism": "High", "Big 5 Conscientiousness": "High", "Big 5 Agreeableness": "High", "Big 5 Openness": "High" },
+    { "Big 5 (SLOAN)": "RLOEN", "Big 5 Extraversion": "High", "Big 5 Neuroticism": "High", "Big 5 Conscientiousness": "High", "Big 5 Agreeableness": "High", "Big 5 Openness": "High" },
   );
   assert.equal(summary.categories.find((item) => item.id === "personality")?.score, 50);
 });
