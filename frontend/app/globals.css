@@ -1129,3 +1129,19 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .age-range-slider input[type="range"]:focus-visible { outline: none; }
 .age-range-slider input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid #cbb4e2; outline-offset: 3px; }
 .profile-visibility-warning { max-width: 620px; margin: 14px auto 0; padding: 10px 13px; border: 1px solid rgba(197,141,165,.35); border-radius: 10px; background: rgba(93,53,72,.18); color: #e7c6d3; font-size: 11px; line-height: 1.55; text-align: center; }
+
+
+/* Correct filter spacing: the final subgroup gets the same outer breathing room, not inner blank height. */
+.filter-subgroups { padding-bottom: 10px !important; }
+.filter-subgroup:last-child { padding-bottom: 0 !important; margin-bottom: 0 !important; }
+.filter-subgroup-flat { padding-bottom: 0 !important; }
+.filter-subgroup-flat .discovery-filter-fields { padding-bottom: 10px !important; }
+
+/* Keep the age-range thumbs aligned with the visible track endpoints and clear the next field. */
+.age-range-control { gap: 10px; margin-bottom: 10px; }
+.age-range-slider { height: 30px; margin: 0; overflow: visible; }
+.age-range-slider input[type="range"] { left: -7px; right: auto; width: calc(100% + 14px); height: 30px; }
+.age-range-slider input[type="range"]::-webkit-slider-runnable-track { height: 4px; background: transparent; }
+.age-range-slider input[type="range"]::-moz-range-track { height: 4px; background: transparent; }
+.age-range-slider input[type="range"]::-webkit-slider-thumb { margin-top: -5px; }
+.age-range-slider input[type="range"]::-moz-range-thumb { transform: translateY(0); }
