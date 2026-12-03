@@ -232,11 +232,12 @@ function ProfileInformation({ profile, viewerProfileData }: { profile: Discovery
           }),
       })).filter((group) => group.fields.length > 0)
     : [];
-  const similaritySummary = calculateSimilaritySummary(viewerProfileData, profile?.public_data ?? null);\n  const matchCategories = similaritySummary.indicators;
+  const similaritySummary = calculateSimilaritySummary(viewerProfileData, profile?.public_data ?? null);
+  const matchCategories = similaritySummary.indicators;
   const compatibilityGroups = [
-    { id: "goals", label: "Objetivos", description: "O que cada pessoa procura", indicators: matchCategories.filter((item) => item.id.startsWith("basics.")) },
-    { id: "signs", label: "Signos", description: "Astrologia ocidental e chinesa", indicators: matchCategories.filter((item) => item.id === "lifestyle.zodiac" || item.id === "lifestyle.chinese_zodiac") },
-    { id: "personality", label: "Personalidade", description: "Sistemas de personalidade informados", indicators: matchCategories.filter((item) => item.id.startsWith("personality.")) },
+    { id: "goals", label: "Objetivos", description: "O que cada pessoa procura", score: similaritySummary.categories.find((item) => item.id === "goals")?.score ?? null, indicators: matchCategories.filter((item) => item.id.startsWith("basics.")) },
+    { id: "signs", label: "Signos", description: "Semelhança entre classificações astrológicas", score: similaritySummary.categories.find((item) => item.id === "signs")?.score ?? null, indicators: matchCategories.filter((item) => item.id === "lifestyle.zodiac" || item.id === "lifestyle.chinese_zodiac") },
+    { id: "personality", label: "Personalidade", description: "Semelhança entre sistemas tipológicos", score: similaritySummary.categories.find((item) => item.id === "personality")?.score ?? null, indicators: matchCategories.filter((item) => item.id.startsWith("personality.")) },
   ].filter((group) => group.score !== null && group.indicators.length > 0);
 
   return (
@@ -255,16 +256,21 @@ function ProfileInformation({ profile, viewerProfileData }: { profile: Discovery
         </div>
         <span className="private-note">Informações compartilhadas pela pessoa</span>
       </div>
-      <div className="match-overview" aria-label="Categorias de compatibilidade">
+      <div className="match-overview" aria-label="Categorias de semelhança">
         <div className="match-overview-heading">
-          <strong>Indicadores de afinidade</strong>
-          <span>Comparações descritivas, não previsões</span>
+          <strong>Semelhança entre respostas</strong>
+          <span>Medida descritiva, não previsão de relacionamento</span>
+        </div>
+        <div className="match-overall-score">
+          <div><span>Semelhança geral</span><strong>{similaritySummary.overallScore === null ? "—" : similaritySummary.overallScore + "%"}</strong></div>
+          <p>{similaritySummary.overallScore === null ? (similaritySummary.availableCategoryCount === 1 ? "Há dados em apenas 1 das 3 categorias. São necessários pelo menos 2 grupos para calcular a medição geral." : "Ainda não há respostas públicas em comum suficientes para calcular a medição geral.") : "Calculada com pesos iguais entre " + similaritySummary.availableCategoryCount + " de 3 categorias disponíveis."}</p>
         </div>
         {compatibilityGroups.length ? compatibilityGroups.map((group) => (
           <details className="match-category" key={group.id}>
             <summary>
               <span className="match-category-copy"><strong>{group.label}</strong><small>{group.description}</small></span>
-              <span className="match-category-count">{group.indicators.length} {group.indicators.length === 1 ? "comparação" : "comparações"}</span>\n              <span className="match-category-score">{group.score}%</span>
+              <span className="match-category-count">{group.indicators.length} {group.indicators.length === 1 ? "comparação" : "comparações"}</span>
+              <span className="match-category-score">{group.score}%</span>
               <i aria-hidden="true" />
             </summary>
             <div className="match-category-indicators">
@@ -813,7 +819,8 @@ export default function HomePage() {
                             <div className="recommendation-indicators" aria-label="Categorias comparadas">
                               {indicatorCounts.map((group) => <span key={group.id}>{group.label} <strong>{group.count}</strong></span>)}
                             </div>
-                            <span className="recommendation-similarity">{similarity.overallScore === null ? "Semelhança geral indisponível" : "Semelhança geral: " + similarity.overallScore + "%"}</span>\n                            <span className="recommendation-coverage">{comparableCategories} de 3 categorias · {comparableIndicators} {comparableIndicators === 1 ? "comparação" : "comparações"}</span>
+                            <span className="recommendation-similarity">{similarity.overallScore === null ? "Semelhança geral indisponível" : "Semelhança geral: " + similarity.overallScore + "%"}</span>
+                            <span className="recommendation-coverage">{comparableCategories} de 3 categorias · {comparableIndicators} {comparableIndicators === 1 ? "comparação" : "comparações"}</span>
                             <button type="button" onClick={() => {
                               const index = profiles.findIndex((item) => item.profile_id === profile.profile_id);
                               if (index < 0) return;
