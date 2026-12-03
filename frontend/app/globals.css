@@ -1401,3 +1401,43 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   .profile-view-active-photo { max-width: 72%; max-height: 70%; }
   .profile-information-heading-main { gap: 8px; }
 }
+
+
+/* Final slider coordinate model: the track is inset by half the thumb width,
+   while both native range controls span the full slider so their thumb centers
+   land exactly at the track endpoints. */
+.age-range-slider { height: 30px; }
+.age-range-track {
+  left: 9px;
+  right: 9px;
+  top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  overflow: visible;
+  background: #40394b;
+}
+.age-range-selected {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--age-range-left);
+  width: var(--age-range-width);
+  height: 4px;
+  transform: none;
+  background: #a58bc5;
+}
+.age-range-slider input[type="range"] {
+  left: 0;
+  right: auto;
+  width: 100%;
+  height: 30px;
+}
+.age-range-slider input[type="range"]::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+}
+.age-range-slider input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+}
