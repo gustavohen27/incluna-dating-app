@@ -1,71 +1,101 @@
-# Incluna — modelo de compatibilidade
+# Incluna — modelo de semelhança entre respostas
 
-## Escopo
+## Objetivo e limites
 
-O motor executa localmente, no frontend, depois de receber o perfil próprio e os dados públicos autorizados do perfil candidato. Ele não consulta campos privados nem precisa de uma pontuação geral.
+O motor mede **o quanto as respostas públicas de duas pessoas se parecem**. Ele não estima atração, compatibilidade afetiva, probabilidade de match ou sucesso de relacionamento.
 
-Somente três grupos participam dos cálculos:
+O cálculo é executado localmente no frontend, depois de receber o perfil próprio e a projeção pública autorizada do perfil candidato. Não consulta campos privados e não exige mudanças no banco de dados.
 
-1. Objetivos: “O que procura” e “Tipo de relacionamento”.
-2. Signos: signo ocidental e zodíaco chinês.
-3. Personalidade: os sistemas de tipologia para os quais há uma regra explícita abaixo.
+Somente três categorias participam da medição:
 
-Aparência, Lifestyle (exceto os dois campos de signos), escolaridade, hábitos e estado de relacionamento não participam. Continuam disponíveis no perfil e nos filtros.
+1. **Objetivos:** “O que procura” e “Tipo de relacionamento”.
+2. **Signos:** signo ocidental e zodíaco chinês.
+3. **Personalidade:** sistemas tipológicos listados abaixo.
+
+Aparência, demais campos de Lifestyle, escolaridade, hábitos e estado de relacionamento não entram no cálculo. Continuam disponíveis no perfil e nos filtros.
+
+## Fórmula geral
+
+Cada categoria recebe o mesmo peso:
+
+`Semelhança geral = média(Objetivos, Signos, Personalidade)`
+
+- Cada categoria é calculada separadamente antes da média geral.
+- Uma categoria sem respostas comparáveis é omitida, nunca convertida em 0%.
+- A medição geral só é exibida quando existem dados comparáveis em **pelo menos duas das três categorias**.
+- A interface informa quantas categorias contribuíram para o resultado (por exemplo, “2 de 3 categorias disponíveis”).
+- Percentuais são arredondados para números inteiros.
+
+Isso impede que Personalidade domine o resultado apenas porque contém mais campos.
 
 ## Objetivos
 
-Cada campo é comparado exclusivamente por igualdade, sem interpretação entre respostas:
+Cada campo é comparado por igualdade, sem tentar interpretar intenções:
 
 - 100%: respostas iguais.
 - 0%: respostas diferentes.
-- Sem indicador: alguma resposta está ausente, privada ou marcada como desconhecida.
+- Sem indicador: alguma resposta está ausente, privada, vazia, “Don't know” ou “Prefer not to say”.
+
+A nota de Objetivos é a média dos campos disponíveis (no máximo dois).
 
 ## Signos
 
-Os dois sistemas são indicadores separados e recreativos. As regras representam convenções astrológicas tradicionais, não evidência científica de compatibilidade.
+Esta categoria representa semelhança entre as classificações astrológicas informadas, não compatibilidade astrológica. É recreativa e não possui validação científica.
 
 ### Signo ocidental
 
-- Elemento: mesmo elemento = 100; elementos tradicionalmente associados (fogo/ar ou terra/água) = 75; demais combinações = 25.
-- Modalidade: mesma modalidade = 100; modalidade diferente = 50.
-- Resultado: 70% do elemento + 30% da modalidade.
+A resposta é descrita por elemento e modalidade:
+
+- Mesmo elemento: 100 pontos para esse componente; elemento diferente: 0.
+- Mesma modalidade: 100 pontos para esse componente; modalidade diferente: 0.
+- Resultado: 70% do componente elemento + 30% do componente modalidade.
+- Mesmo signo resulta em 100%.
+
+Exemplos: Áries–Leão = 70%; Áries–Câncer = 30%; Áries–Gêmeos = 0%.
 
 ### Zodíaco chinês
 
-- Mesmo grupo de tríade tradicional = 100.
-- Par de “amigos secretos” tradicional = 85.
-- Par de oposição/conflito tradicional = 0.
-- Demais combinações = 50.
-- Mesmo animal = 100.
+- Mesmo animal: 100%.
+- Animais diferentes na mesma tríade tradicional: 50%.
+- Demais combinações: 0%.
+
+As antigas regras de “amigos secretos” e oposição foram removidas porque descrevem compatibilidade astrológica tradicional, não semelhança entre as respostas.
+
+A nota de Signos é a média dos dois sistemas disponíveis.
 
 ## Personalidade
 
-As porcentagens são medidas transparentes de semelhança entre respostas tipológicas. Não são diagnóstico, avaliação clínica ou previsão de atração, estabilidade ou sucesso de relacionamento.
+A categoria usa famílias de sistemas para reduzir a contagem repetida de modelos relacionados. Cada família disponível tem o mesmo peso na média da Personalidade.
 
-- MBTI: proporção de letras iguais nas quatro dimensões.
-- Big Five (SLOAN): proporção de letras iguais nas cinco dimensões. É relacionado ao Big Five e não deve ser interpretado como evidência independente dos cinco indicadores abaixo.
-- Cinco dimensões Big Five: Low/Medium/High recebem 100 para o mesmo nível, 50 para níveis adjacentes e 0 para extremos opostos.
-- Eneagrama: tipo central vale 70 pontos e asa igual vale 30.
-- Socionics: proporção de letras iguais nas três posições.
-- Alignment: eixo de ordem (Lawful/Neutral/Chaotic) vale 50 e eixo moral (Good/Neutral/Evil) vale 50.
-- Instinctual Variant: mesma ordem vale 100; mesma dupla invertida vale 75; apenas um instinto compartilhado vale 25.
-- Tritype: proporção de números compartilhados, sem considerar a ordem.
-- Temperamentos: igualdade exata.
-- Classic Jungian: mesma função cognitiva vale 100; mesma família (N/S/T/F) com orientação diferente vale 50; demais combinações valem 0.
+1. **Tipologias cognitivas:** média dos indicadores MBTI, Socionics e Jung clássico que estiverem disponíveis.
+   - MBTI e Socionics: proporção de letras iguais.
+   - Jung clássico: mesma função cognitiva = 100%; mesma família (N/S/T/F) com orientação diferente = 50%; família diferente = 0%.
+2. **Big Five:** SLOAN e os traços individuais Big Five formam uma única família.
+   - SLOAN: proporção de letras iguais.
+   - Cada traço: mesmo nível = 100%; níveis adjacentes (Low/Medium/High) = 50%; extremos = 0%.
+   - Se SLOAN e traços individuais estiverem disponíveis, a pontuação da família é a média entre a nota SLOAN e a média dos traços. Assim, cinco campos individuais não valem cinco vezes mais que SLOAN.
+3. **Eneagrama:** média dos indicadores disponíveis de tipo/asa, Instinctual Variant e Tritype.
+   - Eneagrama: tipo central = 70 pontos; mesma asa = 30 pontos.
+   - Instinctual Variant: mesma ordem = 100%; dupla invertida = 75%; um instinto em comum = 25%.
+   - Tritype: proporção de números compartilhados, sem considerar a ordem.
+4. **Alinhamento:** eixo de ordem (Lawful/Neutral/Chaotic) = 50 pontos e eixo moral (Good/Neutral/Evil) = 50 pontos. “True Neutral” representa Neutral/Neutral.
+5. **Temperamentos:** igualdade exata = 100%; respostas diferentes = 0%.
 
-Essas regras são heurísticas simples de semelhança estrutural, não fórmulas validadas de compatibilidade psicológica. Big Five e SLOAN são relacionados e sobrepostos; não devem ser somados como se fossem evidências independentes.
+Famílias sem respostas comparáveis são omitidas. A nota de Personalidade é a média das famílias disponíveis. Essas tipologias não são diagnósticos nem medidas psicométricas equivalentes; agrupá-las reduz a duplicação, mas não transforma o resultado em uma avaliação psicológica validada.
 
 ## Recomendações
 
-Os perfis são ordenados primeiro pela quantidade de indicadores calculáveis e depois pela quantidade de correspondências completas (100%). Não existe soma de porcentagens nem nota geral, inclusive para a ordenação. Empates são resolvidos pelo identificador do perfil. Diferenças não excluem perfis da descoberta.
+Quando a nota geral está disponível, a ordenação prioriza a maior semelhança geral. Em seguida, considera a quantidade de categorias com dados e a quantidade de indicadores comparáveis. Se só uma categoria estiver disponível, o perfil continua elegível, mas não recebe nota geral e fica depois dos perfis com medição geral.
+
+A ordenação não exclui ninguém da descoberta e não transforma diferença em incompatibilidade.
 
 ## Privacidade e dados insuficientes
 
-O cálculo recebe somente os dados do próprio usuário e a projeção pública do outro perfil. Ausências, valores privados, vazios, “Don't know” e “Prefer not to say” são ignorados. Nenhuma porcentagem é gerada sem duas respostas válidas.
+O cálculo recebe somente as respostas do próprio usuário e os dados públicos autorizados do outro perfil. Campos privados, ausentes, vazios, desconhecidos ou com preferência de não responder são ignorados. Nenhum campo privado é inferido.
 
 ## Testes
 
-Executar no frontend:
+Executar na pasta do frontend:
 
 ```powershell
 npm run test:compatibility
