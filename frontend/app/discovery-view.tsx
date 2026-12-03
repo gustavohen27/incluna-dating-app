@@ -134,7 +134,7 @@ function BrandMark() {
   return <span className="brand-mark" aria-hidden="true">i</span>;
 }
 
-function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, profileIndex, hasSearched, photoPaths, previousPhotoPath, nextPhotoPath, activePhotoIndex, isActing, canLike, actionNotice, likedYou, viewerIsDiscoverable, ownProfileId, onChangeProfile, onChangePhoto, onLike, onPass }: { ownProfileId: number | null; profile: DiscoveryProfile | null; previousProfile: DiscoveryProfile | null; nextProfile: DiscoveryProfile | null; profileCount: number; profileIndex: number; hasSearched: boolean; photoPaths: string[]; previousPhotoPath: string | null; nextPhotoPath: string | null; activePhotoIndex: number; isActing: boolean; canLike: boolean; actionNotice: string; likedYou: boolean; viewerIsDiscoverable: boolean | null; onChangeProfile: (direction: number) => void; onChangePhoto: (index: number) => void; onLike: () => void; onPass: () => void }) {
+function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, profileIndex, hasSearched, photoPaths, previousPhotoPath, nextPhotoPath, activePhotoIndex, isActing, canLike, actionNotice, likedYou, viewerIsDiscoverable, ownProfileId, onRemoveProfile, onChangeProfile, onChangePhoto, onLike, onPass }: { ownProfileId: number | null; onRemoveProfile: (profileId: number) => void; profile: DiscoveryProfile | null; previousProfile: DiscoveryProfile | null; nextProfile: DiscoveryProfile | null; profileCount: number; profileIndex: number; hasSearched: boolean; photoPaths: string[]; previousPhotoPath: string | null; nextPhotoPath: string | null; activePhotoIndex: number; isActing: boolean; canLike: boolean; actionNotice: string; likedYou: boolean; viewerIsDiscoverable: boolean | null; onChangeProfile: (direction: number) => void; onChangePhoto: (index: number) => void; onLike: () => void; onPass: () => void }) {
   const activePhoto = activePhotoIndex;
   const activePhotoPath = photoPaths[activePhoto] ?? null;
   const photoUrl = (path: string) => "/api/discovery-photos?path=" + encodeURIComponent(path);
@@ -170,7 +170,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
         </button>
 
         <div className="main-profile-frame">
-          {profile && <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={ownProfileId} context="discovery" disabled={isActing} onComplete={(action) => { if (action === "block") window.dispatchEvent(new Event("incluna:interactions-changed")); }} />}
+          {profile && <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={ownProfileId} context="discovery" disabled={isActing} onComplete={(action) => { if (action === "block") onRemoveProfile(profile.profile_id); }} />}
           <div className="main-photo">
             {profile && <Link className="main-photo-profile-link" href={"/perfil/" + profile.profile_id} aria-label={"Visualizar perfil de " + publicName} />}
             {activePhotoPath ? <img className="discovery-main-photo-image" src={photoUrl(activePhotoPath)} alt={"Foto " + (activePhoto + 1) + " de " + publicName} fetchPriority="high" decoding="async" /> : <div className="photo-placeholder-mark">i</div>}
@@ -553,6 +553,13 @@ export default function HomePage() {
     return () => { cancelled = true; };
   }, []);
 
+  function removeProfileFromDiscovery(profileId: number) {
+    const index = profiles.findIndex((item) => item.profile_id === profileId);
+    setProfiles((current) => current.filter((item) => item.profile_id !== profileId));
+    if (index >= 0 && index <= profileIndex) setProfileIndex((current) => Math.max(0, current - 1));
+    window.dispatchEvent(new Event("incluna:interactions-changed"));
+  }
+
   function changeProfile(direction: number) {
     setActionNotice("");
     const nextIndex = Math.max(0, Math.min(profiles.length - 1, profileIndex + direction));
@@ -841,7 +848,7 @@ export default function HomePage() {
                       ].filter((group) => group.count > 0);
                       return (
                         <article className="recommendation-card" key={profile.profile_id}>
-                          <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={viewerProfileId} context="discovery" onComplete={(action) => { if (action === "block") window.dispatchEvent(new Event("incluna:interactions-changed")); }} />
+                          <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={viewerProfileId} context="discovery" onComplete={(action) => { if (action === "block") removeProfileFromDiscovery(profile.profile_id); }} />
                           <Link className="recommendation-card-photo" href={"/perfil/" + profile.profile_id} aria-label={"Ver perfil completo de " + name}>
                             {photoPath ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(photoPath)} alt="" loading="lazy" decoding="async" /> : <span>i</span>}
                           </Link>
@@ -871,7 +878,7 @@ export default function HomePage() {
             })()}
           </section>
 
-          <ProfileSwitcher ownProfileId={viewerProfileId} viewerIsDiscoverable={viewerIsDiscoverable} likedYou={likedYouProfileIds.includes(profiles[profileIndex]?.profile_id ?? -1)} profile={profiles[profileIndex] ?? null} previousProfile={profiles[profileIndex - 1] ?? null} nextProfile={profiles[profileIndex + 1] ?? null} profileCount={profiles.length} profileIndex={profileIndex} hasSearched={hasSearched} photoPaths={photoPathsByProfile[profiles[profileIndex]?.profile_id ?? -1] ?? []} previousPhotoPath={photoPathsByProfile[profiles[profileIndex - 1]?.profile_id ?? -1]?.[0] ?? null} nextPhotoPath={photoPathsByProfile[profiles[profileIndex + 1]?.profile_id ?? -1]?.[0] ?? null} activePhotoIndex={activePhotoIndex} isActing={isActing} canLike={viewerProfileId !== null} actionNotice={actionNotice} onChangeProfile={changeProfile} onChangePhoto={setActivePhotoIndex} onLike={() => void likeProfile()} onPass={passProfile} />
+          <ProfileSwitcher ownProfileId={viewerProfileId} onRemoveProfile={removeProfileFromDiscovery} viewerIsDiscoverable={viewerIsDiscoverable} likedYou={likedYouProfileIds.includes(profiles[profileIndex]?.profile_id ?? -1)} profile={profiles[profileIndex] ?? null} previousProfile={profiles[profileIndex - 1] ?? null} nextProfile={profiles[profileIndex + 1] ?? null} profileCount={profiles.length} profileIndex={profileIndex} hasSearched={hasSearched} photoPaths={photoPathsByProfile[profiles[profileIndex]?.profile_id ?? -1] ?? []} previousPhotoPath={photoPathsByProfile[profiles[profileIndex - 1]?.profile_id ?? -1]?.[0] ?? null} nextPhotoPath={photoPathsByProfile[profiles[profileIndex + 1]?.profile_id ?? -1]?.[0] ?? null} activePhotoIndex={activePhotoIndex} isActing={isActing} canLike={viewerProfileId !== null} actionNotice={actionNotice} onChangeProfile={changeProfile} onChangePhoto={setActivePhotoIndex} onLike={() => void likeProfile()} onPass={passProfile} />
           <ProfileInformation profile={profiles[profileIndex] ?? null} viewerProfileData={viewerProfileData} />
 
           <div className="lower-sections">
