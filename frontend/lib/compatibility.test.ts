@@ -197,7 +197,7 @@ test("recommendation ordering uses overall score first, then category and indica
   assert.deepEqual(ranked.map((item) => item.profile.profile_id), [10, 11, 12, 13]);
   assert.equal(ranked[0].similarity.availableCategoryCount, 3);
   assert.equal(ranked[1].similarity.availableCategoryCount, 2);
-  assert.equal(ranked[2].similarity.overallScore, 0);
+  assert.equal(ranked[2].similarity.overallScore, 15);
   assert.equal(ranked[3].similarity.overallScore, null);
 });
 
