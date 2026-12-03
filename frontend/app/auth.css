@@ -1106,3 +1106,12 @@
 .profile-photo-upload-message {
   justify-self: center;
 }
+
+
+/* Consent is now accepted independently; collapse the formerly reserved empty slot. */
+.profile-photo-upload {
+  grid-template-rows: auto;
+}
+.profile-photo-consent-form {
+  min-height: 0;
+}
