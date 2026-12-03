@@ -100,6 +100,7 @@ export function ChatView() {
     if (!rows.length) {
       setMessages([]);
       setSelectedId(null);
+      setMobileConversationOpen(false);
     }
     return rows;
   }, [supabase]);
