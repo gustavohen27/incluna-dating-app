@@ -1180,3 +1180,56 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   .profile-view-card { padding:16px 12px; }
   .profile-view-photos { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+
+/* Final age range geometry: no enclosing box, compact width, thumbs centered on track endpoints. */
+.age-range-control { width: 90%; max-width: 340px; margin: 0 auto 14px; padding: 0; gap: 7px; }
+.age-range-slider { height: 28px; margin: 0; padding: 0; overflow: visible; }
+.age-range-track { left: 7px; right: 7px; }
+.age-range-selected { left: calc(7px + (100% - 14px) * var(--age-range-left) / 100); width: calc((100% - 14px) * var(--age-range-width) / 100); }
+.age-range-slider input[type="range"] { left: 7px; width: calc(100% - 14px); height: 28px; }
+.age-range-slider input[type="range"]::-webkit-slider-thumb { margin-top: -5px; }
+.age-range-slider input[type="range"]::-moz-range-thumb { transform: none; }
+.age-range-control, .age-range-slider { border: 0 !important; outline: 0 !important; box-shadow: none !important; background: transparent !important; }
+
+/* Profile cards open their shared profile page; action buttons remain independently interactive. */
+.interaction-profile-card, .passed-card { position: relative; }
+.profile-card-click-overlay { position: absolute; z-index: 1; inset: 0; border-radius: inherit; }
+.interaction-profile-body button, .passed-card-actions { position: relative; z-index: 2; }
+.interaction-profile-card:focus-within, .passed-card:focus-within { outline: 2px solid #a58bc5; outline-offset: 3px; }
+
+/* Shared profile presentation stage: fixed frame, contain full image without cropping or resizing the layout. */
+.profile-preview-actions { margin: 12px 0 20px !important; }
+.profile-view-photos { display: block; width: 100%; margin: 0 0 24px; }
+.profile-view-presentation { width: 100%; }
+.profile-view-photo-stage { position: relative; display: grid; place-items: center; width: 100%; height: clamp(340px, 54vw, 570px); overflow: hidden; border: 1px solid #393244; border-radius: 14px; background: #131119; }
+.profile-view-active-photo { display: block; width: auto; height: auto; max-width: calc(100% - 100px); max-height: calc(100% - 32px); object-fit: contain; }
+.profile-view-photo-arrow { position: absolute; z-index: 2; top: 50%; display: grid; place-items: center; width: 38px; height: 48px; transform: translateY(-50%); border: 1px solid #51475e; border-radius: 10px; background: rgba(35,30,44,.88); color: #eee5f5; font-size: 29px; cursor: pointer; }
+.profile-view-photo-arrow.previous { left: 12px; }
+.profile-view-photo-arrow.next { right: 12px; }
+.profile-view-photo-arrow:disabled { opacity: .3; cursor: default; }
+.profile-view-photo-counter { position: absolute; right: 12px; bottom: 10px; padding: 5px 8px; border-radius: 20px; background: rgba(18,15,23,.78); color: #ddd2e8; font-size: 10px; }
+.profile-view-thumbnails { display: flex; justify-content: center; gap: 9px; min-height: 58px; margin: 12px 0 24px; }
+.profile-view-thumbnail { display: grid; place-items: center; flex: 0 0 43px; width: 43px; height: 52px; overflow: hidden; padding: 0; border: 1px solid #51475e; border-radius: 8px; background: #211d29; cursor: pointer; }
+.profile-view-thumbnail.selected { border: 2px solid #c4addf; }
+.profile-view-thumbnail img { width: 100%; height: 100%; object-fit: cover; }
+.profile-view-thumbnail.is-empty { cursor: default; opacity: .55; }
+.profile-view-thumbnail.is-empty span { width: 7px; height: 7px; border-radius: 50%; background: #655a70; }
+.profile-view-group { padding: 0; overflow: hidden; }
+.profile-view-group > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 15px; cursor: pointer; list-style: none; }
+.profile-view-group > summary::-webkit-details-marker { display: none; }
+.profile-view-group > summary h2 { margin: 0; font-size: 13px; }
+.profile-view-group > summary span { margin-left: auto; color: #aaa4b5; font-size: 9px; }
+.profile-view-group > summary i { width: 9px; height: 9px; border-right: 2px solid #bba6d0; border-bottom: 2px solid #bba6d0; transform: rotate(45deg); transition: transform .15s ease; }
+.profile-view-group[open] > summary i { transform: rotate(225deg); }
+.profile-view-group .profile-view-fields { padding: 0 13px 13px; gap: 7px; }
+.profile-view-field { padding: 9px 10px; }
+.profile-view-field span { font-size: 9px; }
+.profile-view-field strong { font-size: 11px; }
+@media (max-width:560px) {
+  .profile-view-photo-stage { height: 390px; }
+  .profile-view-active-photo { max-width: calc(100% - 72px); max-height: calc(100% - 28px); }
+  .profile-view-photo-arrow { width: 30px; height: 40px; }
+  .profile-view-thumbnails { gap: 6px; }
+  .profile-view-thumbnail { flex-basis: 38px; width: 38px; height: 47px; }
+}
