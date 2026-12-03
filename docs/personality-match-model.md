@@ -95,6 +95,8 @@ O cálculo recebe somente as respostas do próprio usuário e os dados públicos
 
 ## Testes
 
+A suíte automatizada cobre as três categorias, médias com duas categorias, ausência de nota geral com apenas uma categoria, respostas ausentes/desconhecidas, e os critérios de ordenação das recomendações (nota geral, cobertura de categorias e quantidade de indicadores). Também verifica que campos fora do escopo não entram no cálculo.
+
 Executar na pasta do frontend:
 
 ```powershell
