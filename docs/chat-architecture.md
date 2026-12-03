@@ -5,7 +5,7 @@
 - Conversas individuais entre dois perfis com Match mútuo.
 - Somente mensagens de texto, até 4.000 caracteres por mensagem.
 - Histórico persistente, carregado em páginas de até 50 mensagens.
-- Atualização em tempo real com Supabase Realtime Broadcast em canal privado.
+- Atualização em tempo real com Supabase Realtime Broadcast em um canal privado por usuário (inbox), incluindo novas mensagens e eventos de início/fim de conversa.
 - Contador de mensagens não lidas por participante.
 - Limite de envio: 30 mensagens por conta em uma janela móvel de um minuto.
 
@@ -18,7 +18,7 @@
 - Mensagens e metadados históricos permanecem armazenados para segurança e moderação.
 - A exclusão de uma conta encerra as conversas sem apagar o histórico; os IDs de perfil ficam como referências históricas, sem FK para `people`.
 - A leitura e o envio passam por RPCs protegidas. O cliente não recebe permissão direta de SELECT/INSERT/UPDATE/DELETE nas tabelas de chat.
-- O canal Realtime só autoriza participantes de uma conversa ativa, com sessão válida, contas ativas, Match mútuo e ausência de bloqueio.
+- O canal Realtime de inbox só autoriza a própria conta autenticada e com sessão ativa. Mensagens são enviadas apenas aos dois participantes; eventos de início/fim atualizam a lista imediatamente.
 - `private.conversation_reads` e `private.message_send_rate_limits` não são acessíveis diretamente pelo cliente.
 
 ## Estruturas
