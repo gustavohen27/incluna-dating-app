@@ -13,6 +13,8 @@ type ProfileViewerProps = {
   fields: Array<{ field: ProfileFieldDefinition; value: string | number; visibility?: "public" | "private" }>;
   photos: ProfilePhoto[];
   ownProfile: boolean;
+  profileId?: number;
+  ownProfileId?: number;
 };
 
 export function ProfileViewer({ name, age, city, fields, photos, ownProfile, profileId, ownProfileId }: ProfileViewerProps) {
@@ -37,7 +39,8 @@ export function ProfileViewer({ name, age, city, fields, photos, ownProfile, pro
       <section className="profile-view-card">
         <div className="profile-view-heading">
           <span className="eyebrow">{ownProfile ? "VISUALIZAÇÃO DO SEU PERFIL" : "PERFIL"}</span>
-          <h1>{name}{age !== null && age !== undefined && age !== "" ? ", " + age : ""}</h1>\n          {!ownProfile && profileId !== undefined && ownProfileId !== undefined && <ProfileActionMenu targetProfileId={profileId} ownProfileId={ownProfileId} context="profile" />}
+          <h1>{name}{age !== null && age !== undefined && age !== "" ? ", " + age : ""}</h1>
+          {!ownProfile && profileId !== undefined && ownProfileId !== undefined && <ProfileActionMenu targetProfileId={profileId} ownProfileId={ownProfileId} context="profile" />}
           {city && <p>{city}</p>}
           {ownProfile && <p className="profile-view-note">Esta visualização inclui também informações privadas, identificadas individualmente.</p>}
         </div>
