@@ -82,7 +82,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .switcher-heading { display: flex; justify-content: space-between; align-items: flex-end; max-width: 790px; margin: 0 auto 12px; }
 .switcher-heading h2, .profile-information-heading h2 { margin: 5px 0 0; font-size: 17px; letter-spacing: -.3px; }
 .switcher-count { color: #928a9d; font-size: 10px; }
-.profile-stage { position: relative; display: flex; justify-content: center; align-items: center; min-height: 360px; overflow: hidden; }
+.profile-stage { --carousel-shift: clamp(110px, 28vw, 262px); position: relative; display: flex; justify-content: center; align-items: center; min-height: 430px; overflow: hidden; isolation: isolate; }
 .main-profile-frame { position: relative; z-index: 2; width: min(100%, 350px); padding: 8px; border: 1px solid #484052; border-radius: 17px; background: #211d29; box-shadow: 0 16px 55px rgba(0,0,0,.28); }
 .main-photo { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 5; min-height: 270px; max-height: 390px; overflow: hidden; border-radius: 11px; background: radial-gradient(ellipse at 50% 38%, #42384e 0%, #2a2533 42%, #211e29 100%); }
 .photo-placeholder-mark { display: grid; place-items: center; width: 64px; height: 64px; border: 1px solid #655575; border-radius: 22px; background: rgba(27,23,35,.55); color: #b49acb; font-size: 39px; font-weight: 800; }
@@ -99,13 +99,18 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .switch-arrow.previous { left: calc(50% - 245px); }
 .switch-arrow.next { right: calc(50% - 245px); }
 .switch-arrow:disabled { cursor: not-allowed; opacity: .45; }
-.neighbor-card { position: absolute; top: 50%; width: min(24%, 205px); padding: 7px; border: 1px solid #403849; border-radius: 14px; background: #211d29; filter: blur(5px); opacity: .43; transform: translateY(-50%) scale(.86); pointer-events: none; }
+.neighbor-card { position: absolute; top: 50%; z-index: 1; width: min(24%, 205px); overflow: hidden; padding: 7px; border: 1px solid #403849; border-radius: 14px; background: #211d29; filter: blur(4px); opacity: .43; transform: translateY(-50%) scale(.86); pointer-events: none; transition: transform 420ms cubic-bezier(.22,.78,.24,1), opacity 420ms ease, filter 420ms ease; }
 .neighbor-left { left: calc(50% - 365px); }
 .neighbor-right { right: calc(50% - 365px); }
-.neighbor-photo { display: grid; place-items: center; aspect-ratio: 4 / 5; border-radius: 8px; background: linear-gradient(145deg, #40354c, #292431 70%); color: #b7a8c6; font-size: 28px; }
-.neighbor-meta { display: grid; gap: 6px; padding: 9px 3px 3px; }
-.neighbor-meta i { display: block; width: 70%; height: 6px; border-radius: 10px; background: #5a5065; }
-.neighbor-meta i + i { width: 42%; }
+.neighbor-card-image, .neighbor-photo { display: block; width: 100%; aspect-ratio: 4 / 5; border-radius: 8px; object-fit: cover; background: linear-gradient(145deg, #40354c, #292431 70%); }
+.neighbor-photo { display: grid; place-items: center; color: #b7a8c6; font-size: 28px; }
+.neighbor-card-caption { overflow: hidden; padding: 9px 3px 4px; }
+.neighbor-card-caption strong { display: block; overflow: hidden; color: #c9bfd4; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.main-profile-frame { transition: transform 420ms cubic-bezier(.22,.78,.24,1), opacity 420ms ease, filter 420ms ease; }
+.profile-stage.carousel-moving-next .main-profile-frame { transform: translateX(calc(-1 * var(--carousel-shift))) scale(.586); opacity: .5; filter: blur(2px); }
+.profile-stage.carousel-moving-next .neighbor-right { z-index: 4; transform: translate(calc(-1 * var(--carousel-shift)), -50%) scale(1.7); opacity: 1; filter: blur(0); }
+.profile-stage.carousel-moving-previous .main-profile-frame { transform: translateX(var(--carousel-shift)) scale(.586); opacity: .5; filter: blur(2px); }
+.profile-stage.carousel-moving-previous .neighbor-left { z-index: 4; transform: translate(var(--carousel-shift), -50%) scale(1.7); opacity: 1; filter: blur(0); }
 .switcher-hint { margin: 9px 0 0; color: #8f879a; font-size: 9px; text-align: center; }
 .profile-information { max-width: 790px; margin: 0 auto 18px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 13px; background: #1c1924; }
 .profile-information-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 15px; margin-bottom: 12px; }
@@ -137,6 +142,10 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   .switch-arrow.next { right: calc(50% - 215px); }
 }
 @media (max-width: 720px) {
+  .profile-stage { --carousel-shift: 34%; min-height: 390px; }
+  .neighbor-card { width: 22%; padding: 4px; }
+  .neighbor-left { left: -4%; }
+  .neighbor-right { right: -4%; }
   .sidebar { position: relative; width: 100%; height: auto; min-height: 56px; padding: 15px 18px 10px; overflow: visible; border-right: 0; border-bottom: 1px solid var(--line); }
   .brand { font-size: 22px; }
   .brand-mark { width: 30px; height: 30px; }
@@ -167,12 +176,10 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   .welcome-row > p { font-size: 10px; }
   .recommendation-empty { min-height: 65px; font-size: 10px; }
   .switcher-heading, .profile-information, .lower-sections, .page-footer { max-width: 100%; }
-  .profile-stage { min-height: 330px; }
+  .profile-stage { min-height: 390px; }
   .main-profile-frame { width: min(72%, 310px); }
   .main-photo { min-height: 235px; max-height: 330px; }
-  .neighbor-card { width: 22%; padding: 4px; filter: blur(4px); opacity: .28; }
-  .neighbor-left { left: -4%; }
-  .neighbor-right { right: -4%; }
+  .neighbor-card { filter: blur(4px); opacity: .28; }
   .switch-arrow { width: 34px; height: 34px; font-size: 23px; }
   .switch-arrow.previous { left: 1%; }
   .switch-arrow.next { right: 1%; }
@@ -801,8 +808,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .profile-card-actions .profile-action-like:hover:not(:disabled) { border-color: #c4addf; background: #49375a; }
 .profile-action-notice { min-height: 16px; margin: 6px 0 0; color: #c8b5dc; font-size: 10px; text-align: center; }
 @media (prefers-reduced-motion: reduce) {
-  .main-profile-frame.card-motion-exit-left, .main-profile-frame.card-motion-exit-right,
-  .main-profile-frame.card-motion-enter-from-right, .main-profile-frame.card-motion-enter-from-left { animation-duration: 1ms; }
+  .main-profile-frame, .neighbor-card { transition-duration: 1ms !important; }
   .profile-card-actions button { transition: none; }
 }
 
