@@ -177,7 +177,8 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
             </div>
             <span className="photo-status">{profile ? "Informações públicas do perfil" : hasSearched ? "Nenhum perfil encontrado com estes filtros" : "Aplique os filtros para iniciar a busca"}</span>
           </div>
-          <div className="photo-thumbnails" aria-label="Outras fotos do perfil">            {Array.from({ length: 5 }, (_, index) => {
+          <div className="photo-thumbnails" aria-label="Outras fotos do perfil">
+            {Array.from({ length: 5 }, (_, index) => {
               const path = photoPaths[index];
               return (
                 <button
@@ -356,7 +357,8 @@ function InteractionCarousel({ items, kind, photos, busyProfileId, onLikeBack }:
   const pageCount = Math.max(1, Math.ceil(items.length / pageSize));
   useEffect(() => { setPage((current) => Math.min(current, pageCount - 1)); }, [pageCount]);
   const visible = items.slice(page * pageSize, page * pageSize + pageSize);
-  return (    <div className="interaction-carousel">
+  return (
+    <div className="interaction-carousel">
       <button className="interaction-carousel-arrow" type="button" aria-label="Perfis anteriores" onClick={() => setPage((current) => Math.max(0, current - 1))} disabled={page === 0}>‹</button>
       <div className="interaction-profile-grid">
         {visible.map((item) => {
@@ -535,7 +537,8 @@ export default function HomePage() {
         if (!cancelled) setViewerProfileData(null);
       }
     }
-    void loadOwnProfile();    return () => { cancelled = true; };
+    void loadOwnProfile();
+    return () => { cancelled = true; };
   }, []);
 
   function changeProfile(direction: number) {
@@ -715,6 +718,7 @@ export default function HomePage() {
           <a className="nav-link" href="#matches"><span>♡</span> Matches</a>
           <a className="nav-link" href="#curtidas"><span>◎</span> Curtiram você</a>
         </nav>
+
         <div className="filter-panel" id="configuracoes">
           <div className="filter-heading">
             <div>
