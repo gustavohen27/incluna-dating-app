@@ -144,7 +144,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
   };
   const previewCard = (item: DiscoveryProfile | null, imagePath: string | null, side: "left" | "right") => item ? (
     <div className={"neighbor-card neighbor-" + side} aria-hidden="true">
-      {imagePath ? <img className="neighbor-card-image" src={photoUrl(imagePath)} alt="" /> : <div className="neighbor-photo"><span>i</span></div>}
+      {imagePath ? <img className="neighbor-card-image" src={photoUrl(imagePath)} alt="" loading="lazy" decoding="async" /> : <div className="neighbor-photo"><span>i</span></div>}
       <div className="neighbor-card-caption"><strong>{previewLabel(item)}</strong></div>
     </div>
   ) : null;
@@ -169,7 +169,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
         <div className="main-profile-frame">
           <div className="main-photo">
             {profile && <Link className="main-photo-profile-link" href={"/perfil/" + profile.profile_id} aria-label={"Visualizar perfil de " + publicName} />}
-            {activePhotoPath ? <img className="discovery-main-photo-image" src={photoUrl(activePhotoPath)} alt={"Foto " + (activePhoto + 1) + " de " + publicName} /> : <div className="photo-placeholder-mark">i</div>}
+            {activePhotoPath ? <img className="discovery-main-photo-image" src={photoUrl(activePhotoPath)} alt={"Foto " + (activePhoto + 1) + " de " + publicName} fetchPriority="high" decoding="async" /> : <div className="photo-placeholder-mark">i</div>}
             {likedYou && <span className="discovery-liked-you-tag">♡ Esta pessoa curtiu você</span>}
             <div className="photo-caption">
               <span className="photo-eyebrow">SEU PRÓXIMO ENCONTRO</span>
@@ -177,8 +177,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
             </div>
             <span className="photo-status">{profile ? "Informações públicas do perfil" : hasSearched ? "Nenhum perfil encontrado com estes filtros" : "Aplique os filtros para iniciar a busca"}</span>
           </div>
-          <div className="photo-thumbnails" aria-label="Outras fotos do perfil">
-            {Array.from({ length: 5 }, (_, index) => {
+          <div className="photo-thumbnails" aria-label="Outras fotos do perfil">            {Array.from({ length: 5 }, (_, index) => {
               const path = photoPaths[index];
               return (
                 <button
@@ -190,7 +189,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
                   aria-label={path ? `Exibir foto ${index + 1}` : `Foto ${index + 1} indisponível`}
                   aria-pressed={activePhoto === index}
                 >
-                  {path ? <img src={photoUrl(path)} alt="" /> : <span aria-hidden="true" />}
+                  {path ? <img src={photoUrl(path)} alt="" loading="lazy" decoding="async" /> : <span aria-hidden="true" />}
                 </button>
               );
             })}
@@ -357,8 +356,7 @@ function InteractionCarousel({ items, kind, photos, busyProfileId, onLikeBack }:
   const pageCount = Math.max(1, Math.ceil(items.length / pageSize));
   useEffect(() => { setPage((current) => Math.min(current, pageCount - 1)); }, [pageCount]);
   const visible = items.slice(page * pageSize, page * pageSize + pageSize);
-  return (
-    <div className="interaction-carousel">
+  return (    <div className="interaction-carousel">
       <button className="interaction-carousel-arrow" type="button" aria-label="Perfis anteriores" onClick={() => setPage((current) => Math.max(0, current - 1))} disabled={page === 0}>‹</button>
       <div className="interaction-profile-grid">
         {visible.map((item) => {
@@ -369,7 +367,7 @@ function InteractionCarousel({ items, kind, photos, busyProfileId, onLikeBack }:
             <article className="interaction-profile-card" key={item.profile_id}>
               <Link className="profile-card-click-overlay" href={"/perfil/" + item.profile_id} aria-label={"Visualizar perfil de " + name} />
               <div className="interaction-profile-photo">
-                {photoPath ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(photoPath)} alt="" /> : <span>i</span>}
+                {photoPath ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(photoPath)} alt="" loading="lazy" decoding="async" /> : <span>i</span>}
                 <span className="interaction-profile-tag">{kind === "match" ? "Match" : "Curtiu você"}</span>
               </div>
               <div className="interaction-profile-body">
@@ -537,8 +535,7 @@ export default function HomePage() {
         if (!cancelled) setViewerProfileData(null);
       }
     }
-    void loadOwnProfile();
-    return () => { cancelled = true; };
+    void loadOwnProfile();    return () => { cancelled = true; };
   }, []);
 
   function changeProfile(direction: number) {
@@ -718,7 +715,6 @@ export default function HomePage() {
           <a className="nav-link" href="#matches"><span>♡</span> Matches</a>
           <a className="nav-link" href="#curtidas"><span>◎</span> Curtiram você</a>
         </nav>
-
         <div className="filter-panel" id="configuracoes">
           <div className="filter-heading">
             <div>
@@ -819,7 +815,7 @@ export default function HomePage() {
                       return (
                         <article className="recommendation-card" key={profile.profile_id}>
                           <Link className="recommendation-card-photo" href={"/perfil/" + profile.profile_id} aria-label={"Ver perfil completo de " + name}>
-                            {photoPath ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(photoPath)} alt="" /> : <span>i</span>}
+                            {photoPath ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(photoPath)} alt="" loading="lazy" decoding="async" /> : <span>i</span>}
                           </Link>
                           <div className="recommendation-card-content">
                             <Link className="recommendation-card-name" href={"/perfil/" + profile.profile_id}>{name}</Link>
