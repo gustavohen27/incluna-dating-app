@@ -197,14 +197,19 @@ export function ProfilePhotoGallery({
       </div>
       <input ref={inputRef} className="profile-photo-hidden-input" type="file" accept="image/jpeg,image/png,image/webp" onChange={onFileChange} aria-label="Selecionar foto para o espaço escolhido" />
       <div className="profile-photo-upload">
-        {!consentActive && (
-          <div className="profile-photo-consent-form">
-            <p>Antes de enviar, confirme as duas declarações:</p>
-            <label><input type="checkbox" checked={ownershipConfirmed} onChange={(event) => setOwnershipConfirmed(event.target.checked)} disabled={busy} /> Declaro que as fotos enviadas são minhas e mostram apenas a mim.</label>
-            <label><input type="checkbox" checked={processingConsent} onChange={(event) => setProcessingConsent(event.target.checked)} disabled={busy} /> Autorizo o Incluna a armazenar e processar as fotos que eu enviar para operar as funcionalidades da plataforma.</label>
-          </div>
-        )}
-        {consentActive && <p className="profile-photo-consent-status">Consentimento ativo. As fotos enviadas continuarão privadas.</p>}
+        <div className="profile-photo-consent-slot" aria-live="polite">
+          {!consentActive ? (
+            <div className="profile-photo-consent-form">
+              <p>Antes de enviar, confirme as duas declarações:</p>
+              <label><input type="checkbox" checked={ownershipConfirmed} onChange={(event) => setOwnershipConfirmed(event.target.checked)} disabled={busy} /> Declaro que as fotos enviadas são minhas e mostram apenas a mim.</label>
+              <label><input type="checkbox" checked={processingConsent} onChange={(event) => setProcessingConsent(event.target.checked)} disabled={busy} /> Autorizo o Incluna a armazenar e processar as fotos que eu enviar para operar as funcionalidades da plataforma.</label>
+            </div>
+          ) : (
+            <div className="profile-photo-consent-form profile-photo-consent-form-active">
+              <p className="profile-photo-consent-status">Consentimento ativo. As fotos enviadas continuarão privadas.</p>
+            </div>
+          )}
+        </div>
         <button type="button" className="profile-photo-submit" onClick={submitPhotos} disabled={busy || !Object.keys(staged).length || (!consentActive && (!ownershipConfirmed || !processingConsent))}>
           {busy ? "Enviando fotos…" : "Enviar fotos"}
         </button>
