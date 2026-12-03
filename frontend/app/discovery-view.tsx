@@ -233,6 +233,11 @@ function ProfileInformation({ profile, viewerProfileData }: { profile: Discovery
       })).filter((group) => group.fields.length > 0)
     : [];
   const matchCategories = calculateCompatibilityIndicators(viewerProfileData, profile?.public_data ?? null);
+  const compatibilityGroups = [
+    { id: "goals", label: "Objetivos", description: "O que cada pessoa procura", indicators: matchCategories.filter((item) => item.id.startsWith("basics.")) },
+    { id: "signs", label: "Signos", description: "Astrologia ocidental e chinesa", indicators: matchCategories.filter((item) => item.id === "lifestyle.zodiac" || item.id === "lifestyle.chinese_zodiac") },
+    { id: "personality", label: "Personalidade", description: "Sistemas de personalidade informados", indicators: matchCategories.filter((item) => item.id.startsWith("personality.")) },
+  ].filter((group) => group.indicators.length > 0 && group.indicators.some((item) => item.score !== null));
 
   return (
     <section className="profile-information">
@@ -255,19 +260,30 @@ function ProfileInformation({ profile, viewerProfileData }: { profile: Discovery
           <strong>Indicadores de afinidade</strong>
           <span>Comparações descritivas, não previsões</span>
         </div>
-        {matchCategories.map((category) => (
-          <div className="match-row" key={category.id}>
-            <div className="match-row-copy">
-              <strong>{category.label}</strong>
-              <small>{category.detail}</small>
-              <small className="match-coverage">{category.coverage}</small>
+        {compatibilityGroups.length ? compatibilityGroups.map((group) => (
+          <details className="match-category" key={group.id}>
+            <summary>
+              <span className="match-category-copy"><strong>{group.label}</strong><small>{group.description}</small></span>
+              <span className="match-category-count">{group.indicators.length} {group.indicators.length === 1 ? "comparação" : "comparações"}</span>
+              <i aria-hidden="true" />
+            </summary>
+            <div className="match-category-indicators">
+              {group.indicators.map((indicator) => (
+                <div className="match-row" key={indicator.id}>
+                  <div className="match-row-copy">
+                    <strong>{indicator.label}</strong>
+                    <small>{indicator.detail}</small>
+                    <small className="match-coverage">{indicator.coverage}</small>
+                  </div>
+                  <div className="match-row-meter" {...(indicator.score === null ? {} : { role: "progressbar", "aria-label": indicator.label + ": " + indicator.score + "%", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": indicator.score })}>
+                    <span style={{ width: indicator.score === null ? "0%" : indicator.score + "%" }} />
+                  </div>
+                  <span className="match-row-value">{indicator.score === null ? "—" : indicator.score + "%"}</span>
+                </div>
+              ))}
             </div>
-            <div className="match-row-meter" {...(category.score === null ? {} : { role: "progressbar", "aria-label": category.label + ": " + category.score + "%", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": category.score })}>
-              <span style={{ width: category.score === null ? "0%" : category.score + "%" }} />
-            </div>
-            <span className="match-row-value">{category.score === null ? "—" : category.score + "%"}</span>
-          </div>
-        ))}
+          </details>
+        )) : <p className="match-no-data">Nenhuma resposta pública em comum para comparar.</p>}
 
         <p className="match-disclaimer">Cada indicador usa somente respostas que você informou e campos que a outra pessoa tornou públicos. Dados ausentes ou privados são ignorados. Semelhança não significa atração nem prevê a qualidade de uma relação; não existe pontuação geral.</p>
       </div>
@@ -781,7 +797,11 @@ export default function HomePage() {
                       const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Perfil";
                       const details = [profile.public_data.Age, profile.public_data.City].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
                       const photoPath = photoPathsByProfile[profile.profile_id]?.[0];
-                      const visibleIndicators = [...indicators].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, 2);
+                      const indicatorCounts = [
+                        { id: "goals", label: "Objetivos", count: indicators.filter((item) => item.id.startsWith("basics.")).length },
+                        { id: "signs", label: "Signos", count: indicators.filter((item) => item.id === "lifestyle.zodiac" || item.id === "lifestyle.chinese_zodiac").length },
+                        { id: "personality", label: "Personalidade", count: indicators.filter((item) => item.id.startsWith("personality.")).length },
+                      ].filter((group) => group.count > 0);
                       return (
                         <article className="recommendation-card" key={profile.profile_id}>
                           <Link className="recommendation-card-photo" href={"/perfil/" + profile.profile_id} aria-label={"Ver perfil completo de " + name}>
@@ -790,8 +810,8 @@ export default function HomePage() {
                           <div className="recommendation-card-content">
                             <Link className="recommendation-card-name" href={"/perfil/" + profile.profile_id}>{name}</Link>
                             <span className="recommendation-card-details">{details || "Informações públicas limitadas"}</span>
-                            <div className="recommendation-indicators">
-                              {visibleIndicators.map((indicator) => <span key={indicator.id}>{indicator.label} <strong>{indicator.score}%</strong></span>)}
+                            <div className="recommendation-indicators" aria-label="Categorias comparadas">
+                              {indicatorCounts.map((group) => <span key={group.id}>{group.label} <strong>{group.count}</strong></span>)}
                             </div>
                             <span className="recommendation-coverage">{comparableCategories} {comparableCategories === 1 ? "categoria comparável" : "categorias comparáveis"}</span>
                             <button type="button" onClick={() => {
