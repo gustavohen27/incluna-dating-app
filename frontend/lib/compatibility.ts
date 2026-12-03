@@ -50,21 +50,19 @@ export function rankRecommendationCandidates<T extends { profile_id: number; pub
       const indicators = calculateCompatibilityIndicators(viewer, profile.public_data)
         .filter((indicator) => indicator.score !== null);
       const comparableCategories = indicators.length;
-      const average = comparableCategories
-        ? indicators.reduce((sum, indicator) => sum + (indicator.score ?? 0), 0) / comparableCategories
-        : -1;
+      const strongestIndicator = indicators.reduce((highest, indicator) => Math.max(highest, indicator.score ?? 0), -1);
       const sharedCoverage = indicators.reduce((sum, indicator) => {
         const match = indicator.coverage.match(/^(\d+)\//);
         return sum + (match ? Number(match[1]) : 0);
       }, 0);
-      return { profile, indicators, comparableCategories, sharedCoverage, average };
+      return { profile, indicators, comparableCategories, sharedCoverage, strongestIndicator };
     })
     .filter((candidate) => candidate.comparableCategories > 0)
     .sort((a, b) =>
-      b.average - a.average
-      || b.comparableCategories - a.comparableCategories
+      b.comparableCategories - a.comparableCategories
+      || b.strongestIndicator - a.strongestIndicator
       || b.sharedCoverage - a.sharedCoverage
       || a.profile.profile_id - b.profile.profile_id
     )
-    .map(({ average: _average, ...candidate }) => candidate);
+    .map(({ strongestIndicator: _strongestIndicator, ...candidate }) => candidate);
 }
