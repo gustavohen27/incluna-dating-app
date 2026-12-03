@@ -179,13 +179,13 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
             <button className="profile-action-pass" type="button" onClick={onPass} disabled={!profile || isActing} aria-label="Passar este perfil">
               <span aria-hidden="true">×</span> Passar
             </button>
-            <button className="profile-action-like" type="button" onClick={onLike} disabled={!profile || !canLike || isActing || cardMotion !== null} aria-label="Curtir este perfil">
+            <button className="profile-action-like" type="button" onClick={onLike} disabled={!profile || !canLike || isActing} aria-label="Curtir este perfil">
               <span aria-hidden="true">♡</span> Curtir
             </button>
           </div>
         </div>
 
-        <button className="switch-arrow next" type="button" onClick={() => onChangeProfile(1)} disabled={profileCount < 2 || profileIndex >= profileCount - 1 || isActing || cardMotion !== null} aria-label="Ir para o próximo perfil">
+        <button className="switch-arrow next" type="button" onClick={() => onChangeProfile(1)} disabled={profileCount < 2 || profileIndex >= profileCount - 1 || isActing} aria-label="Ir para o próximo perfil">
           <span>›</span>
         </button>
 
