@@ -35,7 +35,7 @@ begin
       raise exception 'Chinese zodiac projection patch did not change the function';
     end if;
     execute v_definition;
-  elsif not (v_old_count = 0 and v_new_count = 1) then
+  elsif not (v_old_count = 1 and v_new_count = 1) then
     raise exception 'Unexpected Chinese zodiac projection mapping state';
   end if;
 
@@ -65,7 +65,7 @@ begin
       raise exception 'Chinese zodiac filter patch did not change the function';
     end if;
     execute v_definition;
-  elsif not (v_old_count = 0 and v_new_count = 3) then
+  elsif not (v_old_count = 3 and v_new_count = 3) then
     raise exception 'Unexpected Chinese zodiac filter mapping state';
   end if;
 end;
