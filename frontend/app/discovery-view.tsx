@@ -760,7 +760,7 @@ export default function HomePage() {
 
       <div className="main-column">
         <header className="topbar">
-          <div className="breadcrumb">Incluna <span>/</span> Descobrir</div>
+          <div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Descobrir</div>
           <div className="topbar-right">
             <button className="messages-link" type="button" disabled aria-label="Messages — em breve" title="Chat global — em breve">Messages <span aria-hidden="true">✉</span></button>
             <Link className="profile-link" href="/perfil">Perfil <span>↗</span></Link>
