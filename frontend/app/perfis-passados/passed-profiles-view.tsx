@@ -60,6 +60,20 @@ export default function PassedProfilesView() {
     void loadProfiles();
   }, [loadProfiles]);
 
+  useEffect(() => () => {
+    if (scrollTimer.current) clearTimeout(scrollTimer.current);
+  }, []);
+
+  useEffect(() => {
+    setCarouselPage((current) => Math.min(current, Math.max(0, Math.ceil(profiles.length / 3) - 1)));
+  }, [profiles.length]);
+
+  function handleSidebarScroll() {
+    setSidebarScrolling(true);
+    if (scrollTimer.current) clearTimeout(scrollTimer.current);
+    scrollTimer.current = setTimeout(() => setSidebarScrolling(false), 700);
+  }
+
   async function likeProfile(profile: PassedProfile) {
     if (actingId !== null) return;
     setActingId(profile.profile_id);
@@ -124,7 +138,8 @@ export default function PassedProfilesView() {
           <span className="brand-mark" aria-hidden="true">i</span>
           <span>incluna</span>
         </Link>
-        <button className="sidebar-toggle" type="button" onClick={() => setSidebarOpen((open) => !open)} aria-label={sidebarOpen ? "Recolher navegação" : "Expandir navegação"} aria-expanded={sidebarOpen} title={sidebarOpen ? "Recolher navegação" : "Expandir navegação"}><span aria-hidden="true">{sidebarOpen ? "←" : "→"}</span></button>\n        <div className="sidebar-intro">
+        <button className="sidebar-toggle" type="button" onClick={() => setSidebarOpen((open) => !open)} aria-label={sidebarOpen ? "Recolher navegação" : "Expandir navegação"} aria-expanded={sidebarOpen} title={sidebarOpen ? "Recolher navegação" : "Expandir navegação"}><span aria-hidden="true">{sidebarOpen ? "←" : "→"}</span></button>
+        <div className="sidebar-intro">
           <span className="eyebrow">ENCONTRE SUA SINTONIA</span>
           <h1>Conexões que fazem sentido.</h1>
           <p>Mais afinidade. Menos julgamentos.</p>
@@ -178,8 +193,10 @@ export default function PassedProfilesView() {
           {loading ? (
             <div className="passed-empty"><span className="sparkle">✧</span><strong>Carregando seus perfis passados...</strong></div>
           ) : profiles.length > 0 ? (
-            <div className="passed-grid">
-              {profiles.map((profile) => {
+            <div className="passed-carousel">
+              <button className="interaction-carousel-arrow" type="button" aria-label="Perfis anteriores" onClick={() => setCarouselPage((current) => Math.max(0, current - 1))} disabled={carouselPage === 0}>‹</button>
+              <div className="passed-grid">
+              {profiles.slice(carouselPage * 3, carouselPage * 3 + 3).map((profile) => {
                 const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Perfil sem nome público";
                 const details = [profile.public_data.Age, profile.public_data.City].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
                 const photoPath = photos[profile.profile_id];
@@ -208,6 +225,9 @@ export default function PassedProfilesView() {
                   </article>
                 );
               })}
+              </div>
+              <button className="interaction-carousel-arrow" type="button" aria-label="Próximos perfis" onClick={() => setCarouselPage((current) => Math.min(Math.ceil(profiles.length / 3) - 1, current + 1))} disabled={carouselPage >= Math.ceil(profiles.length / 3) - 1}>›</button>
+              {Math.ceil(profiles.length / 3) > 1 && <span className="interaction-carousel-page">{carouselPage + 1} / {Math.ceil(profiles.length / 3)}</span>}
             </div>
           ) : (
             <div className="passed-empty">
