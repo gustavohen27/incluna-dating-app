@@ -204,6 +204,7 @@ export default function PassedProfilesView() {
                 const busy = actingId === profile.profile_id;
                 return (
                   <article className="passed-card" key={profile.profile_id}>
+                    <Link className="profile-card-click-overlay" href={"/perfil/" + profile.profile_id} aria-label={"Visualizar perfil de " + name} />
                     <div className="passed-card-photo">
                       {photoUrl ? <img src={photoUrl} alt={"Foto de " + name} /> : <span className="photo-placeholder-mark">i</span>}
                       <span className="passed-card-label">Perfil passado</span>
