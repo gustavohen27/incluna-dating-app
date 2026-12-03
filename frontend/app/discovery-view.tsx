@@ -8,7 +8,7 @@ import { calculateCompatibilityIndicators } from "@/lib/compatibility";
 
 type DiscoveryProfile = { profile_id: number; public_data: Record<string, unknown> };
 type DiscoveryPhoto = { profile_id: number; photo_path: string; photo_position: number };
-type CardMotion = "next" | "previous" | "settling-next" | "settling-previous" | null;
+type CardMotion = null;
 
 const filterGroups = PROFILE_GROUPS.map((group) => {
   if ("subgroups" in group) return { title: group.title, groups: group.subgroups };
@@ -114,7 +114,7 @@ function BrandMark() {
   return <span className="brand-mark" aria-hidden="true">i</span>;
 }
 
-function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, profileIndex, hasSearched, photoPaths, previousPhotoPath, nextPhotoPath, activePhotoIndex, cardMotion, isActing, canLike, actionNotice, onChangeProfile, onChangePhoto, onLike, onPass }: { profile: DiscoveryProfile | null; previousProfile: DiscoveryProfile | null; nextProfile: DiscoveryProfile | null; profileCount: number; profileIndex: number; hasSearched: boolean; photoPaths: string[]; previousPhotoPath: string | null; nextPhotoPath: string | null; activePhotoIndex: number; cardMotion: CardMotion; isActing: boolean; canLike: boolean; actionNotice: string; onChangeProfile: (direction: number) => void; onChangePhoto: (index: number) => void; onLike: () => void; onPass: () => void }) {
+function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, profileIndex, hasSearched, photoPaths, previousPhotoPath, nextPhotoPath, activePhotoIndex, cardMotion, isActing, canLike, actionNotice, likedYou, onChangeProfile, onChangePhoto, onLike, onPass }: { profile: DiscoveryProfile | null; previousProfile: DiscoveryProfile | null; nextProfile: DiscoveryProfile | null; profileCount: number; profileIndex: number; hasSearched: boolean; photoPaths: string[]; previousPhotoPath: string | null; nextPhotoPath: string | null; activePhotoIndex: number; cardMotion: CardMotion; isActing: boolean; canLike: boolean; actionNotice: string; likedYou: boolean; onChangeProfile: (direction: number) => void; onChangePhoto: (index: number) => void; onLike: () => void; onPass: () => void }) {
   const activePhoto = activePhotoIndex;
   const activePhotoPath = photoPaths[activePhoto] ?? null;
   const photoUrl = (path: string) => "/api/discovery-photos?path=" + encodeURIComponent(path);
@@ -152,6 +152,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
         <div className="main-profile-frame">
           <div className="main-photo">
             {activePhotoPath ? <img className="discovery-main-photo-image" src={photoUrl(activePhotoPath)} alt={"Foto " + (activePhoto + 1) + " de " + publicName} /> : <div className="photo-placeholder-mark">i</div>}
+            {likedYou && <span className="discovery-liked-you-tag">♡ Esta pessoa curtiu você</span>}
             <div className="photo-caption">
               <span className="photo-eyebrow">SEU PRÓXIMO ENCONTRO</span>
               <strong>{profile ? publicName : hasSearched ? "Nenhum perfil disponível" : "Aguardando busca"} <span>{profileDetails}</span></strong>
@@ -159,18 +160,22 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
             <span className="photo-status">{profile ? "Informações públicas do perfil" : hasSearched ? "Nenhum perfil encontrado com estes filtros" : "Aplique os filtros para iniciar a busca"}</span>
           </div>
           <div className="photo-thumbnails" aria-label="Outras fotos do perfil">
-            {photoPaths.slice(0, 5).map((path, index) => (
-              <button
-                className={`thumbnail-slot ${activePhoto === index ? "selected" : ""}`}
-                key={path}
-                type="button"
-                onClick={() => onChangePhoto(index)}
-                aria-label={`Exibir foto ${index + 1}`}
-                aria-pressed={activePhoto === index}
-              >
-                <img src={photoUrl(path)} alt="" />
-              </button>
-            ))}
+            {Array.from({ length: 5 }, (_, index) => {
+              const path = photoPaths[index];
+              return (
+                <button
+                  className={`thumbnail-slot ${activePhoto === index ? "selected" : ""} ${path ? "" : "is-empty"}`}
+                  key={index}
+                  type="button"
+                  onClick={() => path && onChangePhoto(index)}
+                  disabled={!path}
+                  aria-label={path ? `Exibir foto ${index + 1}` : `Foto ${index + 1} indisponível`}
+                  aria-pressed={activePhoto === index}
+                >
+                  {path ? <img src={photoUrl(path)} alt="" /> : <span aria-hidden="true" />}
+                </button>
+              );
+            })}
           </div>
           <div className="profile-card-actions" aria-label="Ações do perfil">
             <button className="profile-action-pass" type="button" onClick={onPass} disabled={!profile || isActing || cardMotion !== null} aria-label="Passar este perfil">
@@ -405,6 +410,11 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
   }, [viewerProfileId]);
 
   useEffect(() => { void loadInteractions(); }, [loadInteractions]);
+  useEffect(() => {
+    const refresh = () => { void loadInteractions(); };
+    window.addEventListener("incluna:interactions-changed", refresh);
+    return () => window.removeEventListener("incluna:interactions-changed", refresh);
+  }, [loadInteractions]);
   useEffect(() => () => { if (celebrationTimer.current) clearTimeout(celebrationTimer.current); }, []);
 
   async function likeBack(profile: InteractionProfile) {
@@ -414,6 +424,7 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
       const supabase = createClient();
       const result = await supabase.from("likes").insert({ from_id: viewerProfileId, to_id: profile.profile_id });
       if (result.error && result.error.code !== "23505") throw result.error;
+      window.dispatchEvent(new Event("incluna:interactions-changed"));
       setMatchCelebration(true);
       if (celebrationTimer.current) clearTimeout(celebrationTimer.current);
       celebrationTimer.current = setTimeout(() => {
@@ -456,6 +467,7 @@ export default function HomePage() {
   const [viewerProfileId, setViewerProfileId] = useState<number | null>(null);
   const [profileIndex, setProfileIndex] = useState(0);
   const [photoPathsByProfile, setPhotoPathsByProfile] = useState<Record<number, string[]>>({});
+  const [likedYouProfileIds, setLikedYouProfileIds] = useState<number[]>([]);
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const [isSearching, setIsSearching] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
@@ -490,54 +502,22 @@ export default function HomePage() {
     return () => { cancelled = true; };
   }, []);
 
-  function animateToProfile(nextIndex: number, exitDirection: "left" | "right") {
-    if (transitionLock.current || nextIndex < 0 || nextIndex >= profiles.length) return;
-    transitionLock.current = true;
-    setCardMotion(exitDirection === "left" ? "next" : "previous");
-    if (transitionTimer.current) clearTimeout(transitionTimer.current);
-    transitionTimer.current = setTimeout(() => {
-      setProfileIndex(nextIndex);
-      setActivePhotoIndex(0);
-      setCardMotion(exitDirection === "left" ? "settling-next" : "settling-previous");
-      transitionTimer.current = setTimeout(() => {
-        setCardMotion(null);
-        transitionLock.current = false;
-        transitionTimer.current = null;
-      }, 300);
-    }, 260);
-  }
-
   function changeProfile(direction: number) {
     setActionNotice("");
     const nextIndex = Math.max(0, Math.min(profiles.length - 1, profileIndex + direction));
     if (nextIndex === profileIndex) return;
-    animateToProfile(nextIndex, direction > 0 ? "left" : "right");
+    setProfileIndex(nextIndex);
+    setActivePhotoIndex(0);
   }
 
   function animateRemoveCurrentProfile(profileId: number) {
-    if (transitionLock.current) return;
-    transitionLock.current = true;
-    const moveDirection = profileIndex < profiles.length - 1 ? "next" : "previous";
-    setCardMotion(moveDirection);
-    if (transitionTimer.current) clearTimeout(transitionTimer.current);
-    transitionTimer.current = setTimeout(() => {
-      setProfiles((current) => current.filter((item) => item.profile_id !== profileId));
-      setProfileIndex((currentIndex) => moveDirection === "previous" ? Math.max(0, currentIndex - 1) : currentIndex);
-      setActivePhotoIndex(0);
-      if (profiles.length <= 1) {
-        setSearchMessage("Você já avaliou todos os perfis desta busca. Aplique os filtros novamente para atualizar.");
-        setCardMotion(null);
-        transitionLock.current = false;
-        transitionTimer.current = null;
-        return;
-      }
-      setCardMotion(moveDirection === "next" ? "settling-next" : "settling-previous");
-      transitionTimer.current = setTimeout(() => {
-        setCardMotion(null);
-        transitionLock.current = false;
-        transitionTimer.current = null;
-      }, 300);
-    }, 260);
+    setProfiles((current) => {
+      const next = current.filter((item) => item.profile_id !== profileId);
+      setProfileIndex((currentIndex) => Math.min(currentIndex, Math.max(0, next.length - 1)));
+      if (next.length === 0) setSearchMessage("Você já avaliou todos os perfis desta busca. Aplique os filtros novamente para atualizar.");
+      return next;
+    });
+    setActivePhotoIndex(0);
   }
 
   async function passProfile() {
@@ -550,6 +530,7 @@ export default function HomePage() {
       const { error } = await supabase.rpc("pass_profile", { p_target_profile_id: profile.profile_id });
       if (error) throw error;
       setActionNotice("Perfil movido para Perfis passados.");
+      window.dispatchEvent(new Event("incluna:interactions-changed"));
       animateRemoveCurrentProfile(profile.profile_id);
     } catch (error) {
       console.error("Could not save profile pass", error);
@@ -588,6 +569,7 @@ export default function HomePage() {
         .eq("from_id", profile.profile_id)
         .eq("to_id", viewerProfileId)
         .maybeSingle();
+      window.dispatchEvent(new Event("incluna:interactions-changed"));
       if (reciprocalError) {
         console.error("Could not verify reciprocal like", reciprocalError);
         setActionNotice("Curtida enviada. Não foi possível confirmar um Match agora.");
@@ -605,25 +587,21 @@ export default function HomePage() {
     }
   }
 
-  useEffect(() => () => {
-    if (transitionTimer.current) clearTimeout(transitionTimer.current);
-  }, []);
-
   async function searchProfiles(nextValues = filterValues) {
     if (isActing || searchInFlight.current) return;
     searchInFlight.current = true;
-    if (transitionTimer.current) clearTimeout(transitionTimer.current);
-    transitionLock.current = false;
-    setCardMotion(null);
     setIsSearching(true);
     setSearchMessage("Buscando perfis...");
     try {
       const supabase = createClient();
-      const { data, error } = await supabase.rpc("discover_profiles_filtered", {
-        p_filters: buildFilterPayload(nextValues),
-      });
+      const [{ data, error }, { data: incomingData, error: incomingError }] = await Promise.all([
+        supabase.rpc("discover_profiles_filtered", { p_filters: buildFilterPayload(nextValues) }),
+        supabase.rpc("list_incoming_likes"),
+      ]);
       if (error) throw error;
+      if (incomingError) throw incomingError;
       const results = (data ?? []) as DiscoveryProfile[];
+      setLikedYouProfileIds(((incomingData ?? []) as InteractionProfile[]).map((item) => item.profile_id));
       const { data: photoData, error: photoError } = await supabase.rpc("discover_profile_photos");
       if (photoError) console.error("Could not load discoverable profile photos", photoError);
       const nextPhotoPaths: Record<number, string[]> = {};
@@ -636,8 +614,6 @@ export default function HomePage() {
       setHasSearched(true);
       setProfiles(results);
       setProfileIndex(0);
-      setCardMotion(null);
-      transitionLock.current = false;
       setActionNotice("");
       setSearchMessage(results.length ? results.length + " perfil(is) encontrado(s) com informações públicas compatíveis." : "Nenhum perfil público encontrado com esses critérios. Tente ampliar seus filtros.");
     } catch (error) {
@@ -788,7 +764,7 @@ export default function HomePage() {
             </div>
           </section>
 
-          <ProfileSwitcher profile={profiles[profileIndex] ?? null} previousProfile={profiles[profileIndex - 1] ?? null} nextProfile={profiles[profileIndex + 1] ?? null} profileCount={profiles.length} profileIndex={profileIndex} hasSearched={hasSearched} photoPaths={photoPathsByProfile[profiles[profileIndex]?.profile_id ?? -1] ?? []} previousPhotoPath={photoPathsByProfile[profiles[profileIndex - 1]?.profile_id ?? -1]?.[0] ?? null} nextPhotoPath={photoPathsByProfile[profiles[profileIndex + 1]?.profile_id ?? -1]?.[0] ?? null} activePhotoIndex={activePhotoIndex} cardMotion={cardMotion} isActing={isActing} canLike={viewerProfileId !== null} actionNotice={actionNotice} onChangeProfile={changeProfile} onChangePhoto={setActivePhotoIndex} onLike={() => void likeProfile()} onPass={passProfile} />
+          <ProfileSwitcher likedYou={likedYouProfileIds.includes(profiles[profileIndex]?.profile_id ?? -1)} profile={profiles[profileIndex] ?? null} previousProfile={profiles[profileIndex - 1] ?? null} nextProfile={profiles[profileIndex + 1] ?? null} profileCount={profiles.length} profileIndex={profileIndex} hasSearched={hasSearched} photoPaths={photoPathsByProfile[profiles[profileIndex]?.profile_id ?? -1] ?? []} previousPhotoPath={photoPathsByProfile[profiles[profileIndex - 1]?.profile_id ?? -1]?.[0] ?? null} nextPhotoPath={photoPathsByProfile[profiles[profileIndex + 1]?.profile_id ?? -1]?.[0] ?? null} activePhotoIndex={activePhotoIndex} cardMotion={cardMotion} isActing={isActing} canLike={viewerProfileId !== null} actionNotice={actionNotice} onChangeProfile={changeProfile} onChangePhoto={setActivePhotoIndex} onLike={() => void likeProfile()} onPass={passProfile} />
           <ProfileInformation profile={profiles[profileIndex] ?? null} viewerProfileData={viewerProfileData} />
 
           <div className="lower-sections">
