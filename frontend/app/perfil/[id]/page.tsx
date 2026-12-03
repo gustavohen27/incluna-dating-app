@@ -22,6 +22,14 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   const { data: sessionActive, error: sessionError } = await supabase.rpc("session_is_active");
   if (sessionError || sessionActive !== true) redirect("/login");
 
+  const { data: ownProfile, error: ownProfileError } = await supabase
+    .from("people")
+    .select("id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (ownProfileError) throw new Error("Não foi possível identificar seu perfil com segurança.");
+  if (!ownProfile) redirect("/onboarding");
+
   const [
     { data: discoveryProfiles, error: discoveryError },
     { data: incomingLikes, error: incomingError },
