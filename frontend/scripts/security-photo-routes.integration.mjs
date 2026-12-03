@@ -139,6 +139,18 @@ try {
   photoPath = created.path;
   check(photoPath.startsWith(owner.userId + "/"), "O caminho criado não pertence à pasta da proprietária.");
 
+  // Re-uploading the same normalized image into another free slot must be rejected.
+  const duplicatePosition = [0, 1, 2, 3, 4, 5].find((value) =>
+    value !== position && !after.some((row) => row.position === value)
+  );
+  check(duplicatePosition !== undefined, "O teste de duplicidade precisa de outro espaço livre.");
+  const duplicateForm = new FormData();
+  duplicateForm.append("file", new Blob([jpeg], { type: "image/jpeg" }), "same-photo-again.jpg");
+  duplicateForm.append("position", String(duplicatePosition));
+  await expectStatus("reenvio de foto já presente na galeria", await fetch(baseUrl + "/api/profile-photos", {
+    method: "POST", headers: { cookie: owner.cookie, origin: baseUrl }, body: duplicateForm, cache: "no-store",
+  }), 409);
+
   const ownUrl = baseUrl + "/api/profile-photos/" + encodeURIComponent(String(photoId));
   await expectImage("proprietária lendo foto privada pela rota de perfil", await fetch(ownUrl, { headers: { cookie: owner.cookie }, cache: "no-store" }));
   await expectStatus("outra conta tentando acessar a foto privada por ID", await fetch(ownUrl, { headers: { cookie: viewer.cookie }, cache: "no-store" }), 404);
