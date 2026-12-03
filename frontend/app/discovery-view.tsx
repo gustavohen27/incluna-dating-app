@@ -117,8 +117,9 @@ function AgeRangeFilter({ minValue, maxValue, onChange }: { minValue: string; ma
     <div className="age-range-control">
       <div className="age-range-values"><span>{minValue || "18"} anos</span><span>{maxValue || "100"} anos</span></div>
       <div className="age-range-slider" style={{ "--age-range-left": left + "%", "--age-range-width": width + "%" } as React.CSSProperties}>
-        <div className="age-range-track" />
-        <div className="age-range-selected" />
+        <div className="age-range-track">
+          <div className="age-range-selected" />
+        </div>
         <input aria-label="Idade mínima" type="range" min={18} max={100} step={1} value={min} onChange={(event) => onChange("basics.age.min", String(Math.min(Number(event.target.value), max)))} />
         <input aria-label="Idade máxima" type="range" min={18} max={100} step={1} value={max} onChange={(event) => onChange("basics.age.max", String(Math.max(Number(event.target.value), min)))} />
       </div>
