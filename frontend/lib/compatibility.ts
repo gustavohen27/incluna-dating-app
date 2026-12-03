@@ -8,17 +8,35 @@ export type CompatibilityIndicator = {
   coverage: string;
 };
 type Data = Record<string, unknown>;
+export type SimilarityCategoryId = "goals" | "signs" | "personality";
+export type SimilarityCategory = {
+  id: SimilarityCategoryId;
+  label: string;
+  score: number | null;
+  indicatorCount: number;
+};
+export type SimilaritySummary = {
+  indicators: CompatibilityIndicator[];
+  categories: SimilarityCategory[];
+  overallScore: number | null;
+  availableCategoryCount: number;
+  comparableIndicatorCount: number;
+};
+
+function normalized(value: string): string {
+  return value.trim().toLocaleLowerCase();
+}
 
 function read(data: Data, key: string): string | null {
   const value = data[key];
   if (typeof value !== "string") return null;
-  const normalized = value.trim();
-  if (!normalized || normalized === "Don't know" || normalized === "Prefer not to say") return null;
-  return normalized;
+  const result = value.trim();
+  if (!result || ["don't know", "prefer not to say"].includes(normalized(result))) return null;
+  return result;
 }
 
-function normalized(value: string): string {
-  return value.trim().toLocaleLowerCase();
+function average(values: number[]): number | null {
+  return values.length ? Math.round(values.reduce((sum, value) => sum + value, 0) / values.length) : null;
 }
 
 function exactScore(left: string, right: string): number {
@@ -33,100 +51,98 @@ function ordinalSimilarity(left: string, right: string): number {
 }
 
 function letterSimilarity(left: string, right: string): number {
-  const a = normalized(left);
-  const b = normalized(right);
+  const a = normalized(left).replace(/\\s+/g, "");
+  const b = normalized(right).replace(/\\s+/g, "");
   if (a.length !== b.length || !a.length) return exactScore(left, right);
   const same = [...a].filter((letter, index) => letter === b[index]).length;
   return Math.round((same / a.length) * 100);
 }
 
 function enneagramSimilarity(left: string, right: string): number {
-  const a = left.match(/^([1-9])(?:w([1-9]))?$/i);
-  const b = right.match(/^([1-9])(?:w([1-9]))?$/i);
+  const a = normalized(left).match(/^([1-9])(?:w([1-9]))?$/);
+  const b = normalized(right).match(/^([1-9])(?:w([1-9]))?$/);
   if (!a || !b) return exactScore(left, right);
   return (a[1] === b[1] ? 70 : 0) + (a[2] && b[2] && a[2] === b[2] ? 30 : 0);
 }
 
+function alignmentAxes(value: string): [string, string] | null {
+  const normalizedValue = normalized(value);
+  if (normalizedValue === "true neutral") return ["neutral", "neutral"];
+  const match = normalizedValue.match(/^(lawful|neutral|chaotic) (good|neutral|evil)$/);
+  return match ? [match[1], match[2]] : null;
+}
+
 function alignmentSimilarity(left: string, right: string): number {
-  const a = normalized(left).split(" ");
-  const b = normalized(right).split(" ");
-  if (a.length !== 2 || b.length !== 2) return exactScore(left, right);
+  const a = alignmentAxes(left);
+  const b = alignmentAxes(right);
+  if (!a || !b) return exactScore(left, right);
   return (a[0] === b[0] ? 50 : 0) + (a[1] === b[1] ? 50 : 0);
 }
 
 function instinctSimilarity(left: string, right: string): number {
-  const a = left.toLowerCase().split("/");
-  const b = right.toLowerCase().split("/");
-  if (a.length !== 2 || b.length !== 2 || a.some((item) => !["sp", "sx", "so"].includes(item)) || b.some((item) => !["sp", "sx", "so"].includes(item))) {
-    return exactScore(left, right);
-  }
+  const a = normalized(left).split("/").map((item) => item.trim());
+  const b = normalized(right).split("/").map((item) => item.trim());
+  const valid = (items: string[]) => items.length === 2
+    && items[0] !== items[1]
+    && items.every((item) => ["sp", "sx", "so"].includes(item));
+  if (!valid(a) || !valid(b)) return exactScore(left, right);
   if (a[0] === b[0] && a[1] === b[1]) return 100;
   if (a[0] === b[1] && a[1] === b[0]) return 75;
   return a.filter((item) => b.includes(item)).length * 25;
 }
 
 function setOverlapSimilarity(left: string, right: string): number {
-  const a = [...new Set(left.split("").map((item) => item.toLowerCase()))];
-  const b = [...new Set(right.split("").map((item) => item.toLowerCase()))];
+  const parse = (value: string) => value.replace(/[^1-9]/g, "").split("");
+  const a = [...new Set(parse(left))];
+  const b = [...new Set(parse(right))];
   if (a.length !== 3 || b.length !== 3) return exactScore(left, right);
   return Math.round((a.filter((item) => b.includes(item)).length / 3) * 100);
 }
 
 function jungianSimilarity(left: string, right: string): number {
-  const a = left.toLowerCase();
-  const b = right.toLowerCase();
+  const a = normalized(left);
+  const b = normalized(right);
   if (!/^(ni|ne|si|se|ti|te|fi|fe)$/.test(a) || !/^(ni|ne|si|se|ti|te|fi|fe)$/.test(b)) return exactScore(left, right);
   if (a === b) return 100;
   return a[0] === b[0] ? 50 : 0;
 }
 
 const WESTERN_SIGNS: Record<string, { element: string; modality: string }> = {
-  Aries: { element: "fire", modality: "cardinal" },
-  Taurus: { element: "earth", modality: "fixed" },
-  Gemini: { element: "air", modality: "mutable" },
-  Cancer: { element: "water", modality: "cardinal" },
-  Leo: { element: "fire", modality: "fixed" },
-  Virgo: { element: "earth", modality: "mutable" },
-  Libra: { element: "air", modality: "cardinal" },
-  Scorpio: { element: "water", modality: "fixed" },
-  Sagittarius: { element: "fire", modality: "mutable" },
-  Capricorn: { element: "earth", modality: "cardinal" },
-  Aquarius: { element: "air", modality: "fixed" },
-  Pisces: { element: "water", modality: "mutable" },
+  aries: { element: "fire", modality: "cardinal" },
+  taurus: { element: "earth", modality: "fixed" },
+  gemini: { element: "air", modality: "mutable" },
+  cancer: { element: "water", modality: "cardinal" },
+  leo: { element: "fire", modality: "fixed" },
+  virgo: { element: "earth", modality: "mutable" },
+  libra: { element: "air", modality: "cardinal" },
+  scorpio: { element: "water", modality: "fixed" },
+  sagittarius: { element: "fire", modality: "mutable" },
+  capricorn: { element: "earth", modality: "cardinal" },
+  aquarius: { element: "air", modality: "fixed" },
+  pisces: { element: "water", modality: "mutable" },
 };
-const ELEMENT_COMPATIBILITY = new Set(["fire:air", "air:fire", "earth:water", "water:earth"]);
 const CHINESE_TRIADS = [
-  ["Rat", "Dragon", "Monkey"],
-  ["Ox", "Snake", "Rooster"],
-  ["Tiger", "Horse", "Dog"],
-  ["Rabbit", "Goat", "Pig"],
+  ["rat", "dragon", "monkey"],
+  ["ox", "snake", "rooster"],
+  ["tiger", "horse", "dog"],
+  ["rabbit", "goat", "pig"],
 ];
-const CHINESE_SECRET_FRIENDS: Record<string, string> = {
-  Rat: "Ox", Ox: "Rat", Tiger: "Pig", Pig: "Tiger", Rabbit: "Dog", Dog: "Rabbit",
-  Dragon: "Rooster", Rooster: "Dragon", Snake: "Monkey", Monkey: "Snake", Horse: "Goat", Goat: "Horse",
-};
-const CHINESE_CLASHES: Record<string, string> = {
-  Rat: "Horse", Horse: "Rat", Ox: "Goat", Goat: "Ox", Tiger: "Monkey", Monkey: "Tiger",
-  Rabbit: "Rooster", Rooster: "Rabbit", Dragon: "Dog", Dog: "Dragon", Snake: "Pig", Pig: "Snake",
-};
 
-function westernZodiacScore(left: string, right: string): number {
-  const a = WESTERN_SIGNS[left];
-  const b = WESTERN_SIGNS[right];
+function westernZodiacSimilarity(left: string, right: string): number {
+  const a = WESTERN_SIGNS[normalized(left)];
+  const b = WESTERN_SIGNS[normalized(right)];
   if (!a || !b) return exactScore(left, right);
-  const elementScore = a.element === b.element ? 100 : ELEMENT_COMPATIBILITY.has(a.element + ":" + b.element) ? 75 : 25;
-  const modalityScore = a.modality === b.modality ? 100 : 50;
-  return Math.round(elementScore * 0.7 + modalityScore * 0.3);
+  if (normalized(left) === normalized(right)) return 100;
+  const sameElement = a.element === b.element ? 100 : 0;
+  const sameModality = a.modality === b.modality ? 100 : 0;
+  return Math.round(sameElement * 0.7 + sameModality * 0.3);
 }
 
-function chineseZodiacScore(left: string, right: string): number {
-  if (left === right) return 100;
-  if (!CHINESE_TRIADS.some((group) => group.includes(left) && group.includes(right))) {
-    if (CHINESE_SECRET_FRIENDS[left] === right) return 85;
-    if (CHINESE_CLASHES[left] === right) return 0;
-    return 50;
-  }
-  return 100;
+function chineseZodiacSimilarity(left: string, right: string): number {
+  const a = normalized(left);
+  const b = normalized(right);
+  if (a === b) return 100;
+  return CHINESE_TRIADS.some((group) => group.includes(a) && group.includes(b)) ? 50 : 0;
 }
 
 function makeIndicator(
@@ -138,26 +154,30 @@ function makeIndicator(
   scoreFn: (a: string, b: string) => number,
 ): CompatibilityIndicator | null {
   if (left === null || right === null) return null;
-  const score = scoreFn(left, right);
+  const score = Math.round(Math.max(0, Math.min(100, scoreFn(left, right))));
   return {
     id,
     label,
     detail,
     score,
-    coverage: score === 100 ? "Afinidade muito alta" : score === 0 ? "Sem semelhança identificada" : "Semelhança parcial",
+    coverage: score === 100 ? "Respostas idênticas ou estruturalmente iguais" : score === 0 ? "Nenhuma característica igual identificada" : "Semelhança parcial",
   };
 }
 
+function meanIndicatorScores(items: CompatibilityIndicator[]): number | null {
+  return average(items.flatMap((item) => item.score === null ? [] : [item.score]));
+}
+
 /**
- * Calculates three independent groups from explicitly supplied public answers.
- * Percentages describe rule-based similarity, not scientific relationship predictions.
+ * Calculates descriptive similarity from explicitly supplied public answers.
+ * This is not a compatibility, attraction, or relationship-success prediction.
  */
 export function calculateCompatibilityIndicators(viewer: Data | null, candidate: Data | null): CompatibilityIndicator[] {
   if (!viewer || !candidate) {
     return [{
       id: "no-data",
-      label: "Indicadores de afinidade",
-      detail: "As comparações aparecerão quando houver informações públicas dos dois perfis.",
+      label: "Indicadores de semelhança",
+      detail: "As comparações aparecem quando existem respostas públicas dos dois perfis.",
       score: null,
       coverage: "Dados insuficientes",
     }];
@@ -165,45 +185,42 @@ export function calculateCompatibilityIndicators(viewer: Data | null, candidate:
 
   const indicators: CompatibilityIndicator[] = [];
   const fields = new Map(PROFILE_FIELDS.map((field) => [field.id, field]));
-  const addField = (
-    id: string,
-    detail: string,
-    scoreFn: (a: string, b: string) => number,
-  ) => {
+  const addField = (id: string, detail: string, scoreFn: (a: string, b: string) => number) => {
     const field = fields.get(id);
     if (!field) return;
     const indicator = makeIndicator(id, field.label, detail, read(viewer, field.key), read(candidate, field.key), scoreFn);
     if (indicator) indicators.push(indicator);
   };
 
-  // Goals: equality only, as requested.
-  addField("basics.looking_for", "Objetivos · igualdade exata das respostas", exactScore);
-  addField("basics.relationship_type", "Objetivos · igualdade exata das respostas", exactScore);
+  // Goals: direct similarity of the selected answers.
+  addField("basics.looking_for", "Objetivos · igualdade das respostas", exactScore);
+  addField("basics.relationship_type", "Objetivos · igualdade das respostas", exactScore);
 
-  // Astrology: traditional, entertainment-only comparison rules.
-  addField("lifestyle.zodiac", "Signos · elementos (70%) e modalidades (30%)", westernZodiacScore);
-  addField("lifestyle.chinese_zodiac", "Signos chineses · tríades, amigos secretos e oposições tradicionais", chineseZodiacScore);
+  // Astrology is an optional, entertainment-oriented category, not scientific evidence.
+  addField("lifestyle.zodiac", "Signo ocidental · elemento (70%) e modalidade (30%) iguais", westernZodiacSimilarity);
+  addField("lifestyle.chinese_zodiac", "Signo chinês · mesmo animal (100%) ou mesma tríade tradicional (50%)", chineseZodiacSimilarity);
 
-  // Personality: transparent similarity heuristics, not claims of psychological compatibility.
-  addField("personality.mbti", "Personalidade · proporção de letras iguais (4 dimensões)", letterSimilarity);
-  addField("personality.big_five_sloan", "Personalidade · proporção de letras iguais (5 dimensões); relacionado ao Big Five", letterSimilarity);
-  addField("personality.big_five_extraversion", "Personalidade · proximidade entre níveis", ordinalSimilarity);
-  addField("personality.big_five_neuroticism", "Personalidade · proximidade entre níveis", ordinalSimilarity);
-  addField("personality.big_five_conscientiousness", "Personalidade · proximidade entre níveis", ordinalSimilarity);
-  addField("personality.big_five_agreeableness", "Personalidade · proximidade entre níveis", ordinalSimilarity);
-  addField("personality.big_five_openness", "Personalidade · proximidade entre níveis", ordinalSimilarity);
-  addField("personality.enneagram", "Personalidade · tipo central (70%) e asa (30%)", enneagramSimilarity);
-  addField("personality.socionics", "Personalidade · proporção de letras iguais (3 dimensões)", letterSimilarity);
-  addField("personality.alignment", "Personalidade · alinhamento moral (50%) e ético (50%)", alignmentSimilarity);
-  addField("personality.instinctual_variant", "Personalidade · instintos compartilhados e ordem", instinctSimilarity);
-  addField("personality.tritype", "Personalidade · proporção de tipos compartilhados, sem considerar a ordem", setOverlapSimilarity);
-  addField("personality.temperaments", "Personalidade · igualdade do temperamento informado", exactScore);
-  addField("personality.classic_jungian", "Personalidade · função cognitiva (50%) e orientação (50%)", jungianSimilarity);
+  // Related personality systems are grouped later so they do not gain extra weight
+  // merely because the profile contains more fields or overlapping questionnaires.
+  addField("personality.mbti", "MBTI · proporção de letras iguais", letterSimilarity);
+  addField("personality.big_five_sloan", "SLOAN · proporção de letras iguais; agrupado com Big Five", letterSimilarity);
+  addField("personality.big_five_extraversion", "Big Five · proximidade entre níveis", ordinalSimilarity);
+  addField("personality.big_five_neuroticism", "Big Five · proximidade entre níveis", ordinalSimilarity);
+  addField("personality.big_five_conscientiousness", "Big Five · proximidade entre níveis", ordinalSimilarity);
+  addField("personality.big_five_agreeableness", "Big Five · proximidade entre níveis", ordinalSimilarity);
+  addField("personality.big_five_openness", "Big Five · proximidade entre níveis", ordinalSimilarity);
+  addField("personality.enneagram", "Eneagrama · tipo central (70%) e asa (30%)", enneagramSimilarity);
+  addField("personality.socionics", "Socionics · proporção de letras iguais", letterSimilarity);
+  addField("personality.alignment", "Alinhamento · eixo de ordem (50%) e moral (50%)", alignmentSimilarity);
+  addField("personality.instinctual_variant", "Instintos · instintos compartilhados e ordem", instinctSimilarity);
+  addField("personality.tritype", "Tritype · proporção de números compartilhados", setOverlapSimilarity);
+  addField("personality.temperaments", "Temperamentos · igualdade da resposta", exactScore);
+  addField("personality.classic_jungian", "Jung clássico · função e família cognitiva", jungianSimilarity);
 
   if (indicators.length === 0) {
     return [{
       id: "no-data",
-      label: "Indicadores de afinidade",
+      label: "Indicadores de semelhança",
       detail: "Nenhuma resposta pública em comum para comparar.",
       score: null,
       coverage: "Dados insuficientes",
@@ -212,29 +229,85 @@ export function calculateCompatibilityIndicators(viewer: Data | null, candidate:
   return indicators;
 }
 
+/**
+ * Category weights are equal. Within personality, overlapping systems are grouped
+ * into five families so a family with more fields cannot dominate the result.
+ * An overall score is shown only when at least two of the three categories exist.
+ */
+export function calculateSimilaritySummary(viewer: Data | null, candidate: Data | null): SimilaritySummary {
+  const indicators = calculateCompatibilityIndicators(viewer, candidate)
+    .filter((indicator) => indicator.score !== null);
+  const goals = indicators.filter((item) => item.id.startsWith("basics."));
+  const signs = indicators.filter((item) => item.id === "lifestyle.zodiac" || item.id === "lifestyle.chinese_zodiac");
+  const personality = indicators.filter((item) => item.id.startsWith("personality."));
+
+  const cognitiveFamily = meanIndicatorScores(personality.filter((item) =>
+    ["personality.mbti", "personality.socionics", "personality.classic_jungian"].includes(item.id),
+  ));
+  const sloan = meanIndicatorScores(personality.filter((item) => item.id === "personality.big_five_sloan"));
+  const bigFiveTraits = meanIndicatorScores(personality.filter((item) => item.id.startsWith("personality.big_five_") && item.id !== "personality.big_five_sloan"));
+  const bigFiveFamily = average([sloan, bigFiveTraits].filter((value): value is number => value !== null));
+  const enneagramFamily = meanIndicatorScores(personality.filter((item) =>
+    ["personality.enneagram", "personality.instinctual_variant", "personality.tritype"].includes(item.id),
+  ));
+  const alignmentFamily = meanIndicatorScores(personality.filter((item) => item.id === "personality.alignment"));
+  const temperamentFamily = meanIndicatorScores(personality.filter((item) => item.id === "personality.temperaments"));
+  const personalityScore = average(
+    [cognitiveFamily, bigFiveFamily, enneagramFamily, alignmentFamily, temperamentFamily]
+      .filter((value): value is number => value !== null),
+  );
+
+  const categories: SimilarityCategory[] = [
+    { id: "goals", label: "Objetivos", score: meanIndicatorScores(goals), indicatorCount: goals.length },
+    { id: "signs", label: "Signos", score: meanIndicatorScores(signs), indicatorCount: signs.length },
+    { id: "personality", label: "Personalidade", score: personalityScore, indicatorCount: personality.length },
+  ];
+  const availableCategories = categories.filter((category) => category.score !== null);
+  return {
+    indicators,
+    categories,
+    overallScore: availableCategories.length >= 2
+      ? average(availableCategories.map((category) => category.score as number))
+      : null,
+    availableCategoryCount: availableCategories.length,
+    comparableIndicatorCount: indicators.length,
+  };
+}
+
 export type RecommendationCandidate<T extends { profile_id: number; public_data: Data }> = {
   profile: T;
   indicators: CompatibilityIndicator[];
+  similarity: SimilaritySummary;
   comparableCategories: number;
+  comparableIndicators: number;
   sharedCoverage: number;
 };
 
-/** Ranks profiles by comparable indicators, then by the number of exact/full matches. */
+/** Ranks first by overall similarity when at least two categories are available. */
 export function rankRecommendationCandidates<T extends { profile_id: number; public_data: Data }>(
   viewer: Data | null,
   candidates: T[],
 ): RecommendationCandidate<T>[] {
   return candidates
     .map((profile) => {
-      const indicators = calculateCompatibilityIndicators(viewer, profile.public_data)
-        .filter((indicator) => indicator.score !== null);
-      const comparableCategories = indicators.length;
-      const sharedCoverage = indicators.filter((indicator) => indicator.score === 100).length;
-      return { profile, indicators, comparableCategories, sharedCoverage };
+      const similarity = calculateSimilaritySummary(viewer, profile.public_data);
+      const indicators = similarity.indicators;
+      return {
+        profile,
+        indicators,
+        similarity,
+        comparableCategories: similarity.availableCategoryCount,
+        comparableIndicators: similarity.comparableIndicatorCount,
+        sharedCoverage: indicators.filter((indicator) => indicator.score === 100).length,
+      };
     })
-    .filter((candidate) => candidate.comparableCategories > 0)
+    .filter((candidate) => candidate.comparableIndicators > 0)
     .sort((a, b) =>
-      b.comparableCategories - a.comparableCategories
+      Number(b.similarity.overallScore !== null) - Number(a.similarity.overallScore !== null)
+      || (b.similarity.overallScore ?? Math.max(...b.similarity.categories.map((item) => item.score ?? -1)))
+        - (a.similarity.overallScore ?? Math.max(...a.similarity.categories.map((item) => item.score ?? -1)))
+      || b.comparableCategories - a.comparableCategories
+      || b.comparableIndicators - a.comparableIndicators
       || b.sharedCoverage - a.sharedCoverage
       || a.profile.profile_id - b.profile.profile_id
     );
