@@ -181,27 +181,30 @@ export function ChatView() {
     async function subscribe() {
       await supabase.realtime.setAuth();
       if (!active) return;
-      channel = supabase
-        .channel("inbox:" + profileId, { config: { private: true } })
-        .on("broadcast", { event: "*" }, (payload) => {
-          const eventName = (payload as { event?: string }).event;
-          if (eventName === "conversation_started" || eventName === "conversation_ended") {
-            void loadConversations();
+      const handleInboxEvent = (payload: unknown) => {
+        const eventName = (payload as { event?: string }).event;
+        if (eventName === "conversation_started" || eventName === "conversation_ended") {
+          void loadConversations();
+          return;
+        }
+        if (eventName !== "message") return;
+        const incoming = readBroadcastMessage(payload);
+        if (!incoming) return;
+        const openConversationId = selectedIdRef.current;
+        if (incoming.conversation_id === openConversationId) {
+          setMessages((current) => current.some((item) => item.id === incoming.id) ? current : [...current, incoming]);
+          if (incoming.sender_profile_id !== profileId) {
+            void supabase.rpc("mark_conversation_read", { p_conversation_id: incoming.conversation_id }).then(() => loadConversations());
             return;
           }
-          if (eventName !== "message") return;
-          const incoming = readBroadcastMessage(payload);
-          if (!incoming) return;
-          const openConversationId = selectedIdRef.current;
-          if (incoming.conversation_id === openConversationId) {
-            setMessages((current) => current.some((item) => item.id === incoming.id) ? current : [...current, incoming]);
-            if (incoming.sender_profile_id !== profileId) {
-              void supabase.rpc("mark_conversation_read", { p_conversation_id: incoming.conversation_id }).then(() => loadConversations());
-              return;
-            }
-          }
-          void loadConversations();
-        })
+        }
+        void loadConversations();
+      };
+      channel = supabase
+        .channel("inbox:" + profileId, { config: { private: true } })
+        .on("broadcast", { event: "message" }, handleInboxEvent)
+        .on("broadcast", { event: "conversation_started" }, handleInboxEvent)
+        .on("broadcast", { event: "conversation_ended" }, handleInboxEvent)
         .subscribe((status) => {
           if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
             setError("A conexão em tempo real foi interrompida. Atualize a página para tentar novamente.");
