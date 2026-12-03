@@ -1071,3 +1071,38 @@
 .settings-security-section .auth-form { gap: 8px; }
 .settings-security-section .auth-form button { width: 100%; }
 @media (max-width: 520px) { .settings-security-section { padding: 14px; } }
+
+
+/* Keep consent and upload controls in fixed, predictable positions. */
+.profile-photo-upload {
+  display: grid;
+  grid-template-rows: minmax(112px, auto) 38px auto auto;
+  justify-items: stretch;
+  align-items: start;
+  gap: 9px;
+}
+.profile-photo-consent-slot {
+  width: 100%;
+  min-height: 112px;
+  display: flex;
+  align-items: stretch;
+}
+.profile-photo-consent-slot > * {
+  width: 100%;
+}
+.profile-photo-consent-form {
+  min-height: 112px;
+}
+.profile-photo-consent-form-active {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.profile-photo-submit {
+  justify-self: center;
+  min-width: 150px;
+}
+.profile-photo-upload > small,
+.profile-photo-upload-message {
+  justify-self: center;
+}
