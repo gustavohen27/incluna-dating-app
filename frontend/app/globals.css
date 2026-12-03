@@ -1652,3 +1652,5 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .main-profile-frame,.chat-conversation-header,.profile-view-heading{position:relative}
 .chat-conversation-header{padding-right:52px}
 .profile-view-heading{padding-right:48px}
+
+.recommendation-card{position:relative}
