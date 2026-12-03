@@ -1,4 +1,4 @@
-import { PROFILE_FIELDS } from "./profile-fields";
+import { PROFILE_FIELDS } from "./profile-fields.ts";
 
 export type CompatibilityIndicator = {
   id: string;
