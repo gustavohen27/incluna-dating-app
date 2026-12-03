@@ -1471,3 +1471,11 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
     max-height: 70%;
   }
 }
+
+
+/* Compact active photo-consent status and revocation control. */
+.profile-photo-consent-form-active { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 0; }
+.profile-photo-consent-form-active .profile-photo-consent-status { margin:0; font-size:11px; line-height:1.4; }
+.profile-photo-consent-form-active form { margin:0; flex:0 0 auto; }
+.profile-photo-consent-form-active .profile-photo-consent-revoke { min-height:30px; padding:6px 10px; font-size:10px; }
+@media (max-width:560px) { .profile-photo-consent-form-active { align-items:flex-start; flex-direction:column; gap:8px; } }
