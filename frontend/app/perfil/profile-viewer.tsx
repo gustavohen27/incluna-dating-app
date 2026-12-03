@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { PROFILE_GROUPS, type ProfileFieldDefinition } from "@/lib/profile-fields";
+import { ProfileActionMenu } from "@/app/components/profile-action-menu";
 
 type ProfilePhoto = { src: string; label: string };
 type ProfileViewerProps = {
@@ -14,7 +15,7 @@ type ProfileViewerProps = {
   ownProfile: boolean;
 };
 
-export function ProfileViewer({ name, age, city, fields, photos, ownProfile }: ProfileViewerProps) {
+export function ProfileViewer({ name, age, city, fields, photos, ownProfile, profileId, ownProfileId }: ProfileViewerProps) {
   const [activePhoto, setActivePhoto] = useState(0);
   const grouped = PROFILE_GROUPS.map((group) => {
     const all = "subgroups" in group ? group.subgroups.flatMap((item) => item.fields) : group.fields;
@@ -36,7 +37,7 @@ export function ProfileViewer({ name, age, city, fields, photos, ownProfile }: P
       <section className="profile-view-card">
         <div className="profile-view-heading">
           <span className="eyebrow">{ownProfile ? "VISUALIZAÇÃO DO SEU PERFIL" : "PERFIL"}</span>
-          <h1>{name}{age !== null && age !== undefined && age !== "" ? ", " + age : ""}</h1>
+          <h1>{name}{age !== null && age !== undefined && age !== "" ? ", " + age : ""}</h1>\n          {!ownProfile && profileId !== undefined && ownProfileId !== undefined && <ProfileActionMenu targetProfileId={profileId} ownProfileId={ownProfileId} context="profile" />}
           {city && <p>{city}</p>}
           {ownProfile && <p className="profile-view-note">Esta visualização inclui também informações privadas, identificadas individualmente.</p>}
         </div>
