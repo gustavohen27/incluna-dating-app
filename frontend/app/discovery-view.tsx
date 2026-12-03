@@ -332,7 +332,7 @@ function ProfileInformation({ profile, viewerProfileData }: { profile: Discovery
 
 type InteractionProfile = { profile_id: number; public_data: Record<string, unknown> };
 
-function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId, onLikeBack, onActionComplete }: {
+function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId, onLikeBack, onPass, onActionComplete }: {
   items: InteractionProfile[];
   kind: "incoming" | "match" | "sent";
   photos: Record<number, string>;
@@ -340,6 +340,7 @@ function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId,
   ownProfileId: number | null;
   onActionComplete: (profile: InteractionProfile, action: "unmatch" | "cancel-like" | "block" | "report") => void;
   onLikeBack: (profile: InteractionProfile) => void;
+  onPass: (profile: InteractionProfile) => void;
 }) {
   const [page, setPage] = useState(0);
   const pageSize = 3;
@@ -364,7 +365,7 @@ function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId,
               </div>
               <div className="interaction-profile-body">
                 <div><strong>{name}</strong><span>{details || "Informações públicas limitadas"}</span></div>
-                {kind === "incoming" ? <button type="button" onClick={() => onLikeBack(item)} disabled={busyProfileId !== null}>{busyProfileId === item.profile_id ? "Enviando..." : "Curtir de volta"}</button> : <span className="interaction-match-confirmed">{kind === "match" ? "Interesse mútuo" : "Você curtiu este perfil"}</span>}
+                {kind === "incoming" ? <div className="interaction-incoming-actions"><button type="button" onClick={() => onLikeBack(item)} disabled={busyProfileId !== null}>{busyProfileId === item.profile_id ? "Enviando..." : "Curtir de volta"}</button><button type="button" onClick={() => onPass(item)} disabled={busyProfileId !== null}>Passar</button></div> : <span className="interaction-match-confirmed">{kind === "match" ? "Interesse mútuo" : "Você curtiu este perfil"}</span>}
               </div>
             </article>
           );
@@ -458,6 +459,23 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
   }, [loadInteractions]);
   useEffect(() => () => { if (celebrationTimer.current) clearTimeout(celebrationTimer.current); }, []);
 
+  async function passIncoming(profile: InteractionProfile) {
+    if (viewerProfileId === null || busyProfileId !== null) return;
+    setBusyProfileId(profile.profile_id);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.rpc("pass_profile", { p_target_profile_id: profile.profile_id });
+      if (error) throw error;
+      setIncomingLikes((current) => current.filter((item) => item.profile_id !== profile.profile_id));
+      window.dispatchEvent(new Event("incluna:interactions-changed"));
+    } catch (error) {
+      console.error("Could not pass incoming like", error);
+      setLoadError("Não foi possível passar este perfil. Tente novamente.");
+    } finally {
+      setBusyProfileId(null);
+    }
+  }
+
   function handleProfileAction(profile: InteractionProfile, action: "unmatch" | "cancel-like" | "block" | "report") {
     if (action === "block" || action === "unmatch") setMatches((current) => current.filter((item) => item.profile_id !== profile.profile_id));
     if (action === "block") setIncomingLikes((current) => current.filter((item) => item.profile_id !== profile.profile_id));
@@ -494,7 +512,7 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
     <div className="interaction-sections">
       <section className="strip-section" id="matches">
         <div className="strip-heading"><div><h3>Matches</h3><p>Conexões com interesse mútuo</p></div>{refreshButton}</div>
-        {loading ? <div className="empty-strip">Carregando seus Matches...</div> : matches.length ? <InteractionCarousel items={matches} kind="match" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">♡</span><span>Seus Matches aparecerão aqui quando houver curtidas mútuas.</span></div>}
+        {loading ? <div className="empty-strip">Carregando seus Matches...</div> : matches.length ? <InteractionCarousel items={matches} kind="match" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onPass={passIncoming} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">♡</span><span>Seus Matches aparecerão aqui quando houver curtidas mútuas.</span></div>}
       </section>
       <section className="strip-section" id="curtidas-enviadas">
         <div className="strip-heading"><div><h3>Curtidas enviadas</h3><p>Perfis que você curtiu e ainda não deram Match</p></div>{refreshButton}</div>
