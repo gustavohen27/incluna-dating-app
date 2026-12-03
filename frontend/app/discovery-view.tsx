@@ -8,8 +8,6 @@ import { calculateCompatibilityIndicators } from "@/lib/compatibility";
 
 type DiscoveryProfile = { profile_id: number; public_data: Record<string, unknown> };
 type DiscoveryPhoto = { profile_id: number; photo_path: string; photo_position: number };
-type CardMotion = null;
-
 const filterGroups = PROFILE_GROUPS.map((group) => {
   if ("subgroups" in group) return { title: group.title, groups: group.subgroups };
   if (group.title === "Basic") {
@@ -114,7 +112,7 @@ function BrandMark() {
   return <span className="brand-mark" aria-hidden="true">i</span>;
 }
 
-function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, profileIndex, hasSearched, photoPaths, previousPhotoPath, nextPhotoPath, activePhotoIndex, cardMotion, isActing, canLike, actionNotice, likedYou, onChangeProfile, onChangePhoto, onLike, onPass }: { profile: DiscoveryProfile | null; previousProfile: DiscoveryProfile | null; nextProfile: DiscoveryProfile | null; profileCount: number; profileIndex: number; hasSearched: boolean; photoPaths: string[]; previousPhotoPath: string | null; nextPhotoPath: string | null; activePhotoIndex: number; cardMotion: CardMotion; isActing: boolean; canLike: boolean; actionNotice: string; likedYou: boolean; onChangeProfile: (direction: number) => void; onChangePhoto: (index: number) => void; onLike: () => void; onPass: () => void }) {
+function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, profileIndex, hasSearched, photoPaths, previousPhotoPath, nextPhotoPath, activePhotoIndex, isActing, canLike, actionNotice, likedYou, onChangeProfile, onChangePhoto, onLike, onPass }: { profile: DiscoveryProfile | null; previousProfile: DiscoveryProfile | null; nextProfile: DiscoveryProfile | null; profileCount: number; profileIndex: number; hasSearched: boolean; photoPaths: string[]; previousPhotoPath: string | null; nextPhotoPath: string | null; activePhotoIndex: number; isActing: boolean; canLike: boolean; actionNotice: string; likedYou: boolean; onChangeProfile: (direction: number) => void; onChangePhoto: (index: number) => void; onLike: () => void; onPass: () => void }) {
   const activePhoto = activePhotoIndex;
   const activePhotoPath = photoPaths[activePhoto] ?? null;
   const photoUrl = (path: string) => "/api/discovery-photos?path=" + encodeURIComponent(path);
@@ -142,10 +140,10 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
         <span className="switcher-count">{profileCount ? (profileIndex + 1) + " / " + profileCount : "— / —"}</span>
       </div>
 
-      <div className={"profile-stage" + (cardMotion ? " carousel-moving-" + cardMotion : "")}>
+      <div className="profile-stage">
         {previewCard(previousProfile, previousPhotoPath, "left")}
 
-        <button className="switch-arrow previous" type="button" onClick={() => onChangeProfile(-1)} disabled={profileCount < 2 || profileIndex === 0 || isActing || false} aria-label="Voltar ao perfil anterior">
+        <button className="switch-arrow previous" type="button" onClick={() => onChangeProfile(-1)} disabled={profileCount < 2 || profileIndex === 0 || isActing} aria-label="Voltar ao perfil anterior">
           <span>‹</span>
         </button>
 
@@ -178,7 +176,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
             })}
           </div>
           <div className="profile-card-actions" aria-label="Ações do perfil">
-            <button className="profile-action-pass" type="button" onClick={onPass} disabled={!profile || isActing || cardMotion !== null} aria-label="Passar este perfil">
+            <button className="profile-action-pass" type="button" onClick={onPass} disabled={!profile || isActing} aria-label="Passar este perfil">
               <span aria-hidden="true">×</span> Passar
             </button>
             <button className="profile-action-like" type="button" onClick={onLike} disabled={!profile || !canLike || isActing || cardMotion !== null} aria-label="Curtir este perfil">
@@ -477,7 +475,6 @@ export default function HomePage() {
   const [isSearching, setIsSearching] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [searchMessage, setSearchMessage] = useState("Defina suas preferências e aplique os filtros para buscar perfis públicos.");
-  const cardMotion: CardMotion = null;
   const [isActing, setIsActing] = useState(false);
   const [actionNotice, setActionNotice] = useState("");
   const searchInFlight = useRef(false);
