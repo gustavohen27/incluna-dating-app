@@ -65,8 +65,8 @@ function MultiSelectFilter({
       <div className="discovery-multi-select-box">
         {selected.map((option) => (
           <span className="discovery-selected-chip" key={option}>
-            {option}
-            <button type="button" onClick={() => onToggle(option)} aria-label={"Remover " + option}>×</button>
+            {optionLabels?.[option] ?? option}
+            <button type="button" onClick={() => onToggle(option)} aria-label={"Remover " + (optionLabels?.[option] ?? option)}>×</button>
           </span>
         ))}
         <button
