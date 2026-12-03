@@ -16,7 +16,7 @@ export default async function ConfirmationPage({ searchParams }: { searchParams:
           <input id="email" name="email" type="email" autoComplete="email" maxLength={320} required />
           <button type="submit">Reenviar confirmação</button>
         </form>
-        <Link className="auth-primary-link" href="/login">Ir para o login</Link>
+        <Link className="auth-primary-link auth-confirm-login-link" href="/login">Ir para o login</Link>
       </section>
     </main>
   );
