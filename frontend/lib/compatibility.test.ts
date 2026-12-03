@@ -102,7 +102,7 @@ test("profiles with no comparable answers return no percentage", () => {
   assert.equal(result[0].score, null);
 });
 
-test("recommendations rank by comparable indicators and then summed similarity", () => {
+test("recommendations rank by comparable indicators and then exact matches", () => {
   const ranked = rankRecommendationCandidates(
     { MBTI: "INFP", "Looking for": "marriage" },
     [
