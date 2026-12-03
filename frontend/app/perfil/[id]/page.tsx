@@ -21,10 +21,9 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   const { data: sessionActive, error: sessionError } = await supabase.rpc("session_is_active");
   if (sessionError || sessionActive !== true) redirect("/login");
 
-  const [{ data: profiles, error }, { data: photoRows, error: photosError }, { data: ownProfile }] = await Promise.all([
+  const [{ data: profiles, error }, { data: photoRows, error: photosError }] = await Promise.all([
     supabase.rpc("discover_profiles_filtered", { p_filters: {} }),
     supabase.rpc("discover_profile_photos"),
-    supabase.from("people").select("id, data").eq("user_id", user.id).maybeSingle(),
   ]);
   if (error || photosError) throw new Error("Não foi possível carregar este perfil com segurança.");
   const profile = ((profiles ?? []) as PublicProfile[]).find((item) => item.profile_id === profileId);
@@ -39,7 +38,6 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
     .filter((photo) => photo.profile_id === profileId)
     .sort((a, b) => a.photo_position - b.photo_position)
     .map((photo) => ({ src: "/api/discovery-photos?path=" + encodeURIComponent(photo.photo_path), label: "Foto do perfil" }));
-  const data = (ownProfile?.data ?? {}) as Record<string, unknown>;
   const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Perfil";
   const age = typeof profile.public_data.Age === "number" || typeof profile.public_data.Age === "string" ? profile.public_data.Age : null;
   const city = typeof profile.public_data.City === "string" ? profile.public_data.City : null;
