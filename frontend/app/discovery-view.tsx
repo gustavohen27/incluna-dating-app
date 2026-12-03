@@ -211,6 +211,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
       </div>
 
       {viewerIsDiscoverable === false && <p className="profile-visibility-warning" role="status">Seu perfil não está público. Você pode curtir outras pessoas, mas elas não verão sua curtida em “Curtiram você” enquanto seu perfil permanecer privado.</p>}\n      {actionNotice && <p className="profile-action-notice" role="status" aria-live="polite">{actionNotice}</p>}
+      {profile && <Link className="profile-full-view-link" href={"/perfil/" + profile.profile_id}>Ver perfil completo ↗</Link>}
       <p className="switcher-hint">Use as setas para navegar ou os botões do cartão para curtir ou passar. Os perfis vizinhos ficam desfocados até serem selecionados.</p>
     </section>
   );
