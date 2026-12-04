@@ -268,11 +268,7 @@
   height: 100%;
   box-sizing: border-box;
 }
-.profile-field-required {
-  justify-self: start;
-  color: #94899f;
-  font-size: clamp(10px, .9vw, 12px);
-}
+
 .profile-field-privacy {
   display: flex;
   align-items: stretch;
