@@ -56,7 +56,7 @@ export default async function OnboardingPage({
 
         {params.error === "validation" && (
           <p className="auth-error" role="alert">
-            Confira os campos. A idade deve ser entre 18 e 100 anos, a localização precisa ser confirmada e todas as opções são obrigatórias.
+            Confira os campos. A idade deve ser entre 18 e 100 anos e todas as opções são obrigatórias. Para calcular distâncias, confirme sua cidade ou use o GPS.
           </p>
         )}
         {params.error === "generic" && (
