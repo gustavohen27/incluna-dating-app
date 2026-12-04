@@ -91,7 +91,7 @@ BEGIN
     SET window_started_at = EXCLUDED.window_started_at,
         message_count = 0;
 
-  FOR i IN 1..29 LOOP
+  FOR i IN 1..30 LOOP
     PERFORM * FROM private.send_message_impl(
       v_conversation_id,
       'Mensagem temporária de teste de limite ' || i::text
