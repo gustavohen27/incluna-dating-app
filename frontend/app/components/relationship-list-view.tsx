@@ -165,7 +165,7 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
                   <Link className="profile-card-click-overlay" href={"/perfil/" + profile.profile_id} aria-label={"Visualizar perfil de " + name} />
                   <div className="passed-card-photo">{photoUrl ? <img src={photoUrl} alt={"Foto de " + name} loading="lazy" decoding="async" /> : <span className="photo-placeholder-mark">i</span>}<span className="passed-card-label">{kind === "matches" ? "Match" : kind === "incoming" ? "Curtiu você" : kind === "sent" ? "Curtida enviada" : "Bloqueado"}</span></div>
                   <div className="passed-card-body"><div className="passed-card-heading"><h3>{name}</h3>{details && <span>{details}</span>}</div><div className="passed-card-actions">
-                    {kind === "matches" && <Link className="passed-like-button" href="/chat">Abrir conversa</Link>}
+                    {kind === "matches" && <Link className="passed-like-button" href={"/chat?profileId=" + profile.profile_id}>Abrir conversa</Link>}
                     {kind === "incoming" && <><button className="passed-like-button" type="button" disabled={busyId !== null} onClick={() => void incomingAction(profile, "like")}>♡ Curtir de volta</button><button className="passed-restore-button" type="button" disabled={busyId !== null} onClick={() => void incomingAction(profile, "pass")}>Passar</button></>}
                     {kind === "blocked" && <button className="passed-restore-button" type="button" disabled={busyId !== null} onClick={() => void unblock(profile)}>{busyId === profile.profile_id ? "Aguarde..." : "Desbloquear"}</button>}
                     {kind === "sent" && <span className="interaction-match-confirmed">Você curtiu este perfil</span>}
