@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { DeleteAccountPanel } from "./delete-account-panel";
+import { BlockedProfilesSettings } from "./blocked-profiles-settings";
 import { signOut, changeAccountEmail } from "@/app/auth/actions";
 
 const emailErrors: Record<string, string> = {
@@ -46,6 +47,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             <button type="submit">Solicitar alteração</button>
           </form>
         </section>
+        <BlockedProfilesSettings />
         <DeleteAccountPanel />
         <div className="settings-footer-links">
           <Link href="/perfil">Voltar ao meu perfil</Link>
