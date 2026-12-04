@@ -16,7 +16,8 @@
     "test:relationship-concurrency": "node scripts/security-relationship-concurrency.integration.mjs",
     "test:message-relationship-concurrency": "node scripts/security-message-relationship-concurrency.integration.mjs",
     "test:realtime-isolation": "node scripts/security-realtime-isolation.integration.mjs",
-    "test:chat-history-pagination": "node scripts/chat-history-pagination.integration.mjs"
+    "test:chat-history-pagination": "node scripts/chat-history-pagination.integration.mjs",
+    "test:auth-callback": "node --experimental-strip-types --test lib/auth/callback-errors.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
