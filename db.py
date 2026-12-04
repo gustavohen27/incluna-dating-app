@@ -302,7 +302,7 @@ def validate_session():
 
 
 def sign_up(email, password, invite_code, *, adult_declaration,
-            terms_accepted, privacy_accepted, terms_version):
+            terms_accepted, privacy_accepted, terms_version, privacy_version):
     """Create an account with the required signup declarations in Auth metadata.
 
     The database consent ledger will independently validate and record these
@@ -322,7 +322,7 @@ def sign_up(email, password, invite_code, *, adult_declaration,
                 "adult_declaration": True,
                 "terms_accepted": True,
                 "privacy_accepted": True,
-                "terms_version": terms_version,
+                "terms_version": terms_version,\n                "privacy_version": privacy_version,
             }
         },
     })
