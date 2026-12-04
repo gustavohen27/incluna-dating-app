@@ -1,8 +1,8 @@
-import { LegalDocument } from "../legal-document";
+import { PRIVACY_VERSION } from "@/lib/auth/constants";\nimport { LegalDocument } from "../legal-document";
 
 export default function PrivacyPage() {
   return (
-    <LegalDocument title="Política de Privacidade" eyebrow="TRANSPARÊNCIA E DADOS PESSOAIS">
+    <LegalDocument title="Política de Privacidade" eyebrow="TRANSPARÊNCIA E DADOS PESSOAIS" version={PRIVACY_VERSION}>
       <section>
         <h2>1. Quem é responsável pelos dados</h2>
         <p>O controlador do protótipo Incluna é Gustavo Henrique Silva de Souza, pessoa física que administra o projeto nesta fase. O canal para dúvidas, solicitações e exercício de direitos relacionados a dados pessoais é <a href="mailto:incluna@protonmail.com">incluna@protonmail.com</a>.</p>
