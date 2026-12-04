@@ -18,7 +18,7 @@ export default async function SignUpPage({
   return (
     <main className="auth-page">
       <section className="auth-card auth-card-wide">
-        <Link className="auth-brand" href="/"><img src="/incluna-logo.svg" alt="" /> <span>incluna</span></Link>
+        <Link className="auth-brand" href="/"><img src="/incluna-logo.svg" alt="" /> <span>Incluna</span></Link>
         <span className="eyebrow">SEU ESPAÇO COMEÇA AQUI</span>
         <h1>Crie sua conta.</h1>
         <p className="auth-description">Cadastro experimental, disponível somente com código de convite.</p>
