@@ -86,6 +86,7 @@ export function ChatView() {
   const [isMobile, setIsMobile] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const selectedIdRef = useRef<string | null>(null);
+  const requestedProfileIdRef = useRef<number | null>(null);
   selectedIdRef.current = selectedId;
 
   const selectedConversation = conversations.find((item) => item.conversation_id === selectedId) ?? null;
@@ -95,9 +96,12 @@ export function ChatView() {
     if (queryError) throw queryError;
     const rows = (data ?? []) as ChatConversation[];
     setConversations(rows);
-    setSelectedId((current) => current && rows.some((row) => row.conversation_id === current)
+    const requestedProfileId = requestedProfileIdRef.current;
+    const requestedConversation = requestedProfileId === null ? null : rows.find((row) => row.other_profile_id === requestedProfileId);
+    if (requestedConversation) setMobileConversationOpen(true);
+    setSelectedId((current) => requestedConversation?.conversation_id ?? (current && rows.some((row) => row.conversation_id === current)
       ? current
-      : rows[0]?.conversation_id ?? null);
+      : rows[0]?.conversation_id ?? null));
     if (!rows.length) {
       setMessages([]);
       setSelectedId(null);
@@ -127,6 +131,8 @@ export function ChatView() {
     let active = true;
     async function initialize() {
       try {
+        const requestedProfileId = Number(new URLSearchParams(window.location.search).get("profileId"));
+        requestedProfileIdRef.current = Number.isSafeInteger(requestedProfileId) && requestedProfileId > 0 ? requestedProfileId : null;
         const { data: authData, error: authError } = await supabase.auth.getUser();
         if (authError || !authData.user) {
           window.location.assign("/login?next=/chat");
