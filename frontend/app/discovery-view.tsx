@@ -674,14 +674,14 @@ export default function HomePage() {
         supabase.rpc("discover_profiles_with_distance", { p_filters: buildFilterPayload(nextValues), p_max_distance_km: maxDistanceKm }),
         supabase.rpc("list_incoming_likes"),
         supabase.rpc("list_passed_profiles"),
-        supabase.from("likes").select("to_id").eq("from_id", viewerProfileId ?? -1),
+        supabase.rpc("list_my_sent_likes"),
       ]);
       if (error) throw error;
       if (incomingError) throw incomingError;
       if (passedError) throw passedError;
       if (sentLikesError) throw sentLikesError;
       const passedIds = new Set(((passedData ?? []) as Array<{ profile_id: number }>).map((item) => item.profile_id));
-      const sentLikeIds = new Set(((sentLikesData ?? []) as Array<{ to_id: number }>).map((item) => item.to_id));
+      const sentLikeIds = new Set(((sentLikesData ?? []) as Array<{ profile_id: number }>).map((item) => item.profile_id));
       const results = ((data ?? []) as DiscoveryProfile[]).filter(
         (profile) => !passedIds.has(profile.profile_id) && !sentLikeIds.has(profile.profile_id),
       );
