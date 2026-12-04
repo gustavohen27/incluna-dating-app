@@ -2500,3 +2500,18 @@ body{background:var(--paper)}
   border-radius: 8px;
   background: rgba(168,85,247,.55);
 }
+
+
+/* Keep the active discovery card centered independently of side previews. */
+.profile-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.profile-stage > .main-profile-frame {
+  position: relative;
+  flex: 0 0 auto;
+  align-self: center;
+  margin-left: auto;
+  margin-right: auto;
+}
