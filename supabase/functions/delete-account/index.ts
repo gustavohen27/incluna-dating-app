@@ -187,6 +187,23 @@ Deno.serve(async (request: Request) => {
         const { error } = await admin.storage.from("photos").remove(paths);
         if (error) throw error;
       },
+      async anonymizeReports(profileId) {
+        // Free-text report details may contain personal information about the
+        // reporter. Keep the moderation category, but remove that free text.
+        const reporterResult = await admin
+          .from("reports")
+          .update({ details: null })
+          .eq("reporter_id", profileId);
+        if (reporterResult.error) throw reporterResult.error;
+
+        // The reported profile's display-name snapshot is no longer needed
+        // after account deletion. The FK will null reported_id on profile delete.
+        const reportedResult = await admin
+          .from("reports")
+          .update({ reported_name: "Conta excluída" })
+          .eq("reported_id", profileId);
+        if (reportedResult.error) throw reportedResult.error;
+      },
       async deleteProfile(profileId) {
         const { error } = await admin
           .from("people")

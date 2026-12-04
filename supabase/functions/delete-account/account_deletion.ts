@@ -11,6 +11,7 @@ export interface AccountDeletionDependencies {
   getPhotoPaths(profileId: string): Promise<string[]>;
   listStoragePaths(userId: string): Promise<string[]>;
   removeStoragePaths(paths: string[]): Promise<void>;
+  anonymizeReports(profileId: string): Promise<void>;
   deleteProfile(profileId: string): Promise<void>;
   deleteAuthUser(userId: string): Promise<void>;
 }
@@ -107,6 +108,14 @@ export async function deleteAccountData(
   }
 
   if (profile) {
+    try {
+      await assertLease();
+      await dependencies.anonymizeReports(profile.id);
+    } catch (error) {
+      if (error instanceof AccountDeletionError) throw error;
+      throw new AccountDeletionError("report_anonymization", "Report anonymization failed", 500, error);
+    }
+
     try {
       await assertLease();
       await dependencies.deleteProfile(profile.id);

@@ -49,6 +49,7 @@ function makeDependencies(
     async removeStoragePaths(paths) {
       events.push(`removeStoragePaths:${paths.length}`);
     },
+    async anonymizeReports() {},
     async deleteProfile() {
       events.push("deleteProfile");
     },
@@ -59,6 +60,49 @@ function makeDependencies(
   };
 }
 
+
+
+Deno.test("anonymizes report personal data before deleting the profile", async () => {
+  const events: string[] = [];
+  const dependencies = makeDependencies({
+    async anonymizeReports() {
+      events.push("anonymizeReports");
+    },
+    async deleteProfile() {
+      events.push("deleteProfile");
+    },
+    async deleteAuthUser() {
+      events.push("deleteAuthUser");
+    },
+  });
+  await deleteAccountData("user-1", dependencies);
+  assertEquals(
+    events,
+    ["anonymizeReports", "deleteProfile", "deleteAuthUser"],
+    "reports are anonymized before profile and Auth deletion",
+  );
+});
+
+Deno.test("report anonymization failure prevents profile and Auth deletion", async () => {
+  const events: string[] = [];
+  const dependencies = makeDependencies({
+    async anonymizeReports() {
+      events.push("anonymizeReports");
+      throw new Error("simulated report anonymization failure");
+    },
+    async deleteProfile() {
+      events.push("deleteProfile");
+    },
+    async deleteAuthUser() {
+      events.push("deleteAuthUser");
+    },
+  });
+  await assertStage(
+    () => deleteAccountData("user-1", dependencies),
+    "report_anonymization",
+  );
+  assertEquals(events, ["anonymizeReports"], "profile and Auth remain untouched");
+});
 
 Deno.test("deletion lock is acquired before profile lookup", async () => {
   const events: string[] = [];
