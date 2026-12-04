@@ -477,7 +477,6 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
     if (action === "block" || action === "unmatch") setMatches((current) => current.filter((item) => item.profile_id !== profile.profile_id));
     if (action === "block") setIncomingLikes((current) => current.filter((item) => item.profile_id !== profile.profile_id));
     if (action === "block" || action === "cancel-like") setSentLikes((current) => current.filter((item) => item.profile_id !== profile.profile_id));
-    window.dispatchEvent(new Event("incluna:interactions-changed"));
   }
 
   async function likeBack(profile: InteractionProfile) {
