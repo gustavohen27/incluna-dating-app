@@ -1,0 +1,109 @@
+import { NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+
+type GeocodeAddress = {
+  city?: string;
+  town?: string;
+  village?: string;
+  municipality?: string;
+  county?: string;
+  state?: string;
+  country_code?: string;
+};
+
+type NominatimResult = {
+  lat?: string;
+  lon?: string;
+  address?: GeocodeAddress;
+};
+
+const recentRequests = new Map<string, number>();
+
+export async function POST(request: Request) {
+  const supabase = await createClient();
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !user) return NextResponse.json({ error: "Sessão necessária." }, { status: 401 });
+
+  const now = Date.now();
+  const lastRequest = recentRequests.get(user.id) ?? 0;
+  if (now - lastRequest < 1100) {
+    return NextResponse.json({ error: "Aguarde um instante antes de tentar novamente." }, { status: 429 });
+  }
+  recentRequests.set(user.id, now);
+
+  let body: Record<string, unknown>;
+  try {
+    body = await request.json() as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ error: "Solicitação inválida." }, { status: 400 });
+  }
+
+  const mode = body.mode;
+  let url: URL;
+  if (mode === "search") {
+    const city = typeof body.city === "string" ? body.city.trim() : "";
+    const state = typeof body.state === "string" ? body.state.trim() : "";
+    const country = typeof body.country === "string" ? body.country.trim() : "";
+    if (city.length < 2 || city.length > 100 || state.length < 2 || state.length > 80 || country.length < 2 || country.length > 80) {
+      return NextResponse.json({ error: "Informe cidade, estado/região e país válidos." }, { status: 400 });
+    }
+    url = new URL("https://nominatim.openstreetmap.org/search");
+    url.search = new URLSearchParams({
+      q: [city, state, country].join(", "),
+      format: "jsonv2",
+      addressdetails: "1",
+      limit: "1",
+      "accept-language": "pt-BR",
+    }).toString();
+  } else if (mode === "reverse") {
+    const latitude = Number(body.latitude);
+    const longitude = Number(body.longitude);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+      return NextResponse.json({ error: "Coordenadas inválidas." }, { status: 400 });
+    }
+    url = new URL("https://nominatim.openstreetmap.org/reverse");
+    url.search = new URLSearchParams({
+      lat: String(latitude),
+      lon: String(longitude),
+      format: "jsonv2",
+      addressdetails: "1",
+      "accept-language": "pt-BR",
+    }).toString();
+  } else {
+    return NextResponse.json({ error: "Tipo de localização inválido." }, { status: 400 });
+  }
+
+  try {
+    const response = await fetch(url, {
+      headers: {
+        Accept: "application/json",
+        "User-Agent": "Incluna/1.0 profile-location geocoding",
+      },
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) throw new Error("Geocoding provider unavailable");
+    const payload = await response.json() as NominatimResult | NominatimResult[];
+    const result = Array.isArray(payload) ? payload[0] : payload;
+    const address = result?.address;
+    const city = address?.city ?? address?.town ?? address?.village ?? address?.municipality ?? address?.county;
+    const state = address?.state;
+    const countryCode = address?.country_code?.toUpperCase();
+    const latitude = Number(result?.lat);
+    const longitude = Number(result?.lon);
+
+    if (!city || !state || !countryCode || !Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+      return NextResponse.json({ error: "Não encontramos cidade e região suficientes. Tente informar outra localidade." }, { status: 404 });
+    }
+
+    return NextResponse.json({
+      city: city.slice(0, 100),
+      state: state.slice(0, 80),
+      country_code: countryCode,
+      latitude,
+      longitude,
+    }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return NextResponse.json({ error: "O serviço de localização está temporariamente indisponível. Tente novamente." }, { status: 503 });
+  }
+}
