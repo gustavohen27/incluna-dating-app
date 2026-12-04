@@ -740,7 +740,7 @@ export default function HomePage() {
       >
         <a className="brand" href="#" aria-label="Incluna início">
           <BrandMark />
-          <span>incluna</span>
+          <span>Incluna</span>
         </a>
         <button className="sidebar-toggle" type="button" onClick={() => setFiltersOpen((open) => !open)} aria-label={filtersOpen ? "Recolher filtros" : "Expandir filtros"} aria-expanded={filtersOpen} title={filtersOpen ? "Recolher filtros" : "Expandir filtros"}><span aria-hidden="true">{filtersOpen ? "←" : "→"}</span></button>
 
