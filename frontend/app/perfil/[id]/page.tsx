@@ -82,6 +82,5 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
     .map((photo) => ({ src: "/api/discovery-photos?path=" + encodeURIComponent(photo.photo_path), label: "Foto do perfil" }));
   const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Perfil";
   const age = typeof profile.public_data.Age === "number" || typeof profile.public_data.Age === "string" ? profile.public_data.Age : null;
-  const city = typeof profile.public_data.City === "string" ? profile.public_data.City : null;
-  return <ProfileViewer name={name} age={age} city={city} distanceKm={distanceKm} photos={photos} fields={fields} ownProfile={false} profileId={profileId} ownProfileId={Number(ownProfile.id)} />;
+  return <ProfileViewer name={name} age={age} distanceKm={distanceKm} photos={photos} fields={fields} ownProfile={false} profileId={profileId} ownProfileId={Number(ownProfile.id)} />;
 }
