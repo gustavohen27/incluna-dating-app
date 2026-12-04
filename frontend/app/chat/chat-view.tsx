@@ -94,6 +94,7 @@ export function ChatView() {
   const restoringScrollRef = useRef(false);
   const restoredConversationRef = useRef<string | null>(null);
   const messagesRef = useRef<ChatMessage[]>(messages);
+  const pendingSendRef = useRef<{ conversationId: string; body: string; requestId: string } | null>(null);
   const messagesConversationIdRef = useRef<string | null>(null);
   const hasMoreRef = useRef(hasMore);
   const isNearBottomRef = useRef(true);
@@ -575,10 +576,16 @@ export function ChatView() {
     if (!selectedId || !body || sending || body.length > 4000) return;
     setSending(true);
     setError("");
+    const pending = pendingSendRef.current;
+    const requestId = pending && pending.conversationId === selectedId && pending.body === body
+      ? pending.requestId
+      : window.crypto.randomUUID();
+    pendingSendRef.current = { conversationId: selectedId, body, requestId };
     try {
       const { data, error: sendError } = await supabase.rpc("send_message", {
         p_conversation_id: selectedId,
         p_body: body,
+        p_client_request_id: requestId,
       });
       if (sendError) throw sendError;
       const sent = (data as ChatMessage[] | null)?.[0];
@@ -587,6 +594,7 @@ export function ChatView() {
         setHasNewMessages(false);
         setMessages((current) => current.some((item) => item.id === sent.id) ? current : [...current, sent]);
       }
+      if (pendingSendRef.current?.requestId === requestId) pendingSendRef.current = null;
       setDraft("");
       await loadConversations();
       await supabase.rpc("mark_conversation_read", { p_conversation_id: selectedId });
