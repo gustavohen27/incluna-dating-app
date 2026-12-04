@@ -1904,3 +1904,8 @@ body{background:var(--paper)}
 .information-public-category,.settings-security-section,
 .blocked-settings-item { color: #e5e5fa; }
 .chat-count { background: rgba(168,85,247,.15) !important; color: #f5eaff; }
+
+
+/* Make the Messages navigation an active, clearly clickable destination. */
+.messages-link { opacity: 1 !important; cursor: pointer !important; pointer-events: auto !important; border-color: rgba(0,229,255,.42) !important; background: linear-gradient(110deg,rgba(0,229,255,.10),rgba(168,85,247,.14),rgba(255,45,149,.10)) !important; color: #f5f5ff !important; }
+.messages-link:hover { border-color: #00e5ff !important; box-shadow: 0 0 16px rgba(0,229,255,.16); }
