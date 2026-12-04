@@ -685,6 +685,14 @@ export default function HomePage() {
       const results = ((data ?? []) as DiscoveryProfile[]).filter(
         (profile) => !passedIds.has(profile.profile_id) && !sentLikeIds.has(profile.profile_id),
       );
+      // When a radius is selected, show the closest eligible profiles first.
+      if (maxDistanceKm !== null) {
+        results.sort((a, b) => {
+          const distanceA = typeof a.public_data.Distance === "number" ? a.public_data.Distance : Number.POSITIVE_INFINITY;
+          const distanceB = typeof b.public_data.Distance === "number" ? b.public_data.Distance : Number.POSITIVE_INFINITY;
+          return distanceA - distanceB;
+        });
+      }
       const profilesWithDistance = results;
       setLikedYouProfileIds(((incomingData ?? []) as InteractionProfile[]).filter((item) => !passedIds.has(item.profile_id)).map((item) => item.profile_id));
       const { data: photoData, error: photoError } = await supabase.rpc("discover_profile_photos");
@@ -819,6 +827,7 @@ export default function HomePage() {
             <div className="filter-subgroups">
               <div className="discovery-filter-control">
                 <label htmlFor="filter-basics-distance">Distância máxima</label>
+                <small className="discovery-distance-hint">Ao limitar a distância, os perfis serão exibidos do mais próximo ao mais distante.</small>
                 <select
                   id="filter-basics-distance"
                   value={getTextFilterValue("basics.distance_km")}
