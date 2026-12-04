@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { TERMS_VERSION } from "@/lib/auth/constants";
+import { PRIVACY_VERSION, TERMS_VERSION } from "@/lib/auth/constants";
 import { isPasswordValid } from "@/lib/auth/password-policy";
 
 function safeErrorCode(message: string, code?: string): string {
@@ -54,7 +54,7 @@ export async function signUp(formData: FormData) {
     email, password,
     options: {
       emailRedirectTo: new URL("/auth/callback?next=/", siteUrl()).toString(),
-      data: { adult_declaration: true, terms_accepted: true, privacy_accepted: true, terms_version: TERMS_VERSION, invite_code: inviteCode },
+      data: { adult_declaration: true, terms_accepted: true, privacy_accepted: true, terms_version: TERMS_VERSION, privacy_version: PRIVACY_VERSION, invite_code: inviteCode },
     },
   });
   if (error) redirect(`/cadastro?error=${safeErrorCode(error.message)}`);
