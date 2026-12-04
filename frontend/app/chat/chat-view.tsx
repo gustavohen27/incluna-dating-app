@@ -275,6 +275,14 @@ export function ChatView() {
       if (!incoming) return;
       const openConversationId = selectedIdRef.current;
       if (incoming.conversation_id === openConversationId && (!isMobile || mobileConversationOpen)) {
+        // Do not append an event to the previous conversation's array while
+        // the newly selected conversation is still loading its first page.
+        if (messagesConversationIdRef.current !== incoming.conversation_id) {
+          void loadMessages(incoming.conversation_id).catch((cause) => {
+            setError(cause instanceof Error ? cause.message : "Não foi possível sincronizar as mensagens.");
+          });
+          return;
+        }
         const wasNearBottom = isNearBottomRef.current;
         shouldAutoScrollRef.current = wasNearBottom;
         if (!wasNearBottom && incoming.sender_profile_id !== profileId) setHasNewMessages(true);
@@ -631,10 +639,13 @@ export function ChatView() {
       });
       if (sendError) throw sendError;
       const sent = (data as ChatMessage[] | null)?.[0];
-      if (sent) {
+      if (sent && selectedIdRef.current === selectedId && messagesConversationIdRef.current === selectedId) {
         shouldAutoScrollRef.current = true;
         setHasNewMessages(false);
-        setMessages((current) => current.some((item) => item.id === sent.id) ? current : [...current, sent]);
+        setMessages((current) => {
+          if (selectedIdRef.current !== selectedId || messagesConversationIdRef.current !== selectedId) return current;
+          return current.some((item) => item.id === sent.id) ? current : [...current, sent];
+        });
       }
       if (pendingSendRef.current?.requestId === requestId) pendingSendRef.current = null;
       try {
@@ -642,11 +653,15 @@ export function ChatView() {
       } catch {
         // The successful send remains confirmed by the server response.
       }
-      setDraft("");
+      if (selectedIdRef.current === selectedId) {
+        setDraft((current) => current === body ? "" : current);
+      }
       await loadConversations();
       await supabase.rpc("mark_conversation_read", { p_conversation_id: selectedId });
     } catch (cause) {
-      setError(cause instanceof Error && cause.message.includes("message_rate_limited") ? "Você enviou mensagens muito rapidamente. Aguarde um minuto antes de tentar novamente." : cause instanceof Error && cause.message.includes("conversation_not_available") ? "Esta conversa não está mais disponível." : cause instanceof Error ? cause.message : "Não foi possível enviar a mensagem.");
+      if (selectedIdRef.current === selectedId) {
+        setError(cause instanceof Error && cause.message.includes("message_rate_limited") ? "Você enviou mensagens muito rapidamente. Aguarde um minuto antes de tentar novamente." : cause instanceof Error && cause.message.includes("conversation_not_available") ? "Esta conversa não está mais disponível." : cause instanceof Error ? cause.message : "Não foi possível enviar a mensagem.");
+      }
     } finally {
       setSending(false);
     }
