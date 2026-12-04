@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 
 type BlockedProfile = { profile_id: number; public_data: Record<string, unknown>; blocked_at: string };
 const blockedCache = new Map<string, { items: BlockedProfile[]; expiresAt: number }>();
+if (typeof window !== "undefined") window.addEventListener("incluna:interactions-changed", () => blockedCache.clear());
 
 export function BlockedProfilesSettings({ cacheKey }: { cacheKey: string }) {
   const [items, setItems] = useState<BlockedProfile[]>([]);
