@@ -2,7 +2,8 @@ import re
 
 # Increment this value whenever the Terms or Privacy Policy change.
 # Keep the documents in draft until the consent flow and legal review are complete.
-TERMS_VERSION = "2026-12-draft-2"
+TERMS_VERSION = "2026-12-terms-draft-1"
+PRIVACY_VERSION = "2026-12-privacy-draft-1"
 PHOTO_CONSENT_VERSION = "2026-11-photo-1"
 
 TERMS_TEXT = """
@@ -58,7 +59,7 @@ Você pode denunciar perfis ou comportamentos pelo recurso disponível na plataf
 
 As denúncias são acessíveis apenas às pessoas autorizadas a realizar atividades de segurança e moderação. Podemos analisar denúncias, restringir funcionalidades, remover conteúdo ou suspender e excluir contas quando necessário para proteger usuários, cumprir a lei ou aplicar estes Termos.
 
-Em regra, as denúncias são conservadas por até 180 dias contados do envio. Quando relacionadas a uma investigação de segurança ainda necessária, poderão ser mantidas durante o período da investigação. Encerrada a necessidade de retenção, serão eliminadas conforme o procedimento aplicável, salvo obrigação legal ou ordem de autoridade competente.
+Até a conclusão da revisão jurídica e operacional, não há prazo específico de retenção aprovado e não existe autorização para exclusão automática desses registros. As denúncias permanecem armazenadas com acesso restrito; o prazo, os critérios de eliminação e as hipóteses de preservação serão definidos posteriormente, considerando as finalidades, obrigações legais e direitos dos titulares.
 
 ### 8. Gratuidade e alterações comerciais
 
@@ -140,7 +141,7 @@ Mantemos dados enquanto forem necessários para fornecer o serviço, cumprir obr
 
 Quando você solicita a exclusão da conta, o fluxo técnico remove a identidade de autenticação, o perfil, as fotos e as relações de curtida e bloqueio abrangidas pelo procedimento. A conclusão pode depender do processamento técnico dos serviços envolvidos.
 
-**Denúncias:** em regra, são conservadas por até 180 dias contados do envio. Quando relacionadas a uma investigação de segurança ainda necessária, podem ser mantidas durante o período da investigação. Após o fim dessa necessidade, devem seguir o procedimento de descarte, salvo obrigação legal ou ordem de autoridade competente. A exclusão de uma conta não apaga automaticamente uma denúncia que precise ser preservada; os vínculos com perfis excluídos são removidos quando aplicável.
+**Denúncias:** até a conclusão da revisão jurídica e operacional, não há prazo específico de retenção aprovado e não existe autorização para exclusão automática. As denúncias permanecem armazenadas com acesso restrito. O prazo, os critérios de eliminação e as hipóteses de preservação serão definidos posteriormente, considerando as finalidades, obrigações legais e direitos dos titulares. A exclusão de uma conta não apaga automaticamente uma denúncia que precise ser preservada; os vínculos com perfis excluídos são removidos quando aplicável.
 
 Prazos específicos para cópias de segurança e registros técnicos devem seguir as configurações efetivas dos fornecedores e serão informados quando confirmados. Não prometemos um prazo de eliminação de backups que ainda não tenha sido tecnicamente validado.
 
