@@ -19,7 +19,7 @@ export default async function LoginPage({
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <Link className="auth-brand" href="/">◉ incluna</Link>
+        <Link className="auth-brand" href="/"><img src="/incluna-logo.svg" alt="" /> <span>incluna</span></Link>
         <span className="eyebrow">BEM-VINDO DE VOLTA</span>
         <h1>Entre na sua conta.</h1>
         <p className="auth-description">Continue sua jornada por conexões com mais significado.</p>
