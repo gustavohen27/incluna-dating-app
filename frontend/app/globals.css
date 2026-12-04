@@ -2210,3 +2210,47 @@ body{background:var(--paper)}
 .passed-card,.passed-card-body,.passed-card-heading { background-color: #111122 !important; }
 .passed-card { border-color: #292844 !important; }
 .passed-card-photo { background: radial-gradient(ellipse at 50% 35%,#30234a 0%,#19182f 55%,#0d0d1b 100%) !important; }
+
+
+/* Exact surfaces requested: overall similarity, compatibility groups and discovery preferences header. */
+.match-overview,
+.match-overall-score,
+.match-category,
+.match-category-indicators {
+  background: #111122 !important;
+  background-color: #111122 !important;
+  border-color: #292844 !important;
+  box-shadow: none !important;
+}
+.match-overview-heading,
+.match-overview-heading *,
+.match-overall-score,
+.match-overall-score *,
+.match-category > summary,
+.match-category-indicators,
+.match-row,
+.match-row-copy {
+  background-color: transparent !important;
+}
+.match-overall-score {
+  border: 1px solid #292844 !important;
+}
+.match-category > summary {
+  background: #111122 !important;
+}
+.match-category-indicators {
+  background: #111122 !important;
+}
+.sidebar .filter-panel#configuracoes {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.sidebar .filter-panel#configuracoes .filter-heading,
+.sidebar .filter-panel#configuracoes .filter-heading > div,
+.sidebar .filter-panel#configuracoes .filter-heading .eyebrow,
+.sidebar .filter-panel#configuracoes .filter-heading h2,
+.sidebar .filter-panel#configuracoes .filter-icon {
+  background: transparent !important;
+}
