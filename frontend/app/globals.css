@@ -2359,95 +2359,46 @@ body{background:var(--paper)}
   pointer-events: none;
 }
 
-/* Home recommendations: compact horizontal tiles, without compatibility details. */
-.recommendation-grid { grid-template-columns: repeat(3,minmax(0,1fr)) !important; gap: 12px !important; align-items: stretch; }
-.recommendation-card.recommendation-mini-card {
-  position: relative;
-  z-index: 1;
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center;
-  width: 100%;
-  max-width: none !important;
-  min-width: 0;
-  min-height: 0 !important;
-  height: 142px;
-  padding: 8px !important;
-  gap: 10px !important;
-  overflow: hidden;
+/* Homepage recommendations: isolated mini-cards matching discovery-card styling.
+   Each card is approximately one third of a full discovery card's area. */
+.recommendations .recommendation-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 202px));
+  justify-content: start;
+  align-items: start;
+  gap: 12px;
 }
-.recommendation-mini-photo {
-  position: relative;
-  flex: 0 0 88px !important;
-  width: 88px !important;
-  height: 124px !important;
-  max-height: none !important;
-  aspect-ratio: 4 / 5 !important;
-  overflow: hidden;
-  border-radius: 8px !important;
-}
-.recommendation-mini-photo .profile-distance-badge { top: 6px; left: 6px; min-height: 21px; padding: 3px 6px; font-size: 9px; }
-.recommendation-card-content.recommendation-mini-content {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  height: 100%;
-  align-items: stretch;
-  justify-content: space-between;
-  gap: 8px !important;
-  padding: 5px 3px !important;
-}
-.recommendation-mini-identity { display: grid; gap: 4px; min-width: 0; }
-.recommendation-mini-content .recommendation-card-name { display: block; overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
-.recommendation-mini-content .recommendation-card-details { color: #aaa9c4; font-size: 10px; }
-.recommendation-mini-content button {
-  align-self: flex-start;
-  margin-top: auto !important;
-  padding: 7px 9px !important;
-  border: 0 !important;
-  border-radius: 7px;
-  font-size: 10px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-.recommendation-mini-card .profile-action-menu { display: none !important; }
-@media (max-width: 900px) {
-  .recommendation-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
-}
-@media (max-width: 620px) {
-  .recommendation-grid { grid-template-columns: minmax(0,1fr) !important; }
-  .recommendation-card.recommendation-mini-card { height: 132px; }
-  .recommendation-mini-photo { flex-basis: 82px !important; width: 82px !important; height: 114px !important; }
-}
-
-
-/* Recommendation cards use the same portrait/photo-first composition as discovery cards. */
-.recommendation-card.recommendation-mini-card {
+.recommendations .recommendation-card.recommendation-mini-card {
   position: relative;
   display: block !important;
   width: 100%;
-  height: 300px !important;
-  min-height: 300px !important;
-  padding: 0 !important;
+  max-width: 202px;
+  min-width: 0;
+  aspect-ratio: 4 / 5;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 5px !important;
   overflow: hidden;
-  border-radius: 16px;
-  background: #111122;
+  border: 1px solid rgba(72,64,82,.95);
+  border-radius: 13px;
+  background: #211d29;
+  box-shadow: 0 10px 30px rgba(0,0,0,.25);
 }
-.recommendation-card.recommendation-mini-card .recommendation-mini-photo {
-  position: absolute;
-  inset: 0;
+.recommendations .recommendation-card.recommendation-mini-card .recommendation-mini-photo {
+  position: relative;
   display: block;
   width: 100% !important;
   height: 100% !important;
+  min-height: 0;
   max-height: none !important;
   aspect-ratio: auto !important;
   flex: none !important;
   overflow: hidden;
-  border-radius: inherit !important;
-  background: #111122;
+  border-radius: 9px !important;
+  background: radial-gradient(ellipse at 50% 38%, #42384e 0%, #2a2533 42%, #211e29 100%);
 }
-.recommendation-mini-photo > img {
+.recommendations .recommendation-mini-photo > img {
   position: absolute;
   inset: 0;
   display: block;
@@ -2456,71 +2407,91 @@ body{background:var(--paper)}
   object-fit: cover;
   object-position: center;
 }
-.recommendation-mini-photo > span:not(.profile-distance-badge) {
+.recommendations .recommendation-mini-photo > span:not(.profile-distance-badge) {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
+  color: #00e5ff;
+  font-size: 28px;
 }
-.recommendation-mini-photo::after {
+.recommendations .recommendation-mini-photo::after {
   content: "";
   position: absolute;
-  inset: 35% 0 0;
+  inset: 38% 0 0;
   z-index: 1;
-  background: linear-gradient(180deg, transparent 0%, rgba(5,5,16,.18) 28%, rgba(5,5,16,.88) 100%);
+  background: linear-gradient(transparent, rgba(12,10,16,.93));
   pointer-events: none;
 }
-.recommendation-mini-photo .profile-distance-badge { z-index: 3; }
-.recommendation-mini-identity {
+.recommendations .recommendation-mini-photo .profile-distance-badge {
+  z-index: 3;
+  top: 7px;
+  left: 7px;
+  min-height: 21px;
+  padding: 3px 6px;
+  font-size: 9px;
+}
+.recommendations .recommendation-mini-identity {
   position: absolute;
   z-index: 2;
-  left: 14px;
-  right: 12px;
-  bottom: 58px;
+  right: 9px;
+  bottom: 48px;
+  left: 9px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
 }
-.recommendation-mini-identity .recommendation-card-name {
+.recommendations .recommendation-mini-identity .recommendation-card-name {
   max-width: 100%;
+  overflow: hidden;
   color: #fff;
-  font-size: 19px;
+  font-size: 13px;
   font-weight: 800;
   line-height: 1.15;
-  text-shadow: 0 2px 8px rgba(0,0,0,.7);
-  overflow: hidden;
   text-overflow: ellipsis;
+  text-shadow: 0 2px 8px rgba(0,0,0,.7);
   white-space: nowrap;
 }
-.recommendation-mini-identity .recommendation-card-details {
+.recommendations .recommendation-mini-identity .recommendation-card-details {
   color: rgba(255,255,255,.9);
-  font-size: 13px;
+  font-size: 10px;
   font-weight: 600;
   text-shadow: 0 1px 6px rgba(0,0,0,.8);
 }
-.recommendation-mini-discover-button {
+.recommendations .recommendation-mini-discover-button {
   position: absolute;
   z-index: 3;
-  left: 50%;
-  bottom: 12px;
-  transform: translateX(-50%);
-  width: calc(100% - 28px);
-  min-height: 36px;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  width: calc(100% - 16px);
+  min-height: 30px;
   margin: 0 !important;
-  padding: 8px 10px !important;
+  padding: 6px 7px !important;
   border: 1px solid rgba(0,229,255,.7) !important;
-  border-radius: 9px !important;
-  background: rgba(9,9,20,.88) !important;
+  border-radius: 8px !important;
+  background: rgba(9,9,20,.9) !important;
   color: #fff !important;
-  font-size: 11px;
+  font-size: 9px;
   font-weight: 800;
   text-align: center;
   white-space: nowrap;
 }
-.recommendation-mini-discover-button:hover { background: rgba(0,229,255,.2) !important; }
+.recommendations .recommendation-mini-discover-button:hover {
+  background: rgba(0,229,255,.2) !important;
+}
+@media (max-width: 900px) {
+  .recommendations .recommendation-grid {
+    grid-template-columns: repeat(2, minmax(0, 202px));
+  }
+}
 @media (max-width: 620px) {
-  .recommendation-card.recommendation-mini-card { height: 270px !important; min-height: 270px !important; }
-  .recommendation-mini-identity .recommendation-card-name { font-size: 16px; }
+  .recommendations .recommendation-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .recommendations .recommendation-card.recommendation-mini-card {
+    max-width: 202px;
+  }
 }
