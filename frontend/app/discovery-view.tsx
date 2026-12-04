@@ -133,7 +133,7 @@ function AgeRangeFilter({ minValue, maxValue, onChange }: { minValue: string; ma
 }
 
 function BrandMark() {
-  return <span className="brand-mark" aria-hidden="true">i</span>;
+  return <span className="brand-mark" aria-hidden="true"><img src="/incluna-logo.svg" alt="" /></span>;
 }
 
 function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, profileIndex, hasSearched, photoPaths, previousPhotoPath, nextPhotoPath, activePhotoIndex, isActing, canLike, actionNotice, likedYou, viewerIsDiscoverable, ownProfileId, onRemoveProfile, onChangeProfile, onChangePhoto, onLike, onPass }: { ownProfileId: number | null; onRemoveProfile: (profileId: number) => void; profile: DiscoveryProfile | null; previousProfile: DiscoveryProfile | null; nextProfile: DiscoveryProfile | null; profileCount: number; profileIndex: number; hasSearched: boolean; photoPaths: string[]; previousPhotoPath: string | null; nextPhotoPath: string | null; activePhotoIndex: number; isActing: boolean; canLike: boolean; actionNotice: string; likedYou: boolean; viewerIsDiscoverable: boolean | null; onChangeProfile: (direction: number) => void; onChangePhoto: (index: number) => void; onLike: () => void; onPass: () => void }) {
