@@ -29,17 +29,9 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
     setLoading(true); setError("");
     try {
       const supabase = createClient();
-      const [profilesResult, passedResult, sentResult] = await Promise.all([
-        supabase.rpc("discover_profiles_filtered", { p_filters: {} }),
-        supabase.rpc("list_passed_profiles"),
-        supabase.rpc("list_my_sent_likes"),
-      ]);
+      const profilesResult = await supabase.rpc("list_recommendation_candidates", { p_limit: 100 });
       if (profilesResult.error) throw profilesResult.error;
-      if (passedResult.error) throw passedResult.error;
-      if (sentResult.error) throw sentResult.error;
-      const passedIds = new Set(((passedResult.data ?? []) as Array<{ profile_id: number }>).map((item) => item.profile_id));
-      const sentIds = new Set(((sentResult.data ?? []) as Profile[]).map((item) => item.profile_id));
-      const candidates = ((profilesResult.data ?? []) as Profile[]).filter((item) => !passedIds.has(item.profile_id) && !sentIds.has(item.profile_id));
+      const candidates = (profilesResult.data ?? []) as Profile[];
       const nextRanked = rankRecommendationCandidates(ownProfileData, candidates);
       const topIds = nextRanked.slice(0, 100).map((item) => item.profile.profile_id);
       let photoMap: Record<number, string> = {};
