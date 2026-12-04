@@ -1,15 +1,16 @@
 :root {
   color-scheme: dark;
-  --ink: #f0edf5;
-  --muted: #a29bad;
-  --line: #302b3b;
-  --paper: #15131b;
-  --panel: #1d1a25;
-  --panel-soft: #24202e;
-  --violet: #a58bc5;
-  --violet-dark: #c4addf;
-  --rose: #c58da5;
-  --mint: #8eb6a5;
+  --ink: #f5f5ff;
+  --muted: #aaa9c4;
+  --line: #292844;
+  --paper: #090914;
+  --panel: #111122;
+  --panel-soft: #19182f;
+  --violet: #a855f7;
+  --violet-dark: #c084fc;
+  --rose: #ff2d95;
+  --mint: #00e5ff;
+  --neon-gradient: linear-gradient(115deg, #00e5ff 0%, #a855f7 52%, #ff2d95 100%);
 }
 
 * { box-sizing: border-box; }
@@ -1778,20 +1779,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 
 
 /* Incluna neon identity: deep navy surfaces with a cyan-violet-pink gradient. */
-:root {
-  color-scheme: dark;
-  --ink: #f5f5ff;
-  --muted: #aaa9c4;
-  --line: #292844;
-  --paper: #090914;
-  --panel: #111122;
-  --panel-soft: #19182f;
-  --violet: #a855f7;
-  --violet-dark: #c084fc;
-  --rose: #ff2d95;
-  --mint: #00e5ff;
-  --neon-gradient: linear-gradient(115deg, #00e5ff 0%, #a855f7 52%, #ff2d95 100%);
-}
+
 body { background: var(--paper); }
 .sidebar, .topbar { background-color: #0d0d1b; }
 .brand { color: #f8f7ff; }
@@ -1811,7 +1799,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline-color: #0
 
 
 /* Consistent neon gradient palette across all application areas. */
-:root{--ink:#f5f5ff;--muted:#aaa9c4;--line:#292844;--paper:#090914;--panel:#111122;--panel-soft:#19182f;--violet:#a855f7;--violet-dark:#c084fc;--rose:#ff2d95;--mint:#00e5ff;--neon-gradient:linear-gradient(115deg,#00e5ff 0%,#a855f7 52%,#ff2d95 100%)}
+
 body{background:var(--paper)}
 .sidebar,.topbar,.chat-topbar{background-color:#0d0d1b;border-color:#292844}
 .sidebar-toggle,.messages-link,.profile-link,.settings-link,.chat-home-button,.chat-mobile-back,.chat-load-older{border-color:#343250;background:#111122;color:#dcdcff}
@@ -1912,19 +1900,7 @@ body{background:var(--paper)}
 
 
 /* Incluna neon completion: replace remaining legacy lavender/brown surfaces. */
-:root {
-  --paper: #090914;
-  --panel: #111122;
-  --panel-soft: #19182f;
-  --ink: #f5f5ff;
-  --muted: #aaa9c4;
-  --line: #292844;
-  --violet: #a855f7;
-  --violet-dark: #c084fc;
-  --rose: #ff2d95;
-  --mint: #00e5ff;
-  --neon-gradient: linear-gradient(115deg,#00e5ff 0%,#a855f7 52%,#ff2d95 100%);
-}
+
 
 /* Preferences, similarity detail panels and nested comparison rows */
 .filter-panel,.filter-item,.filter-subgroup,.filter-options,
