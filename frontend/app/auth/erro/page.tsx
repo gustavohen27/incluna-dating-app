@@ -25,7 +25,7 @@ export default async function AuthErrorPage({ searchParams }: AuthErrorPageProps
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <Link className="auth-brand" href="/">◉ incluna</Link>
+        <Link className="auth-brand" href="/">◉ Incluna</Link>
         <span className="eyebrow">AUTENTICAÇÃO</span>
         <h1>{title}</h1>
         <p className="auth-description">{description}</p>
