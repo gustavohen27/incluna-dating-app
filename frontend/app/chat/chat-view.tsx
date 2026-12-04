@@ -90,6 +90,8 @@ export function ChatView() {
   const skipNextAutoScrollRef = useRef(false);
   const selectedIdRef = useRef<string | null>(null);
   const requestedProfileIdRef = useRef<number | null>(null);
+  const restoringScrollRef = useRef(false);
+  const restoredConversationRef = useRef<string | null>(null);
   selectedIdRef.current = selectedId;
 
   const selectedConversation = conversations.find((item) => item.conversation_id === selectedId) ?? null;
@@ -347,7 +349,67 @@ export function ChatView() {
   }, [messages.length]);
 
   useEffect(() => {
-    if (loadingMessages) return;
+    if (loadingMessages || !selectedId || restoredConversationRef.current === selectedId) return;
+    let cancelled = false;
+    const storageKey = "incluna-chat-scroll:" + selectedId;
+
+    const restorePosition = async () => {
+      let saved: { messageId?: number; offset?: number } | null = null;
+      try {
+        const raw = window.sessionStorage.getItem(storageKey);
+        if (raw) saved = JSON.parse(raw) as { messageId?: number; offset?: number };
+      } catch {
+        saved = null;
+      }
+
+      if (!saved || !Number.isSafeInteger(saved.messageId) || typeof saved.offset !== "number") {
+        restoredConversationRef.current = selectedId;
+        return;
+      }
+
+      restoringScrollRef.current = true;
+      try {
+        let found = messages.some((message) => message.id === saved?.messageId);
+        let cursor = messages[0]?.created_at;
+        let pages = 0;
+
+        // The saved reading point may be older than the newest 50 messages.
+        // Fetch pages until its anchor is present, with no arbitrary history cap.
+        while (!found && cursor && hasMore && pages < 1000 && !cancelled) {
+          const olderRows = await loadMessages(selectedId, cursor);
+          if (!olderRows.length) break;
+          found = olderRows.some((message) => message.id === saved?.messageId);
+          cursor = olderRows[0]?.created_at;
+          pages += 1;
+          await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
+          if (olderRows.length < 50) break;
+        }
+
+        if (cancelled) return;
+        await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
+        const container = messagesContainerRef.current;
+        const anchor = container?.querySelector<HTMLElement>(
+          '[data-message-id="' + String(saved.messageId) + '"]',
+        );
+        if (container && anchor) {
+          const containerTop = container.getBoundingClientRect().top;
+          const currentOffset = anchor.getBoundingClientRect().top - containerTop;
+          container.scrollTop += currentOffset - saved.offset;
+        }
+      } finally {
+        if (!cancelled) {
+          restoringScrollRef.current = false;
+          restoredConversationRef.current = selectedId;
+        }
+      }
+    };
+
+    void restorePosition();
+    return () => { cancelled = true; };
+  }, [loadingMessages, selectedId, messages, hasMore, loadMessages]);
+
+  useEffect(() => {
+    if (loadingMessages || restoringScrollRef.current) return;
     if (skipNextAutoScrollRef.current) {
       skipNextAutoScrollRef.current = false;
       return;
@@ -392,7 +454,28 @@ export function ChatView() {
 
   function handleMessagesScroll() {
     const container = messagesContainerRef.current;
-    if (container && container.scrollTop <= 70 && hasMore && !loadingOlderRef.current) {
+    if (!container) return;
+
+    if (!restoringScrollRef.current && selectedId) {
+      const containerTop = container.getBoundingClientRect().top;
+      const visibleMessages = Array.from(container.querySelectorAll<HTMLElement>("[data-message-id]"));
+      const anchor = visibleMessages.find((element) => element.getBoundingClientRect().bottom > containerTop);
+      if (anchor) {
+        try {
+          window.sessionStorage.setItem(
+            "incluna-chat-scroll:" + selectedId,
+            JSON.stringify({
+              messageId: Number(anchor.dataset.messageId),
+              offset: anchor.getBoundingClientRect().top - containerTop,
+            }),
+          );
+        } catch {
+          // Storage may be unavailable; chat remains fully usable without restoration.
+        }
+      }
+    }
+
+    if (container.scrollTop <= 70 && hasMore && !loadingOlderRef.current) {
       void loadOlderMessages();
     }
   }
@@ -501,7 +584,7 @@ export function ChatView() {
                   messages.map((message) => {
                     const own = message.sender_profile_id === profileId;
                     return (
-                      <article key={message.id} className={"chat-message-row" + (own ? " own" : " received")}>
+                      <article key={message.id} data-message-id={message.id} className={"chat-message-row" + (own ? " own" : " received")}>
                         <div className="chat-message-bubble">
                           <p>{message.body}</p>
                           <time>{messageTime(message.created_at)}</time>
