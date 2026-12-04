@@ -455,7 +455,7 @@ export function ChatView() {
       authSubscription?.unsubscribe();
       if (channel) void supabase.removeChannel(channel);
     };
-  }, [profileId, supabase, loadConversations, isMobile, mobileConversationOpen, refreshChatAfterRealtimeConnect]);
+  }, [profileId, supabase, loadConversations, loadMessages, isMobile, mobileConversationOpen, refreshChatAfterRealtimeConnect]);
   useLayoutEffect(() => {
     const container = messagesContainerRef.current;
     const previous = olderScrollPositionRef.current;
