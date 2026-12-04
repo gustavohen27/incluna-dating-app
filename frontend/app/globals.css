@@ -2515,33 +2515,3 @@ body{background:var(--paper)}
   margin-left: auto;
   margin-right: auto;
 }
-
- 
-/* Anchor discovery cards to the visualizer's true center after filter updates. */
-.profile-stage {
-  position: relative;
-  display: block;
-  min-height: 509px;
-  isolation: isolate;
-}
-.profile-stage > .main-profile-frame {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  margin: 0;
-  translate: -50% -50%;
-  align-self: auto;
-  flex: none;
-  width: min(100%, 350px);
-}
-.profile-stage > .neighbor-card {
-  top: 50%;
-}
-@media (max-width: 720px) {
-  .profile-stage {
-    min-height: 509px;
-  }
-  .profile-stage > .main-profile-frame {
-    width: min(72%, 310px);
-  }
-}
