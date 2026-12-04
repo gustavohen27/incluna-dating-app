@@ -356,10 +356,11 @@ export function ChatView() {
     }
 
     const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
-      if (!session?.access_token || (event !== "TOKEN_REFRESHED" && event !== "SIGNED_IN" && event !== "INITIAL_SESSION")) return;
+      const accessToken = session?.access_token;
+      if (!accessToken || (event !== "TOKEN_REFRESHED" && event !== "SIGNED_IN" && event !== "INITIAL_SESSION")) return;
       // Defer until the auth callback releases its internal lock.
       queueMicrotask(() => {
-        if (active) void supabase.realtime.setAuth(session.access_token);
+        if (active) void supabase.realtime.setAuth(accessToken);
       });
     });
     authSubscription = authListener.subscription;
