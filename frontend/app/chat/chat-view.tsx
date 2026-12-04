@@ -94,6 +94,7 @@ export function ChatView() {
   const restoringScrollRef = useRef(false);
   const restoredConversationRef = useRef<string | null>(null);
   const messagesRef = useRef<ChatMessage[]>(messages);
+  const messagesConversationIdRef = useRef<string | null>(null);
   const hasMoreRef = useRef(hasMore);
   const isNearBottomRef = useRef(true);
   const shouldAutoScrollRef = useRef(false);
@@ -133,6 +134,7 @@ export function ChatView() {
     if (before) {
       setMessages((current) => [...rows, ...current.filter((item) => !rows.some((row) => row.id === item.id))]);
     } else {
+      messagesConversationIdRef.current = conversationId;
       setMessages(rows);
     }
     setHasMore(rows.length === 50);
@@ -212,13 +214,20 @@ export function ChatView() {
 
     if (!conversationId || (isMobile && !mobileConversationOpen)) return;
 
-    await loadMessages(conversationId);
+    const previousMessages = messagesConversationIdRef.current === conversationId ? messagesRef.current : [];
+    const previousIds = new Set(previousMessages.map((message) => message.id));
+    const refreshedMessages = await loadMessages(conversationId);
+    const unseenIncoming = refreshedMessages.some((message) => !previousIds.has(message.id) && message.sender_profile_id !== profileId);
+    if (unseenIncoming) {
+      if (isNearBottomRef.current) shouldAutoScrollRef.current = true;
+      else setHasNewMessages(true);
+    }
     const { error: readError } = await supabase.rpc("mark_conversation_read", {
       p_conversation_id: conversationId,
     });
     if (readError) throw readError;
     await loadConversations();
-  }, [loadConversations, loadMessages, supabase, isMobile, mobileConversationOpen]);
+  }, [loadConversations, loadMessages, supabase, isMobile, mobileConversationOpen, profileId]);
 
   useEffect(() => {
     if (profileId === null) return;
@@ -608,13 +617,13 @@ export function ChatView() {
                       </article>
                     );
                   })}
-                {hasNewMessages && <button type="button" className="chat-new-messages-button" onClick={() => {
+                {hasNewMessages && <button type="button" className="chat-new-messages-button" aria-label="Ir para as novas mensagens" title="Ir para as novas mensagens" onClick={() => {
                   const container = messagesContainerRef.current;
                   if (!container) return;
                   container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
                   isNearBottomRef.current = true;
                   setHasNewMessages(false);
-                }}>Novas mensagens ↓</button>}
+                }}>↓</button>}
               </div>
               {error && <p className="chat-error" role="alert">{error}</p>}
               <form className="chat-composer" onSubmit={(event) => void sendMessage(event)}>
