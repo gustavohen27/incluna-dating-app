@@ -238,6 +238,7 @@ export function ChatView() {
     let retryAttempt = 0;
     let reconnecting = false;
     let connected = false;
+    let authSubscription: { unsubscribe: () => void } | null = null;
 
     const handleInboxEvent = (payload: unknown) => {
       const eventName = (payload as { event?: string }).event;
@@ -266,7 +267,15 @@ export function ChatView() {
       if (!active || reconnecting) return;
       reconnecting = true;
       try {
-        await supabase.realtime.setAuth();
+        // Realtime must receive the authenticated user's current access token.
+        // Relying only on the publishable API key causes private-channel joins
+        // to be rejected as Unauthorized.
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) throw sessionError;
+        if (!sessionData.session?.access_token) {
+          throw new Error("Sua sessão expirou. Entre novamente para continuar usando o chat.");
+        }
+        await supabase.realtime.setAuth(sessionData.session.access_token);
         if (!active) return;
         if (channel) {
           const previousChannel = channel;
@@ -279,7 +288,7 @@ export function ChatView() {
           .on("broadcast", { event: "message" }, handleInboxEvent)
           .on("broadcast", { event: "conversation_started" }, handleInboxEvent)
           .on("broadcast", { event: "conversation_ended" }, handleInboxEvent)
-          .subscribe((status) => {
+          .subscribe((status, channelError) => {
             if (!active) return;
             if (status === "SUBSCRIBED") {
               connected = true;
@@ -294,6 +303,34 @@ export function ChatView() {
             }
             if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
               connected = false;
+              const reason = channelError instanceof Error ? channelError.message : String(channelError ?? "");
+
+              // Supabase classifies Unauthorized / malformed JWT as an
+              // authentication failure, not a transient socket failure.
+              // Retrying the same invalid token only creates a reconnect loop.
+              if (/Unauthorized|MalformedJWT|JwtSignatureError/i.test(reason)) {
+                if (retryTimer) clearTimeout(retryTimer);
+                retryTimer = null;
+                setError("O Supabase recusou a autenticação do chat em tempo real. Atualize a página; se o problema continuar, entre novamente na conta.");
+                return;
+              }
+
+              if (/InvalidJWTExpiration|expired/i.test(reason)) {
+                setError("A sessão do chat está sendo renovada…");
+                void supabase.auth.refreshSession().then(async ({ data, error: refreshError }) => {
+                  if (!active) return;
+                  if (refreshError || !data.session?.access_token) {
+                    setError("Sua sessão expirou. Entre novamente para continuar usando o chat.");
+                    return;
+                  }
+                  await supabase.realtime.setAuth(data.session.access_token);
+                  scheduleReconnect(true);
+                }).catch(() => {
+                  if (active) setError("Não foi possível renovar a sessão do chat. Entre novamente.");
+                });
+                return;
+              }
+
               setError("A conexão em tempo real foi interrompida. Tentando restabelecer a conexão…");
               scheduleReconnect();
             }
@@ -317,6 +354,15 @@ export function ChatView() {
         });
       }, delay);
     }
+
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!session?.access_token || (event !== "TOKEN_REFRESHED" && event !== "SIGNED_IN" && event !== "INITIAL_SESSION")) return;
+      // Defer until the auth callback releases its internal lock.
+      queueMicrotask(() => {
+        if (active) void supabase.realtime.setAuth(session.access_token);
+      });
+    });
+    authSubscription = authListener.subscription;
 
     const handleOnline = () => scheduleReconnect(true);
     const handleVisibility = () => {
@@ -355,6 +401,7 @@ export function ChatView() {
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("focus", handleVisibility);
       document.removeEventListener("visibilitychange", handleVisibility);
+      authSubscription?.unsubscribe();
       if (channel) void supabase.removeChannel(channel);
     };
   }, [profileId, supabase, loadConversations, isMobile, mobileConversationOpen, refreshChatAfterRealtimeConnect]);
