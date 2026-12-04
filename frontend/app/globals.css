@@ -2279,3 +2279,45 @@ body{background:var(--paper)}
   .profile-location-fields { grid-template-columns: 1fr; }
   .profile-location-picker { padding: 14px; }
 }
+
+
+/* Donations navigation and Pix support page. */
+.donations-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid #a855f755;
+  border-radius: 10px;
+  background: #a855f711;
+  color: #e5d4ff;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color .18s ease, background .18s ease, color .18s ease;
+}
+.donations-link:hover { border-color: #a855f7; background: #a855f722; color: #fff; }
+.donations-link span { color: #ff2d95; font-size: 15px; line-height: 1; }
+.donation-card { max-width: 680px; }
+.donation-page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px; }
+.donation-pix-panel { display: grid; gap: 16px; }
+.donation-pix-panel h2 { margin: 0; color: #f4f0fa; font-size: clamp(24px, 4vw, 32px); }
+.donation-pix-panel > p { margin: 0; color: #aaa3b8; font-size: 13px; line-height: 1.7; }
+.donation-pix-details { display: flex; flex-wrap: wrap; gap: 12px 24px; padding: 14px; border: 1px solid #302b45; border-radius: 12px; background: #111122; }
+.donation-pix-details p { display: grid; gap: 4px; margin: 0; }
+.donation-pix-details span, .donation-pix-key > span { color: #898298; font-size: 10px; }
+.donation-pix-details strong { color: #e9e2f4; font-size: 12px; }
+.donation-pix-key { display: grid; gap: 7px; padding: 14px; border: 1px solid #00e5ff44; border-radius: 12px; background: #00e5ff09; }
+.donation-pix-key strong { overflow-wrap: anywhere; color: #f3f0fa; font-size: 14px; }
+.donation-copy-button { min-height: 44px; padding: 12px 16px; border: 0; border-radius: 11px; background: linear-gradient(115deg, #00e5ff, #a855f7 52%, #ff2d95); color: #090914; font-size: 13px; font-weight: 800; cursor: pointer; }
+.donation-instructions { color: #bcb4ca !important; font-size: 12px !important; }
+.donation-pix-panel small { color: #777187; font-size: 10px; line-height: 1.6; }
+.donation-pix-pending { padding: 18px; border: 1px solid #39334e; border-radius: 12px; background: #111122; }
+.donation-pix-pending strong { color: #e8dcfa; font-size: 13px; }
+.donation-pix-pending p { margin: 7px 0 0; color: #aaa3b8; font-size: 12px; line-height: 1.6; }
+@media (max-width: 640px) {
+  .donations-link { min-height: 32px; padding: 6px 8px; font-size: 10px; }
+  .donations-link span { display: none; }
+}
