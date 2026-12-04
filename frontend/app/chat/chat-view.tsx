@@ -212,52 +212,119 @@ export function ChatView() {
     if (profileId === null) return;
     let active = true;
     let channel: ReturnType<typeof supabase.channel> | null = null;
-    async function subscribe() {
-      await supabase.realtime.setAuth();
-      if (!active) return;
-      const handleInboxEvent = (payload: unknown) => {
-        const eventName = (payload as { event?: string }).event;
-        if (eventName === "conversation_started" || eventName === "conversation_ended") {
-          void loadConversations();
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+    let fallbackTimer: ReturnType<typeof setInterval> | null = null;
+    let retryAttempt = 0;
+    let reconnecting = false;
+    let connected = false;
+
+    const handleInboxEvent = (payload: unknown) => {
+      const eventName = (payload as { event?: string }).event;
+      if (eventName === "conversation_started" || eventName === "conversation_ended") {
+        void loadConversations();
+        return;
+      }
+      if (eventName !== "message") return;
+      const incoming = readBroadcastMessage(payload);
+      if (!incoming) return;
+      const openConversationId = selectedIdRef.current;
+      if (incoming.conversation_id === openConversationId && (!isMobile || mobileConversationOpen)) {
+        setMessages((current) => current.some((item) => item.id === incoming.id) ? current : [...current, incoming]);
+        if (incoming.sender_profile_id !== profileId) {
+          void supabase.rpc("mark_conversation_read", { p_conversation_id: incoming.conversation_id }).then(() => loadConversations());
           return;
         }
-        if (eventName !== "message") return;
-        const incoming = readBroadcastMessage(payload);
-        if (!incoming) return;
-        const openConversationId = selectedIdRef.current;
-        if (incoming.conversation_id === openConversationId && (!isMobile || mobileConversationOpen)) {
-          setMessages((current) => current.some((item) => item.id === incoming.id) ? current : [...current, incoming]);
-          if (incoming.sender_profile_id !== profileId) {
-            void supabase.rpc("mark_conversation_read", { p_conversation_id: incoming.conversation_id }).then(() => loadConversations());
-            return;
-          }
+      }
+      void loadConversations();
+    };
+
+    async function subscribe() {
+      if (!active || reconnecting) return;
+      reconnecting = true;
+      try {
+        await supabase.realtime.setAuth();
+        if (!active) return;
+        if (channel) {
+          const previousChannel = channel;
+          channel = null;
+          await supabase.removeChannel(previousChannel);
         }
-        void loadConversations();
-      };
-      channel = supabase
-        .channel("inbox:" + profileId, { config: { private: true } })
-        .on("broadcast", { event: "message" }, handleInboxEvent)
-        .on("broadcast", { event: "conversation_started" }, handleInboxEvent)
-        .on("broadcast", { event: "conversation_ended" }, handleInboxEvent)
-        .subscribe((status) => {
-          if (!active) return;
-          if (status === "SUBSCRIBED") {
-            setError("");
-            void refreshChatAfterRealtimeConnect().catch((cause) => {
-              if (active) setError(cause instanceof Error ? cause.message : "Não foi possível sincronizar o chat.");
-            });
-            return;
-          }
-          if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-            setError("A conexão em tempo real foi interrompida. Tentando restabelecer a conexão…");
+        if (!active) return;
+        channel = supabase
+          .channel("inbox:" + profileId, { config: { private: true } })
+          .on("broadcast", { event: "message" }, handleInboxEvent)
+          .on("broadcast", { event: "conversation_started" }, handleInboxEvent)
+          .on("broadcast", { event: "conversation_ended" }, handleInboxEvent)
+          .subscribe((status) => {
+            if (!active) return;
+            if (status === "SUBSCRIBED") {
+              connected = true;
+              retryAttempt = 0;
+              if (retryTimer) clearTimeout(retryTimer);
+              retryTimer = null;
+              setError("");
+              void refreshChatAfterRealtimeConnect().catch((cause) => {
+                if (active) setError(cause instanceof Error ? cause.message : "Não foi possível sincronizar o chat.");
+              });
+              return;
+            }
+            if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+              connected = false;
+              setError("A conexão em tempo real foi interrompida. Tentando restabelecer a conexão…");
+              scheduleReconnect();
+            }
+          });
+      } finally {
+        reconnecting = false;
+      }
+    }
+
+    function scheduleReconnect(immediate = false) {
+      if (!active || retryTimer) return;
+      const delay = immediate ? 0 : Math.min(1000 * 2 ** retryAttempt, 15000);
+      retryAttempt += 1;
+      retryTimer = setTimeout(() => {
+        retryTimer = null;
+        void subscribe().catch((cause) => {
+          if (active) {
+            setError(cause instanceof Error ? cause.message : "Não foi possível reconectar ao chat em tempo real.");
+            scheduleReconnect();
           }
         });
+      }, delay);
     }
+
+    const handleOnline = () => scheduleReconnect(true);
+    const handleVisibility = () => {
+      if (document.visibilityState !== "visible") return;
+      if (!connected) scheduleReconnect(true);
+      else void refreshChatAfterRealtimeConnect().catch(() => undefined);
+    };
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("focus", handleVisibility);
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    fallbackTimer = setInterval(() => {
+      if (!connected && document.visibilityState === "visible") {
+        void refreshChatAfterRealtimeConnect().catch(() => undefined);
+      }
+    }, 15000);
+
     void subscribe().catch((cause) => {
-      if (active) setError(cause instanceof Error ? cause.message : "Não foi possível conectar ao chat em tempo real.");
+      if (active) {
+        setError(cause instanceof Error ? cause.message : "Não foi possível conectar ao chat em tempo real.");
+        scheduleReconnect();
+      }
     });
+
     return () => {
       active = false;
+      connected = false;
+      if (retryTimer) clearTimeout(retryTimer);
+      if (fallbackTimer) clearInterval(fallbackTimer);
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("focus", handleVisibility);
+      document.removeEventListener("visibilitychange", handleVisibility);
       if (channel) void supabase.removeChannel(channel);
     };
   }, [profileId, supabase, loadConversations, isMobile, mobileConversationOpen, refreshChatAfterRealtimeConnect]);
