@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
 type BlockedProfile = { profile_id: number; public_data: Record<string, unknown>; blocked_at: string };
-let blockedCache: { items: BlockedProfile[]; expiresAt: number } | null = null;
+const blockedCache = new Map<string, { items: BlockedProfile[]; expiresAt: number }>();
 
-export function BlockedProfilesSettings() {
+export function BlockedProfilesSettings({ cacheKey }: { cacheKey: string }) {
   const [items, setItems] = useState<BlockedProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -14,8 +15,9 @@ export function BlockedProfilesSettings() {
   const [notice, setNotice] = useState("");
 
   const load = useCallback(async (force = false) => {
-    if (!force && blockedCache && blockedCache.expiresAt > Date.now()) {
-      setItems(blockedCache.items); setLoading(false); return;
+    const cached = blockedCache.get(cacheKey);
+    if (!force && cached && cached.expiresAt > Date.now()) {
+      setItems(cached.items); setLoading(false); return;
     }
     setLoading(true); setError("");
     try {
@@ -23,12 +25,12 @@ export function BlockedProfilesSettings() {
       if (queryError) throw queryError;
       const next = (data ?? []) as BlockedProfile[];
       setItems(next);
-      blockedCache = { items: next, expiresAt: Date.now() + 90_000 };
+      blockedCache.set(cacheKey, { items: next, expiresAt: Date.now() + 90_000 });
     } catch (cause) {
       console.error("Could not load blocked profiles in settings", cause);
       setError("Não foi possível carregar as pessoas bloqueadas.");
     } finally { setLoading(false); }
-  }, []);
+  }, [cacheKey]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -40,7 +42,7 @@ export function BlockedProfilesSettings() {
       const { error: actionError } = await createClient().rpc("unblock_profile", { p_target_profile_id: profile.profile_id });
       if (actionError) throw actionError;
       const next = items.filter((item) => item.profile_id !== profile.profile_id);
-      setItems(next); blockedCache = { items: next, expiresAt: Date.now() + 90_000 };
+      setItems(next); blockedCache.set(cacheKey, { items: next, expiresAt: Date.now() + 90_000 });
       window.dispatchEvent(new Event("incluna:interactions-changed"));
       setNotice("Perfil desbloqueado.");
     } catch (cause) {
@@ -65,7 +67,7 @@ export function BlockedProfilesSettings() {
           })}
         </div>
       ) : <p className="auth-description">Você não tem pessoas bloqueadas no momento.</p>}
-      <a className="blocked-settings-link" href="/pessoas-bloqueadas">Abrir lista completa</a>
+      <Link className="blocked-settings-link" href="/pessoas-bloqueadas">Abrir lista completa</Link>
     </section>
   );
 }
