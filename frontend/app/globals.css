@@ -2163,3 +2163,50 @@ body{background:var(--paper)}
 @media (max-width: 620px) {
   .recommendation-card { max-width: 100% !important; }
 }
+
+
+/* Neon corrections: empty states, sidebar note, similarity meters and shared cards. */
+.passed-empty,.recommendation-empty,.information-empty,.empty-strip {
+  background: #111122 !important;
+  border-color: #292844 !important;
+  color: #aaa9c4 !important;
+}
+.passed-empty strong,.recommendation-empty strong { color: #f5f5ff !important; }
+.passed-empty p,.recommendation-empty p { color: #aaa9c4 !important; }
+.passed-empty .sparkle,.recommendation-empty .sparkle {
+  background: rgba(0,229,255,.08) !important;
+  border-color: rgba(0,229,255,.32) !important;
+  color: #00e5ff !important;
+}
+.sidebar .passed-sidebar-note {
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid #292844 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.sidebar .passed-sidebar-note .filter-heading,
+.sidebar .passed-sidebar-note .filter-heading > div,
+.sidebar .passed-sidebar-note h2,
+.sidebar .passed-sidebar-note p {
+  background: transparent !important;
+}
+.sidebar .passed-sidebar-note h2 { color: #f5f5ff !important; }
+.sidebar .passed-sidebar-note p { color: #aaa9c4 !important; }
+.match-overview,.match-category,.match-category-indicators,
+.match-row,.match-row-copy,.match-coverage,.match-coverage-track,
+.match-row-meter,.match-row-meter span {
+  border-color: #292844 !important;
+}
+.match-overview { background: linear-gradient(145deg,rgba(0,229,255,.055),rgba(168,85,247,.09),#111122) !important; }
+.match-category { background: #111122 !important; }
+.match-category > summary { background: #19182f !important; }
+.match-category-indicators { background: #0d0d1b !important; }
+.match-row,.match-row-copy { background: transparent !important; }
+.match-row-copy strong,.match-category-copy strong,.match-category-score { color: #f5f5ff !important; }
+.match-row-copy small,.match-row-copy .match-coverage,.match-category-copy small,.match-category-count,.match-row-value { color: #aaa9c4 !important; }
+.match-row-meter,.match-coverage-track { background: #343250 !important; }
+.match-row-meter span,.match-coverage-track span { background: var(--neon-gradient) !important; }
+.passed-card,.passed-card-body,.passed-card-heading { background-color: #111122 !important; }
+.passed-card { border-color: #292844 !important; }
+.passed-card-photo { background: radial-gradient(ellipse at 50% 35%,#30234a 0%,#19182f 55%,#0d0d1b 100%) !important; }
