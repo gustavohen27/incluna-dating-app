@@ -9,6 +9,7 @@ type GeocodeAddress = {
   county?: string;
   state?: string;
   country_code?: string;
+  country?: string;
 };
 
 type NominatimResult = {
@@ -100,6 +101,7 @@ export async function POST(request: Request) {
       city: city.slice(0, 100),
       state: state.slice(0, 80),
       country_code: countryCode,
+      country: address?.country ?? "",
       latitude,
       longitude,
     }, { headers: { "Cache-Control": "no-store" } });
