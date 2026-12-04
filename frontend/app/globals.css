@@ -1846,3 +1846,61 @@ body{background:var(--paper)}
 .profile-action-menu-panel>button:hover,.profile-action-report-form button:hover{background:rgba(168,85,247,.18)}.profile-action-report-form{border-color:#343250}.profile-action-report-form select,.profile-action-report-form textarea{border-color:#343250;background:#0d0d1b}
 .blocked-settings-toolbar button,.blocked-settings-item button{border-color:#343250;background:#111122}.blocked-settings-toolbar button:hover,.blocked-settings-item button:hover{border-color:#00e5ff}
 .blocked-settings-link,.auth-inline-link a{color:#00e5ff}button:focus-visible,a:focus-visible,summary:focus-visible{outline-color:#00e5ff}
+
+
+/* Logo visibility and chat header alignment fixes. */
+.sidebar.is-collapsed .brand > span.brand-mark { display: grid !important; }
+.brand-mark, .chat-brand-mark { flex: 0 0 36px; }
+.brand-mark img, .chat-brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; visibility: visible; opacity: 1; }
+.chat-brand-mark { flex: 0 0 34px; width: 34px; height: 34px; overflow: visible; background: transparent; }
+.chat-brand-mark img { width: 34px; height: 34px; }
+.chat-topbar { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); column-gap: 12px; }
+.chat-topbar-side { min-width: 0; }
+.chat-topbar-right { min-width: max-content; justify-self: end; padding-right: 4px; }
+.chat-topbar-caption { display: inline-block; white-space: nowrap; overflow: visible; }
+.chat-home-button { white-space: nowrap; }
+@media (max-width: 520px) {
+  .chat-topbar { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); column-gap: 5px; }
+  .chat-home-button { gap: 5px; padding: 7px 8px; font-size: 10px; }
+  .chat-brand { gap: 6px; font-size: 21px; }
+  .chat-brand-mark, .chat-brand-mark img { width: 29px; height: 29px; flex-basis: 29px; }
+  .chat-topbar-caption { font-size: 9px; letter-spacing: 0; }
+}
+
+/* Finish recoloring nested cards, accordions and secondary panels. */
+.profile-group,.profile-subgroup,.profile-field,.profile-photo-consent,
+.profile-photo-consent-form,.profile-discovery-visibility,
+.information-public-category,.information-public-field,
+.settings-security-section,.blocked-settings-item,
+.profile-action-menu-panel,.profile-action-report-form,
+.chat-count,.chat-match-item,.chat-conversation-header,
+.recommendation-card-content,.recommendation-card-details,
+.passed-card-actions,.filter-options,.filter-subgroup {
+  border-color: #292844 !important;
+  background-color: #111122 !important;
+}
+.information-public-category > summary,
+.information-public-field,.profile-subgroup > summary,
+.profile-group > summary,.filter-subgroup > summary {
+  color: #e5e5fa;
+}
+.information-public-category .information-public-field {
+  border-color: #343250 !important;
+  background: #0d0d1b !important;
+}
+.profile-field input,.profile-field select,.profile-field textarea,
+.profile-action-report-form select,.profile-action-report-form textarea,
+.discovery-multi-select-search input {
+  border-color: #343250;
+  background: #0d0d1b;
+  color: #f5f5ff;
+}
+.profile-field input:focus,.profile-field select:focus,.profile-field textarea:focus,
+.profile-action-report-form select:focus,.profile-action-report-form textarea:focus {
+  border-color: #00e5ff;
+  box-shadow: 0 0 0 2px rgba(0,229,255,.1);
+}
+.profile-group,.profile-subgroup,.profile-field,
+.information-public-category,.settings-security-section,
+.blocked-settings-item { color: #e5e5fa; }
+.chat-count { background: rgba(168,85,247,.15) !important; color: #f5eaff; }
