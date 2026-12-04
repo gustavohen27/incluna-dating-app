@@ -14,6 +14,11 @@ DECLARE
   v_sqlstate text;
   v_message_count integer;
   v_inserted_count integer;
+  v_request_id uuid;
+  v_first_message_id bigint;
+  v_replay_message_id bigint;
+  v_rate_count_before integer;
+  v_rate_count_after integer;
   i integer;
 BEGIN
   SELECT c.id, p.user_id, s.id, p.id
@@ -44,7 +49,7 @@ BEGIN
   -- Directly exercise the privileged implementation: no frontend validation is involved.
   v_rejected := false;
   BEGIN
-    PERFORM * FROM private.send_message_impl(v_conversation_id, repeat(' ', 16000) || 'x');
+    PERFORM * FROM private.send_message_impl(v_conversation_id, repeat(' ', 16000) || 'x', gen_random_uuid());
   EXCEPTION WHEN OTHERS THEN
     GET STACKED DIAGNOSTICS v_sqlstate = RETURNED_SQLSTATE;
     IF v_sqlstate <> '22023' OR SQLERRM <> 'invalid_message_body' THEN
@@ -60,11 +65,11 @@ BEGIN
     v_rejected := false;
     BEGIN
       IF i = 1 THEN
-        PERFORM * FROM private.send_message_impl(v_conversation_id, '   ');
+        PERFORM * FROM private.send_message_impl(v_conversation_id, '   ', gen_random_uuid());
       ELSIF i = 2 THEN
-        PERFORM * FROM private.send_message_impl(v_conversation_id, repeat('x', 4001));
+        PERFORM * FROM private.send_message_impl(v_conversation_id, repeat('x', 4001), gen_random_uuid());
       ELSE
-        PERFORM * FROM private.send_message_impl(v_conversation_id, 'invalid' || chr(1) || 'control');
+        PERFORM * FROM private.send_message_impl(v_conversation_id, 'invalid' || chr(1) || 'control', gen_random_uuid());
       END IF;
     EXCEPTION WHEN OTHERS THEN
       GET STACKED DIAGNOSTICS v_sqlstate = RETURNED_SQLSTATE;
@@ -79,9 +84,36 @@ BEGIN
   END LOOP;
 
   -- Ordinary multiline text must remain accepted.
+  v_request_id := gen_random_uuid();
+  SELECT id INTO v_first_message_id
+  FROM private.send_message_impl(v_conversation_id, 'Mensagem idempotente', v_request_id);
+  SELECT message_count INTO v_rate_count_before
+  FROM private.message_send_rate_limits WHERE user_id = v_actor_user_id;
+  SELECT id INTO v_replay_message_id
+  FROM private.send_message_impl(v_conversation_id, 'Mensagem idempotente', v_request_id);
+  IF v_first_message_id IS DISTINCT FROM v_replay_message_id THEN
+    RAISE EXCEPTION 'Idempotent replay created a different message.';
+  END IF;
+  SELECT message_count INTO v_rate_count_after
+  FROM private.message_send_rate_limits WHERE user_id = v_actor_user_id;
+  IF v_rate_count_before IS DISTINCT FROM v_rate_count_after THEN
+    RAISE EXCEPTION 'Idempotent replay consumed an additional rate-limit slot.';
+  END IF;
+
+  v_rejected := false;
+  BEGIN
+    PERFORM * FROM private.send_message_impl(v_conversation_id, 'Conteúdo diferente', v_request_id);
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_sqlstate = RETURNED_SQLSTATE;
+    IF v_sqlstate <> '22023' OR SQLERRM <> 'idempotency_key_conflict' THEN RAISE; END IF;
+    v_rejected := true;
+  END;
+  IF NOT v_rejected THEN RAISE EXCEPTION 'Reusing a request key with a different body was accepted.'; END IF;
+
   PERFORM * FROM private.send_message_impl(
     v_conversation_id,
-    E'Linha um\nLinha dois\n\tLinha três'
+    E'Linha um\nLinha dois\n\tLinha três',
+    gen_random_uuid()
   );
 
   -- Reset only this account's limiter inside this rollback-only test transaction.
@@ -94,7 +126,8 @@ BEGIN
   FOR i IN 1..30 LOOP
     PERFORM * FROM private.send_message_impl(
       v_conversation_id,
-      'Mensagem temporária de teste de limite ' || i::text
+      'Mensagem temporária de teste de limite ' || i::text,
+      gen_random_uuid()
     );
   END LOOP;
 
@@ -111,7 +144,8 @@ BEGIN
   BEGIN
     PERFORM * FROM private.send_message_impl(
       v_conversation_id,
-      'Esta 31ª mensagem deve ser bloqueada.'
+      'Esta 31ª mensagem deve ser bloqueada.',
+      gen_random_uuid()
     );
   EXCEPTION WHEN OTHERS THEN
     GET STACKED DIAGNOSTICS v_sqlstate = RETURNED_SQLSTATE;
@@ -152,7 +186,8 @@ BEGIN
     BEGIN
       PERFORM * FROM private.send_message_impl(
         v_conversation_id,
-        'Tentativa de acesso cruzado.'
+        'Tentativa de acesso cruzado.',
+        gen_random_uuid()
       );
     EXCEPTION WHEN OTHERS THEN
       GET STACKED DIAGNOSTICS v_sqlstate = RETURNED_SQLSTATE;
@@ -166,7 +201,7 @@ BEGIN
     END IF;
   END IF;
 
-  RAISE NOTICE 'PASS: payload byte cap, empty/oversized/control-character rejection, multiline text, 30/minute limit, and non-participant isolation.';
+  RAISE NOTICE 'PASS: payload validation, idempotent replay/conflict handling, multiline text, 30/minute limit, and non-participant isolation.';
 END;
 $test$;
 
