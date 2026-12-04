@@ -1,12 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
 export function DeleteAccountPanel() {
-  const router = useRouter();
   const [confirmation, setConfirmation] = useState("");
   const [busy, setBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -35,10 +33,11 @@ export function DeleteAccountPanel() {
         throw new Error(`Não foi possível concluir a exclusão.${detail} Nenhum sucesso foi confirmado. Entre em contato com o suporte antes de tentar novamente.`);
       }
 
-      // Auth deletion can invalidate the current session before signOut completes.
+      // Clear the local session when possible, then force a full navigation.
+      // A hard navigation ensures middleware/server components cannot reuse
+      // stale client-side account state after the Auth user has been deleted.
       await supabase.auth.signOut().catch(() => undefined);
-      router.replace("/login?account_deleted=1");
-      router.refresh();
+      window.location.replace("/login?account_deleted=1");
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Não foi possível concluir a exclusão. Tente novamente mais tarde.");
       setBusy(false);
