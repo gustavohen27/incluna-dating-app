@@ -25,8 +25,8 @@ BEGIN
     RAISE EXCEPTION 'like_not_allowed' USING errcode = '42501';
   END IF;
 
-  v_one := pg_catalog.least(v_viewer_profile_id, NEW.to_id);
-  v_two := pg_catalog.greatest(v_viewer_profile_id, NEW.to_id);
+  v_one := least(v_viewer_profile_id, NEW.to_id);
+  v_two := greatest(v_viewer_profile_id, NEW.to_id);
 
   PERFORM pg_catalog.pg_advisory_xact_lock(
     pg_catalog.hashtextextended(v_one::text || ':' || v_two::text, 0)
