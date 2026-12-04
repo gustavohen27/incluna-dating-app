@@ -2321,3 +2321,6 @@ body{background:var(--paper)}
   .donations-link { min-height: 32px; padding: 6px 8px; font-size: 10px; }
   .donations-link span { display: none; }
 }
+
+.donation-amount-suggestions { display: flex; flex-wrap: wrap; gap: 8px; }
+.donation-amount-suggestions span { padding: 7px 11px; border: 1px solid #a855f755; border-radius: 9px; background: #a855f711; color: #e5d4ff; font-size: 11px; font-weight: 700; }
