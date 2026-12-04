@@ -81,6 +81,7 @@ export function ChatView() {
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [sending, setSending] = useState(false);
   const [hasMore, setHasMore] = useState(false);
+  const [hasNewMessages, setHasNewMessages] = useState(false);
   const [error, setError] = useState("");
   const [mobileConversationOpen, setMobileConversationOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -92,6 +93,12 @@ export function ChatView() {
   const requestedProfileIdRef = useRef<number | null>(null);
   const restoringScrollRef = useRef(false);
   const restoredConversationRef = useRef<string | null>(null);
+  const messagesRef = useRef<ChatMessage[]>(messages);
+  const hasMoreRef = useRef(hasMore);
+  const isNearBottomRef = useRef(true);
+  const shouldAutoScrollRef = useRef(false);
+  messagesRef.current = messages;
+  hasMoreRef.current = hasMore;
   selectedIdRef.current = selectedId;
 
   const selectedConversation = conversations.find((item) => item.conversation_id === selectedId) ?? null;
@@ -234,6 +241,9 @@ export function ChatView() {
       if (!incoming) return;
       const openConversationId = selectedIdRef.current;
       if (incoming.conversation_id === openConversationId && (!isMobile || mobileConversationOpen)) {
+        const wasNearBottom = isNearBottomRef.current;
+        shouldAutoScrollRef.current = wasNearBottom;
+        if (!wasNearBottom && incoming.sender_profile_id !== profileId) setHasNewMessages(true);
         setMessages((current) => current.some((item) => item.id === incoming.id) ? current : [...current, incoming]);
         if (incoming.sender_profile_id !== profileId) {
           void supabase.rpc("mark_conversation_read", { p_conversation_id: incoming.conversation_id }).then(() => loadConversations());
@@ -369,13 +379,13 @@ export function ChatView() {
 
       restoringScrollRef.current = true;
       try {
-        let found = messages.some((message) => message.id === saved?.messageId);
-        let cursor = messages[0]?.created_at;
+        let found = messagesRef.current.some((message) => message.id === saved?.messageId);
+        let cursor = messagesRef.current[0]?.created_at;
         let pages = 0;
 
         // The saved reading point may be older than the newest 50 messages.
         // Fetch pages until its anchor is present, with no arbitrary history cap.
-        while (!found && cursor && hasMore && pages < 1000 && !cancelled) {
+        while (!found && cursor && hasMoreRef.current && pages < 1000 && !cancelled) {
           const olderRows = await loadMessages(selectedId, cursor);
           if (!olderRows.length) break;
           found = olderRows.some((message) => message.id === saved?.messageId);
@@ -416,15 +426,16 @@ export function ChatView() {
     }
     const container = messagesContainerRef.current;
     if (!container) return;
+    if (!shouldAutoScrollRef.current && !isNearBottomRef.current) return;
 
-    // Wait until React has committed the loaded messages and the browser has
-    // calculated the scrollable height. On a page reload, position immediately
-    // at the newest message instead of trying to smooth-scroll from the top.
+    // Initial load starts at the newest message. Later updates only follow
+    // automatically when the reader was already near the bottom or sent a message.
+    const behavior: ScrollBehavior = shouldAutoScrollRef.current ? "smooth" : "auto";
+    shouldAutoScrollRef.current = false;
     const frame = window.requestAnimationFrame(() => {
-      container.scrollTo({
-        top: container.scrollHeight,
-        behavior: "auto",
-      });
+      container.scrollTo({ top: container.scrollHeight, behavior });
+      isNearBottomRef.current = true;
+      setHasNewMessages(false);
     });
     return () => window.cancelAnimationFrame(frame);
   }, [messages.length, selectedId, loadingMessages]);
@@ -455,6 +466,9 @@ export function ChatView() {
   function handleMessagesScroll() {
     const container = messagesContainerRef.current;
     if (!container) return;
+    const distanceFromBottom = container.scrollHeight - container.clientHeight - container.scrollTop;
+    isNearBottomRef.current = distanceFromBottom <= 120;
+    if (isNearBottomRef.current) setHasNewMessages(false);
 
     if (!restoringScrollRef.current && selectedId) {
       const containerTop = container.getBoundingClientRect().top;
@@ -494,6 +508,8 @@ export function ChatView() {
       if (sendError) throw sendError;
       const sent = (data as ChatMessage[] | null)?.[0];
       if (sent) {
+        shouldAutoScrollRef.current = true;
+        setHasNewMessages(false);
         setMessages((current) => current.some((item) => item.id === sent.id) ? current : [...current, sent]);
       }
       setDraft("");
@@ -592,6 +608,13 @@ export function ChatView() {
                       </article>
                     );
                   })}
+                {hasNewMessages && <button type="button" className="chat-new-messages-button" onClick={() => {
+                  const container = messagesContainerRef.current;
+                  if (!container) return;
+                  container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+                  isNearBottomRef.current = true;
+                  setHasNewMessages(false);
+                }}>Novas mensagens ↓</button>}
               </div>
               {error && <p className="chat-error" role="alert">{error}</p>}
               <form className="chat-composer" onSubmit={(event) => void sendMessage(event)}>
