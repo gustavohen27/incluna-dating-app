@@ -88,7 +88,7 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
           {notice && <p className="passed-notice" role="status">{notice}</p>}
           {error && <p className="passed-error" role="alert">{error}</p>}
           {loading ? <div className="passed-empty"><span className="sparkle">✧</span><strong>Organizando recomendações...</strong></div> : ranked.length ? (
-            <div className="recommendation-grid">
+            <div className="passed-grid relationship-list-grid">
               {ranked.map(({ profile, indicators, comparableCategories, comparableIndicators, similarity }) => {
                 const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Perfil sem nome público";
                 const details = [profile.public_data.Age, profile.public_data.City].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
@@ -98,13 +98,13 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
                   { id: "signs", label: "Signos", count: indicators.filter((item) => item.id === "lifestyle.zodiac" || item.id === "lifestyle.chinese_zodiac").length },
                   { id: "personality", label: "Personalidade", count: indicators.filter((item) => item.id.startsWith("personality.")).length },
                 ].filter((item) => item.count > 0);
-                return <article className="recommendation-card interaction-profile-card" key={profile.profile_id}>
+                return <article className="passed-card" key={profile.profile_id}>
                   <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={ownProfileId} context="discovery" onComplete={(action) => handleAction(profile.profile_id, action)} />
-                  <Link className="recommendation-card-photo interaction-profile-photo" href={"/perfil/" + profile.profile_id} aria-label={"Ver perfil completo de " + name}>{path ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(path)} alt="" loading="lazy" decoding="async" /> : <span>i</span>}</Link>
-                  <div className="recommendation-card-content interaction-profile-body">
+                  <Link className="profile-card-click-overlay" href={"/perfil/" + profile.profile_id} aria-label={"Ver perfil completo de " + name} />
+                  <div className="passed-card-photo">{path ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(path)} alt="" loading="lazy" decoding="async" /> : <span className="photo-placeholder-mark">i</span>}<span className="passed-card-label">Recomendado</span></div>
+                  <div className="passed-card-body">
                     <div>
-                      <Link className="recommendation-card-name" href={"/perfil/" + profile.profile_id}>{name}</Link>
-                      <span className="recommendation-card-details">{details || "Informações públicas limitadas"}</span>
+                      <div className="passed-card-heading"><h3>{name}</h3><span>{details || "Informações públicas limitadas"}</span></div>
                     </div>
                     <div className="recommendation-indicators">{counts.map((item) => <span key={item.id}>{item.label} <strong>{item.count}</strong></span>)}</div>
                     <span className="recommendation-similarity">{similarity.overallScore === null ? "Semelhança geral indisponível" : "Semelhança geral: " + similarity.overallScore + "%"}</span>
