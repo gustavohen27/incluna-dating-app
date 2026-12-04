@@ -7,6 +7,7 @@ import { ProfileChangesPanel, ProfileChangesProvider } from "./profile-changes";
 import { ProfilePhotoGallery } from "./profile-photo-gallery";
 import { PROFILE_GROUPS } from "@/lib/profile-fields";
 import { setPhotoConsent } from "./actions";
+import { ProfileLocationPicker } from "@/app/components/profile-location-picker";
 
 
 
@@ -14,7 +15,7 @@ import { setPhotoConsent } from "./actions";
 export default async function ProfilePage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; error?: string; photo_error?: string; photo_consent?: string; photo_deleted?: string; photo_primary?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string; photo_error?: string; photo_consent?: string; photo_deleted?: string; photo_primary?: string; location_error?: string }>;
 }) {
   const params = await searchParams;
   const supabase = await createClient();
@@ -44,6 +45,10 @@ export default async function ProfilePage({
   const { data: photoConsentActive, error: photoConsentError } = await supabase.rpc("has_active_photo_consent");
   if (photoConsentError) throw new Error("Não foi possível verificar o consentimento de fotos.");
 
+  const { data: locationRows, error: locationError } = await supabase.rpc("get_my_profile_location");
+  if (locationError) throw new Error("Não foi possível carregar sua localização com segurança.");
+  const savedLocation = (locationRows ?? [])[0] as { city: string; state: string; country_code: string; source: "gps" | "manual" } | undefined;
+
   const photos = (photoRows ?? []).map((photo) => ({
     id: photo.id as number,
     path: photo.path as string,
@@ -69,6 +74,15 @@ export default async function ProfilePage({
           para outras pessoas. Tudo começa privado.
         </p>
         <ProfileChangesPanel />
+        {params.location_error === "save" && <p className="auth-error" role="alert">O perfil foi criado, mas não foi possível salvar a localização. Configure-a novamente abaixo.</p>}
+        <ProfileLocationPicker
+          mode="profile"
+          initialCity={savedLocation?.city ?? ""}
+          initialState={savedLocation?.state ?? ""}
+          initialCountryCode={savedLocation?.country_code ?? "BR"}
+          initialCountryName={savedLocation?.country_code === "BR" ? "Brasil" : savedLocation?.country_code ?? "Brasil"}
+          initialSource={savedLocation?.source ?? null}
+        />
         {params.saved === "1" && <p className="profile-success" role="status">Alteração salva.</p>}
         {params.error === "validation" && <p className="auth-error" role="alert">O valor informado não é válido para esse campo.</p>}
         {params.error === "save" && <p className="auth-error" role="alert">Não foi possível salvar. Nenhuma alteração foi confirmada.</p>}
