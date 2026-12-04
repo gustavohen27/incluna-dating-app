@@ -47,7 +47,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             <button type="submit">Solicitar alteração</button>
           </form>
         </section>
-        <BlockedProfilesSettings />
+        <BlockedProfilesSettings cacheKey={user.id} />
         <DeleteAccountPanel />
         <div className="settings-footer-links">
           <Link href="/perfil">Voltar ao meu perfil</Link>
