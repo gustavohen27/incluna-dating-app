@@ -83,7 +83,9 @@ async function subscribe(channel) {
 }
 
 async function expectJoinAllowed(client, topic, label) {
-  const channel = client.channel(topic, { config: { private: true } });
+  const channel = client.channel(topic, {
+    config: { private: true, broadcast: { ack: true } },
+  });
   const result = await subscribe(channel);
   check(result.status === "SUBSCRIBED",
     label + " deveria conectar, mas recebeu " + result.status + ": " + result.error);
