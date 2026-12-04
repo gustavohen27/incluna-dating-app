@@ -12,6 +12,7 @@ export function ProfileFieldEditor({
   const value = values[field.id] ?? "";
   const currentVisibility = visibility[field.id] === "public" ? "public" : "private";
   const isKnownOption = field.options?.includes(value) ?? true;
+  const isLocationManaged = field.id === "basics.city";
 
   return (
     <article className="profile-field" key={field.id}>
@@ -40,7 +41,8 @@ export function ProfileFieldEditor({
               type={field.type}
               value={value}
               disabled={isSaving}
-              onChange={(event) => setFieldValue(field.id, event.target.value)}
+              readOnly={isLocationManaged}
+              onChange={(event) => { if (!isLocationManaged) setFieldValue(field.id, event.target.value); }}
               min={field.min}
               max={field.max}
               minLength={field.type === "text" ? field.min : undefined}
@@ -52,7 +54,7 @@ export function ProfileFieldEditor({
           )}
           <div className="profile-field-footer">
             {field.required && <small className="profile-field-required">Obrigatório</small>}
-            <small className="profile-field-save-state">Salvo ao clicar em “Salvar alterações”</small>
+            <small className="profile-field-save-state">{isLocationManaged ? "Atualize cidade e região na seção Localização." : "Salvo ao clicar em “Salvar alterações”"}</small>
           </div>
         </div>
         <div className="profile-field-privacy">
