@@ -1165,18 +1165,7 @@
 
 
 /* Final neon tokens for nested panels and controls; this file loads after globals.css. */
-:root {
-  --ink: #f5f5ff !important;
-  --muted: #aaa9c4 !important;
-  --line: #292844 !important;
-  --paper: #090914 !important;
-  --panel: #111122 !important;
-  --panel-soft: #19182f !important;
-  --violet: #a855f7 !important;
-  --violet-dark: #c084fc !important;
-  --rose: #ff2d95 !important;
-  --mint: #00e5ff !important;
-}
+
 .sidebar.is-collapsed .brand > span.brand-mark { display: grid !important; }
 .brand-mark { flex: 0 0 34px; background: transparent !important; }
 .brand-mark img { display: block !important; width: 100%; height: 100%; object-fit: contain; visibility: visible !important; opacity: 1 !important; }
@@ -1229,19 +1218,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible { outline-color: #00e
 
 
 /* Final targeted neon pass: preferences, chat, settings, profile and photo cards. */
-:root {
-  --ink: #f5f5ff !important;
-  --muted: #aaa9c4 !important;
-  --line: #292844 !important;
-  --paper: #090914 !important;
-  --panel: #111122 !important;
-  --panel-soft: #19182f !important;
-  --violet: #a855f7 !important;
-  --violet-dark: #c084fc !important;
-  --rose: #ff2d95 !important;
-  --mint: #00e5ff !important;
-  --neon-gradient: linear-gradient(115deg,#00e5ff 0%,#a855f7 52%,#ff2d95 100%) !important;
-}
+
 
 /* Preferences and filter controls */
 .discovery-multi-select-box,
