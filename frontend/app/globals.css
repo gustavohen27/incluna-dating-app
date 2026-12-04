@@ -2368,12 +2368,12 @@ body{background:var(--paper)}
   grid-template-columns: none;
   justify-content: start;
   align-items: start;
-  gap: 14px;
+  gap: 8px;
   width: 100%;
   max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 2px 2px 12px;
+  padding: 2px 2px 8px;
   scroll-snap-type: x proximity;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
