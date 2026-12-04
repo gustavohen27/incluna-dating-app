@@ -34,17 +34,23 @@ export function ProfileLocationPicker({
   const [state, setState] = useState(initialState);
   const [countryCode, setCountryCode] = useState(initialCountryCode);
   const [countryName, setCountryName] = useState(initialCountryName);
+  const [locationQuery, setLocationQuery] = useState(
+    [initialCity, initialState, initialCountryName].filter(Boolean).join(", "),
+  );
   const [coordinates, setCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
   const [source, setSource] = useState<LocationSource | null>(initialSource);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState(
-    mode === "profile" && initialCity ? "Localização salva." : "Escolha sua cidade ou use o GPS.",
+    mode === "profile" && initialCity ? "Localização salva." : "Informe sua cidade e confirme a localização.",
   );
 
   function invalidateLocation() {
+    setCity("");
+    setState("");
+    setCountryCode("");
     setCoordinates(null);
     setSource(null);
-    setStatus("Localização alterada. Pesquise a cidade para confirmar.");
+    setStatus("Localização alterada. Use o botão Buscar para confirmar.");
   }
 
   async function resolveLocation(payload: Record<string, unknown>, selectedSource: LocationSource) {
@@ -61,10 +67,12 @@ export function ProfileLocationPicker({
         throw new Error(result.error || "Não foi possível identificar essa localização.");
       }
 
+      const resolvedCountry = result.country || countryName;
       setCity(result.city);
       setState(result.state);
       setCountryCode(result.country_code.toUpperCase());
-      if (result.country) setCountryName(result.country);
+      setCountryName(resolvedCountry);
+      setLocationQuery([result.city, result.state, resolvedCountry].filter(Boolean).join(", "));
       setCoordinates({ latitude: result.latitude, longitude: result.longitude });
       setSource(selectedSource);
 
@@ -117,15 +125,22 @@ export function ProfileLocationPicker({
   }
 
   function searchCity() {
-    if (city.trim().length < 2 || state.trim().length < 2 || countryName.trim().length < 2) {
-      setStatus("Informe cidade, estado/região e país.");
+    const parts = locationQuery.split(",").map((part) => part.trim()).filter(Boolean);
+    if (parts.length < 2) {
+      setStatus("Informe cidade e estado/região. Para locais fora do país configurado, inclua também o país.");
+      return;
+    }
+    const [searchCityName, searchState, ...countryParts] = parts;
+    const searchCountry = countryParts.join(", ") || countryName;
+    if (searchCityName.length < 2 || searchState.length < 2 || searchCountry.length < 2) {
+      setStatus("Confira cidade, estado/região e país.");
       return;
     }
     void resolveLocation({
       mode: "search",
-      city: city.trim(),
-      state: state.trim(),
-      country: countryName.trim(),
+      city: searchCityName,
+      state: searchState,
+      country: searchCountry,
     }, "manual");
   }
 
@@ -134,52 +149,33 @@ export function ProfileLocationPicker({
       <div className="profile-location-heading">
         <span className="eyebrow">LOCALIZAÇÃO</span>
         <h2 id={mode + "-location-title"}>{mode === "onboarding" ? "Onde você está?" : "Minha localização"}</h2>
-        <p>A cidade faz parte do perfil básico. Confirme-a ou use o GPS para ativar distâncias aproximadas; esse recurso é opcional. Seu endereço e suas coordenadas exatas nunca serão exibidos.</p>
+        <p>A localização ajuda a encontrar pessoas próximas. Informe cidade, estado/região e país ou use o GPS. Seu endereço e suas coordenadas exatas nunca serão exibidos.</p>
       </div>
-      <div className="profile-location-fields">
-        <label>
-          Cidade
+      <div className="profile-location-search-row">
+        <label htmlFor={mode + "-location-query"}>Localização</label>
+        <div className="profile-location-search-control">
           <input
-            name={mode === "onboarding" ? "city" : undefined}
-            value={city}
-            onChange={(event) => { setCity(event.target.value); invalidateLocation(); }}
-            maxLength={100}
-            required={mode === "onboarding"}
-            placeholder="Ex.: Indaiatuba"
+            id={mode + "-location-query"}
+            value={locationQuery}
+            onChange={(event) => { setLocationQuery(event.target.value); invalidateLocation(); }}
+            maxLength={220}
+            placeholder="Cidade, estado/região, país"
+            autoComplete="off"
             disabled={busy}
           />
-        </label>
-        <label>
-          Estado ou região
-          <input
-            value={state}
-            onChange={(event) => { setState(event.target.value); invalidateLocation(); }}
-            maxLength={80}
-            placeholder="Ex.: São Paulo"
-            disabled={busy}
-          />
-        </label>
-        <label>
-          País
-          <input
-            value={countryName}
-            onChange={(event) => { setCountryName(event.target.value); setCountryCode(""); invalidateLocation(); }}
-            maxLength={80}
-            placeholder="Ex.: Brasil"
-            disabled={busy}
-          />
-        </label>
+          <button type="button" className="profile-location-search-button" onClick={searchCity} disabled={busy}>
+            {busy ? "Buscando..." : "Buscar"}
+          </button>
+        </div>
       </div>
       <div className="profile-location-actions">
-        <button type="button" className="profile-location-secondary" onClick={searchCity} disabled={busy}>
-          {busy ? "Aguarde..." : "Confirmar cidade"}
-        </button>
         <button type="button" className="profile-location-gps" onClick={useGps} disabled={busy}>
           Usar GPS
         </button>
       </div>
       {mode === "onboarding" && (
         <>
+          <input type="hidden" name="city" value={city} />
           <input type="hidden" name="location_latitude" value={coordinates?.latitude ?? ""} />
           <input type="hidden" name="location_longitude" value={coordinates?.longitude ?? ""} />
           <input type="hidden" name="location_state" value={state} />
