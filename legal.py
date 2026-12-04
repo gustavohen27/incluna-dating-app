@@ -1,6 +1,6 @@
 import re
 
-# Increment this value whenever the Terms or Privacy Policy change.
+# Keep each document version independent and aligned with the Next.js signup flow and Supabase guards.
 # Keep the documents in draft until the consent flow and legal review are complete.
 TERMS_VERSION = "2026-12-terms-draft-1"
 PRIVACY_VERSION = "2026-12-privacy-draft-1"
