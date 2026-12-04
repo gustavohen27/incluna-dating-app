@@ -5,10 +5,12 @@ export function LegalDocument({
   title,
   eyebrow,
   children,
+  version,
 }: {
   title: string;
   eyebrow: string;
   children: ReactNode;
+  version: string;
 }) {
   return (
     <main className="auth-page legal-page">
