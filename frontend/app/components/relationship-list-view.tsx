@@ -56,18 +56,30 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
       const { data, error: listError } = await supabase.rpc(meta.rpc);
       if (listError) throw listError;
       const items = (data ?? []) as Profile[];
-      const { data: photoData, error: photoError } = items.length === 0
-        ? { data: [], error: null }
-        : await supabase.rpc("discover_profile_photos_for_profiles", { p_profile_ids: items.map((item) => item.profile_id) });
+      const [{ data: photoData, error: photoError }, { data: distanceRows, error: distanceError }] = items.length === 0
+        ? [{ data: [], error: null }, { data: [], error: null }]
+        : await Promise.all([
+            supabase.rpc("discover_profile_photos_for_profiles", { p_profile_ids: items.map((item) => item.profile_id) }),
+            supabase.rpc("get_profile_distances", { p_profile_ids: items.map((item) => item.profile_id) }),
+          ]);
       if (photoError) throw photoError;
+      if (distanceError) throw distanceError;
+      const distanceByProfile = new Map(((distanceRows ?? []) as Array<{ profile_id: number; distance_km: number }>).map((row) => [row.profile_id, row.distance_km]));
+      const profilesWithDistance = items.map((item) => ({
+        ...item,
+        public_data: {
+          ...item.public_data,
+          ...(distanceByProfile.has(item.profile_id) ? { Distance: distanceByProfile.get(item.profile_id) } : {}),
+        },
+      }));
       const allowed = new Set(items.map((item) => item.profile_id));
       const photoMap: Record<number, string> = {};
       for (const photo of [...((photoData ?? []) as Photo[])].sort((a, b) => a.photo_position - b.photo_position)) {
         if (allowed.has(photo.profile_id) && photoMap[photo.profile_id] === undefined) photoMap[photo.profile_id] = photo.photo_path;
       }
-      setProfiles(items);
+      setProfiles(profilesWithDistance);
       setPhotos(photoMap);
-      cache.set(cacheKey, { profiles: items, photos: photoMap, expiresAt: Date.now() + 90_000 });
+      cache.set(cacheKey, { profiles: profilesWithDistance, photos: photoMap, expiresAt: Date.now() + 90_000 });
     } catch (cause) {
       console.error("Could not load relationship list", cause);
       setError("Não foi possível carregar esta lista. Tente atualizar.");
@@ -168,7 +180,7 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
                 return <article className="passed-card" key={profile.profile_id}>
                   {kind !== "blocked" && <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={ownProfileId} context={kind === "matches" ? "match" : kind === "sent" ? "sent-like" : "incoming"} disabled={busyId !== null} onComplete={(action) => actionComplete(profile, action)} />}
                   <Link className="profile-card-click-overlay" href={"/perfil/" + profile.profile_id} aria-label={"Visualizar perfil de " + name} />
-                  <div className="passed-card-photo">{photoUrl ? <img src={photoUrl} alt={"Foto de " + name} loading="lazy" decoding="async" /> : <span className="photo-placeholder-mark">i</span>}<span className="passed-card-label">{kind === "matches" ? "Match" : kind === "incoming" ? "Curtiu você" : kind === "sent" ? "Curtida enviada" : "Bloqueado"}</span></div>
+                  <div className="passed-card-photo">{photoUrl ? <img src={photoUrl} alt={"Foto de " + name} loading="lazy" decoding="async" /> : <span className="photo-placeholder-mark">i</span>}{typeof profile.public_data.Distance === "number" && <span className="profile-distance-badge">{profile.public_data.Distance < 1 ? "<1 km" : Math.round(profile.public_data.Distance) + " km"}</span>}<span className="passed-card-label">{kind === "matches" ? "Match" : kind === "incoming" ? "Curtiu você" : kind === "sent" ? "Curtida enviada" : "Bloqueado"}</span></div>
                   <div className="passed-card-body"><div className="passed-card-heading"><h3>{name}</h3>{details && <span>{details}</span>}</div><div className="passed-card-actions">
                     {kind === "matches" && <Link className="passed-like-button" href={"/chat?profileId=" + profile.profile_id}>Abrir conversa</Link>}
                     {kind === "incoming" && <><button className="passed-like-button" type="button" disabled={busyId !== null} onClick={() => void incomingAction(profile, "like")}>♡ Curtir de volta</button><button className="passed-restore-button" type="button" disabled={busyId !== null} onClick={() => void incomingAction(profile, "pass")}>Passar</button></>}
