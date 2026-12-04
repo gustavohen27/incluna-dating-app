@@ -101,30 +101,7 @@ export function ProfileLocationPicker({
     }
   }
 
-  function useGps() {
-    if (!navigator.geolocation) {
-      setStatus("Este navegador não oferece acesso à localização.");
-      return;
-    }
-    setBusy(true);
-    setStatus("Solicitando localização do dispositivo...");
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        void resolveLocation({
-          mode: "reverse",
-          latitude: Math.round(position.coords.latitude * 100) / 100,
-          longitude: Math.round(position.coords.longitude * 100) / 100,
-        }, "gps");
-      },
-      () => {
-        setBusy(false);
-        setStatus("Não foi possível acessar o GPS. Confira a permissão do navegador ou informe a cidade manualmente.");
-      },
-      { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 },
-    );
-  }
-
-  function searchCity() {
+  function searchManualLocation() {
     const parts = locationQuery.split(",").map((part) => part.trim()).filter(Boolean);
     if (parts.length < 2) {
       setStatus("Informe cidade e estado/região. Para locais fora do país configurado, inclua também o país.");
@@ -144,12 +121,41 @@ export function ProfileLocationPicker({
     }, "manual");
   }
 
+  function searchLocation() {
+    if (!navigator.geolocation) {
+      searchManualLocation();
+      return;
+    }
+
+    setBusy(true);
+    setStatus("Solicitando permissão de localização ao navegador...");
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        void resolveLocation({
+          mode: "reverse",
+          latitude: Math.round(position.coords.latitude * 100) / 100,
+          longitude: Math.round(position.coords.longitude * 100) / 100,
+        }, "gps");
+      },
+      () => {
+        setBusy(false);
+        if (locationQuery.trim()) {
+          setStatus("GPS não autorizado. Vamos buscar a localização informada.");
+          searchManualLocation();
+        } else {
+          setStatus("GPS não autorizado. Informe cidade, estado/região e país e toque em Buscar novamente.");
+        }
+      },
+      { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 },
+    );
+  }
+
   return (
     <section className="profile-location-picker" aria-labelledby={mode + "-location-title"}>
       <div className="profile-location-heading">
         <span className="eyebrow">LOCALIZAÇÃO</span>
         <h2 id={mode + "-location-title"}>{mode === "onboarding" ? "Onde você está?" : "Minha localização"}</h2>
-        <p>A localização ajuda a encontrar pessoas próximas. Informe cidade, estado/região e país ou use o GPS. Seu endereço e suas coordenadas exatas nunca serão exibidos.</p>
+        <p>A localização ajuda a encontrar pessoas próximas. Informe cidade, estado/região e país e toque em Buscar. O navegador solicitará permissão para usar o GPS; se você não autorizar, a localização informada será pesquisada manualmente. Seu endereço e suas coordenadas exatas nunca serão exibidos.</p>
       </div>
       <div className="profile-location-search-row">
         <label htmlFor={mode + "-location-query"}>Localização</label>
@@ -163,15 +169,10 @@ export function ProfileLocationPicker({
             autoComplete="off"
             disabled={busy}
           />
-          <button type="button" className="profile-location-search-button" onClick={searchCity} disabled={busy}>
+          <button type="button" className="profile-location-search-button" onClick={searchLocation} disabled={busy}>
             {busy ? "Buscando..." : "Buscar"}
           </button>
         </div>
-      </div>
-      <div className="profile-location-actions">
-        <button type="button" className="profile-location-gps" onClick={useGps} disabled={busy}>
-          Usar GPS
-        </button>
       </div>
       {mode === "onboarding" && (
         <>
