@@ -34,7 +34,24 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
       const profilesResult = await supabase.rpc("list_recommendation_candidates", { p_limit: 100 });
       if (profilesResult.error) throw profilesResult.error;
       const candidates = (profilesResult.data ?? []) as Profile[];
-      const nextRanked = rankRecommendationCandidates(ownProfileData, candidates);
+      let candidatesWithDistance = candidates;
+      if (candidates.length) {
+        const { data: distanceRows, error: distanceError } = await supabase.rpc("get_profile_distances", {
+          p_profile_ids: candidates.slice(0, 100).map((profile) => profile.profile_id),
+        });
+        if (distanceError) throw distanceError;
+        const distanceByProfile = new Map(
+          ((distanceRows ?? []) as Array<{ profile_id: number; distance_km: number }>).map((row) => [row.profile_id, row.distance_km]),
+        );
+        candidatesWithDistance = candidates.map((profile) => ({
+          ...profile,
+          public_data: {
+            ...profile.public_data,
+            ...(distanceByProfile.has(profile.profile_id) ? { Distance: distanceByProfile.get(profile.profile_id) } : {}),
+          },
+        }));
+      }
+      const nextRanked = rankRecommendationCandidates(ownProfileData, candidatesWithDistance);
       const topIds = nextRanked.slice(0, 100).map((item) => item.profile.profile_id);
       let photoMap: Record<number, string> = {};
       if (topIds.length) {
@@ -91,7 +108,8 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
             <div className="passed-grid relationship-list-grid">
               {ranked.map(({ profile, indicators, comparableCategories, comparableIndicators, similarity }) => {
                 const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Perfil sem nome público";
-                const details = [profile.public_data.Age, profile.public_data.City].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
+                const distanceLabel = typeof profile.public_data.Distance === "number" ? profile.public_data.Distance + " km de você" : null;
+                const details = [profile.public_data.Age, profile.public_data.City, distanceLabel].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
                 const path = photos[profile.profile_id];
                 const counts = [
                   { id: "goals", label: "Objetivos", count: indicators.filter((item) => item.id.startsWith("basics.")).length },
