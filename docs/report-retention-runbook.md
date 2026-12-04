@@ -2,9 +2,9 @@
 
 ## Current policy status
 
-Incluna does not yet have an approved report-retention duration. Do not invent one, and do not run a purge based on the seven-day threshold used in the rollback-only test. That threshold exists only to exercise the eligibility predicate.
+Incluna does not yet have an approved report-retention duration. The project owner has decided to keep report records without automatic deletion until legal/privacy review is completed. No scheduled or automated purge is authorized. Do not invent a retention period, do not perform routine manual cleanup, and do not run a purge based on the seven-day threshold used in the rollback-only test. That threshold exists only to exercise the eligibility predicate.
 
-Before any production cleanup, the project owner must approve the retention duration and the legal/privacy policy must define any exceptional preservation requirements. Active rows in `public.report_retention_holds` are excluded from cleanup.
+Any future cleanup requires explicit project-owner approval after legal/privacy review, a reconciled policy, and tested preservation, audit, backup, and recovery procedures. Active rows in `public.report_retention_holds` must remain excluded from any future cleanup.
 
 ## What profile deletion does
 
