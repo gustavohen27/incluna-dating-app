@@ -403,18 +403,15 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
       setLoadError("");
       try {
         const supabase = createClient();
-        const [incomingResult, matchesResult, passedResult, sentResult] = await Promise.all([
+        const [incomingResult, matchesResult, sentResult] = await Promise.all([
           supabase.rpc("list_incoming_likes"),
           supabase.rpc("list_my_matches"),
-          supabase.rpc("list_passed_profiles"),
           supabase.rpc("list_my_sent_likes"),
         ]);
         if (incomingResult.error) throw incomingResult.error;
         if (matchesResult.error) throw matchesResult.error;
-        if (passedResult.error) throw passedResult.error;
         if (sentResult.error) throw sentResult.error;
-        const passedIds = new Set(((passedResult.data ?? []) as Array<{ profile_id: number }>).map((item) => item.profile_id));
-        const incoming = ((incomingResult.data ?? []) as InteractionProfile[]).filter((item) => !passedIds.has(item.profile_id));
+        const incoming = (incomingResult.data ?? []) as InteractionProfile[];
         const mutual = (matchesResult.data ?? []) as InteractionProfile[];
         const sent = (sentResult.data ?? []) as InteractionProfile[];
         setIncomingLikes(incoming);
