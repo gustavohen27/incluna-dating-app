@@ -76,14 +76,6 @@ export default async function ProfilePage({
         </p>
         <ProfileChangesPanel />
         {params.location_error === "save" && <p className="auth-error" role="alert">O perfil foi criado, mas não foi possível salvar a localização. Configure-a novamente abaixo.</p>}
-        <ProfileLocationPicker
-          mode="profile"
-          initialCity={savedLocation?.city ?? profileCityParts[0] ?? ""}
-          initialState={savedLocation?.state ?? profileCityParts[1] ?? ""}
-          initialCountryCode={savedLocation?.country_code ?? "BR"}
-          initialCountryName={savedLocation?.country_code === "BR" ? "Brasil" : savedLocation?.country_code ?? "Brasil"}
-          initialSource={savedLocation?.source ?? null}
-        />
         {params.saved === "1" && <p className="profile-success" role="status">Alteração salva.</p>}
         {params.error === "validation" && <p className="auth-error" role="alert">O valor informado não é válido para esse campo.</p>}
         {params.error === "save" && <p className="auth-error" role="alert">Não foi possível salvar. Nenhuma alteração foi confirmada.</p>}
@@ -118,6 +110,15 @@ export default async function ProfilePage({
             </div>
           )}
         </section>
+
+        <ProfileLocationPicker
+          mode="profile"
+          initialCity={savedLocation?.city ?? profileCityParts[0] ?? ""}
+          initialState={savedLocation?.state ?? profileCityParts[1] ?? ""}
+          initialCountryCode={savedLocation?.country_code ?? "BR"}
+          initialCountryName={savedLocation?.country_code === "BR" ? "Brasil" : savedLocation?.country_code ?? "Brasil"}
+          initialSource={savedLocation?.source ?? null}
+        />
 
         <div className="profile-groups">
           {PROFILE_GROUPS.map((group) => (
