@@ -9,5 +9,5 @@ export default async function Page() {
   const { data: profile, error: profileError } = await supabase.from("people").select("id").eq("user_id", user.id).maybeSingle();
   if (profileError) throw new Error("Não foi possível verificar seu perfil com segurança.");
   if (!profile) redirect("/onboarding");
-  return <RelationshipListView kind="sent" />;
+  return <RelationshipListView kind="sent" ownProfileId={Number(profile.id)} />;
 }
