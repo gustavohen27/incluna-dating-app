@@ -131,6 +131,7 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
     if (action === "report") { setNotice("Denúncia enviada."); return; }
     const next = profiles.filter((item) => item.profile_id !== profile.profile_id);
     setProfiles(next);
+    setNotice(action === "unmatch" ? "Match desfeito." : action === "cancel-like" ? "Curtida cancelada." : "Perfil bloqueado.");
     cache.set(cacheKey, { profiles: next, photos, expiresAt: Date.now() + 90_000 });
     cache.delete(String(ownProfileId) + ":matches"); cache.delete(String(ownProfileId) + ":incoming"); cache.delete(String(ownProfileId) + ":sent");
   }
