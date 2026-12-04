@@ -8,6 +8,9 @@ type GeocodeAddress = {
   municipality?: string;
   county?: string;
   state?: string;
+  province?: string;
+  region?: string;
+  state_district?: string;
   country_code?: string;
   country?: string;
 };
@@ -34,7 +37,11 @@ export async function POST(request: Request) {
 
   let body: Record<string, unknown>;
   try {
-    body = await request.json() as Record<string, unknown>;
+    const parsed: unknown = await request.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return NextResponse.json({ error: "Solicitação inválida." }, { status: 400 });
+    }
+    body = parsed as Record<string, unknown>;
   } catch {
     return NextResponse.json({ error: "Solicitação inválida." }, { status: 400 });
   }
@@ -88,7 +95,7 @@ export async function POST(request: Request) {
     const result = Array.isArray(payload) ? payload[0] : payload;
     const address = result?.address;
     const city = address?.city ?? address?.town ?? address?.village ?? address?.municipality ?? address?.county;
-    const state = address?.state;
+    const state = address?.state ?? address?.province ?? address?.region ?? address?.state_district;
     const countryCode = address?.country_code?.toUpperCase();
     const latitude = Number(result?.lat);
     const longitude = Number(result?.lon);
