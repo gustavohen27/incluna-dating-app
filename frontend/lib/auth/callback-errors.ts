@@ -16,3 +16,8 @@ export function classifyAuthCallbackError(values: Array<string | null | undefine
 
   return "generic";
 }
+
+export function getAuthFlowId(value: string | null): string | undefined {
+  const flowId = value?.trim();
+  return flowId ? flowId : undefined;
+}
