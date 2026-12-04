@@ -85,11 +85,10 @@ export function ProfileActionMenu({ targetProfileId, ownProfileId, context, onCo
           .eq("from_id", ownProfileId).eq("to_id", targetProfileId);
         if (error) throw error;
       } else if (action === "block") {
-        const { error } = await supabase.from("blocks").insert({
-          blocker_id: ownProfileId,
-          blocked_id: targetProfileId,
+        const { error } = await supabase.rpc("block_profile", {
+          p_target_profile_id: targetProfileId,
         });
-        if (error && error.code !== "23505") throw error;
+        if (error) throw error;
       } else {
         const { error } = await supabase.rpc("submit_profile_report", {
           p_reported_profile_id: targetProfileId,
