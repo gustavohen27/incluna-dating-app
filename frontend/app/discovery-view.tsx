@@ -333,6 +333,7 @@ function ProfileInformation({ profile, viewerProfileData }: { profile: Discovery
 type InteractionProfile = { profile_id: number; public_data: Record<string, unknown> };
 type InteractionCacheEntry = { incoming: InteractionProfile[]; matches: InteractionProfile[]; sent: InteractionProfile[]; photos: Record<number, string>; expiresAt: number };
 const interactionCache = new Map<number, InteractionCacheEntry>();
+if (typeof window !== "undefined") window.addEventListener("incluna:interactions-changed", () => interactionCache.clear());
 
 function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId, onLikeBack, onPass, onActionComplete }: {
   items: InteractionProfile[];
