@@ -73,7 +73,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .welcome-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; margin-bottom: 24px; }
 .welcome-row h2 { max-width: 570px; margin: 9px 0 0; font-size: clamp(23px, 2.5vw, 31px); line-height: 1.18; letter-spacing: -1.1px; }
 .welcome-row > p { max-width: 310px; margin: 0 0 3px; color: var(--muted); font-size: 11px; line-height: 1.7; }
-.recommendations { min-height: 260px; margin-bottom: 22px; }
+.recommendations { margin-bottom: 22px; }
 .section-title { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 11px; }
 .section-title h3, .strip-heading h3 { margin: 5px 0 0; font-size: 15px; }
 .muted-label { color: #928a9d; font-size: 10px; }
@@ -2335,7 +2335,6 @@ body{background:var(--paper)}
   line-height: 1.45;
 }
 
-
 /* Profile distance labels stay inside the photo frame, in its upper-left corner. */
 .main-photo,.neighbor-card,.passed-card-photo,.recommendation-card-photo { position: relative; }
 .profile-distance-badge {
@@ -2357,161 +2356,4 @@ body{background:var(--paper)}
   letter-spacing: .15px;
   box-shadow: 0 2px 10px rgba(0,0,0,.35);
   pointer-events: none;
-}
-
-/* Homepage recommendations only: compact horizontal carousel.
-   All selectors stay inside .recommendations to protect discovery cards. */
-.recommendations .recommendation-grid {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 152px !important;
-  grid-template-columns: none !important;
-  justify-content: start !important;
-  align-items: start !important;
-  gap: 8px !important;
-  width: 100%;
-  max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 2px 2px 8px;
-  scroll-snap-type: x proximity;
-  overscroll-behavior-x: contain;
-  -webkit-overflow-scrolling: touch;
-}
-.recommendations .recommendation-grid > .recommendation-mini-card {
-  position: relative;
-  display: block !important;
-  width: 152px;
-  max-width: 152px;
-  min-width: 152px;
-  aspect-ratio: 4 / 5;
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  margin: 0;
-  padding: 5px !important;
-  overflow: hidden;
-  scroll-snap-align: start;
-  border: 1px solid rgba(72,64,82,.95);
-  border-radius: 13px;
-  background: #211d29;
-  box-shadow: 0 10px 30px rgba(0,0,0,.25);
-}
-.recommendations .recommendation-grid > .recommendation-mini-card > .recommendation-mini-photo {
-  position: absolute;
-  inset: 5px;
-  display: block;
-  width: auto !important;
-  height: auto !important;
-  min-height: 0;
-  max-height: none !important;
-  aspect-ratio: auto !important;
-  flex: none !important;
-  overflow: hidden;
-  border-radius: 9px !important;
-  background: radial-gradient(ellipse at 50% 38%, #42384e 0%, #2a2533 42%, #211e29 100%);
-}
-.recommendations .recommendation-mini-photo > img {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover;
-  object-position: center;
-}
-.recommendations .recommendation-mini-photo > span:not(.profile-distance-badge) {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: #00e5ff;
-  font-size: 25px;
-}
-.recommendations .recommendation-mini-photo::after {
-  content: "";
-  position: absolute;
-  inset: 38% 0 0;
-  z-index: 1;
-  background: linear-gradient(transparent, rgba(12,10,16,.93));
-  pointer-events: none;
-}
-.recommendations .recommendation-mini-photo .profile-distance-badge {
-  z-index: 3;
-  top: 7px;
-  left: 7px;
-  min-height: 20px;
-  padding: 3px 6px;
-  font-size: 9px;
-}
-.recommendations .recommendation-mini-identity {
-  position: absolute;
-  z-index: 2;
-  right: 9px;
-  bottom: 43px;
-  left: 9px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  min-width: 0;
-}
-.recommendations .recommendation-mini-identity .recommendation-card-name {
-  max-width: 100%;
-  overflow: hidden;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 800;
-  line-height: 1.15;
-  text-overflow: ellipsis;
-  text-shadow: 0 2px 8px rgba(0,0,0,.7);
-  white-space: nowrap;
-}
-.recommendations .recommendation-mini-identity .recommendation-card-details {
-  color: rgba(255,255,255,.9);
-  font-size: 9px;
-  font-weight: 600;
-  text-shadow: 0 1px 6px rgba(0,0,0,.8);
-}
-.recommendations .recommendation-mini-discover-button {
-  position: absolute;
-  z-index: 3;
-  right: 7px;
-  bottom: 7px;
-  left: 7px;
-  width: calc(100% - 14px);
-  min-height: 28px;
-  margin: 0 !important;
-  padding: 5px 6px !important;
-  border: 1px solid rgba(0,229,255,.7) !important;
-  border-radius: 7px !important;
-  background: rgba(9,9,20,.9) !important;
-  color: #fff !important;
-  font-size: 8px;
-  font-weight: 800;
-  text-align: center;
-  white-space: nowrap;
-}
-.recommendations .recommendation-mini-discover-button:hover {
-  background: rgba(0,229,255,.2) !important;
-}
-.recommendations .recommendation-grid::-webkit-scrollbar { height: 6px; }
-.recommendations .recommendation-grid::-webkit-scrollbar-thumb {
-  border-radius: 8px;
-  background: rgba(168,85,247,.55);
-}
-
-
-/* Keep the active discovery card centered independently of side previews. */
-.profile-stage {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-.profile-stage > .main-profile-frame {
-  position: relative;
-  flex: 0 0 auto;
-  align-self: center;
-  margin-left: auto;
-  margin-right: auto;
 }
