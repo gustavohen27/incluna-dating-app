@@ -50,6 +50,8 @@ $function$;
 
 REVOKE ALL ON FUNCTION private.guard_like_pair_lock() FROM PUBLIC, anon, authenticated;
 
+DROP TRIGGER IF EXISTS likes_pair_lock_guard ON public.likes;
+
 CREATE TRIGGER likes_pair_lock_guard
 BEFORE INSERT ON public.likes
 FOR EACH ROW
