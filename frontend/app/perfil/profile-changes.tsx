@@ -6,6 +6,7 @@ import {
   useContext,
   useMemo,
   useState,
+  useEffect,
   type ReactNode,
 } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -62,6 +63,17 @@ export function ProfileChangesProvider({
   const [savedPhotoSettings, setSavedPhotoSettings] = useState(initialPhotoSettings);
   const [isSaving, setIsSaving] = useState(false);
   const [status, setStatus] = useState("");
+
+  useEffect(() => {
+    function handleLocationUpdated(event: Event) {
+      const detail = (event as CustomEvent<{ city?: string }>).detail;
+      if (!detail?.city) return;
+      setValues((current) => ({ ...current, "basics.city": detail.city ?? "" }));
+      setSavedValues((current) => ({ ...current, "basics.city": detail.city ?? "" }));
+    }
+    window.addEventListener("incluna:profile-location-updated", handleLocationUpdated);
+    return () => window.removeEventListener("incluna:profile-location-updated", handleLocationUpdated);
+  }, []);
 
   const isDirty = useMemo(
     () => JSON.stringify(values) !== JSON.stringify(savedValues)
