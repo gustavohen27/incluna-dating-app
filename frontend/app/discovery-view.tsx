@@ -893,7 +893,7 @@ export default function HomePage() {
                   <div className="recommendation-grid">
                     {ranked.map(({ profile, indicators, comparableCategories, comparableIndicators, similarity }) => {
                       const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Perfil";
-                      const details = [profile.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
+                      
                       const photoPath = photoPathsByProfile[profile.profile_id]?.[0];
                       const indicatorCounts = [
                         { id: "goals", label: "Objetivos", count: indicators.filter((item) => item.id.startsWith("basics.")).length },
@@ -908,12 +908,10 @@ export default function HomePage() {
                           </Link>
                           <div className="recommendation-card-content">
                             <Link className="recommendation-card-name" href={"/perfil/" + profile.profile_id}>{name}</Link>
-                            <span className="recommendation-card-details">{details || "Informações públicas limitadas"}</span>
                             <div className="recommendation-indicators" aria-label="Categorias comparadas">
                               {indicatorCounts.map((group) => <span key={group.id}>{group.label} <strong>{group.count}</strong></span>)}
                             </div>
                             <span className="recommendation-similarity">{similarity.overallScore === null ? "Semelhança geral indisponível" : "Semelhança geral: " + similarity.overallScore + "%"}</span>
-                            <span className="recommendation-coverage">{comparableCategories} de 3 categorias · {comparableIndicators} {comparableIndicators === 1 ? "comparação" : "comparações"}</span>
                             <button type="button" onClick={() => {
                               const index = profiles.findIndex((item) => item.profile_id === profile.profile_id);
                               if (index < 0) return;
