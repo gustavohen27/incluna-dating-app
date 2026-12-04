@@ -65,7 +65,7 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
   return (
     <main className="app-shell">
       <aside className={"sidebar " + (sidebarOpen ? "" : "is-collapsed")}>
-        <Link className="brand" href="/" aria-label="Incluna início"><span className="brand-mark" aria-hidden="true">i</span><span>incluna</span></Link>
+        <Link className="brand" href="/" aria-label="Incluna início"><span className="brand-mark" aria-hidden="true"><img src="/incluna-logo.svg" alt="" /></span><span>incluna</span></Link>
         <button className="sidebar-toggle" type="button" onClick={() => setSidebarOpen((open) => !open)} aria-label={sidebarOpen ? "Recolher navegação" : "Expandir navegação"} aria-expanded={sidebarOpen}><span aria-hidden="true">{sidebarOpen ? "←" : "→"}</span></button>
         <div className="sidebar-intro"><span className="eyebrow">ENCONTRE SUA SINTONIA</span><h1>Conexões que fazem sentido.</h1><p>Mais afinidade. Menos julgamentos.</p></div>
         <nav className="main-nav" aria-label="Navegação principal">
