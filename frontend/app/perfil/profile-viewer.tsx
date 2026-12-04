@@ -1,5 +1,7 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element -- Images are served directly from Supabase; keep delivery independent of Next.js image optimization. */
+
 import Link from "next/link";
 import { useState } from "react";
 import { PROFILE_GROUPS, type ProfileFieldDefinition } from "@/lib/profile-fields";
