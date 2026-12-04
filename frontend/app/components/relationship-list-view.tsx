@@ -174,7 +174,7 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
             <div className="passed-grid relationship-list-grid">
               {profiles.map((profile) => {
                 const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Perfil sem nome público";
-                const details = [profile.public_data.Age, profile.public_data.City].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
+                const details = [profile.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
                 const path = photos[profile.profile_id];
                 const photoUrl = path ? "/api/discovery-photos?path=" + encodeURIComponent(path) : null;
                 return <article className="passed-card" key={profile.profile_id}>
