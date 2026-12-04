@@ -8,6 +8,7 @@
 - Atualização em tempo real com Supabase Realtime Broadcast em um canal privado por usuário (inbox), incluindo novas mensagens e eventos de início/fim de conversa.
 - Contador de mensagens não lidas por participante.
 - Limite de envio: 30 mensagens por conta em uma janela móvel de um minuto, aplicado atomicamente no banco e independente da interface.
+- Envio idempotente: cada tentativa lógica usa um UUID de requisição; reenvios com a mesma chave e conteúdo retornam a mensagem original sem duplicá-la nem consumir outra cota. Reutilizar a chave com conversa ou conteúdo diferente é rejeitado.
 
 ## Regras de acesso
 
@@ -32,7 +33,7 @@
 
 - `list_my_conversations()`
 - `list_conversation_messages(p_conversation_id, p_before, p_limit)`
-- `send_message(p_conversation_id, p_body)`
+- `send_message(p_conversation_id, p_body, p_client_request_id)`
 - `mark_conversation_read(p_conversation_id)`
 
 As implementações privilegiadas ficam no schema `private`, com `search_path` fixo, permissões restritas e validação de sessão/participação.
@@ -48,7 +49,8 @@ As implementações privilegiadas ficam no schema `private`, com `search_path` f
 7. Remova o Match ou bloqueie a outra conta: a conversa deve desaparecer e o envio deve ser recusado.
 8. Tente abrir o mesmo UUID de conversa com uma terceira conta: a RPC e o canal privado devem negar o acesso.
 9. Tente enviar uma mensagem vazia ou maior que 4.000 caracteres: o banco deve rejeitar.
-10. Envie mais de 30 mensagens em um minuto na mesma conta: o envio adicional deve ser bloqueado temporariamente.\n11. Execute `tests/sql/test_chat_message_abuse_controls.sql` no SQL Editor do Supabase; o teste usa uma transação revertida e não deixa mensagens de teste persistidas.
+10. Envie mais de 30 mensagens em um minuto na mesma conta: o envio adicional deve ser bloqueado temporariamente.
+11. Reenvie uma chamada com o mesmo `p_client_request_id` e conteúdo: a RPC deve retornar o mesmo ID de mensagem; a mesma chave com conteúdo diferente deve ser rejeitada.\n11. Execute `tests/sql/test_chat_message_abuse_controls.sql` no SQL Editor do Supabase; o teste usa uma transação revertida e não deixa mensagens de teste persistidas.
 
 ## Observações
 
