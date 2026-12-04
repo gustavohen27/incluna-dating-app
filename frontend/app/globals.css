@@ -2326,3 +2326,11 @@ body{background:var(--paper)}
 
 .donation-amount-suggestions { display: flex; flex-wrap: wrap; gap: 8px; }
 .donation-amount-suggestions span { padding: 7px 11px; border: 1px solid #a855f755; border-radius: 9px; background: #a855f711; color: #e5d4ff; font-size: 11px; font-weight: 700; }
+
+.discovery-distance-hint {
+  display: block;
+  margin-top: 5px;
+  color: #aaa3b8;
+  font-size: 10px;
+  line-height: 1.45;
+}
