@@ -397,43 +397,33 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
       setLoadError("");
       try {
         const supabase = createClient();
-        const results = await Promise.all([
+        const [incomingResult, matchesResult, passedResult, sentResult] = await Promise.all([
           supabase.rpc("list_incoming_likes"),
           supabase.rpc("list_my_matches"),
-          supabase.rpc("discover_profile_photos"),
           supabase.rpc("list_passed_profiles"),
-          supabase.from("likes").select("to_id").eq("from_id", viewerProfileId),
-          supabase.rpc("discover_profiles_filtered", { p_filters: {} }),
+          supabase.rpc("list_my_sent_likes"),
         ]);
-        const incomingResult = results[0];
-        const matchesResult = results[1];
-        const photoResult = results[2];
-        const passedResult = results[3];
-        const sentLikeResult = results[4];
-        const publicProfilesResult = results[5];
         if (incomingResult.error) throw incomingResult.error;
         if (matchesResult.error) throw matchesResult.error;
         if (passedResult.error) throw passedResult.error;
-        if (sentLikeResult.error) throw sentLikeResult.error;
-        if (publicProfilesResult.error) throw publicProfilesResult.error;
+        if (sentResult.error) throw sentResult.error;
         const passedIds = new Set(((passedResult.data ?? []) as Array<{ profile_id: number }>).map((item) => item.profile_id));
         const incoming = ((incomingResult.data ?? []) as InteractionProfile[]).filter((item) => !passedIds.has(item.profile_id));
         const mutual = (matchesResult.data ?? []) as InteractionProfile[];
-        const matchedIds = new Set(mutual.map((item) => item.profile_id));
-        const sentIds = new Set(((sentLikeResult.data ?? []) as Array<{ to_id: number }>).map((item) => item.to_id).filter((id) => !matchedIds.has(id)));
-        const sent = ((publicProfilesResult.data ?? []) as InteractionProfile[]).filter((item) => sentIds.has(item.profile_id));
+        const sent = (sentResult.data ?? []) as InteractionProfile[];
         setIncomingLikes(incoming);
         setMatches(mutual);
         setSentLikes(sent);
-        if (photoResult.error) {
-          console.error("Could not load interaction profile photos", photoResult.error);
-          setPhotos({});
-        } else {
-          const allowedIds = new Set([...incoming, ...mutual, ...sent].map((item) => item.profile_id));
+        const allowedIds = [...new Set([...incoming, ...mutual, ...sent].map((item) => item.profile_id))];
+        if (allowedIds.length) {
+          const photoResult = await supabase.rpc("discover_profile_photos_for_profiles", { p_profile_ids: allowedIds });
+          if (photoResult.error) throw photoResult.error;
           const nextPhotos: Record<number, string> = {};
           const orderedPhotos = [...((photoResult.data ?? []) as DiscoveryPhoto[])].sort((a, b) => a.photo_position - b.photo_position);
-          for (const photo of orderedPhotos) if (allowedIds.has(photo.profile_id) && !nextPhotos[photo.profile_id]) nextPhotos[photo.profile_id] = photo.photo_path;
+          for (const photo of orderedPhotos) if (!nextPhotos[photo.profile_id]) nextPhotos[photo.profile_id] = photo.photo_path;
           setPhotos(nextPhotos);
+        } else {
+          setPhotos({});
         }
       } catch (error) {
         console.error("Could not load likes and matches", error);
