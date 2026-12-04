@@ -115,6 +115,7 @@ async function raceSend(a, b, conversationId, competingOperation, description) {
     a.supabase.rpc("send_message", {
       p_conversation_id: conversationId,
       p_body: "Mensagem temporária de teste de concorrência do Incluna.",
+      p_client_request_id: crypto.randomUUID(),
     }),
     competingOperation(),
   ]);
