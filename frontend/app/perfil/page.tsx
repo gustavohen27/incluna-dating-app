@@ -58,7 +58,7 @@ export default async function ProfilePage({
     <main className="auth-page profile-page">
       <section className="auth-card auth-card-wide profile-card">
         <div className="profile-page-top">
-          <Link className="auth-brand" href="/">incluna</Link>
+          <Link className="auth-brand" href="/"><img src="/incluna-logo.svg" alt="" /><span>Incluna</span></Link>
           <Link className="profile-back" href="/" aria-label="Voltar à descoberta" title="Voltar à descoberta"><span aria-hidden="true">←</span></Link>
         </div>
         <span className="eyebrow">SEU ESPAÇO, SUAS ESCOLHAS</span>
