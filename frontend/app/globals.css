@@ -1635,8 +1635,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 
 
 /* Contextual profile actions */
-.profile-action-menu-root{position:absolute;top:12px;right:12px;z-index:30}
-.profile-action-menu-trigger{display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(18,18,22,.86);color:#fff;font-size:24px;line-height:1;cursor:pointer;backdrop-filter:blur(10px)}
+.profile-action-menu-root{position:absolute;top:12px;right:12px;z-index:30;width:36px;height:36px;flex:0 0 36px;isolation:isolate}
+.profile-action-menu-trigger{position:absolute;inset:0;display:grid;place-items:center;width:36px;height:36px;margin:0;flex:none;transform:none;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(18,18,22,.86);color:#fff;font-size:24px;line-height:1;cursor:pointer;backdrop-filter:blur(10px)}
 .profile-action-menu-trigger:disabled{opacity:.55;cursor:not-allowed}
 .profile-action-menu-panel{position:absolute;top:42px;right:0;display:flex;flex-direction:column;gap:4px;width:min(260px,calc(100vw - 40px));padding:8px;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:#19191f;box-shadow:0 14px 38px rgba(0,0,0,.35);color:#f5f3f7}
 .profile-action-menu-panel>button,.profile-action-report-form button{width:100%;padding:10px 12px;border:0;border-radius:9px;background:transparent;color:inherit;text-align:left;cursor:pointer}
