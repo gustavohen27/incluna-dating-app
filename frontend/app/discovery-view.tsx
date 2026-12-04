@@ -895,19 +895,27 @@ export default function HomePage() {
                   <div className="recommendation-grid">
                     {ranked.map(({ profile, indicators, comparableCategories, comparableIndicators, similarity }) => {
                       const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Perfil";
-                      
+                      const details = [profile.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
                       const photoPath = photoPathsByProfile[profile.profile_id]?.[0];
+                      const indicatorCounts = [
+                        { id: "goals", label: "Objetivos", count: indicators.filter((item) => item.id.startsWith("basics.")).length },
+                        { id: "signs", label: "Signos", count: indicators.filter((item) => item.id === "lifestyle.zodiac" || item.id === "lifestyle.chinese_zodiac").length },
+                        { id: "personality", label: "Personalidade", count: indicators.filter((item) => item.id.startsWith("personality.")).length },
+                      ].filter((group) => group.count > 0);
                       return (
-                        <article className="recommendation-card recommendation-mini-card" key={profile.profile_id}>
-                          <div className="recommendation-card-photo recommendation-mini-photo">
+                        <article className="recommendation-card" key={profile.profile_id}>
+                          <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={viewerProfileId} context="discovery" onComplete={(action) => { if (action === "block") removeProfileFromDiscovery(profile.profile_id); }} />
+                          <Link className="recommendation-card-photo" href={"/perfil/" + profile.profile_id} aria-label={"Ver perfil completo de " + name}>
                             {photoPath ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(photoPath)} alt="" loading="lazy" decoding="async" /> : <span>i</span>}
-                            {typeof profile.public_data.Distance === "number" && <span className="profile-distance-badge">{profile.public_data.Distance < 1 ? "<1 km" : Math.round(profile.public_data.Distance) + " km"}</span>}
-                          </div>
-                          <div className="recommendation-card-content recommendation-mini-content">
-                            <div className="recommendation-mini-identity">
-                              <strong className="recommendation-card-name">{name}</strong>
-                              <span className="recommendation-card-details">{typeof profile.public_data.Age === "number" || typeof profile.public_data.Age === "string" ? profile.public_data.Age + " anos" : "Idade não informada"}</span>
+                          </Link>
+                          <div className="recommendation-card-content">
+                            <Link className="recommendation-card-name" href={"/perfil/" + profile.profile_id}>{name}</Link>
+                            <span className="recommendation-card-details">{details || "Informações públicas limitadas"}</span>
+                            <div className="recommendation-indicators" aria-label="Categorias comparadas">
+                              {indicatorCounts.map((group) => <span key={group.id}>{group.label} <strong>{group.count}</strong></span>)}
                             </div>
+                            <span className="recommendation-similarity">{similarity.overallScore === null ? "Semelhança geral indisponível" : "Semelhança geral: " + similarity.overallScore + "%"}</span>
+                            <span className="recommendation-coverage">{comparableCategories} de 3 categorias · {comparableIndicators} {comparableIndicators === 1 ? "comparação" : "comparações"}</span>
                             <button type="button" onClick={() => {
                               const index = profiles.findIndex((item) => item.profile_id === profile.profile_id);
                               if (index < 0) return;
