@@ -154,7 +154,11 @@ export default function PassedProfilesView() {
         <nav className="main-nav" aria-label="Navegação principal">
           <Link className="nav-link" href="/"><span>◈</span> Descobrir</Link>
           <Link className="nav-link" href="/#recomendados"><span>✧</span> Recomendações</Link>
+          <Link className="nav-link" href="/matches"><span>♡</span> Matches</Link>
+          <Link className="nav-link" href="/curtidas-recebidas"><span>◎</span> Curtidas recebidas</Link>
+          <Link className="nav-link" href="/curtidas-enviadas"><span>↗</span> Curtidas enviadas</Link>
           <Link className="nav-link active" href="/perfis-passados" aria-current="page"><span>↶</span> Perfis passados</Link>
+          <Link className="nav-link" href="/pessoas-bloqueadas"><span>⊘</span> Pessoas bloqueadas</Link>
           <Link className="nav-link" href="/#matches"><span>♡</span> Matches</Link>
           <Link className="nav-link" href="/#curtidas"><span>◎</span> Curtiram você</Link>
         </nav>
