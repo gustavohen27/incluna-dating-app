@@ -133,7 +133,7 @@ export function ProfileLocationPicker({
       <div className="profile-location-heading">
         <span className="eyebrow">LOCALIZAÇÃO</span>
         <h2 id={mode + "-location-title"}>{mode === "onboarding" ? "Onde você está?" : "Minha localização"}</h2>
-        <p>Usada para mostrar cidade e distância aproximada. Seu endereço e suas coordenadas exatas nunca serão exibidos.</p>
+        <p>A cidade faz parte do perfil básico. Confirme-a ou use o GPS para ativar distâncias aproximadas; esse recurso é opcional. Seu endereço e suas coordenadas exatas nunca serão exibidos.</p>
       </div>
       <div className="profile-location-fields">
         <label>
