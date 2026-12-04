@@ -140,6 +140,32 @@ async function runPassVsBlock(a, b) {
   await ensureCleanPair(a, b);
 }
 
+async function runUnblockVsPass(a, b) {
+  console.log("\nTESTE 3 — desbloquear simultaneamente a uma operação de passar perfil.");
+  const { error: setupError } = await b.supabase.rpc("block_profile", { p_target_profile_id: a.profileId });
+  check(!setupError, "Não foi possível preparar o bloqueio para o teste de desbloqueio.");
+
+  const outcomes = await Promise.allSettled([
+    a.supabase.rpc("pass_profile", { p_target_profile_id: b.profileId }),
+    b.supabase.rpc("unblock_profile", { p_target_profile_id: a.profileId }),
+  ]);
+  const unblockError = outcomes[1].status === "rejected" ? outcomes[1].reason : outcomes[1].value.error;
+  check(!unblockError, "A operação de desbloqueio falhou: " + (unblockError?.message ?? "erro desconhecido"));
+  const passError = outcomes[0].status === "rejected" ? outcomes[0].reason : outcomes[0].value.error;
+  check(!passError || passError.code === "42501",
+    "Erro inesperado ao passar perfil: " + (passError?.message ?? "erro desconhecido"));
+
+  const { data: remainingBlock, error: blockCheckError } = await b.supabase
+    .from("blocks").select("blocker_id")
+    .eq("blocker_id", b.profileId).eq("blocked_id", a.profileId);
+  check(!blockCheckError && remainingBlock.length === 0, "O bloqueio não foi removido pelo desbloqueio.");
+
+  const { error: cleanupError } = await a.supabase.rpc("restore_passed_profile", { p_target_profile_id: b.profileId });
+  check(!cleanupError, "Falha ao limpar o passe temporário do teste de desbloqueio.");
+  console.log("OK — desbloqueio e passar perfil concluídos sem deadlock; estado temporário removido.");
+  await ensureCleanPair(a, b);
+}
+
 async function runLikeVsBlock(a, b) {
   console.log("\nTESTE 2 — curtir simultaneamente ao bloqueio na direção oposta.");
   const outcomes = await Promise.allSettled([
@@ -179,7 +205,9 @@ try {
   await ensureCleanPair(a, b);
   await runLikeVsBlock(a, b);
   await ensureCleanPair(a, b);
-  console.log("\nRESULTADO: os dois testes concorrentes passaram; o par foi restaurado ao estado inicial.");
+  await runUnblockVsPass(a, b);
+  await ensureCleanPair(a, b);
+  console.log("\nRESULTADO: os três testes concorrentes passaram; o par foi restaurado ao estado inicial.");
 } catch (error) {
   console.error("\nTESTE INTERROMPIDO:", error?.message ?? error);
   console.error("Verifique o estado do par A/B antes de repetir. Não compartilhe senhas ou tokens.");
