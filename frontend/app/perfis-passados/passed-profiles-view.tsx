@@ -221,7 +221,7 @@ export default function PassedProfilesView() {
               <div className="passed-grid">
               {profiles.slice(carouselPage * 3, carouselPage * 3 + 3).map((profile) => {
                 const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Perfil sem nome público";
-                const details = [profile.public_data.Age, profile.public_data.City].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
+                const details = [profile.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
                 const photoPath = photos[profile.profile_id];
                 const photoUrl = photoPath ? "/api/discovery-photos?path=" + encodeURIComponent(photoPath) : null;
                 const busy = actingId === profile.profile_id;
