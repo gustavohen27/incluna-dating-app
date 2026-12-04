@@ -1657,3 +1657,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 
 .interaction-incoming-actions{display:flex;gap:8px;flex-wrap:wrap}
 .interaction-incoming-actions button{flex:1;min-width:90px}
+
+
+/* Menus are portaled to body to escape card overflow and stacking contexts. */
+.profile-action-menu-portal { position: fixed !important; z-index: 100000 !important; max-height: min(70vh, 520px); overflow-y: auto; overscroll-behavior: contain; }
