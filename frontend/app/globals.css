@@ -2336,6 +2336,7 @@ body{background:var(--paper)}
 }
 
 /* Approximate distance badge retained from the location feature. */
+.main-photo,.neighbor-card,.passed-card-photo,.recommendation-card-photo { position: relative; }
 .profile-distance-badge {
   position: absolute;
   z-index: 3;
