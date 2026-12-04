@@ -687,8 +687,8 @@ export function ChatView() {
           <span>Incluna</span>
         </Link>
         <div className="chat-topbar-side chat-topbar-right">
-          <span className="chat-topbar-caption">Mensagens</span>
           <DonationNavLink />
+          <span className="chat-topbar-caption">Mensagens</span>
         </div>
       </header>
 
