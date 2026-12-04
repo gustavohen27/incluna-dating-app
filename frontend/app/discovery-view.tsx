@@ -141,10 +141,12 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
   const activePhotoPath = photoPaths[activePhoto] ?? null;
   const photoUrl = (path: string) => "/api/discovery-photos?path=" + encodeURIComponent(path);
   const publicName = typeof profile?.public_data.Name === "string" ? profile.public_data.Name : "Perfil sem nome público";
-  const profileDetails = [profile?.public_data.Age, profile?.public_data.City].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
+  const distanceLabel = typeof profile?.public_data.Distance === "number" ? profile.public_data.Distance + " km de você" : null;
+  const profileDetails = [profile?.public_data.Age, profile?.public_data.City, distanceLabel].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
   const previewLabel = (item: DiscoveryProfile | null) => {
     const name = typeof item?.public_data.Name === "string" ? item.public_data.Name : "Perfil";
-    const details = [item?.public_data.Age, item?.public_data.City].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
+    const distance = typeof item?.public_data.Distance === "number" ? item.public_data.Distance + " km" : null;
+    const details = [item?.public_data.Age, item?.public_data.City, distance].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
     return details ? name + " · " + details : name;
   };
   const previewCard = (item: DiscoveryProfile | null, imagePath: string | null, side: "left" | "right") => item ? (
@@ -680,6 +682,23 @@ export default function HomePage() {
       const results = ((data ?? []) as DiscoveryProfile[]).filter(
         (profile) => !passedIds.has(profile.profile_id) && !sentLikeIds.has(profile.profile_id),
       );
+      let profilesWithDistance = results;
+      if (results.length) {
+        const { data: distanceRows, error: distanceError } = await supabase.rpc("get_profile_distances", {
+          p_profile_ids: results.slice(0, 100).map((profile) => profile.profile_id),
+        });
+        if (distanceError) throw distanceError;
+        const distanceByProfile = new Map(
+          ((distanceRows ?? []) as Array<{ profile_id: number; distance_km: number }>).map((row) => [row.profile_id, row.distance_km]),
+        );
+        profilesWithDistance = results.map((profile) => ({
+          ...profile,
+          public_data: {
+            ...profile.public_data,
+            ...(distanceByProfile.has(profile.profile_id) ? { Distance: distanceByProfile.get(profile.profile_id) } : {}),
+          },
+        }));
+      }
       setLikedYouProfileIds(((incomingData ?? []) as InteractionProfile[]).filter((item) => !passedIds.has(item.profile_id)).map((item) => item.profile_id));
       const { data: photoData, error: photoError } = await supabase.rpc("discover_profile_photos");
       if (photoError) console.error("Could not load discoverable profile photos", photoError);
@@ -691,7 +710,7 @@ export default function HomePage() {
       setPhotoPathsByProfile(nextPhotoPaths);
       setActivePhotoIndex(0);
       setHasSearched(true);
-      setProfiles(results);
+      setProfiles(profilesWithDistance);
       setProfileIndex(0);
       setActionNotice("");
       setSearchMessage(results.length ? results.length + " perfil(is) encontrado(s) com informações públicas compatíveis." : "Nenhum perfil público encontrado com esses critérios. Tente ampliar seus filtros.");
