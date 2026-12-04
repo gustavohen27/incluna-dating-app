@@ -1,4 +1,5 @@
-import { PRIVACY_VERSION } from "@/lib/auth/constants";\nimport { LegalDocument } from "../legal-document";
+import { PRIVACY_VERSION } from "@/lib/auth/constants";
+import { LegalDocument } from "../legal-document";
 
 export default function PrivacyPage() {
   return (
