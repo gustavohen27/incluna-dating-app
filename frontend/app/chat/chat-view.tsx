@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
 
@@ -85,6 +85,10 @@ export function ChatView() {
   const [mobileConversationOpen, setMobileConversationOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const messagesContainerRef = useRef<HTMLDivElement | null>(null);
+  const loadingOlderRef = useRef(false);
+  const olderScrollPositionRef = useRef<{ height: number; top: number } | null>(null);
+  const skipNextAutoScrollRef = useRef(false);
   const selectedIdRef = useRef<string | null>(null);
   const requestedProfileIdRef = useRef<number | null>(null);
   selectedIdRef.current = selectedId;
@@ -334,7 +338,20 @@ export function ChatView() {
       if (channel) void supabase.removeChannel(channel);
     };
   }, [profileId, supabase, loadConversations, isMobile, mobileConversationOpen, refreshChatAfterRealtimeConnect]);
+  useLayoutEffect(() => {
+    const container = messagesContainerRef.current;
+    const previous = olderScrollPositionRef.current;
+    if (!container || !previous) return;
+    container.scrollTop = previous.top + (container.scrollHeight - previous.height);
+    olderScrollPositionRef.current = null;
+    skipNextAutoScrollRef.current = true;
+  }, [messages.length]);
+
   useEffect(() => {
+    if (skipNextAutoScrollRef.current) {
+      skipNextAutoScrollRef.current = false;
+      return;
+    }
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages.length, selectedId]);
 
@@ -345,14 +362,26 @@ export function ChatView() {
   }
 
   async function loadOlderMessages() {
-    if (!selectedId || !messages.length || loadingOlder) return;
+    if (!selectedId || !messages.length || loadingOlderRef.current || !hasMore) return;
+    const container = messagesContainerRef.current;
+    if (container) olderScrollPositionRef.current = { height: container.scrollHeight, top: container.scrollTop };
+    loadingOlderRef.current = true;
     setLoadingOlder(true);
     try {
       await loadMessages(selectedId, messages[0].created_at);
     } catch (cause) {
+      olderScrollPositionRef.current = null;
       setError(cause instanceof Error ? cause.message : "Não foi possível carregar mensagens anteriores.");
     } finally {
+      loadingOlderRef.current = false;
       setLoadingOlder(false);
+    }
+  }
+
+  function handleMessagesScroll() {
+    const container = messagesContainerRef.current;
+    if (container && container.scrollTop <= 70 && hasMore && !loadingOlderRef.current) {
+      void loadOlderMessages();
     }
   }
 
@@ -453,8 +482,8 @@ export function ChatView() {
                 </div>
                 <ProfileActionMenu targetProfileId={selectedConversation.other_profile_id} ownProfileId={profileId} context="chat" onComplete={(action) => { if (action === "unmatch" || action === "block") { setConversations((current) => current.filter((item) => item.conversation_id !== selectedConversation.conversation_id)); setSelectedId(null); setMessages([]); setMobileConversationOpen(false); } }} />
               </header>
-              <div className="chat-messages-area">
-                {hasMore && <button type="button" className="chat-load-older" onClick={() => void loadOlderMessages()} disabled={loadingOlder}>{loadingOlder ? "Carregando…" : "Carregar mensagens anteriores"}</button>}
+              <div ref={messagesContainerRef} className="chat-messages-area" onScroll={handleMessagesScroll}>
+                {loadingOlder && <div className="chat-load-older" role="status">Carregando mensagens anteriores…</div>}
                 {loadingMessages ? <div className="chat-empty-state">Carregando mensagens…</div> :
                   messages.length === 0 ? <div className="chat-first-message"><span>✳</span><strong>Vocês deram match!</strong><p>Que tal começar com um olá?</p></div> :
                   messages.map((message) => {
