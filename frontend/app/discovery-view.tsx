@@ -877,8 +877,7 @@ export default function HomePage() {
 
           <section className="recommendations" id="recomendados">
             <div className="section-title">
-              <div><span className="eyebrow">CURADORIA</span><h3>Perfis com respostas parecidas</h3></div>
-              <span className="muted-label">Recomendações</span>
+              <div><span className="eyebrow">Recomendações</span><h3>Perfis com respostas parecidas</h3></div>
             </div>
             {(() => {
               const ranked = rankRecommendationCandidates(viewerProfileData, profiles).slice(0, 3);
@@ -900,13 +899,11 @@ export default function HomePage() {
                           <div className="recommendation-card-photo recommendation-mini-photo">
                             {photoPath ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(photoPath)} alt="" loading="lazy" decoding="async" /> : <span>i</span>}
                             {typeof profile.public_data.Distance === "number" && <span className="profile-distance-badge">{profile.public_data.Distance < 1 ? "<1 km" : Math.round(profile.public_data.Distance) + " km"}</span>}
-                          </div>
-                          <div className="recommendation-card-content recommendation-mini-content">
                             <div className="recommendation-mini-identity">
                               <strong className="recommendation-card-name">{name}</strong>
                               <span className="recommendation-card-details">{typeof profile.public_data.Age === "number" || typeof profile.public_data.Age === "string" ? profile.public_data.Age + " anos" : "Idade não informada"}</span>
                             </div>
-                            <button type="button" onClick={() => {
+                            <button className="recommendation-mini-discover-button" type="button" onClick={() => {
                               const index = profiles.findIndex((item) => item.profile_id === profile.profile_id);
                               if (index < 0) return;
                               setProfileIndex(index);
