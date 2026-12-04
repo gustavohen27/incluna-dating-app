@@ -9,8 +9,8 @@ type Kind = "matches" | "incoming" | "sent" | "blocked";
 type Profile = { profile_id: number; public_data: Record<string, unknown>; blocked_at?: string };
 type Photo = { profile_id: number; photo_path: string; photo_position: number };
 type CacheEntry = { profiles: Profile[]; photos: Record<number, string>; expiresAt: number };
-const cache = new Map<Kind, CacheEntry>();
-const titles: Record<Kind, { title: string; eyebrow: string; description: string; empty: string; rpc: string }> = {
+const cache = new Map<string, CacheEntry>();
+const titles: Record<Kind, { title: string; eyebrow: string; description: string; empty: string; rpc: "list_my_matches" | "list_incoming_likes" | "list_my_sent_likes" | "list_my_blocked_profiles" }> = {
   matches: { title: "Matches", eyebrow: "CONEXÕES MÚTUAS", description: "Pessoas com quem você demonstrou interesse e recebeu interesse de volta.", empty: "Seus Matches aparecerão aqui quando houver curtidas mútuas.", rpc: "list_my_matches" },
   incoming: { title: "Curtidas recebidas", eyebrow: "PESSOAS INTERESSADAS", description: "Pessoas que curtiram seu perfil e aguardam sua decisão.", empty: "Quando alguém curtir você, o perfil aparecerá aqui.", rpc: "list_incoming_likes" },
   sent: { title: "Curtidas enviadas", eyebrow: "SEU INTERESSE", description: "Pessoas que você curtiu e que ainda não deram Match.", empty: "As curtidas que você enviar aparecerão aqui.", rpc: "list_my_sent_likes" },
@@ -35,9 +35,10 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
   const [error, setError] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const meta = titles[kind];
+  const cacheKey = String(ownProfileId) + ":" + kind;
 
   const load = useCallback(async (force = false) => {
-    const cached = cache.get(kind);
+    const cached = cache.get(cacheKey);
     if (!force && cached && cached.expiresAt > Date.now()) {
       setProfiles(cached.profiles);
       setPhotos(cached.photos);
@@ -62,21 +63,21 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
       }
       setProfiles(items);
       setPhotos(photoMap);
-      cache.set(kind, { profiles: items, photos: photoMap, expiresAt: Date.now() + 90_000 });
+      cache.set(cacheKey, { profiles: items, photos: photoMap, expiresAt: Date.now() + 90_000 });
     } catch (cause) {
       console.error("Could not load relationship list", cause);
       setError("Não foi possível carregar esta lista. Tente atualizar.");
     } finally {
       setLoading(false);
     }
-  }, [kind, meta.rpc]);
+  }, [kind, meta.rpc, cacheKey]);
 
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
-    const onChanged = () => { cache.delete(kind); };
+    const onChanged = () => { cache.delete(cacheKey); };
     window.addEventListener("incluna:interactions-changed", onChanged);
     return () => window.removeEventListener("incluna:interactions-changed", onChanged);
-  }, [kind]);
+  }, [cacheKey]);
 
   async function unblock(profile: Profile) {
     if (busyId !== null) return;
@@ -90,7 +91,7 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
       if (actionError) throw actionError;
       const next = profiles.filter((item) => item.profile_id !== profile.profile_id);
       setProfiles(next);
-      cache.set(kind, { profiles: next, photos, expiresAt: Date.now() + 90_000 });
+      cache.set(cacheKey, { profiles: next, photos, expiresAt: Date.now() + 90_000 });
       cache.delete("matches");
       cache.delete("incoming");
       cache.delete("sent");
