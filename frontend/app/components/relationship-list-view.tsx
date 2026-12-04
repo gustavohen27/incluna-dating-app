@@ -71,7 +71,7 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
     } finally {
       setLoading(false);
     }
-  }, [kind, meta.rpc, cacheKey]);
+  }, [meta.rpc, cacheKey]);
 
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
