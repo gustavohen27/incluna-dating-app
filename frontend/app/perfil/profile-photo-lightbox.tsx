@@ -1,5 +1,7 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element -- Images are served directly from Supabase; keep delivery independent of Next.js image optimization. */
+
 import { useEffect, useState } from "react";
 
 type Photo = { id: number; url: string | null; isPublic: boolean; position?: number };
