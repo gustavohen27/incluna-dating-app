@@ -92,23 +92,21 @@ async function runPassVsBlock(a, b) {
   ]);
   check(outcomes[1].status === "fulfilled" && !outcomes[1].value.error,
     "A operação de bloqueio falhou: " + (outcomes[1].reason?.message ?? outcomes[1].value?.error?.message ?? "erro desconhecido"));
-  check(outcomes[0].status === "fulfilled" || outcomes[0].reason,
-    "A chamada concorrente de passar perfil não retornou resultado.");
-  if (outcomes[0].status === "fulfilled" && outcomes[0].value.error) {
-    check(outcomes[0].value.error.code === "42501", "Erro inesperado ao passar perfil: " + outcomes[0].value.error.message);
-  }
+  const passError = outcomes[0].status === "rejected" ? outcomes[0].reason : outcomes[0].value.error;
+  check(!passError || passError.code === "42501",
+    "Erro inesperado ao passar perfil: " + (passError?.message ?? "erro desconhecido"));
   await assertBlockExists(b, b.profileId, a.profileId);
-  const { data: passes, error: passListError } = await a.supabase.rpc("list_passed_profiles");
-  check(!passListError, "Não foi possível verificar o resultado do passe.");
-  check(!(passes ?? []).some((row) => row.profile_id === b.profileId) ||
-    (outcomes[0].status === "fulfilled" && !outcomes[0].value.error),
-    "O estado do passe não corresponde ao resultado da operação concorrente.");
-  console.log("OK — bloqueio persistido; passar perfil foi serializado sem estado inconsistente.");
+  console.log("OK — bloqueio persistido; operação concorrente de passar perfil concluída ou negada com autorização.");
 
-  const { error: restoreError } = await a.supabase.rpc("restore_passed_profile", { p_target_profile_id: b.profileId });
-  check(!restoreError, "Falha ao limpar eventual passe temporário.");
   const { error: unblockError } = await b.supabase.rpc("unblock_profile", { p_target_profile_id: a.profileId });
   check(!unblockError, "Falha ao limpar o bloqueio temporário.");
+  const { data: passes, error: passListError } = await a.supabase.rpc("list_passed_profiles");
+  check(!passListError, "Não foi possível verificar o resultado do passe após desbloquear.");
+  const passPersisted = (passes ?? []).some((row) => row.profile_id === b.profileId);
+  check(passPersisted === !passError, "O estado persistido do passe não corresponde ao resultado da operação concorrente.");
+  const { error: restoreError } = await a.supabase.rpc("restore_passed_profile", { p_target_profile_id: b.profileId });
+  check(!restoreError, "Falha ao limpar eventual passe temporário.");
+  console.log("OK — após desbloquear, o resultado do passe corresponde à ordem serializada.");
 }
 
 async function runLikeVsBlock(a, b) {
@@ -119,9 +117,9 @@ async function runLikeVsBlock(a, b) {
   ]);
   check(outcomes[1].status === "fulfilled" && !outcomes[1].value.error,
     "A operação de bloqueio falhou: " + (outcomes[1].reason?.message ?? outcomes[1].value?.error?.message ?? "erro desconhecido"));
-  if (outcomes[0].status === "fulfilled" && outcomes[0].value.error) {
-    check(outcomes[0].value.error.code === "42501", "Erro inesperado ao curtir: " + outcomes[0].value.error.message);
-  }
+  const likeError = outcomes[0].status === "rejected" ? outcomes[0].reason : outcomes[0].value.error;
+  check(!likeError || likeError.code === "42501",
+    "Erro inesperado ao curtir: " + (likeError?.message ?? "erro desconhecido"));
   await assertBlockExists(b, b.profileId, a.profileId);
 
   const { data: conversations, error: conversationError } = await a.supabase.rpc("list_my_conversations");
