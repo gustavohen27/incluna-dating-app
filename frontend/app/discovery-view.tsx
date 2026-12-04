@@ -18,7 +18,7 @@ const filterGroups = PROFILE_GROUPS.map((group) => {
     return {
       title: group.title,
       groups: [
-        { title: "Informações pessoais", fields: group.fields.filter((field) => field.id === "basics.age" || field.id === "basics.city") },
+        { title: "Informações pessoais", fields: group.fields.filter((field) => field.id === "basics.age") },
         { title: "Relacionamentos", fields: group.fields.filter((field) => field.id.startsWith("basics.relationship") || field.id === "basics.looking_for") },
       ],
     };
@@ -143,11 +143,11 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
   const photoUrl = (path: string) => "/api/discovery-photos?path=" + encodeURIComponent(path);
   const publicName = typeof profile?.public_data.Name === "string" ? profile.public_data.Name : "Perfil sem nome público";
   const distanceLabel = typeof profile?.public_data.Distance === "number" ? profile.public_data.Distance + " km de você" : null;
-  const profileDetails = [profile?.public_data.Age, profile?.public_data.City, distanceLabel].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
+  const profileDetails = [profile?.public_data.Age, distanceLabel].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
   const previewLabel = (item: DiscoveryProfile | null) => {
     const name = typeof item?.public_data.Name === "string" ? item.public_data.Name : "Perfil";
     const distance = typeof item?.public_data.Distance === "number" ? item.public_data.Distance + " km" : null;
-    const details = [item?.public_data.Age, item?.public_data.City, distance].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
+    const details = [item?.public_data.Age, distance].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
     return details ? name + " · " + details : name;
   };
   const previewCard = (item: DiscoveryProfile | null, imagePath: string | null, side: "left" | "right") => item ? (
@@ -895,7 +895,7 @@ export default function HomePage() {
                   <div className="recommendation-grid">
                     {ranked.map(({ profile, indicators, comparableCategories, comparableIndicators, similarity }) => {
                       const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Perfil";
-                      const details = [profile.public_data.Age, profile.public_data.City].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
+                      const details = [profile.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
                       const photoPath = photoPathsByProfile[profile.profile_id]?.[0];
                       const indicatorCounts = [
                         { id: "goals", label: "Objetivos", count: indicators.filter((item) => item.id.startsWith("basics.")).length },
