@@ -1586,6 +1586,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .chat-message-bubble time { align-self:flex-end; color:#a99db5; font-size:9px; }
 .chat-load-older { align-self:center; margin:0 0 15px; padding:7px 11px; border:1px solid #494054; border-radius:8px; background:#211d29; color:#c8b5dc; font-size:10px; cursor:pointer; }
 .chat-load-older:disabled { opacity:.55; cursor:wait; }
+.chat-new-messages-button { position:sticky; bottom:8px; align-self:center; z-index:2; margin:8px 0 2px; padding:8px 13px; border:1px solid #76618c; border-radius:999px; background:#493b58; color:#f4edf9; font-size:11px; font-weight:700; box-shadow:0 5px 18px rgba(0,0,0,.28); cursor:pointer; }
+.chat-new-messages-button:hover { background:#5a486b; }
 .chat-first-message,.chat-no-selection,.chat-empty-state { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; margin:auto; padding:25px; color:var(--muted); text-align:center; }
 .chat-first-message > span,.chat-empty-icon { display:grid; place-items:center; width:43px; height:43px; border:1px solid #51445f; border-radius:15px; background:#30283b; color:#c8b5dc; font-size:23px; }
 .chat-first-message strong,.chat-empty-state strong { color:#e6deed; font-size:13px; }
