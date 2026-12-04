@@ -2359,37 +2359,50 @@ body{background:var(--paper)}
   pointer-events: none;
 }
 
-/* Homepage recommendations: isolated mini-cards matching discovery-card styling.
-   Each card is approximately one third of a full discovery card's area. */
+/* Homepage recommendations only: compact horizontal carousel.
+   All selectors stay inside .recommendations to protect discovery cards. */
 .recommendations .recommendation-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 202px));
+  grid-auto-flow: column;
+  grid-auto-columns: 152px;
+  grid-template-columns: none;
   justify-content: start;
   align-items: start;
-  gap: 12px;
+  gap: 14px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 2px 12px;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
 }
-.recommendations .recommendation-card.recommendation-mini-card {
+.recommendations .recommendation-grid > .recommendation-mini-card {
   position: relative;
   display: block !important;
-  width: 100%;
-  max-width: 202px;
-  min-width: 0;
+  width: 152px;
+  max-width: 152px;
+  min-width: 152px;
   aspect-ratio: 4 / 5;
   height: auto !important;
   min-height: 0 !important;
   max-height: none !important;
+  margin: 0;
   padding: 5px !important;
   overflow: hidden;
+  scroll-snap-align: start;
   border: 1px solid rgba(72,64,82,.95);
   border-radius: 13px;
   background: #211d29;
   box-shadow: 0 10px 30px rgba(0,0,0,.25);
 }
-.recommendations .recommendation-card.recommendation-mini-card .recommendation-mini-photo {
-  position: relative;
+.recommendations .recommendation-grid > .recommendation-mini-card > .recommendation-mini-photo {
+  position: absolute;
+  inset: 5px;
   display: block;
-  width: 100% !important;
-  height: 100% !important;
+  width: auto !important;
+  height: auto !important;
   min-height: 0;
   max-height: none !important;
   aspect-ratio: auto !important;
@@ -2413,7 +2426,7 @@ body{background:var(--paper)}
   display: grid;
   place-items: center;
   color: #00e5ff;
-  font-size: 28px;
+  font-size: 25px;
 }
 .recommendations .recommendation-mini-photo::after {
   content: "";
@@ -2427,7 +2440,7 @@ body{background:var(--paper)}
   z-index: 3;
   top: 7px;
   left: 7px;
-  min-height: 21px;
+  min-height: 20px;
   padding: 3px 6px;
   font-size: 9px;
 }
@@ -2435,7 +2448,7 @@ body{background:var(--paper)}
   position: absolute;
   z-index: 2;
   right: 9px;
-  bottom: 48px;
+  bottom: 43px;
   left: 9px;
   display: flex;
   flex-direction: column;
@@ -2447,7 +2460,7 @@ body{background:var(--paper)}
   max-width: 100%;
   overflow: hidden;
   color: #fff;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
   line-height: 1.15;
   text-overflow: ellipsis;
@@ -2456,25 +2469,25 @@ body{background:var(--paper)}
 }
 .recommendations .recommendation-mini-identity .recommendation-card-details {
   color: rgba(255,255,255,.9);
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 600;
   text-shadow: 0 1px 6px rgba(0,0,0,.8);
 }
 .recommendations .recommendation-mini-discover-button {
   position: absolute;
   z-index: 3;
-  right: 8px;
-  bottom: 8px;
-  left: 8px;
-  width: calc(100% - 16px);
-  min-height: 30px;
+  right: 7px;
+  bottom: 7px;
+  left: 7px;
+  width: calc(100% - 14px);
+  min-height: 28px;
   margin: 0 !important;
-  padding: 6px 7px !important;
+  padding: 5px 6px !important;
   border: 1px solid rgba(0,229,255,.7) !important;
-  border-radius: 8px !important;
+  border-radius: 7px !important;
   background: rgba(9,9,20,.9) !important;
   color: #fff !important;
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 800;
   text-align: center;
   white-space: nowrap;
@@ -2482,16 +2495,8 @@ body{background:var(--paper)}
 .recommendations .recommendation-mini-discover-button:hover {
   background: rgba(0,229,255,.2) !important;
 }
-@media (max-width: 900px) {
-  .recommendations .recommendation-grid {
-    grid-template-columns: repeat(2, minmax(0, 202px));
-  }
-}
-@media (max-width: 620px) {
-  .recommendations .recommendation-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .recommendations .recommendation-card.recommendation-mini-card {
-    max-width: 202px;
-  }
+.recommendations .recommendation-grid::-webkit-scrollbar { height: 6px; }
+.recommendations .recommendation-grid::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  background: rgba(168,85,247,.55);
 }
