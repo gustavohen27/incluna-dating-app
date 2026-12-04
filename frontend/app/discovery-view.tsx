@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { PROFILE_GROUPS, type ProfileFieldDefinition } from "@/lib/profile-fields";
 import { calculateSimilaritySummary, rankRecommendationCandidates } from "@/lib/compatibility";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
+import { DonationNavLink } from "@/app/components/donation-nav-link";
 
 type DiscoveryProfile = { profile_id: number; public_data: Record<string, unknown> };
 type DiscoveryPhoto = { profile_id: number; photo_path: string; photo_position: number };
@@ -842,6 +843,7 @@ export default function HomePage() {
           <div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Descobrir</div>
           <div className="topbar-right">
             <Link className="messages-link" href="/chat" aria-label="Mensagens" title="Abrir chat">Mensagens <span aria-hidden="true">✉</span></Link>
+            <DonationNavLink />
             <Link className="profile-link" href="/perfil">Perfil <span>↗</span></Link>
             <Link className="settings-link" href="/configuracoes" aria-label="Configurações" title="Configurações">⚙</Link>
           </div>
