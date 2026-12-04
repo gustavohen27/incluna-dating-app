@@ -2048,3 +2048,118 @@ body{background:var(--paper)}
 .chat-message-bubble { border-color: #343250 !important; background: #19182f !important; color: #f5f5ff !important; }
 .chat-message-row.own .chat-message-bubble { border-color: rgba(168,85,247,.65) !important; background: linear-gradient(115deg,rgba(0,229,255,.22),rgba(168,85,247,.3),rgba(255,45,149,.2)) !important; }
 .chat-message-bubble p,.chat-message-bubble time { background: transparent !important; }
+
+
+/* Final corrections based on the actual discovery, recommendation and account markup. */
+.match-category,
+.match-category-indicators {
+  background: #111122 !important;
+  border-color: #292844 !important;
+  color: #f5f5ff !important;
+}
+.match-category > summary {
+  background: #19182f !important;
+  border-radius: 8px;
+  color: #f5f5ff !important;
+}
+.match-category-indicators {
+  background: #0d0d1b !important;
+  border-radius: 0 0 8px 8px;
+}
+.discovery-filter-actions button,
+.discovery-filter-actions .apply-discovery-filters {
+  border: 1px solid rgba(0,229,255,.55) !important;
+  background: var(--neon-gradient) !important;
+  color: #090914 !important;
+}
+.discovery-filter-actions button:first-child {
+  background: #19182f !important;
+  border-color: #51406c !important;
+  color: #f5f5ff !important;
+}
+.filter-item,
+.filter-subgroup {
+  background: #111122 !important;
+  border-color: #292844 !important;
+}
+.filter-item > summary,
+.filter-subgroup > summary {
+  background: #19182f !important;
+  border: 1px solid #292844 !important;
+  border-radius: 8px;
+  color: #f5f5ff !important;
+}
+.filter-item > summary:hover,
+.filter-subgroup > summary:hover {
+  background: rgba(168,85,247,.2) !important;
+  border-color: rgba(0,229,255,.55) !important;
+}
+.filter-subgroups,
+.filter-subgroup-flat {
+  background: #111122 !important;
+}
+.settings-footer-links {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.settings-footer-links form,
+.settings-footer-links > a,
+.settings-footer-links form button {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.settings-footer-links > a,
+.settings-footer-links form button {
+  color: #00e5ff !important;
+  padding: 0 !important;
+  text-decoration: none !important;
+}
+.settings-footer-links > a:hover,
+.settings-footer-links form button:hover {
+  color: #ff2d95 !important;
+  text-decoration: underline !important;
+  box-shadow: none !important;
+}
+.brand > span:last-child,
+.auth-brand span {
+  background: var(--neon-gradient) !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  color: transparent !important;
+}
+.auth-brand {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 9px;
+  color: #f5f5ff !important;
+  text-decoration: none;
+}
+.auth-brand img {
+  display: block;
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+.recommendation-card {
+  max-width: 205px !important;
+  min-height: 0 !important;
+  justify-self: center;
+}
+.recommendation-card-photo {
+  aspect-ratio: 4 / 5 !important;
+  max-height: 220px !important;
+}
+.recommendation-card-content {
+  align-content: space-between !important;
+  gap: 13px !important;
+  padding: 13px !important;
+}
+.recommendation-card-content > div:first-child {
+  display: grid;
+  gap: 6px;
+}
+@media (max-width: 620px) {
+  .recommendation-card { max-width: 100% !important; }
+}
