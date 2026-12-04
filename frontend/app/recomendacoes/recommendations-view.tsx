@@ -109,7 +109,6 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
             <div className="passed-grid relationship-list-grid">
               {ranked.map(({ profile, indicators, comparableCategories, comparableIndicators, similarity }) => {
                 const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Perfil sem nome público";
-                const distanceLabel = typeof profile.public_data.Distance === "number" ? profile.public_data.Distance + " km de você" : null;
                 const details = [profile.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
                 const path = photos[profile.profile_id];
                 const counts = [
