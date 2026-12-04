@@ -98,7 +98,8 @@ async function cleanupPair(a, b) {
 async function fetchPage(client, conversationId, before = null) {
   const { data, error } = await client.rpc("list_conversation_messages", {
     p_conversation_id: conversationId,
-    p_before: before,
+    p_before_created_at: before?.createdAt ?? null,
+    p_before_id: before?.id ?? null,
     p_limit: 50,
   });
   check(!error, "Falha ao consultar página de mensagens: " + (error?.message ?? "erro desconhecido"));
@@ -147,7 +148,10 @@ try {
 
   const latestPage = await fetchPage(a.supabase, conversationId);
   check(latestPage.length === 50, "A primeira página deveria conter 50 mensagens; retornou " + latestPage.length + ".");
-  const olderPage = await fetchPage(a.supabase, conversationId, latestPage[0].created_at);
+  const olderPage = await fetchPage(a.supabase, conversationId, {
+    createdAt: latestPage[0].created_at,
+    id: latestPage[0].id,
+  });
   check(olderPage.length === 10, "A segunda página deveria conter 10 mensagens; retornou " + olderPage.length + ".");
 
   const merged = new Map();
