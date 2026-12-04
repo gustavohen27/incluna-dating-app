@@ -21,19 +21,10 @@ type NominatimResult = {
   address?: GeocodeAddress;
 };
 
-const recentRequests = new Map<string, number>();
-
 export async function POST(request: Request) {
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) return NextResponse.json({ error: "Sessão necessária." }, { status: 401 });
-
-  const now = Date.now();
-  const lastRequest = recentRequests.get(user.id) ?? 0;
-  if (now - lastRequest < 1100) {
-    return NextResponse.json({ error: "Aguarde um instante antes de tentar novamente." }, { status: 429 });
-  }
-  recentRequests.set(user.id, now);
 
   let body: Record<string, unknown>;
   try {
@@ -79,6 +70,14 @@ export async function POST(request: Request) {
     }).toString();
   } else {
     return NextResponse.json({ error: "Tipo de localização inválido." }, { status: 400 });
+  }
+
+  const { data: canGeocode, error: rateLimitError } = await supabase.rpc("claim_location_geocode_request");
+  if (rateLimitError) {
+    return NextResponse.json({ error: "Não foi possível validar a solicitação de localização." }, { status: 503 });
+  }
+  if (canGeocode !== true) {
+    return NextResponse.json({ error: "Aguarde um instante antes de tentar novamente." }, { status: 429 });
   }
 
   try {
