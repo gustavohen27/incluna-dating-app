@@ -303,7 +303,25 @@ export function ChatView() {
             }
             if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
               connected = false;
-              const reason = channelError instanceof Error ? channelError.message : String(channelError ?? "");
+              // Supabase may provide a structured error object rather than
+              // an Error instance. Serialize it so nested reason/code fields
+              // are not lost as "[object Object]".
+              let reason = "";
+              if (channelError instanceof Error) {
+                reason = channelError.message;
+              } else if (channelError && typeof channelError === "object") {
+                try {
+                  reason = JSON.stringify(channelError);
+                } catch {
+                  reason = String(channelError);
+                }
+              } else {
+                reason = String(channelError ?? "");
+              }
+              console.warn("[Incluna Realtime] channel subscription failed", {
+                status,
+                reason,
+              });
 
               // Supabase classifies Unauthorized / malformed JWT as an
               // authentication failure, not a transient socket failure.
