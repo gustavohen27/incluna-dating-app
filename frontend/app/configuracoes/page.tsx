@@ -22,7 +22,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     <main className="auth-page settings-page">
       <section className="auth-card auth-card-wide settings-card">
         <div className="profile-page-top">
-          <Link className="auth-brand" href="/">incluna</Link>
+          <Link className="auth-brand" href="/"><img src="/incluna-logo.svg" alt="" /><span>Incluna</span></Link>
           <Link className="profile-back" href="/" aria-label="Voltar à descoberta" title="Voltar à descoberta"><span aria-hidden="true">←</span></Link>
         </div>
         <span className="eyebrow">CONTROLE DA SUA CONTA</span>
