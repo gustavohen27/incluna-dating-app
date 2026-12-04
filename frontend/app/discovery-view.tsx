@@ -752,7 +752,7 @@ export default function HomePage() {
 
         <nav className="main-nav" aria-label="Navegação principal">
           <a className="nav-link active" href="#descobrir"><span>◈</span> Descobrir</a>
-          <a className="nav-link" href="#recomendados"><span>✧</span> Recomendações</a>
+          <a className="nav-link" href="/recomendacoes"><span>✧</span> Recomendações</a>
           <Link className="nav-link" href="/perfis-passados"><span>↶</span> Perfis passados</Link>
           <Link className="nav-link" href="/matches"><span>♡</span> Matches</Link>
           <Link className="nav-link" href="/curtidas-enviadas"><span>↗</span> Curtidas enviadas</Link>
