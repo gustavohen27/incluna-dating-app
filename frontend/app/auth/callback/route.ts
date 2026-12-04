@@ -50,7 +50,11 @@ export async function GET(request: Request) {
     try {
       const supabase = await createClient();
       const { error } = await supabase.auth.exchangeCodeForSession(code, flowId ? { flowId } : undefined);
-      if (!error) return NextResponse.redirect(new URL(next, requestUrl.origin));
+      if (!error) {
+        const response = NextResponse.redirect(new URL(next, requestUrl.origin));
+        response.cookies.delete("incluna_signup_email");
+        return response;
+      }
 
       return errorDestination(
         requestUrl.origin,
