@@ -341,6 +341,7 @@ Deno.test("recovers on retry after profile deletion succeeds but Auth deletion f
   let failFirstAuthDeletion = true;
 
   const dependencies: AccountDeletionDependencies = {
+    async anonymizeReports() {},
     async beginDeletion() {},
     async getProfile() {
       events.push("getProfile");
@@ -414,6 +415,7 @@ Deno.test("recovers on retry after Storage cleanup partially removes files and f
   const batchSizes: number[] = [];
 
   const dependencies: AccountDeletionDependencies = {
+    async anonymizeReports() {},
     async beginDeletion() {},
     async getProfile() {
       events.push("getProfile");
@@ -475,6 +477,7 @@ Deno.test("recovers on retry after profile deletion fails and Storage paths are 
   let removalCalls = 0;
 
   const dependencies: AccountDeletionDependencies = {
+    async anonymizeReports() {},
     async beginDeletion() {},
     async getProfile() {
       events.push("getProfile");
@@ -557,6 +560,7 @@ Deno.test("a second deletion worker is rejected while the first owns the lease",
   });
 
   const dependencies: AccountDeletionDependencies = {
+    async anonymizeReports() {},
     async beginDeletion(_userId, attemptId) {
       if (claimedAttempt !== null) {
         throw new AccountDeletionError(
@@ -608,6 +612,7 @@ Deno.test("failed cleanup releases only the lease owned by that worker", async (
   let claimedAttempt: string | null = null;
   let releasedAttempt: string | null = null;
   const dependencies: AccountDeletionDependencies = {
+    async anonymizeReports() {},
     async beginDeletion(_userId, attemptId) {
       activeAttempt = attemptId;
       claimedAttempt = attemptId;
