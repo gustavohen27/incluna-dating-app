@@ -103,8 +103,8 @@ export function ProfileLocationPicker({
       (position) => {
         void resolveLocation({
           mode: "reverse",
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
+          latitude: Math.round(position.coords.latitude * 100) / 100,
+          longitude: Math.round(position.coords.longitude * 100) / 100,
         }, "gps");
       },
       () => {
