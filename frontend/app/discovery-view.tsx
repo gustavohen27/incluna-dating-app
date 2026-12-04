@@ -852,8 +852,8 @@ export default function HomePage() {
         <header className="topbar">
           <div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Descobrir</div>
           <div className="topbar-right">
-            <Link className="messages-link" href="/chat" aria-label="Mensagens" title="Abrir chat">Mensagens <span aria-hidden="true">✉</span></Link>
             <DonationNavLink />
+            <Link className="messages-link" href="/chat" aria-label="Mensagens" title="Abrir chat">Mensagens <span aria-hidden="true">✉</span></Link>
             <Link className="profile-link" href="/perfil">Perfil <span>↗</span></Link>
             <Link className="settings-link" href="/configuracoes" aria-label="Configurações" title="Configurações">⚙</Link>
           </div>
