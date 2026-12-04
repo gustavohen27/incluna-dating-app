@@ -58,7 +58,38 @@ async function login(label, url, key) {
   const { data: profile, error: profileError } = await supabase
     .from("people").select("id,is_discoverable").single();
   check(!profileError && profile, "Perfil próprio não encontrado para " + label + ".");
-  return { supabase, userId: data.user.id, profileId: profile.id, discoverable: profile.is_discoverable === true };
+  return { supabase, userId: data.user.id, email: data.user.email?.toLowerCase(), profileId: profile.id, discoverable: profile.is_discoverable === true };
+}
+
+async function clearKnownResidualPass(a, b) {
+  // A previous run of this exact test pair left A -> B passed after a deadlock.
+  // Clean only that known artifact, and only when the pair has no likes,
+  // blocks, or active conversation. Never clean arbitrary user relationship data.
+  const knownPair =
+    a.email === "yotrufaltu@necub.com" &&
+    b.email === "yartijordi@necub.com";
+  if (!knownPair) return;
+
+  const [likes, blocks, passesA, passesB, conversationsA] = await Promise.all([
+    a.supabase.from("likes").select("from_id,to_id").or(`and(from_id.eq.${a.profileId},to_id.eq.${b.profileId}),and(from_id.eq.${b.profileId},to_id.eq.${a.profileId})`),
+    a.supabase.from("blocks").select("blocker_id,blocked_id").or(`and(blocker_id.eq.${a.profileId},blocked_id.eq.${b.profileId}),and(blocker_id.eq.${b.profileId},blocked_id.eq.${a.profileId})`),
+    a.supabase.rpc("list_passed_profiles"),
+    b.supabase.rpc("list_passed_profiles"),
+    a.supabase.rpc("list_my_conversations"),
+  ]);
+  for (const result of [likes, blocks, passesA, passesB, conversationsA]) {
+    check(!result.error, "Não foi possível verificar o resíduo conhecido do teste: " + (result.error?.message ?? "erro desconhecido"));
+  }
+  const residual = (passesA.data ?? []).filter((row) => row.profile_id === b.profileId);
+  const reversePass = (passesB.data ?? []).some((row) => row.profile_id === a.profileId);
+  const hasConversation = (conversationsA.data ?? []).some((row) => row.other_profile_id === b.profileId);
+  check(likes.data.length === 0 && blocks.data.length === 0 && !reversePass && !hasConversation && residual.length <= 1,
+    "O par conhecido não está no estado esperado para limpar somente o passe residual.");
+  if (residual.length === 1) {
+    const { error } = await a.supabase.rpc("restore_passed_profile", { p_target_profile_id: b.profileId });
+    check(!error, "Não foi possível remover o passe residual conhecido: " + (error?.message ?? "erro desconhecido"));
+    console.log("Resíduo da execução anterior removido com segurança para o par de teste conhecido.");
+  }
 }
 
 async function ensureCleanPair(a, b) {
@@ -142,6 +173,7 @@ try {
   b = await login("B (descartável)", config.NEXT_PUBLIC_SUPABASE_URL, config.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
   check(a.userId !== b.userId && a.profileId !== b.profileId, "Use duas contas diferentes.");
   check(b.discoverable, "A conta B precisa estar habilitada para descoberta para o teste de passar perfil.");
+  await clearKnownResidualPass(a, b);
   await ensureCleanPair(a, b);
   await runPassVsBlock(a, b);
   await ensureCleanPair(a, b);
