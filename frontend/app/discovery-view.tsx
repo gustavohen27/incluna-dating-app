@@ -142,10 +142,12 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
   const activePhotoPath = photoPaths[activePhoto] ?? null;
   const photoUrl = (path: string) => "/api/discovery-photos?path=" + encodeURIComponent(path);
   const publicName = typeof profile?.public_data.Name === "string" ? profile.public_data.Name : "Perfil sem nome público";
-  const profileDetails = [profile?.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
+  const distanceLabel = typeof profile?.public_data.Distance === "number" ? profile.public_data.Distance + " km de você" : null;
+  const profileDetails = [profile?.public_data.Age, distanceLabel].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
   const previewLabel = (item: DiscoveryProfile | null) => {
     const name = typeof item?.public_data.Name === "string" ? item.public_data.Name : "Perfil";
-    const details = [item?.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
+    const distance = typeof item?.public_data.Distance === "number" ? item.public_data.Distance + " km" : null;
+    const details = [item?.public_data.Age, distance].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
     return details ? name + " · " + details : name;
   };
   const previewCard = (item: DiscoveryProfile | null, imagePath: string | null, side: "left" | "right") => item ? (
@@ -877,7 +879,8 @@ export default function HomePage() {
 
           <section className="recommendations" id="recomendados">
             <div className="section-title">
-              <div><span className="eyebrow">Recomendações</span><h3>Perfis com respostas parecidas</h3></div>
+              <div><span className="eyebrow">CURADORIA</span><h3>Perfis com respostas parecidas</h3></div>
+              <span className="muted-label">Recomendações</span>
             </div>
             {(() => {
               const ranked = rankRecommendationCandidates(viewerProfileData, profiles).slice(0, 3);
@@ -890,7 +893,7 @@ export default function HomePage() {
               return (
                 <>
                   <div className="recommendation-grid">
-                    {ranked.map(({ profile }) => {
+                    {ranked.map(({ profile, indicators, comparableCategories, comparableIndicators, similarity }) => {
                       const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Perfil";
                       
                       const photoPath = photoPathsByProfile[profile.profile_id]?.[0];
@@ -899,11 +902,13 @@ export default function HomePage() {
                           <div className="recommendation-card-photo recommendation-mini-photo">
                             {photoPath ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(photoPath)} alt="" loading="lazy" decoding="async" /> : <span>i</span>}
                             {typeof profile.public_data.Distance === "number" && <span className="profile-distance-badge">{profile.public_data.Distance < 1 ? "<1 km" : Math.round(profile.public_data.Distance) + " km"}</span>}
+                          </div>
+                          <div className="recommendation-card-content recommendation-mini-content">
                             <div className="recommendation-mini-identity">
                               <strong className="recommendation-card-name">{name}</strong>
                               <span className="recommendation-card-details">{typeof profile.public_data.Age === "number" || typeof profile.public_data.Age === "string" ? profile.public_data.Age + " anos" : "Idade não informada"}</span>
                             </div>
-                            <button className="recommendation-mini-discover-button" type="button" onClick={() => {
+                            <button type="button" onClick={() => {
                               const index = profiles.findIndex((item) => item.profile_id === profile.profile_id);
                               if (index < 0) return;
                               setProfileIndex(index);
