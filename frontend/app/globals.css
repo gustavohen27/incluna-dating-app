@@ -1909,3 +1909,142 @@ body{background:var(--paper)}
 /* Make the Messages navigation an active, clearly clickable destination. */
 .messages-link { opacity: 1 !important; cursor: pointer !important; pointer-events: auto !important; border-color: rgba(0,229,255,.42) !important; background: linear-gradient(110deg,rgba(0,229,255,.10),rgba(168,85,247,.14),rgba(255,45,149,.10)) !important; color: #f5f5ff !important; }
 .messages-link:hover { border-color: #00e5ff !important; box-shadow: 0 0 16px rgba(0,229,255,.16); }
+
+
+/* Incluna neon completion: replace remaining legacy lavender/brown surfaces. */
+:root {
+  --paper: #090914;
+  --panel: #111122;
+  --panel-soft: #19182f;
+  --ink: #f5f5ff;
+  --muted: #aaa9c4;
+  --line: #292844;
+  --violet: #a855f7;
+  --violet-dark: #c084fc;
+  --rose: #ff2d95;
+  --mint: #00e5ff;
+  --neon-gradient: linear-gradient(115deg,#00e5ff 0%,#a855f7 52%,#ff2d95 100%);
+}
+
+/* Preferences, similarity detail panels and nested comparison rows */
+.filter-panel,.filter-item,.filter-subgroup,.filter-options,
+.discovery-multi-select-box,.discovery-multi-select-menu,
+.discovery-multi-select-option,.discovery-multi-select-search,
+.match-overview,.match-category,.match-category-indicators,
+.match-row,.match-row-copy,.match-coverage,.information-public-category,
+.information-public-field {
+  background-color: #111122 !important;
+  border-color: #292844 !important;
+  color: #f5f5ff !important;
+}
+.match-overview { background: linear-gradient(145deg,rgba(0,229,255,.055),rgba(168,85,247,.09),#111122) !important; }
+.match-category > summary { background: #19182f !important; color: #f5f5ff !important; }
+.match-category-indicators { background: #0d0d1b !important; }
+.match-row-meter,.match-coverage-track { background: #343250 !important; }
+.match-row-meter > span,.match-coverage > span { background: var(--neon-gradient) !important; }
+.discovery-multi-select-option:hover,.filter-item > summary:hover,.filter-subgroup > summary:hover { background: rgba(168,85,247,.16) !important; }
+.discovery-multi-select-option.selected,.discovery-selected-chip { background: rgba(168,85,247,.2) !important; border-color: #a855f7 !important; color: #fff !important; }
+
+/* Discovery actions: explicit legacy selectors had higher specificity. */
+.profile-card-actions .profile-action-pass,
+.profile-card-actions .profile-action-like {
+  border: 1px solid transparent !important;
+  background: var(--neon-gradient) !important;
+  color: #090914 !important;
+  box-shadow: 0 4px 16px rgba(168,85,247,.15);
+}
+.profile-card-actions .profile-action-pass:hover:not(:disabled),
+.profile-card-actions .profile-action-like:hover:not(:disabled) {
+  border-color: #00e5ff !important;
+  background: linear-gradient(115deg,#27efff 0%,#bd72ff 52%,#ff5cac 100%) !important;
+  color: #090914 !important;
+}
+.profile-card-actions button:disabled { opacity: .48; }
+
+/* Profile information shortcut */
+.profile-information-open-link {
+  border-color: rgba(0,229,255,.55) !important;
+  background: linear-gradient(115deg,rgba(0,229,255,.15),rgba(168,85,247,.2),rgba(255,45,149,.15)) !important;
+  color: #f5f5ff !important;
+}
+.profile-information-open-link:hover { border-color: #00e5ff !important; background: rgba(168,85,247,.28) !important; }
+
+/* Shared page footer/sidebar note: no isolated legacy-colored block. */
+.sidebar-bottom,.prototype-label,.page-footer {
+  background: transparent !important;
+  border-color: #292844 !important;
+}
+.prototype-label { color: #aaa9c4 !important; }
+.prototype-label span { background: var(--neon-gradient) !important; }
+.breadcrumb { background: transparent !important; color: #aaa9c4 !important; }
+.breadcrumb-home { color: #00e5ff !important; }
+
+/* Cards and lists on recommendation, likes, matches and passed-profile pages. */
+.recommendation-card,.passed-card,.interaction-profile-card,.interaction-profile-grid,
+.passed-grid,.recommendation-grid,.interaction-profile-body {
+  color: #f5f5ff !important;
+}
+.interaction-profile-card,.passed-card,.recommendation-card {
+  border-color: #292844 !important;
+  background: #111122 !important;
+}
+.interaction-profile-photo,.recommendation-card-photo,.passed-card-photo {
+  background: radial-gradient(ellipse at 50% 35%,#30234a 0%,#19182f 55%,#0d0d1b 100%) !important;
+}
+.recommendation-grid {
+  grid-template-columns: repeat(auto-fill,minmax(230px,1fr)) !important;
+  align-items: stretch;
+  gap: 18px !important;
+}
+.recommendation-card {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100%;
+  max-width: 310px;
+  min-height: 390px;
+  padding: 10px !important;
+  gap: 10px !important;
+}
+.recommendation-card-photo {
+  display: grid;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 4 / 5;
+  max-height: 270px;
+  border: 1px solid #343250;
+  border-radius: 10px !important;
+  background: #19182f !important;
+}
+.recommendation-card-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.recommendation-card-content {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  padding: 4px 2px 2px;
+  background: transparent !important;
+  border: 0 !important;
+}
+.recommendation-indicators span {
+  border: 1px solid rgba(168,85,247,.35);
+  background: rgba(168,85,247,.14) !important;
+  color: #e9ddff !important;
+}
+.recommendation-indicators strong { color: #00e5ff !important; }
+.recommendation-card-content button,.passed-toolbar button,.interaction-refresh-icon {
+  border-color: transparent !important;
+  background: var(--neon-gradient) !important;
+  color: #090914 !important;
+}
+.recommendation-card-name,.recommendation-card-details,.recommendation-similarity,
+.recommendation-coverage,.recommendation-note { background: transparent !important; }
+
+/* Chat identity tiles and message list surfaces. */
+.chat-matches-panel,.chat-conversation-panel,.chat-panel-heading,
+.chat-conversation-header,.chat-matches-list { background-color: #111122 !important; border-color: #292844 !important; }
+.chat-match-item { background: #111122 !important; border-color: #292844 !important; }
+.chat-match-item:hover,.chat-match-item.selected { background: rgba(168,85,247,.17) !important; border-color: rgba(0,229,255,.4) !important; }
+.chat-avatar { border-color: rgba(0,229,255,.48) !important; background: linear-gradient(135deg,rgba(0,229,255,.24),rgba(168,85,247,.34),rgba(255,45,149,.24)) !important; color: #fff !important; }
+.chat-message-bubble { border-color: #343250 !important; background: #19182f !important; color: #f5f5ff !important; }
+.chat-message-row.own .chat-message-bubble { border-color: rgba(168,85,247,.65) !important; background: linear-gradient(115deg,rgba(0,229,255,.22),rgba(168,85,247,.3),rgba(255,45,149,.2)) !important; }
+.chat-message-bubble p,.chat-message-bubble time { background: transparent !important; }
