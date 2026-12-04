@@ -35,7 +35,7 @@ function buildFilterPayload(values: Record<string, string | string[]>) {
   if (typeof maxAge === "string" && maxAge.trim()) age.max = Number(maxAge);
   if (age.min !== undefined || age.max !== undefined) payload["basics.age"] = age;
   for (const [fieldId, value] of Object.entries(values)) {
-    if (fieldId.startsWith("basics.age.")) continue;
+    if (fieldId.startsWith("basics.age.") || fieldId === "basics.distance_km") continue;
     if (Array.isArray(value)) {
       const selected = value.filter((option) => option.trim().length > 0);
       if (selected.length) payload[fieldId] = selected;
@@ -668,8 +668,10 @@ export default function HomePage() {
     setSearchMessage("Buscando perfis...");
     try {
       const supabase = createClient();
+      const maxDistanceValue = nextValues["basics.distance_km"];
+      const maxDistanceKm = typeof maxDistanceValue === "string" && maxDistanceValue ? Number(maxDistanceValue) : null;
       const [{ data, error }, { data: incomingData, error: incomingError }, { data: passedData, error: passedError }, { data: sentLikesData, error: sentLikesError }] = await Promise.all([
-        supabase.rpc("discover_profiles_filtered", { p_filters: buildFilterPayload(nextValues) }),
+        supabase.rpc("discover_profiles_with_distance", { p_filters: buildFilterPayload(nextValues), p_max_distance_km: maxDistanceKm }),
         supabase.rpc("list_incoming_likes"),
         supabase.rpc("list_passed_profiles"),
         supabase.from("likes").select("to_id").eq("from_id", viewerProfileId ?? -1),
@@ -683,23 +685,7 @@ export default function HomePage() {
       const results = ((data ?? []) as DiscoveryProfile[]).filter(
         (profile) => !passedIds.has(profile.profile_id) && !sentLikeIds.has(profile.profile_id),
       );
-      let profilesWithDistance = results;
-      if (results.length) {
-        const { data: distanceRows, error: distanceError } = await supabase.rpc("get_profile_distances", {
-          p_profile_ids: results.slice(0, 100).map((profile) => profile.profile_id),
-        });
-        if (distanceError) throw distanceError;
-        const distanceByProfile = new Map(
-          ((distanceRows ?? []) as Array<{ profile_id: number; distance_km: number }>).map((row) => [row.profile_id, row.distance_km]),
-        );
-        profilesWithDistance = results.map((profile) => ({
-          ...profile,
-          public_data: {
-            ...profile.public_data,
-            ...(distanceByProfile.has(profile.profile_id) ? { Distance: distanceByProfile.get(profile.profile_id) } : {}),
-          },
-        }));
-      }
+      const profilesWithDistance = results;
       setLikedYouProfileIds(((incomingData ?? []) as InteractionProfile[]).filter((item) => !passedIds.has(item.profile_id)).map((item) => item.profile_id));
       const { data: photoData, error: photoError } = await supabase.rpc("discover_profile_photos");
       if (photoError) console.error("Could not load discoverable profile photos", photoError);
@@ -717,7 +703,10 @@ export default function HomePage() {
       setSearchMessage(results.length ? results.length + " perfil(is) encontrado(s) com informações públicas compatíveis." : "Nenhum perfil público encontrado com esses critérios. Tente ampliar seus filtros.");
     } catch (error) {
       console.error("Discovery search failed", error);
-      setSearchMessage("Não foi possível realizar a busca agora. Tente novamente.");
+      const message = error instanceof Error ? error.message : String(error);
+      setSearchMessage(message.includes("Set your location")
+        ? "Configure sua localização no perfil antes de filtrar por distância."
+        : "Não foi possível realizar a busca agora. Tente novamente.");
     } finally {
       setIsSearching(false);
       searchInFlight.current = false;
@@ -825,6 +814,27 @@ export default function HomePage() {
               </div>
             </details>
           ))}
+          <details className="filter-item">
+            <summary><span>Distância</span><span className="filter-chevron" aria-hidden="true" /></summary>
+            <div className="filter-subgroups">
+              <div className="discovery-filter-control">
+                <label htmlFor="filter-basics-distance">Distância máxima</label>
+                <select
+                  id="filter-basics-distance"
+                  value={getTextFilterValue("basics.distance_km")}
+                  onChange={(event) => updateFilter("basics.distance_km", event.target.value)}
+                >
+                  <option value="">Qualquer distância</option>
+                  <option value="10">Até 10 km</option>
+                  <option value="25">Até 25 km</option>
+                  <option value="50">Até 50 km</option>
+                  <option value="100">Até 100 km</option>
+                  <option value="250">Até 250 km</option>
+                  <option value="500">Até 500 km</option>
+                </select>
+              </div>
+            </div>
+          </details>
           <div className="discovery-filter-actions">
             <button type="button" onClick={() => { setFilterValues({}); void searchProfiles({}); }} disabled={isSearching || isActing}>Limpar filtros</button>
             <button type="button" className="apply-discovery-filters" onClick={() => void searchProfiles()} disabled={isSearching || isActing}>{isSearching ? "Buscando..." : "Aplicar filtros"}</button>
