@@ -35,27 +35,37 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
     { data: incomingLikes, error: incomingError },
     { data: matches, error: matchesError },
     { data: passedProfiles, error: passedError },
-    { data: photoRows, error: photosError },
+    { data: blockedProfiles, error: blockedError },
   ] = await Promise.all([
     supabase.rpc("discover_profiles_filtered", { p_filters: {} }),
     supabase.rpc("list_incoming_likes"),
     supabase.rpc("list_my_matches"),
     supabase.rpc("list_passed_profiles"),
-    supabase.rpc("discover_profile_photos"),
+    supabase.rpc("list_my_blocked_profiles"),
   ]);
-  if (discoveryError || incomingError || matchesError || passedError || photosError) {
+  if (discoveryError || incomingError || matchesError || passedError || blockedError) {
     throw new Error("Não foi possível carregar este perfil com segurança.");
   }
-  // A profile can be opened from discovery, incoming likes, matches, or passed profiles.
-  // Each RPC returns only the backend-approved public projection.
+
+  // Each RPC returns only the backend-approved public projection. Blocked profiles
+  // are included only when the current user initiated that block.
   const profiles = [
     ...((discoveryProfiles ?? []) as PublicProfile[]),
     ...((incomingLikes ?? []) as PublicProfile[]),
     ...((matches ?? []) as PublicProfile[]),
     ...((passedProfiles ?? []) as PublicProfile[]),
+    ...((blockedProfiles ?? []) as PublicProfile[]),
   ];
   const profile = profiles.find((item) => item.profile_id === profileId);
   if (!profile) notFound();
+
+  // Fetch photos only for this already-authorized profile. The RPC permits
+  // discovery candidates and profiles blocked by the current viewer.
+  const { data: photoRows, error: photosError } = await supabase.rpc(
+    "discover_profile_photos_for_profiles",
+    { p_profile_ids: [profileId] }
+  );
+  if (photosError) throw new Error("Não foi possível carregar as fotos deste perfil.");
 
   const fields = PROFILE_FIELDS.flatMap((field) => {
     const value = profile.public_data[field.key];
