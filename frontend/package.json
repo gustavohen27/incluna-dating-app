@@ -15,7 +15,8 @@
     "test:photo-upload-rate-limit": "node scripts/security-photo-upload-rate-limit.integration.mjs",
     "test:relationship-concurrency": "node scripts/security-relationship-concurrency.integration.mjs",
     "test:message-relationship-concurrency": "node scripts/security-message-relationship-concurrency.integration.mjs",
-    "test:realtime-isolation": "node scripts/security-realtime-isolation.integration.mjs"
+    "test:realtime-isolation": "node scripts/security-realtime-isolation.integration.mjs",
+    "test:chat-history-pagination": "node scripts/chat-history-pagination.integration.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
