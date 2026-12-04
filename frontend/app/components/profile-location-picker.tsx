@@ -79,6 +79,7 @@ export function ProfileLocationPicker({
           p_source: selectedSource,
         });
         if (error) throw error;
+        window.dispatchEvent(new CustomEvent("incluna:profile-location-updated", { detail: { city: result.city + ", " + result.state } }));
         setStatus("Localização salva. A distância exibida será aproximada.");
       } else {
         setStatus("Localização confirmada. Ela será salva ao criar seu perfil.");
