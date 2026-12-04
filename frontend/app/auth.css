@@ -1226,3 +1226,213 @@
 }
 .messages-link { opacity: 1 !important; cursor: pointer !important; pointer-events: auto !important; }
 button:focus-visible,a:focus-visible,summary:focus-visible { outline-color: #00e5ff !important; }
+
+
+/* Final targeted neon pass: preferences, chat, settings, profile and photo cards. */
+:root {
+  --ink: #f5f5ff !important;
+  --muted: #aaa9c4 !important;
+  --line: #292844 !important;
+  --paper: #090914 !important;
+  --panel: #111122 !important;
+  --panel-soft: #19182f !important;
+  --violet: #a855f7 !important;
+  --violet-dark: #c084fc !important;
+  --rose: #ff2d95 !important;
+  --mint: #00e5ff !important;
+  --neon-gradient: linear-gradient(115deg,#00e5ff 0%,#a855f7 52%,#ff2d95 100%) !important;
+}
+
+/* Preferences and filter controls */
+.discovery-multi-select-box,
+.discovery-multi-select-menu,
+.discovery-multi-select-option,
+.discovery-multi-select-search,
+.filter-item,
+.filter-subgroup,
+.filter-options,
+.age-range-control,
+.age-range-values,
+.filter-panel,
+.filter-section {
+  background: #111122 !important;
+  border-color: #292844 !important;
+  color: #f5f5ff !important;
+}
+.discovery-multi-select-trigger,
+.discovery-multi-select-trigger.has-selection,
+.discovery-multi-select-trigger.is-empty,
+.discovery-multi-select-option.selected,
+.discovery-selected-chip,
+.filter-plus,
+.filter-add-button {
+  border-color: rgba(0,229,255,.48) !important;
+  background: linear-gradient(110deg,rgba(0,229,255,.14),rgba(168,85,247,.18),rgba(255,45,149,.14)) !important;
+  color: #f5f5ff !important;
+}
+.discovery-multi-select-trigger-icon,
+.discovery-option-indicator,
+.filter-chevron,
+.filter-icon { color: #00e5ff !important; }
+.discovery-multi-select-option:hover,
+.filter-item > summary:hover,
+.filter-subgroup > summary:hover {
+  background: rgba(168,85,247,.16) !important;
+  color: #fff !important;
+}
+.discovery-multi-select-search input,
+.age-range-slider input,
+.filter-panel input,
+.filter-panel select {
+  accent-color: #a855f7;
+}
+.age-range-track { background: #343250 !important; }
+.age-range-selected { background: var(--neon-gradient) !important; }
+.age-range-slider input[type="range"]::-webkit-slider-thumb {
+  background: #00e5ff !important;
+  border: 2px solid #a855f7 !important;
+}
+.age-range-slider input[type="range"]::-moz-range-thumb {
+  background: #00e5ff !important;
+  border: 2px solid #a855f7 !important;
+}
+
+/* Chat panels, message bubbles and composer */
+.chat-page { background: #090914 !important; }
+.chat-matches-panel,.chat-conversation-panel {
+  background: #111122 !important;
+  border-color: #292844 !important;
+}
+.chat-panel-heading,.chat-conversation-header,.chat-match-item {
+  background: #111122 !important;
+  border-color: #292844 !important;
+}
+.chat-match-item:hover,.chat-match-item.active {
+  background: rgba(168,85,247,.16) !important;
+}
+.chat-match-item.active { box-shadow: inset 3px 0 #00e5ff !important; }
+.chat-message-row.own .chat-message-bubble {
+  border-color: rgba(168,85,247,.62) !important;
+  background: linear-gradient(115deg,rgba(0,229,255,.2),rgba(168,85,247,.28),rgba(255,45,149,.18)) !important;
+  color: #fff !important;
+}
+.chat-message-row.received .chat-message-bubble {
+  border-color: #343250 !important;
+  background: #19182f !important;
+  color: #f5f5ff !important;
+}
+.chat-message-bubble p { color: #f5f5ff !important; }
+.chat-message-bubble time { color: #c1bdd8 !important; }
+.chat-composer {
+  background: #0d0d1b !important;
+  border-color: #343250 !important;
+}
+.chat-composer:focus-within {
+  border-color: #00e5ff !important;
+  box-shadow: 0 0 0 2px rgba(0,229,255,.12) !important;
+}
+.chat-composer button,.chat-new-messages-button {
+  background: var(--neon-gradient) !important;
+  color: #090914 !important;
+}
+
+/* Account settings, connected account, sign-out and delete account */
+.settings-account-summary {
+  background: #19182f !important;
+  border-color: #343250 !important;
+  color: #f5f5ff !important;
+}
+.settings-account-summary span { color: #aaa9c4 !important; }
+.settings-security-section {
+  background: #111122 !important;
+  border-color: #292844 !important;
+}
+.settings-security-section h2 { color: #f5f5ff !important; }
+.account-delete-panel {
+  background: linear-gradient(145deg,rgba(168,85,247,.10),rgba(17,17,34,.98)) !important;
+  border-color: rgba(255,45,149,.48) !important;
+}
+.account-delete-panel h2 { color: #f5f5ff !important; }
+.account-delete-panel p,.account-delete-panel label { color: #c8c5dc !important; }
+.account-delete-panel input {
+  background: #0d0d1b !important;
+  border-color: #51406c !important;
+  color: #f5f5ff !important;
+}
+.account-delete-button {
+  background: var(--neon-gradient) !important;
+  border-color: transparent !important;
+  color: #090914 !important;
+}
+.settings-footer-links form button,
+.settings-footer-links > a,
+.profile-back,
+.profile-account-actions .onboarding-signout button,
+.profile-preview-link,
+.profile-full-view-link,
+.profile-photo-view-button,
+.profile-photo-consent-revoke {
+  background: linear-gradient(110deg,rgba(0,229,255,.12),rgba(168,85,247,.16),rgba(255,45,149,.12)) !important;
+  border: 1px solid rgba(168,85,247,.55) !important;
+  color: #f5f5ff !important;
+}
+.settings-footer-links form button:hover,
+.settings-footer-links > a:hover,
+.profile-back:hover,
+.profile-account-actions .onboarding-signout button:hover,
+.profile-preview-link:hover,
+.profile-full-view-link:hover,
+.profile-photo-view-button:hover,
+.profile-photo-consent-revoke:hover {
+  border-color: #00e5ff !important;
+  box-shadow: 0 0 16px rgba(0,229,255,.14) !important;
+}
+
+/* Photo grid, empty slots, and profile cards */
+.profile-photo-slot {
+  background: linear-gradient(145deg,#17172e,#0d0d1b) !important;
+  border-color: #51406c !important;
+  color: #c8c5dc !important;
+}
+.primary-photo-slot {
+  background: radial-gradient(ellipse at 50% 40%,rgba(168,85,247,.22),#111122 76%) !important;
+  border-color: rgba(0,229,255,.58) !important;
+}
+.primary-photo-label {
+  background: rgba(9,9,20,.88) !important;
+  border-color: rgba(0,229,255,.4) !important;
+  color: #f5f5ff !important;
+}
+.profile-photo-view-button,.profile-view-photo-arrow,
+.profile-view-thumbnail,.photo-lightbox-close,.photo-lightbox-arrow {
+  background: #19182f !important;
+  border-color: #51406c !important;
+  color: #f5f5ff !important;
+}
+.profile-view-page { background: #090914 !important; }
+.profile-view-card {
+  background: #111122 !important;
+  border-color: #292844 !important;
+}
+.profile-view-group,.profile-view-field,.profile-view-photo-stage {
+  background: #19182f !important;
+  border-color: #343250 !important;
+}
+.profile-view-group > summary h2 { color: #f5f5ff !important; }
+.profile-view-thumbnail.selected {
+  border-color: #00e5ff !important;
+  box-shadow: 0 0 0 2px rgba(0,229,255,.18) !important;
+}
+.recommendation-card,.passed-profile-card,.relationship-card,
+.chat-match-item,.profile-view-card {
+  color: #f5f5ff !important;
+  border-color: #292844 !important;
+}
+.recommendation-card-content button,.profile-settings-link,
+.profile-photo-upload-button,.profile-photo-submit,
+.profile-batch-save button,.profile-action-button,
+.passed-card-actions button,.passed-card-actions a {
+  background: var(--neon-gradient) !important;
+  border-color: transparent !important;
+  color: #090914 !important;
+}
