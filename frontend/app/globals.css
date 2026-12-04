@@ -1664,3 +1664,17 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 
 .passed-card-actions a.passed-like-button { display: grid; place-items: center; min-height: 37px; padding: 7px 9px; border: 1px solid #80668f; border-radius: 9px; background: #382d45; color: #eadcf5; font-size: 10px; font-weight: 700; text-decoration: none; }
 .passed-card-actions a.passed-like-button:hover { border-color: #c4addf; background: #49375a; }
+
+
+/* Keep the chat viewport fixed to the screen; only its internal lists scroll. */
+.chat-page { height:100dvh; min-height:0; overflow:hidden; }
+.chat-layout { height:calc(100dvh - 108px); min-height:0; max-height:none; flex:0 0 auto; }
+.chat-matches-panel,.chat-conversation-panel { height:100%; min-height:0; }
+.chat-matches-list,.chat-messages-area { min-height:0; overscroll-behavior:contain; }
+.chat-messages-area { flex:1 1 0; overflow-x:hidden; overflow-y:auto; }
+.chat-message-row,.chat-message-bubble { min-width:0; }
+@media (max-width:760px) {
+  .chat-page { height:100dvh; min-height:0; overflow:hidden; }
+  .chat-layout { height:calc(100dvh - 70px); min-height:0; max-height:none; }
+  .chat-messages-area { min-height:0; }
+}
