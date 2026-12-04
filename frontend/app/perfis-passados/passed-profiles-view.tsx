@@ -42,20 +42,32 @@ export default function PassedProfilesView() {
       const { data: ownProfile, error: ownProfileError } = await supabase.from("people").select("id").eq("user_id", user.id).maybeSingle();
       if (ownProfileError || !ownProfile) throw new Error("Perfil não encontrado.");
       setOwnProfileId(Number(ownProfile.id));
-      const [{ data, error: passError }, { data: photoData, error: photoError }] = await Promise.all([
-        supabase.rpc("list_passed_profiles"),
-        supabase.rpc("discover_profile_photos"),
-      ]);
+      const { data, error: passError } = await supabase.rpc("list_passed_profiles");
       if (passError) throw passError;
-      if (photoError) throw photoError;
       const items = (data ?? []) as PassedProfile[];
+      const [{ data: photoData, error: photoError }, { data: distanceRows, error: distanceError }] = items.length === 0
+        ? [{ data: [], error: null }, { data: [], error: null }]
+        : await Promise.all([
+            supabase.rpc("discover_profile_photos"),
+            supabase.rpc("get_profile_distances", { p_profile_ids: items.map((item) => item.profile_id) }),
+          ]);
+      if (photoError) throw photoError;
+      if (distanceError) throw distanceError;
+      const distanceByProfile = new Map(((distanceRows ?? []) as Array<{ profile_id: number; distance_km: number }>).map((row) => [row.profile_id, row.distance_km]));
+      const profilesWithDistance = items.map((item) => ({
+        ...item,
+        public_data: {
+          ...item.public_data,
+          ...(distanceByProfile.has(item.profile_id) ? { Distance: distanceByProfile.get(item.profile_id) } : {}),
+        },
+      }));
       const photoMap: Record<number, string> = {};
       for (const photo of [...((photoData ?? []) as DiscoveryPhoto[])].sort((a, b) => a.photo_position - b.photo_position)) {
         if (items.some((profile) => profile.profile_id === photo.profile_id) && photoMap[photo.profile_id] === undefined) {
           photoMap[photo.profile_id] = photo.photo_path;
         }
       }
-      setProfiles(items);
+      setProfiles(profilesWithDistance);
       setPhotos(photoMap);
     } catch (cause) {
       console.error("Could not load passed profiles", cause);
@@ -219,6 +231,7 @@ export default function PassedProfilesView() {
                     <Link className="profile-card-click-overlay" href={"/perfil/" + profile.profile_id} aria-label={"Visualizar perfil de " + name} />
                     <div className="passed-card-photo">
                       {photoUrl ? <img src={photoUrl} alt={"Foto de " + name} /> : <span className="photo-placeholder-mark">i</span>}
+                      {typeof profile.public_data.Distance === "number" && <span className="profile-distance-badge">{profile.public_data.Distance < 1 ? "<1 km" : Math.round(profile.public_data.Distance) + " km"}</span>}
                       <span className="passed-card-label">Perfil passado</span>
                     </div>
                     <div className="passed-card-body">
