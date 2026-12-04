@@ -1,4 +1,5 @@
-import { TERMS_VERSION } from "@/lib/auth/constants";\nimport { LegalDocument } from "../legal-document";
+import { TERMS_VERSION } from "@/lib/auth/constants";
+import { LegalDocument } from "../legal-document";
 
 export default function TermsPage() {
   return (
