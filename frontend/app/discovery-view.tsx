@@ -361,7 +361,7 @@ function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId,
       <div className="interaction-profile-grid">
         {visible.map((item) => {
           const name = typeof item.public_data.Name === "string" ? item.public_data.Name : "Perfil";
-          const details = [item.public_data.Age, item.public_data.City].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
+          const details = [item.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
           const photoPath = photos[item.profile_id];
           return (
             <article className="interaction-profile-card" key={item.profile_id}>
@@ -797,8 +797,6 @@ export default function HomePage() {
                           {field.type === "select" ? <span className="discovery-filter-label">{field.label}</span> : <label htmlFor={field.id === "basics.age" ? "filter-basics-age-min" : "filter-" + field.id}>{field.label}</label>}
                           {field.id === "basics.age" ? (
                             <AgeRangeFilter minValue={getTextFilterValue("basics.age.min")} maxValue={getTextFilterValue("basics.age.max")} onChange={updateFilter} />
-                          ) : field.id === "basics.city" ? (
-                            <input id={"filter-" + field.id} type="text" maxLength={100} placeholder="Qualquer cidade" value={getTextFilterValue(field.id)} onChange={(event) => updateFilter(field.id, event.target.value)} />
                           ) : (
                             <MultiSelectFilter
                               label={field.label}
