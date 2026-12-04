@@ -147,4 +147,5 @@ BEGIN
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION private.send_message_impl(uuid, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION private.send_message_impl(uuid, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.send_message_impl(uuid, text) TO authenticated;
