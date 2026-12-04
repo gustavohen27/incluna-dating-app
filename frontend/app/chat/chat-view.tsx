@@ -576,11 +576,28 @@ export function ChatView() {
     if (!selectedId || !body || sending || body.length > 4000) return;
     setSending(true);
     setError("");
-    const pending = pendingSendRef.current;
-    const requestId = pending && pending.conversationId === selectedId && pending.body === body
+    const pendingStorageKey = "incluna-chat-pending-send:" + selectedId;
+    let storedPending: { conversationId?: string; body?: string; requestId?: string } | null = null;
+    try {
+      const rawPending = window.sessionStorage.getItem(pendingStorageKey);
+      if (rawPending) storedPending = JSON.parse(rawPending) as typeof storedPending;
+    } catch {
+      storedPending = null;
+    }
+    const pending = pendingSendRef.current?.conversationId === selectedId
+      ? pendingSendRef.current
+      : storedPending;
+    const requestId = pending?.conversationId === selectedId
+      && pending.body === body
+      && typeof pending.requestId === "string"
       ? pending.requestId
       : window.crypto.randomUUID();
     pendingSendRef.current = { conversationId: selectedId, body, requestId };
+    try {
+      window.sessionStorage.setItem(pendingStorageKey, JSON.stringify(pendingSendRef.current));
+    } catch {
+      // In-memory idempotency still protects retries if session storage is unavailable.
+    }
     try {
       const { data, error: sendError } = await supabase.rpc("send_message", {
         p_conversation_id: selectedId,
@@ -595,6 +612,11 @@ export function ChatView() {
         setMessages((current) => current.some((item) => item.id === sent.id) ? current : [...current, sent]);
       }
       if (pendingSendRef.current?.requestId === requestId) pendingSendRef.current = null;
+      try {
+        window.sessionStorage.removeItem(pendingStorageKey);
+      } catch {
+        // The successful send remains confirmed by the server response.
+      }
       setDraft("");
       await loadConversations();
       await supabase.rpc("mark_conversation_read", { p_conversation_id: selectedId });
