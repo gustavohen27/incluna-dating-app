@@ -187,7 +187,7 @@ export function ProfileLocationPicker({
         </>
       )}
       <p className={"profile-location-status " + (coordinates ? "is-confirmed" : "")} role="status" aria-live="polite">{status}</p>
-      <small className="profile-location-attribution">Geocodificação por OpenStreetMap contributors.</small>
+      <small className="profile-location-attribution">Geocodificação por <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>.</small>
     </section>
   );
 }
