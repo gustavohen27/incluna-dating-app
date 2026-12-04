@@ -8,7 +8,7 @@ from db import (discover_profiles, discover_profile_photos, save_person,
                 report_person, block_person, unblock_person, get_hidden_ids,
                 get_my_blocks, get_my_visibility, save_my_visibility,
                 validate_session, MAX_PROFILE_PHOTOS, ProfilePhotoLimitError)
-from legal import (TERMS_TEXT, PRIVACY_TEXT, TERMS_VERSION, CONSENT_ADULT,
+from legal import (TERMS_TEXT, PRIVACY_TEXT, TERMS_VERSION, PRIVACY_VERSION, CONSENT_ADULT,
                    CONSENT_TERMS, CONSENT_PHOTOS, CONSENT_PHOTO_OWNERSHIP, PHOTO_CONSENT_VERSION,
                    unfilled_placeholders)
 from main import ranked_search, generate_people, default_filters, public_row
