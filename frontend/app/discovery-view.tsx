@@ -331,6 +331,8 @@ function ProfileInformation({ profile, viewerProfileData }: { profile: Discovery
 }
 
 type InteractionProfile = { profile_id: number; public_data: Record<string, unknown> };
+type InteractionCacheEntry = { incoming: InteractionProfile[]; matches: InteractionProfile[]; sent: InteractionProfile[]; photos: Record<number, string>; expiresAt: number };
+const interactionCache = new Map<number, InteractionCacheEntry>();
 
 function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId, onLikeBack, onPass, onActionComplete }: {
   items: InteractionProfile[];
@@ -389,8 +391,12 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
   const loadInFlight = useRef<Promise<void> | null>(null);
   const celebrationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const loadInteractions = useCallback(async () => {
+  const loadInteractions = useCallback(async (force = false) => {
     if (viewerProfileId === null) { setLoading(false); return; }
+    const cached = interactionCache.get(viewerProfileId);
+    if (!force && cached && cached.expiresAt > Date.now()) {
+      setIncomingLikes(cached.incoming); setMatches(cached.matches); setSentLikes(cached.sent); setPhotos(cached.photos); setLoading(false); return;
+    }
     if (loadInFlight.current) return loadInFlight.current;
     const task = (async () => {
       setLoading(true);
@@ -422,8 +428,10 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
           const orderedPhotos = [...((photoResult.data ?? []) as DiscoveryPhoto[])].sort((a, b) => a.photo_position - b.photo_position);
           for (const photo of orderedPhotos) if (!nextPhotos[photo.profile_id]) nextPhotos[photo.profile_id] = photo.photo_path;
           setPhotos(nextPhotos);
+          interactionCache.set(viewerProfileId, { incoming, matches: mutual, sent, photos: nextPhotos, expiresAt: Date.now() + 90_000 });
         } else {
           setPhotos({});
+          interactionCache.set(viewerProfileId, { incoming, matches: mutual, sent, photos: {}, expiresAt: Date.now() + 90_000 });
         }
       } catch (error) {
         console.error("Could not load likes and matches", error);
@@ -440,8 +448,9 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
   useEffect(() => {
     const refresh = () => {
       void (async () => {
+        interactionCache.delete(viewerProfileId ?? -1);
         if (loadInFlight.current) await loadInFlight.current;
-        await loadInteractions();
+        await loadInteractions(true);
       })();
     };
     window.addEventListener("incluna:interactions-changed", refresh);
@@ -497,7 +506,7 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
     }
   }
 
-  const refreshButton = <button className="interaction-refresh-icon" type="button" onClick={() => void loadInteractions()} disabled={loading || busyProfileId !== null} aria-label="Atualizar conexões" title="Atualizar conexões"><span aria-hidden="true">⟳</span></button>;
+  const refreshButton = <button className="interaction-refresh-icon" type="button" onClick={() => void loadInteractions(true)} disabled={loading || busyProfileId !== null} aria-label="Atualizar conexões" title="Atualizar conexões"><span aria-hidden="true">⟳</span></button>;
   return (
     <div className="interaction-sections">
       <section className="strip-section" id="matches">
