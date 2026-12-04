@@ -1808,3 +1808,41 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline-color: #0
 .recommendation-card-content button:hover, .profile-action-button:hover, .auth-form button:hover, .auth-submit:hover { filter: brightness(1.12); box-shadow: 0 0 20px rgba(168,85,247,.25); }
 .photo-placeholder-mark, .sparkle, .information-symbol { border-color: rgba(0,229,255,.35); color: #00e5ff; background: rgba(0,229,255,.08); }
 .auth-brand { background: var(--neon-gradient); background-clip: text; -webkit-background-clip: text; color: transparent; }
+
+
+/* Consistent neon gradient palette across all application areas. */
+:root{--ink:#f5f5ff;--muted:#aaa9c4;--line:#292844;--paper:#090914;--panel:#111122;--panel-soft:#19182f;--violet:#a855f7;--violet-dark:#c084fc;--rose:#ff2d95;--mint:#00e5ff;--neon-gradient:linear-gradient(115deg,#00e5ff 0%,#a855f7 52%,#ff2d95 100%)}
+body{background:var(--paper)}
+.sidebar,.topbar,.chat-topbar{background-color:#0d0d1b;border-color:#292844}
+.sidebar-toggle,.messages-link,.profile-link,.settings-link,.chat-home-button,.chat-mobile-back,.chat-load-older{border-color:#343250;background:#111122;color:#dcdcff}
+.sidebar-toggle:hover,.messages-link:hover,.profile-link:hover,.settings-link:hover,.chat-home-button:hover,.chat-mobile-back:hover,.chat-load-older:hover{border-color:#00e5ff;background:#19182f;color:#fff}
+.brand>span:last-child,.chat-brand>span:last-child{background:var(--neon-gradient);background-clip:text;-webkit-background-clip:text;color:transparent}
+.brand-mark{background:transparent}.brand-mark img{width:100%;height:100%;object-fit:contain}
+.sidebar.is-collapsed .brand>.brand-mark{display:grid}.sidebar.is-collapsed .brand>span:last-child{display:none}
+.eyebrow,.filter-icon,.filter-plus,.filter-chevron,.nav-link span,.strip-arrow,.profile-link span{color:#00e5ff}
+.nav-link{color:#b8b8d2}.nav-link.active{color:#fff;background:linear-gradient(100deg,rgba(0,229,255,.13),rgba(168,85,247,.16),rgba(255,45,149,.12));box-shadow:inset 2px 0 #00e5ff}
+.filter-item,.filter-subgroup,.information-empty,.empty-strip,.profile-batch-save{border-color:#292844}
+.connection-mode i{background:#a855f7}.connection-mode i:after{background:#00e5ff}
+.recommendation-empty,.recommendation-card,.profile-information,.strip-section,.chat-matches-panel,.chat-conversation-panel{border-color:#292844;background-color:#111122}
+.sparkle,.information-symbol,.empty-avatar,.photo-placeholder-mark,.thumbnail-slot,.chat-first-message>span,.chat-empty-icon{border-color:rgba(0,229,255,.32);background:rgba(0,229,255,.08);color:#00e5ff}
+.recommendation-card-content button,.passed-card-actions a.passed-like-button,.profile-photo-consent button,.profile-photo-upload-button,.profile-photo-submit,.profile-batch-save button,.profile-settings-link,.chat-composer button,.chat-new-messages-button{border-color:transparent;background:var(--neon-gradient);color:#090914}
+.recommendation-card-content button:hover,.passed-card-actions a.passed-like-button:hover,.profile-photo-consent button:hover,.profile-photo-upload-button:hover:not(.disabled),.profile-photo-submit:hover:not(:disabled),.profile-batch-save button:hover:not(:disabled),.profile-settings-link:hover,.chat-composer button:hover:not(:disabled),.chat-new-messages-button:hover{filter:brightness(1.12);box-shadow:0 0 18px rgba(168,85,247,.22)}
+.main-profile-frame{border-color:rgba(168,85,247,.55);background:#111122}.profile-stage .main-photo{background:radial-gradient(ellipse at 50% 38%,#30234a 0%,#17172e 48%,#0d0d1b 100%)}
+.neighbor-card{border-color:#343250;background:#111122}.thumbnail-slot.selected{border-color:#00e5ff;background:rgba(0,229,255,.12)}
+.switch-arrow{border-color:#51406c;background:#17172e;color:#f5f5ff}.switch-arrow:hover,.strip-arrow:hover{color:#00e5ff}
+.profile-field,.profile-discovery-visibility,.profile-photo-consent,.profile-photo-consent-form,.information-public-category{border-color:#292844;background-color:#111122}
+.profile-field-save-state,.profile-chevron,.information-public-category>summary i{color:#00e5ff}
+.profile-field-privacy input,.profile-photo-consent-form input{accent-color:#a855f7}
+.discovery-multi-select-box,.discovery-multi-select-search input,.discovery-multi-select-option,.discovery-multi-select-menu{border-color:#343250;background-color:#0d0d1b}
+.discovery-multi-select.open .discovery-multi-select-box,.discovery-multi-select-box:focus-within{border-color:#00e5ff;box-shadow:0 0 0 2px rgba(0,229,255,.12)}
+.discovery-selected-chip{border-color:rgba(168,85,247,.55);background:rgba(168,85,247,.14);color:#f5eaff}
+.discovery-multi-select-option.selected{border-color:#a855f7;background:rgba(168,85,247,.2);color:#fff}
+.discovery-option-indicator{border-color:#a855f7}.discovery-multi-select-option.selected .discovery-option-indicator{border-color:#00e5ff;background:#a855f7}
+.chat-page{background:#090914;color:var(--ink)}.chat-brand-mark{display:block;width:31px;height:31px;overflow:hidden;border-radius:8px;font-size:0}.chat-brand-mark img{display:block;width:100%;height:100%;object-fit:contain}
+.chat-match-item,.chat-conversation-header{border-color:#292844}.chat-match-item:hover,.chat-match-item.active{background:rgba(168,85,247,.12)}.chat-match-item.active{box-shadow:inset 2px 0 #00e5ff}
+.chat-message-bubble.own,.chat-message-bubble.sent{background:linear-gradient(115deg,rgba(0,229,255,.17),rgba(168,85,247,.2));border-color:rgba(168,85,247,.4)}.chat-message-bubble.received{background:#19182f;border-color:#343250}
+.chat-composer{border-color:#343250;background:#0d0d1b}.chat-composer:focus-within{border-color:#00e5ff;box-shadow:0 0 0 2px rgba(0,229,255,.1)}
+.profile-action-menu-trigger{border-color:rgba(0,229,255,.35)}.profile-action-menu-trigger:hover{border-color:#00e5ff}.profile-action-menu-panel{border-color:#343250;background:#111122}
+.profile-action-menu-panel>button:hover,.profile-action-report-form button:hover{background:rgba(168,85,247,.18)}.profile-action-report-form{border-color:#343250}.profile-action-report-form select,.profile-action-report-form textarea{border-color:#343250;background:#0d0d1b}
+.blocked-settings-toolbar button,.blocked-settings-item button{border-color:#343250;background:#111122}.blocked-settings-toolbar button:hover,.blocked-settings-item button:hover{border-color:#00e5ff}
+.blocked-settings-link,.auth-inline-link a{color:#00e5ff}button:focus-visible,a:focus-visible,summary:focus-visible{outline-color:#00e5ff}
