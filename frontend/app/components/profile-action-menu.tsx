@@ -100,6 +100,7 @@ export function ProfileActionMenu({ targetProfileId, ownProfileId, context, onCo
       setOpen(false);
       setReportOpen(false);
       setMessage(action === "report" ? "Denúncia enviada." : action === "block" ? "Perfil bloqueado." : action === "unmatch" ? "Match desfeito." : "Curtida cancelada.");
+      if (action !== "report") window.dispatchEvent(new Event("incluna:interactions-changed"));
       onComplete?.(action);
     } catch (error) {
       console.error("Profile action failed", error);
