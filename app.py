@@ -82,6 +82,7 @@ if "user" not in st.session_state:
                         terms_accepted=accepts_terms,
                         privacy_accepted=accepts_privacy,
                         terms_version=TERMS_VERSION,
+                        privacy_version=PRIVACY_VERSION,
                     )
                     if getattr(response, "session", None):
                         st.success("Conta criada. Você já pode entrar.")
