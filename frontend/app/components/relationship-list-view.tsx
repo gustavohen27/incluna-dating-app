@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
+import { DonationNavLink } from "@/app/components/donation-nav-link";
 
 type Kind = "matches" | "incoming" | "sent" | "blocked";
 type Profile = { profile_id: number; public_data: Record<string, unknown>; blocked_at?: string };
@@ -151,7 +152,7 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
         <div className="sidebar-bottom"><div className="prototype-label"><span /> Ambiente de desenvolvimento</div></div>
       </aside>
       <div className="main-column">
-        <header className="topbar"><div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> {meta.title}</div><div className="topbar-right"><Link className="messages-link" href="/chat">Mensagens <span aria-hidden="true">✉</span></Link><Link className="profile-link" href="/perfil">Perfil <span>↗</span></Link><Link className="settings-link" href="/configuracoes" aria-label="Configurações" title="Configurações">⚙</Link></div></header>
+        <header className="topbar"><div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> {meta.title}</div><div className="topbar-right"><Link className="messages-link" href="/chat">Mensagens <span aria-hidden="true">✉</span></Link><DonationNavLink /><Link className="profile-link" href="/perfil">Perfil <span>↗</span></Link><Link className="settings-link" href="/configuracoes" aria-label="Configurações" title="Configurações">⚙</Link></div></header>
         <div className="content-area passed-content">
           <section className="welcome-row"><div><span className="eyebrow">{meta.eyebrow}</span><h2>{meta.title}</h2></div><p>{meta.description}</p></section>
           <div className="passed-toolbar"><span>{profiles.length} {profiles.length === 1 ? "perfil" : "perfis"} nesta lista</span><button className="interaction-refresh-icon" type="button" onClick={() => void load(true)} disabled={loading || busyId !== null} aria-label="Atualizar lista" title="Atualizar lista"><span aria-hidden="true">⟳</span></button></div>
