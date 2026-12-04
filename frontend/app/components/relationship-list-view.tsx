@@ -26,10 +26,9 @@ const nav = [
   ["⊘", "Pessoas bloqueadas", "/pessoas-bloqueadas"],
 ] as const;
 
-export default function RelationshipListView({ kind }: { kind: Kind }) {
+export default function RelationshipListView({ kind, ownProfileId }: { kind: Kind; ownProfileId: number }) {
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [photos, setPhotos] = useState<Record<number, string>>({});
-  const [ownProfileId, setOwnProfileId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [notice, setNotice] = useState("");
@@ -49,23 +48,18 @@ export default function RelationshipListView({ kind }: { kind: Kind }) {
     setError("");
     try {
       const supabase = createClient();
-      const [{ data, error: listError }, { data: photoData, error: photoError }, { data: userData }] = await Promise.all([
-        supabase.rpc(meta.rpc),
-        kind === "blocked" ? Promise.resolve({ data: [], error: null }) : supabase.rpc("discover_profile_photos"),
-        supabase.auth.getUser(),
-      ]);
+      const { data, error: listError } = await supabase.rpc(meta.rpc);
       if (listError) throw listError;
-      if (photoError) throw photoError;
-      if (!userData.user) throw new Error("Sessão não encontrada.");
-      const { data: own, error: ownError } = await supabase.from("people").select("id").eq("user_id", userData.user.id).maybeSingle();
-      if (ownError || !own) throw new Error("Perfil não encontrado.");
       const items = (data ?? []) as Profile[];
+      const { data: photoData, error: photoError } = kind === "blocked" || items.length === 0
+        ? { data: [], error: null }
+        : await supabase.rpc("discover_profile_photos_for_profiles", { p_profile_ids: items.map((item) => item.profile_id) });
+      if (photoError) throw photoError;
       const allowed = new Set(items.map((item) => item.profile_id));
       const photoMap: Record<number, string> = {};
       for (const photo of [...((photoData ?? []) as Photo[])].sort((a, b) => a.photo_position - b.photo_position)) {
         if (allowed.has(photo.profile_id) && photoMap[photo.profile_id] === undefined) photoMap[photo.profile_id] = photo.photo_path;
       }
-      setOwnProfileId(Number(own.id));
       setProfiles(items);
       setPhotos(photoMap);
       cache.set(kind, { profiles: items, photos: photoMap, expiresAt: Date.now() + 90_000 });
