@@ -312,6 +312,8 @@ def sign_up(email, password, invite_code, *, adult_declaration,
         raise ValueError("Required signup declarations are missing")
     if not isinstance(terms_version, str) or not terms_version.strip():
         raise ValueError("A terms version is required")
+    if not isinstance(privacy_version, str) or not privacy_version.strip():
+        raise ValueError("A privacy version is required")
 
     return get_client().auth.sign_up({
         "email": email,
@@ -322,7 +324,8 @@ def sign_up(email, password, invite_code, *, adult_declaration,
                 "adult_declaration": True,
                 "terms_accepted": True,
                 "privacy_accepted": True,
-                "terms_version": terms_version,\n                "privacy_version": privacy_version,
+                "terms_version": terms_version,
+                "privacy_version": privacy_version,
             }
         },
     })
