@@ -10,6 +10,7 @@ type Profile = { profile_id: number; public_data: Record<string, unknown>; block
 type Photo = { profile_id: number; photo_path: string; photo_position: number };
 type CacheEntry = { profiles: Profile[]; photos: Record<number, string>; expiresAt: number };
 const cache = new Map<string, CacheEntry>();
+if (typeof window !== "undefined") window.addEventListener("incluna:interactions-changed", () => cache.clear());
 const titles: Record<Kind, { title: string; eyebrow: string; description: string; empty: string; rpc: "list_my_matches" | "list_incoming_likes" | "list_my_sent_likes" | "list_my_blocked_profiles" }> = {
   matches: { title: "Matches", eyebrow: "CONEXÕES MÚTUAS", description: "Pessoas com quem você demonstrou interesse e recebeu interesse de volta.", empty: "Seus Matches aparecerão aqui quando houver curtidas mútuas.", rpc: "list_my_matches" },
   incoming: { title: "Curtidas recebidas", eyebrow: "PESSOAS INTERESSADAS", description: "Pessoas que curtiram seu perfil e aguardam sua decisão.", empty: "Quando alguém curtir você, o perfil aparecerá aqui.", rpc: "list_incoming_likes" },
