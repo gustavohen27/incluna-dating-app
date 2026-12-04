@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { PRIVACY_VERSION, TERMS_VERSION } from "@/lib/auth/constants";
 import { isPasswordValid } from "@/lib/auth/password-policy";
@@ -59,6 +60,8 @@ export async function signUp(formData: FormData) {
   });
   if (error) redirect(`/cadastro?error=${safeErrorCode(error.message)}`);
   if (data.session) redirect("/");
+  const cookieStore = await cookies();
+  cookieStore.set("incluna_signup_email", email, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 });
   redirect("/cadastro/confirmacao");
 }
 
@@ -122,8 +125,9 @@ export async function changeAccountEmail(formData: FormData) {
   redirect("/configuracoes?email_pending=1");
 }
 
-export async function resendSignupConfirmation(formData: FormData) {
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+export async function resendSignupConfirmation() {
+  const cookieStore = await cookies();
+  const email = (cookieStore.get("incluna_signup_email")?.value ?? "").trim().toLowerCase();
   if (email && email.length <= 320) {
     const supabase = await createClient();
     await supabase.auth.resend({
