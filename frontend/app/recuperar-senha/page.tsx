@@ -6,7 +6,7 @@ export default async function RecoverPasswordPage({ searchParams }: { searchPara
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <Link className="auth-brand" href="/">◉ incluna</Link>
+        <Link className="auth-brand" href="/">◉ Incluna</Link>
         <span className="eyebrow">RECUPERAR ACESSO</span>
         <h1>Esqueceu sua senha?</h1>
         <p className="auth-description">Informe o e-mail usado no cadastro. Se houver uma conta elegível, enviaremos um link para criar uma nova senha.</p>
