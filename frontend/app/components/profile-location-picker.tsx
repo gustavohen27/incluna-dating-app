@@ -9,6 +9,7 @@ type Props = {
   initialCity?: string;
   initialState?: string;
   initialCountryCode?: string;
+  initialCountryName?: string;
   initialSource?: LocationSource | null;
 };
 
@@ -25,11 +26,13 @@ export function ProfileLocationPicker({
   initialCity = "",
   initialState = "",
   initialCountryCode = "BR",
+  initialCountryName = "Brasil",
   initialSource = null,
 }: Props) {
   const [city, setCity] = useState(initialCity);
   const [state, setState] = useState(initialState);
-  const [country, setCountry] = useState(initialCountryCode);
+  const [countryCode, setCountryCode] = useState(initialCountryCode);
+  const [countryName, setCountryName] = useState(initialCountryName);
   const [coordinates, setCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
   const [source, setSource] = useState<LocationSource | null>(initialSource);
   const [busy, setBusy] = useState(false);
@@ -59,7 +62,7 @@ export function ProfileLocationPicker({
 
       setCity(result.city);
       setState(result.state);
-      setCountry(result.country_code.toUpperCase());
+      setCountryCode(result.country_code.toUpperCase());
       setCoordinates({ latitude: result.latitude, longitude: result.longitude });
       setSource(selectedSource);
 
@@ -111,7 +114,7 @@ export function ProfileLocationPicker({
   }
 
   function searchCity() {
-    if (city.trim().length < 2 || state.trim().length < 2 || country.trim().length < 2) {
+    if (city.trim().length < 2 || state.trim().length < 2 || countryName.trim().length < 2) {
       setStatus("Informe cidade, estado/região e país.");
       return;
     }
@@ -119,7 +122,7 @@ export function ProfileLocationPicker({
       mode: "search",
       city: city.trim(),
       state: state.trim(),
-      country: country.trim(),
+      country: countryName.trim(),
     }, "manual");
   }
 
@@ -156,8 +159,8 @@ export function ProfileLocationPicker({
         <label>
           País
           <input
-            value={country}
-            onChange={(event) => { setCountry(event.target.value); invalidateLocation(); }}
+            value={countryName}
+            onChange={(event) => { setCountryName(event.target.value); setCountryCode(""); invalidateLocation(); }}
             maxLength={80}
             placeholder="Ex.: Brasil"
             disabled={busy}
@@ -177,7 +180,7 @@ export function ProfileLocationPicker({
           <input type="hidden" name="location_latitude" value={coordinates?.latitude ?? ""} />
           <input type="hidden" name="location_longitude" value={coordinates?.longitude ?? ""} />
           <input type="hidden" name="location_state" value={state} />
-          <input type="hidden" name="location_country_code" value={country.length === 2 ? country.toUpperCase() : ""} />
+          <input type="hidden" name="location_country_code" value={countryCode} />
           <input type="hidden" name="location_source" value={source ?? ""} />
         </>
       )}
