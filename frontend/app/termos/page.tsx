@@ -1,8 +1,8 @@
-import { LegalDocument } from "../legal-document";
+import { TERMS_VERSION } from "@/lib/auth/constants";\nimport { LegalDocument } from "../legal-document";
 
 export default function TermsPage() {
   return (
-    <LegalDocument title="Termos de Uso" eyebrow="REGRAS DE UTILIZAÇÃO">
+    <LegalDocument title="Termos de Uso" eyebrow="REGRAS DE UTILIZAÇÃO" version={TERMS_VERSION}>
       <section>
         <h2>1. Sobre o Incluna e aceitação</h2>
         <p>O Incluna é um projeto de plataforma online destinado a pessoas com 18 anos ou mais que desejam conhecer outras pessoas para amizade, relacionamentos amorosos ou outras conexões compatíveis. O produto está em desenvolvimento e seu acesso pode ser limitado a testes e convites.</p>
