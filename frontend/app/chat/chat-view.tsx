@@ -406,7 +406,7 @@ export function ChatView() {
 
     void restorePosition();
     return () => { cancelled = true; };
-  }, [loadingMessages, selectedId, hasMore, loadMessages]);
+  }, [loadingMessages, selectedId, loadMessages]);
 
   useEffect(() => {
     if (loadingMessages || restoringScrollRef.current) return;
