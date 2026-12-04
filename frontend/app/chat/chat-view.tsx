@@ -191,6 +191,23 @@ export function ChatView() {
     return () => { active = false; };
   }, [selectedId, loadConversations, loadMessages, supabase, isMobile, mobileConversationOpen]);
 
+  const refreshChatAfterRealtimeConnect = useCallback(async () => {
+    const rows = await loadConversations();
+    const currentId = selectedIdRef.current;
+    const conversationId = currentId && rows.some((row) => row.conversation_id === currentId)
+      ? currentId
+      : rows[0]?.conversation_id ?? null;
+
+    if (!conversationId || (isMobile && !mobileConversationOpen)) return;
+
+    await loadMessages(conversationId);
+    const { error: readError } = await supabase.rpc("mark_conversation_read", {
+      p_conversation_id: conversationId,
+    });
+    if (readError) throw readError;
+    await loadConversations();
+  }, [loadConversations, loadMessages, supabase, isMobile, mobileConversationOpen]);
+
   useEffect(() => {
     if (profileId === null) return;
     let active = true;
@@ -223,17 +240,27 @@ export function ChatView() {
         .on("broadcast", { event: "conversation_started" }, handleInboxEvent)
         .on("broadcast", { event: "conversation_ended" }, handleInboxEvent)
         .subscribe((status) => {
+          if (!active) return;
+          if (status === "SUBSCRIBED") {
+            setError("");
+            void refreshChatAfterRealtimeConnect().catch((cause) => {
+              if (active) setError(cause instanceof Error ? cause.message : "Não foi possível sincronizar o chat.");
+            });
+            return;
+          }
           if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-            setError("A conexão em tempo real foi interrompida. Atualize a página para tentar novamente.");
+            setError("A conexão em tempo real foi interrompida. Tentando restabelecer a conexão…");
           }
         });
     }
-    void subscribe();
+    void subscribe().catch((cause) => {
+      if (active) setError(cause instanceof Error ? cause.message : "Não foi possível conectar ao chat em tempo real.");
+    });
     return () => {
       active = false;
       if (channel) void supabase.removeChannel(channel);
     };
-  }, [profileId, supabase, loadConversations, isMobile, mobileConversationOpen]);
+  }, [profileId, supabase, loadConversations, isMobile, mobileConversationOpen, refreshChatAfterRealtimeConnect]);
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages.length, selectedId]);
