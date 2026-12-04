@@ -17,6 +17,7 @@ type ResolvedLocation = {
   city: string;
   state: string;
   country_code: string;
+  country?: string;
   latitude: number;
   longitude: number;
 };
@@ -63,6 +64,7 @@ export function ProfileLocationPicker({
       setCity(result.city);
       setState(result.state);
       setCountryCode(result.country_code.toUpperCase());
+      if (result.country) setCountryName(result.country);
       setCoordinates({ latitude: result.latitude, longitude: result.longitude });
       setSource(selectedSource);
 
