@@ -682,7 +682,7 @@ export function ChatView() {
           <Link href="/" className="chat-home-button"><span aria-hidden="true">←</span> Início</Link>
         </div>
         <Link href="/" className="chat-brand" aria-label="Incluna — página inicial">
-          <span className="chat-brand-mark" aria-hidden="true">✳</span>
+          <span className="chat-brand-mark" aria-hidden="true"><img src="/incluna-logo.svg" alt="" /></span>
           <span>incluna</span>
         </Link>
         <div className="chat-topbar-side chat-topbar-right">
