@@ -51,7 +51,7 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
       const { data, error: listError } = await supabase.rpc(meta.rpc);
       if (listError) throw listError;
       const items = (data ?? []) as Profile[];
-      const { data: photoData, error: photoError } = kind === "blocked" || items.length === 0
+      const { data: photoData, error: photoError } = items.length === 0
         ? { data: [], error: null }
         : await supabase.rpc("discover_profile_photos_for_profiles", { p_profile_ids: items.map((item) => item.profile_id) });
       if (photoError) throw photoError;
