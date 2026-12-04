@@ -12,6 +12,7 @@ type ProfileViewerProps = {
   name: string;
   age?: string | number | null;
   city?: string | null;
+  distanceKm?: number | null;
   fields: Array<{ field: ProfileFieldDefinition; value: string | number; visibility?: "public" | "private" }>;
   photos: ProfilePhoto[];
   ownProfile: boolean;
@@ -19,7 +20,7 @@ type ProfileViewerProps = {
   ownProfileId?: number;
 };
 
-export function ProfileViewer({ name, age, city, fields, photos, ownProfile, profileId, ownProfileId }: ProfileViewerProps) {
+export function ProfileViewer({ name, age, city, distanceKm, fields, photos, ownProfile, profileId, ownProfileId }: ProfileViewerProps) {
   const [activePhoto, setActivePhoto] = useState(0);
   const grouped = PROFILE_GROUPS.map((group) => {
     const all = "subgroups" in group ? group.subgroups.flatMap((item) => item.fields) : group.fields;
@@ -43,7 +44,7 @@ export function ProfileViewer({ name, age, city, fields, photos, ownProfile, pro
           <span className="eyebrow">{ownProfile ? "VISUALIZAÇÃO DO SEU PERFIL" : "PERFIL"}</span>
           <h1>{name}{age !== null && age !== undefined && age !== "" ? ", " + age : ""}</h1>
           {!ownProfile && profileId !== undefined && ownProfileId !== undefined && <ProfileActionMenu targetProfileId={profileId} ownProfileId={ownProfileId} context="profile" />}
-          {city && <p>{city}</p>}
+          {(city || distanceKm !== null && distanceKm !== undefined) && <p>{[city, distanceKm !== null && distanceKm !== undefined ? distanceKm + " km de você" : null].filter(Boolean).join(" · ")}</p>}
           {ownProfile && <p className="profile-view-note">Esta visualização inclui também informações privadas, identificadas individualmente.</p>}
         </div>
         {photos.length > 0 ? (
