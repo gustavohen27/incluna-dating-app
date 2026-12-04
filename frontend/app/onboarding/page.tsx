@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import { saveOnboardingProfile } from "./actions";
+import { ProfileLocationPicker } from "@/app/components/profile-location-picker";
 
 const LOOKING_FOR = [
   ["life partner", "Companheiro(a) para a vida"],
@@ -55,7 +56,7 @@ export default async function OnboardingPage({
 
         {params.error === "validation" && (
           <p className="auth-error" role="alert">
-            Confira os campos. A idade deve ser entre 18 e 100 anos e todas as opções são obrigatórias.
+            Confira os campos. A idade deve ser entre 18 e 100 anos, a localização precisa ser confirmada e todas as opções são obrigatórias.
           </p>
         )}
         {params.error === "generic" && (
@@ -71,8 +72,7 @@ export default async function OnboardingPage({
           <label htmlFor="age">Sua idade</label>
           <input id="age" name="age" type="number" min={18} max={100} required />
 
-          <label htmlFor="city">Cidade</label>
-          <input id="city" name="city" type="text" minLength={2} maxLength={100} placeholder="Ex.: Indaiatuba, SP" autoComplete="address-level2" required />
+          <ProfileLocationPicker mode="onboarding" />
 
           <label htmlFor="looking_for">O que está procurando?</label>
           <select id="looking_for" name="looking_for" defaultValue="" required>
