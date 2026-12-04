@@ -1436,3 +1436,35 @@ button:focus-visible,a:focus-visible,summary:focus-visible { outline-color: #00e
   border-color: transparent !important;
   color: #090914 !important;
 }
+
+
+/* Final settings/footer overrides: text-only actions, no button surfaces. */
+.settings-footer-links {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.settings-footer-links > a,
+.settings-footer-links form,
+.settings-footer-links form button,
+.settings-footer-links button {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: 0;
+}
+.settings-footer-links > a,
+.settings-footer-links form button,
+.settings-footer-links button {
+  color: #00e5ff !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+}
+.settings-footer-links > a:hover,
+.settings-footer-links form button:hover,
+.settings-footer-links button:hover {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #ff2d95 !important;
+}
