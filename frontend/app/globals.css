@@ -153,8 +153,6 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   .main-column { margin-left: 245px; }
   .welcome-row { align-items: start; flex-direction: column; gap: 10px; }
   .welcome-row > p { max-width: 520px; }
-  .neighbor-left { left: calc(50% - 320px); }
-  .neighbor-right { right: calc(50% - 320px); }
   .switch-arrow.previous { left: calc(50% - 215px); }
   .switch-arrow.next { right: calc(50% - 215px); }
 }
