@@ -65,7 +65,7 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
   return (
     <main className="app-shell">
       <aside className={"sidebar " + (sidebarOpen ? "" : "is-collapsed")}>
-        <Link className="brand" href="/" aria-label="Incluna início"><span className="brand-mark" aria-hidden="true"><img src="/incluna-logo.svg" alt="" /></span><span>incluna</span></Link>
+        <Link className="brand" href="/" aria-label="Incluna início"><span className="brand-mark" aria-hidden="true"><img src="/incluna-logo.svg" alt="" /></span><span>Incluna</span></Link>
         <button className="sidebar-toggle" type="button" onClick={() => setSidebarOpen((open) => !open)} aria-label={sidebarOpen ? "Recolher navegação" : "Expandir navegação"} aria-expanded={sidebarOpen}><span aria-hidden="true">{sidebarOpen ? "←" : "→"}</span></button>
         <div className="sidebar-intro"><span className="eyebrow">ENCONTRE SUA SINTONIA</span><h1>Conexões que fazem sentido.</h1><p>Mais afinidade. Menos julgamentos.</p></div>
         <nav className="main-nav" aria-label="Navegação principal">
@@ -98,12 +98,14 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
                   { id: "signs", label: "Signos", count: indicators.filter((item) => item.id === "lifestyle.zodiac" || item.id === "lifestyle.chinese_zodiac").length },
                   { id: "personality", label: "Personalidade", count: indicators.filter((item) => item.id.startsWith("personality.")).length },
                 ].filter((item) => item.count > 0);
-                return <article className="recommendation-card" key={profile.profile_id}>
+                return <article className="recommendation-card interaction-profile-card" key={profile.profile_id}>
                   <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={ownProfileId} context="discovery" onComplete={(action) => handleAction(profile.profile_id, action)} />
-                  <Link className="recommendation-card-photo" href={"/perfil/" + profile.profile_id} aria-label={"Ver perfil completo de " + name}>{path ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(path)} alt="" loading="lazy" decoding="async" /> : <span>i</span>}</Link>
-                  <div className="recommendation-card-content">
-                    <Link className="recommendation-card-name" href={"/perfil/" + profile.profile_id}>{name}</Link>
-                    <span className="recommendation-card-details">{details || "Informações públicas limitadas"}</span>
+                  <Link className="recommendation-card-photo interaction-profile-photo" href={"/perfil/" + profile.profile_id} aria-label={"Ver perfil completo de " + name}>{path ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(path)} alt="" loading="lazy" decoding="async" /> : <span>i</span>}</Link>
+                  <div className="recommendation-card-content interaction-profile-body">
+                    <div>
+                      <Link className="recommendation-card-name" href={"/perfil/" + profile.profile_id}>{name}</Link>
+                      <span className="recommendation-card-details">{details || "Informações públicas limitadas"}</span>
+                    </div>
                     <div className="recommendation-indicators">{counts.map((item) => <span key={item.id}>{item.label} <strong>{item.count}</strong></span>)}</div>
                     <span className="recommendation-similarity">{similarity.overallScore === null ? "Semelhança geral indisponível" : "Semelhança geral: " + similarity.overallScore + "%"}</span>
                     <span className="recommendation-coverage">{comparableCategories} de 3 categorias · {comparableIndicators} {comparableIndicators === 1 ? "comparação" : "comparações"}</span>
