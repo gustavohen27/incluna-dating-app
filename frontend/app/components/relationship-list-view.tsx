@@ -19,7 +19,7 @@ const titles: Record<Kind, { title: string; eyebrow: string; description: string
 };
 const nav = [
   ["◈", "Descobrir", "/"],
-  ["✧", "Recomendações", "/#recomendados"],
+  ["✧", "Recomendações", "/recomendacoes"],
   ["♡", "Matches", "/matches"],
   ["◎", "Curtidas recebidas", "/curtidas-recebidas"],
   ["↗", "Curtidas enviadas", "/curtidas-enviadas"],
