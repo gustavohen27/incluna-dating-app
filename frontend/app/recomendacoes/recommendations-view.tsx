@@ -110,7 +110,7 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
               {ranked.map(({ profile, indicators, comparableCategories, comparableIndicators, similarity }) => {
                 const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Perfil sem nome público";
                 const distanceLabel = typeof profile.public_data.Distance === "number" ? profile.public_data.Distance + " km de você" : null;
-                const details = [profile.public_data.Age, profile.public_data.City, distanceLabel].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
+                const details = [profile.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
                 const path = photos[profile.profile_id];
                 const counts = [
                   { id: "goals", label: "Objetivos", count: indicators.filter((item) => item.id.startsWith("basics.")).length },
@@ -120,7 +120,7 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
                 return <article className="passed-card" key={profile.profile_id}>
                   <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={ownProfileId} context="discovery" onComplete={(action) => handleAction(profile.profile_id, action)} />
                   <Link className="profile-card-click-overlay" href={"/perfil/" + profile.profile_id} aria-label={"Ver perfil completo de " + name} />
-                  <div className="passed-card-photo">{path ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(path)} alt="" loading="lazy" decoding="async" /> : <span className="photo-placeholder-mark">i</span>}<span className="passed-card-label">Recomendado</span></div>
+                  <div className="passed-card-photo">{path ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(path)} alt="" loading="lazy" decoding="async" /> : <span className="photo-placeholder-mark">i</span>}{typeof profile.public_data.Distance === "number" && <span className="profile-distance-badge">{profile.public_data.Distance < 1 ? "<1 km" : Math.round(profile.public_data.Distance) + " km"}</span>}<span className="passed-card-label">Recomendado</span></div>
                   <div className="passed-card-body">
                     <div>
                       <div className="passed-card-heading"><h3>{name}</h3><span>{details || "Informações públicas limitadas"}</span></div>
