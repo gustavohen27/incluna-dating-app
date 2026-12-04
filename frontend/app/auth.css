@@ -1135,3 +1135,15 @@
     visibility: visible;
   }
 }
+
+
+.blocked-settings-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0; color: var(--muted); font-size: 12px; }
+.blocked-settings-toolbar button, .blocked-settings-item button { border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px; background: rgba(255,255,255,.04); color: #eee8f5; cursor: pointer; font: inherit; }
+.blocked-settings-toolbar button:disabled, .blocked-settings-item button:disabled { opacity: .55; cursor: wait; }
+.blocked-settings-list { display: grid; gap: 8px; margin: 12px 0; }
+.blocked-settings-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; background: rgba(255,255,255,.025); }
+.blocked-settings-item > div { display: grid; gap: 3px; min-width: 0; }
+.blocked-settings-item strong { color: #eee8f5; font-size: 13px; }
+.blocked-settings-item span { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+.blocked-settings-link { display: inline-block; margin-top: 8px; color: #d8c4ee; font-size: 12px; text-decoration: none; }
+.blocked-settings-link:hover { text-decoration: underline; }
