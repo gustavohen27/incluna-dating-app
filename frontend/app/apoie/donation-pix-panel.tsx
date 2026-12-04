@@ -33,6 +33,7 @@ export function DonationPixPanel({ pixKey, keyType, receiverName, city }: {
             {city && <p><span>Cidade</span><strong>{city}</strong></p>}
             {keyType && <p><span>Tipo de chave</span><strong>{keyType}</strong></p>}
           </div>
+          <div className="donation-amount-suggestions" aria-label="Valores sugeridos"><span>R$ 5</span><span>R$ 10</span><span>R$ 20</span><span>R$ 50</span></div>
           <div className="donation-pix-key">
             <span>Chave Pix</span>
             <strong>{pixKey}</strong>
