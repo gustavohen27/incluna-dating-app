@@ -1,0 +1,71 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+
+type BlockedProfile = { profile_id: number; public_data: Record<string, unknown>; blocked_at: string };
+let blockedCache: { items: BlockedProfile[]; expiresAt: number } | null = null;
+
+export function BlockedProfilesSettings() {
+  const [items, setItems] = useState<BlockedProfile[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const load = useCallback(async (force = false) => {
+    if (!force && blockedCache && blockedCache.expiresAt > Date.now()) {
+      setItems(blockedCache.items); setLoading(false); return;
+    }
+    setLoading(true); setError("");
+    try {
+      const { data, error: queryError } = await createClient().rpc("list_my_blocked_profiles");
+      if (queryError) throw queryError;
+      const next = (data ?? []) as BlockedProfile[];
+      setItems(next);
+      blockedCache = { items: next, expiresAt: Date.now() + 90_000 };
+    } catch (cause) {
+      console.error("Could not load blocked profiles in settings", cause);
+      setError("Não foi possível carregar as pessoas bloqueadas.");
+    } finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  async function unblock(profile: BlockedProfile) {
+    if (busyId !== null) return;
+    if (!window.confirm("Desbloquear este perfil? Se ainda houver curtidas ou Match válidos, a relação anterior poderá ser restaurada.")) return;
+    setBusyId(profile.profile_id); setError(""); setNotice("");
+    try {
+      const { error: actionError } = await createClient().rpc("unblock_profile", { p_target_profile_id: profile.profile_id });
+      if (actionError) throw actionError;
+      const next = items.filter((item) => item.profile_id !== profile.profile_id);
+      setItems(next); blockedCache = { items: next, expiresAt: Date.now() + 90_000 };
+      window.dispatchEvent(new Event("incluna:interactions-changed"));
+      setNotice("Perfil desbloqueado.");
+    } catch (cause) {
+      console.error("Could not unblock profile from settings", cause);
+      setError("Não foi possível desbloquear este perfil. Tente novamente.");
+    } finally { setBusyId(null); }
+  }
+
+  return (
+    <section className="settings-security-section blocked-settings-section" aria-labelledby="blocked-settings-title">
+      <h2 id="blocked-settings-title">Pessoas bloqueadas</h2>
+      <p className="auth-description">Gerencie os perfis que você bloqueou. Ao desbloquear, curtidas e Matches anteriores só serão restaurados se ainda forem válidos.</p>
+      <div className="blocked-settings-toolbar"><span>{items.length} {items.length === 1 ? "pessoa bloqueada" : "pessoas bloqueadas"}</span><button type="button" onClick={() => void load(true)} disabled={loading || busyId !== null}>Atualizar</button></div>
+      {notice && <p className="profile-success" role="status">{notice}</p>}
+      {error && <p className="auth-error" role="alert">{error}</p>}
+      {loading ? <p className="auth-description">Carregando...</p> : items.length ? (
+        <div className="blocked-settings-list">
+          {items.map((item) => {
+            const name = typeof item.public_data.Name === "string" ? item.public_data.Name : "Perfil sem nome público";
+            const details = [item.public_data.Age, item.public_data.City].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
+            return <div className="blocked-settings-item" key={item.profile_id}><div><strong>{name}</strong><span>{details || "Informações públicas limitadas"}</span></div><button type="button" disabled={busyId !== null} onClick={() => void unblock(item)}>{busyId === item.profile_id ? "Aguarde..." : "Desbloquear"}</button></div>;
+          })}
+        </div>
+      ) : <p className="auth-description">Você não tem pessoas bloqueadas no momento.</p>}
+      <a className="blocked-settings-link" href="/pessoas-bloqueadas">Abrir lista completa</a>
+    </section>
+  );
+}
