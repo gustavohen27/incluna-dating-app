@@ -51,7 +51,7 @@ export async function POST(request: Request) {
     if (city.length < 2 || city.length > 100 || state.length < 2 || state.length > 80 || country.length < 2 || country.length > 80) {
       return NextResponse.json({ error: "Informe cidade, estado/região e país válidos." }, { status: 400 });
     }
-    cacheKey = "search:" + [city, state, country].map((value) => value.toLocaleLowerCase("pt-BR").replace(/\\s+/g, " ")).join("|");
+    cacheKey = "search:" + [city, state, country].map((value) => value.toLocaleLowerCase("pt-BR").replace(/\s+/g, " ")).join("|");
     url = new URL("https://nominatim.openstreetmap.org/search");
     url.search = new URLSearchParams({
       q: [city, state, country].join(", "),
