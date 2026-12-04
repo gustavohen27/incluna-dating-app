@@ -1147,3 +1147,18 @@
 .blocked-settings-item span { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
 .blocked-settings-link { display: inline-block; margin-top: 8px; color: #d8c4ee; font-size: 12px; text-decoration: none; }
 .blocked-settings-link:hover { text-decoration: underline; }
+
+
+/* Neon brand treatment for authentication and onboarding surfaces. */
+.auth-page { background: radial-gradient(ellipse at 50% 15%, rgba(168,85,247,.16) 0%, #090914 62%); }
+.auth-card { border-color: #292844; background: rgba(17,17,34,.97); box-shadow: 0 24px 80px rgba(0,0,0,.42), 0 0 34px rgba(0,229,255,.035); }
+.auth-brand { display: inline-flex; align-items: center; gap: 9px; color: #f5f5ff; }
+.auth-brand img { width: 34px; height: 34px; object-fit: contain; }
+.auth-brand span { background: linear-gradient(115deg,#00e5ff,#a855f7 52%,#ff2d95); background-clip: text; -webkit-background-clip: text; color: transparent; }
+.auth-form button, .auth-primary-link { border-color: transparent; background: linear-gradient(115deg,#00e5ff,#a855f7 52%,#ff2d95); color: #090914; }
+.auth-form button:hover, .auth-primary-link:hover { filter: brightness(1.12); }
+.auth-form input:not([type="checkbox"]), .onboarding-form > input, .onboarding-form > select { border-color: #343250; background: #0d0d1b; }
+.auth-form input:focus, .onboarding-form > input:focus, .onboarding-form > select:focus { border-color: #00e5ff; box-shadow: 0 0 0 3px rgba(0,229,255,.12); }
+.consent-list { background: #0d0d1b; }
+.consent-check input { accent-color: #a855f7; }
+.auth-switch a, .auth-back, .consent-check a { color: #00e5ff; }
