@@ -32,7 +32,7 @@ export function ProfileViewer({ name, age, city, fields, photos, ownProfile, pro
   return (
     <main className="profile-view-page">
       <header className="profile-view-top">
-        <Link className="auth-brand" href="/">incluna</Link>
+        <Link className="auth-brand" href="/"><img src="/incluna-logo.svg" alt="" /><span>Incluna</span></Link>
         <div className="profile-view-top-actions">
           {ownProfile && <Link className="profile-preview-link" href="/perfil">Editar perfil</Link>}
           <Link className="profile-back" href={ownProfile ? "/perfil" : "/"} aria-label="Voltar">←</Link>
