@@ -453,7 +453,7 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
     };
     window.addEventListener("incluna:interactions-changed", refresh);
     return () => window.removeEventListener("incluna:interactions-changed", refresh);
-  }, [loadInteractions]);
+  }, [loadInteractions, viewerProfileId]);
   useEffect(() => () => { if (celebrationTimer.current) clearTimeout(celebrationTimer.current); }, []);
 
   async function passIncoming(profile: InteractionProfile) {
