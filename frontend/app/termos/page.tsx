@@ -43,7 +43,7 @@ export default function TermsPage() {
       <section>
         <h2>7. Segurança, denúncias e bloqueios</h2>
         <p>Quando os recursos correspondentes estiverem disponíveis, você poderá bloquear ou denunciar perfis e comportamentos. Denúncias poderão ser analisadas por pessoas autorizadas para segurança e moderação. Medidas como restrição, remoção de conteúdo ou encerramento de conta poderão ser adotadas para proteger usuários e aplicar estes Termos.</p>
-        <p>Os registros de denúncia seguem uma retenção operacional preliminar de até 180 dias, com possibilidade de preservação durante investigação de segurança ativa ou quando houver obrigação legal. O prazo e as exceções precisam ser confirmados na revisão jurídica e operacional final.</p>
+        <p>Até a conclusão da revisão jurídica e operacional, não há prazo específico de retenção de denúncias aprovado e não existe autorização para exclusão automática desses registros. As denúncias são mantidas com acesso restrito para fins de segurança e análise de abuso. O prazo, os critérios de eliminação e as hipóteses de preservação serão definidos após avaliação das finalidades e obrigações aplicáveis.</p>
       </section>
       <section>
         <h2>8. Gratuidade e alterações comerciais</h2>
