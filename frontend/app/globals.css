@@ -2244,9 +2244,11 @@ body{background:var(--paper)}
 }
 .profile-location-heading h2 { margin: 5px 0 6px; color: #f3f0fa; font-size: 17px; }
 .profile-location-heading p { max-width: 680px; margin: 0; color: #aaa3b8; font-size: 12px; line-height: 1.6; }
-.profile-location-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.profile-location-fields label { display: grid; gap: 6px; color: #c9c1d8; font-size: 11px; font-weight: 600; }
-.profile-location-fields input {
+.profile-location-search-row { display: grid; gap: 6px; }
+.profile-location-search-row > label { color: #c9c1d8; font-size: 11px; font-weight: 600; }
+.profile-location-search-control { display: flex; align-items: stretch; gap: 8px; min-width: 0; }
+.profile-location-search-control input {
+  flex: 1;
   width: 100%;
   min-width: 0;
   padding: 11px 12px;
@@ -2257,27 +2259,27 @@ body{background:var(--paper)}
   color: #f3f0fa;
   font: inherit;
 }
-.profile-location-fields input:focus { border-color: #00e5ff; box-shadow: 0 0 0 2px #00e5ff22; }
-.profile-location-actions { display: flex; flex-wrap: wrap; gap: 9px; }
-.profile-location-actions button {
-  min-height: 39px;
+.profile-location-search-control input:focus { border-color: #00e5ff; box-shadow: 0 0 0 2px #00e5ff22; }
+.profile-location-search-control button,.profile-location-actions button {
+  min-height: 40px;
   padding: 9px 15px;
   border: 1px solid transparent;
   border-radius: 10px;
-  color: #090914;
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
 }
-.profile-location-actions button:disabled { cursor: wait; opacity: .6; }
-.profile-location-secondary { background: linear-gradient(115deg, #00e5ff, #a855f7); }
+.profile-location-search-control button { flex: 0 0 auto; background: linear-gradient(115deg,#00e5ff,#a855f7); color: #090914; }
+.profile-location-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.profile-location-actions button:disabled,.profile-location-search-control button:disabled { cursor: wait; opacity: .6; }
 .profile-location-gps { background: #211b35; border-color: #a855f7 !important; color: #e9d9ff !important; }
 .profile-location-status { margin: 0; color: #b8afc8; font-size: 11px; line-height: 1.5; }
 .profile-location-status.is-confirmed { color: #65e8d1; }
 .profile-location-attribution { color: #777187; font-size: 9px; }
 @media (max-width: 640px) {
-  .profile-location-fields { grid-template-columns: 1fr; }
   .profile-location-picker { padding: 14px; }
+  .profile-location-search-control { gap: 6px; }
+  .profile-location-search-control button { padding-inline: 12px; }
 }
 
 
