@@ -347,14 +347,25 @@ export function ChatView() {
   }, [messages.length]);
 
   useEffect(() => {
+    if (loadingMessages) return;
     if (skipNextAutoScrollRef.current) {
       skipNextAutoScrollRef.current = false;
       return;
     }
     const container = messagesContainerRef.current;
     if (!container) return;
-    container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
-  }, [messages.length, selectedId]);
+
+    // Wait until React has committed the loaded messages and the browser has
+    // calculated the scrollable height. On a page reload, position immediately
+    // at the newest message instead of trying to smooth-scroll from the top.
+    const frame = window.requestAnimationFrame(() => {
+      container.scrollTo({
+        top: container.scrollHeight,
+        behavior: "auto",
+      });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [messages.length, selectedId, loadingMessages]);
 
   function selectConversation(conversationId: string) {
     setSelectedId(conversationId);
