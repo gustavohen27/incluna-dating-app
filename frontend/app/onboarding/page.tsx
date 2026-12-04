@@ -66,13 +66,13 @@ export default async function OnboardingPage({
         )}
 
         <form action={saveOnboardingProfile} className="auth-form onboarding-form">
+          <ProfileLocationPicker mode="onboarding" />
+
           <label htmlFor="name">Como gostaria de ser chamado(a)?</label>
           <input id="name" name="name" type="text" minLength={2} maxLength={80} autoComplete="name" required />
 
           <label htmlFor="age">Sua idade</label>
           <input id="age" name="age" type="number" min={18} max={100} required />
-
-          <ProfileLocationPicker mode="onboarding" />
 
           <label htmlFor="looking_for">O que está procurando?</label>
           <select id="looking_for" name="looking_for" defaultValue="" required>
