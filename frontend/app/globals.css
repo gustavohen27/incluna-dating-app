@@ -1661,3 +1661,6 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 
 /* Menus are portaled to body to escape card overflow and stacking contexts. */
 .profile-action-menu-portal { position: fixed !important; z-index: 100000 !important; max-height: min(70vh, 520px); overflow-y: auto; overscroll-behavior: contain; }
+
+.passed-card-actions a.passed-like-button { display: grid; place-items: center; min-height: 37px; padding: 7px 9px; border: 1px solid #80668f; border-radius: 9px; background: #382d45; color: #eadcf5; font-size: 10px; font-weight: 700; text-decoration: none; }
+.passed-card-actions a.passed-like-button:hover { border-color: #c4addf; background: #49375a; }
