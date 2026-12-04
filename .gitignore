@@ -3,3 +3,9 @@ __pycache__/
 .streamlit/secrets.toml
 people.json
 likes.json
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
