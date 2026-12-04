@@ -3,11 +3,11 @@
 ## Escopo
 
 - Conversas individuais entre dois perfis com Match mútuo.
-- Somente mensagens de texto, até 4.000 caracteres por mensagem.
+- Somente mensagens de texto, até 4.000 caracteres por mensagem, com payload bruto limitado a 16.000 bytes antes do processamento.
 - Histórico persistente, carregado em páginas de até 50 mensagens.
 - Atualização em tempo real com Supabase Realtime Broadcast em um canal privado por usuário (inbox), incluindo novas mensagens e eventos de início/fim de conversa.
 - Contador de mensagens não lidas por participante.
-- Limite de envio: 30 mensagens por conta em uma janela móvel de um minuto.
+- Limite de envio: 30 mensagens por conta em uma janela móvel de um minuto, aplicado atomicamente no banco e independente da interface.
 
 ## Regras de acesso
 
@@ -48,7 +48,7 @@ As implementações privilegiadas ficam no schema `private`, com `search_path` f
 7. Remova o Match ou bloqueie a outra conta: a conversa deve desaparecer e o envio deve ser recusado.
 8. Tente abrir o mesmo UUID de conversa com uma terceira conta: a RPC e o canal privado devem negar o acesso.
 9. Tente enviar uma mensagem vazia ou maior que 4.000 caracteres: o banco deve rejeitar.
-10. Envie mais de 30 mensagens em um minuto na mesma conta: o envio adicional deve ser bloqueado temporariamente.
+10. Envie mais de 30 mensagens em um minuto na mesma conta: o envio adicional deve ser bloqueado temporariamente.\n11. Execute `tests/sql/test_chat_message_abuse_controls.sql` no SQL Editor do Supabase; o teste usa uma transação revertida e não deixa mensagens de teste persistidas.
 
 ## Observações
 
