@@ -33,6 +33,11 @@ export function BlockedProfilesSettings({ cacheKey }: { cacheKey: string }) {
   }, [cacheKey]);
 
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const invalidate = () => blockedCache.delete(cacheKey);
+    window.addEventListener("incluna:interactions-changed", invalidate);
+    return () => window.removeEventListener("incluna:interactions-changed", invalidate);
+  }, [cacheKey]);
 
   async function unblock(profile: BlockedProfile) {
     if (busyId !== null) return;
