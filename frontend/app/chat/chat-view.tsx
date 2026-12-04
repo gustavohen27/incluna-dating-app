@@ -135,10 +135,11 @@ export function ChatView() {
     return rows;
   }, [supabase]);
 
-  const loadMessages = useCallback(async (conversationId: string, before?: string) => {
+  const loadMessages = useCallback(async (conversationId: string, before?: { createdAt: string; id: number }) => {
     const { data, error: queryError } = await supabase.rpc("list_conversation_messages", {
       p_conversation_id: conversationId,
-      p_before: before ?? null,
+      p_before_created_at: before?.createdAt ?? null,
+      p_before_id: before?.id ?? null,
       p_limit: 50,
     });
     if (queryError) throw queryError;
@@ -487,16 +488,16 @@ export function ChatView() {
       restoringScrollRef.current = true;
       try {
         let found = messagesRef.current.some((message) => message.id === saved?.messageId);
-        let cursor = messagesRef.current[0]?.created_at;
+        let cursorMessage = messagesRef.current[0];
         let pages = 0;
 
         // The saved reading point may be older than the newest 50 messages.
         // Fetch pages until its anchor is present, with no arbitrary history cap.
-        while (!found && cursor && hasMoreRef.current && pages < 1000 && !cancelled) {
-          const olderRows = await loadMessages(selectedId, cursor);
+        while (!found && cursorMessage && hasMoreRef.current && pages < 1000 && !cancelled) {
+          const olderRows = await loadMessages(selectedId, { createdAt: cursorMessage.created_at, id: cursorMessage.id });
           if (!olderRows.length) break;
           found = olderRows.some((message) => message.id === saved?.messageId);
-          cursor = olderRows[0]?.created_at;
+          cursorMessage = olderRows[0];
           pages += 1;
           await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
           if (olderRows.length < 50) break;
@@ -560,7 +561,7 @@ export function ChatView() {
     loadingOlderRef.current = true;
     setLoadingOlder(true);
     try {
-      await loadMessages(selectedId, messages[0].created_at);
+      await loadMessages(selectedId, { createdAt: messages[0].created_at, id: messages[0].id });
     } catch (cause) {
       olderScrollPositionRef.current = null;
       setError(cause instanceof Error ? cause.message : "Não foi possível carregar mensagens anteriores.");
