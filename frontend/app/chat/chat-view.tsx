@@ -304,11 +304,17 @@ export function ChatView() {
     window.addEventListener("focus", handleVisibility);
     document.addEventListener("visibilitychange", handleVisibility);
 
+    // Realtime is the fast path, but a silently stalled socket may never emit
+    // CHANNEL_ERROR. Keep a low-frequency server sync as a safety net even
+    // while the channel reports SUBSCRIBED.
     fallbackTimer = setInterval(() => {
-      if (!connected && document.visibilityState === "visible") {
-        void refreshChatAfterRealtimeConnect().catch(() => undefined);
-      }
-    }, 15000);
+      if (document.visibilityState !== "visible") return;
+      void refreshChatAfterRealtimeConnect()
+        .then(() => {
+          setError((current) => current === "A conexão em tempo real foi interrompida. Tentando restabelecer a conexão…" ? "" : current);
+        })
+        .catch(() => undefined);
+    }, 10000);
 
     void subscribe().catch((cause) => {
       if (active) {
