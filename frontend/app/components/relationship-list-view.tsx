@@ -133,7 +133,6 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
     setProfiles(next);
     cache.set(cacheKey, { profiles: next, photos, expiresAt: Date.now() + 90_000 });
     cache.delete(String(ownProfileId) + ":matches"); cache.delete(String(ownProfileId) + ":incoming"); cache.delete(String(ownProfileId) + ":sent");
-    window.dispatchEvent(new Event("incluna:interactions-changed"));
   }
 
   return (
