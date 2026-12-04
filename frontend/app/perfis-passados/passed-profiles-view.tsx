@@ -144,7 +144,7 @@ export default function PassedProfilesView() {
     <main className="app-shell">
       <aside className={"sidebar " + (sidebarOpen ? "" : "is-collapsed") + (sidebarScrolling ? " is-scrolling" : "")} onScroll={handleSidebarScroll}>
         <Link className="brand" href="/" aria-label="Incluna início">
-          <span className="brand-mark" aria-hidden="true">i</span>
+          <span className="brand-mark" aria-hidden="true"><img src="/incluna-logo.svg" alt="" /></span>
           <span>incluna</span>
         </Link>
         <button className="sidebar-toggle" type="button" onClick={() => setSidebarOpen((open) => !open)} aria-label={sidebarOpen ? "Recolher navegação" : "Expandir navegação"} aria-expanded={sidebarOpen} title={sidebarOpen ? "Recolher navegação" : "Expandir navegação"}><span aria-hidden="true">{sidebarOpen ? "←" : "→"}</span></button>
