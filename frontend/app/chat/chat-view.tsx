@@ -143,9 +143,12 @@ export function ChatView() {
     });
     if (queryError) throw queryError;
     const rows = ((data ?? []) as ChatMessage[]).reverse();
+    // A slower request from a previously selected conversation must not alter
+    // the current conversation's messages, pagination state, or identity ref.
+    if (selectedIdRef.current !== conversationId) return rows;
+
     if (before) {
       setMessages((current) => {
-        if (selectedIdRef.current !== conversationId) return current;
         if (messagesConversationIdRef.current !== conversationId) return rows;
         return mergeMessages(current, rows);
       });
@@ -153,8 +156,6 @@ export function ChatView() {
       const sameConversation = messagesConversationIdRef.current === conversationId;
       messagesConversationIdRef.current = conversationId;
       setMessages((current) => {
-        // Ignore late responses from a conversation the user has already left.
-        if (selectedIdRef.current !== conversationId) return current;
         // Keep messages already loaded from older pages and merge any realtime
         // events that arrived while this server refresh was in flight.
         return sameConversation ? mergeMessages(current, rows) : rows;
