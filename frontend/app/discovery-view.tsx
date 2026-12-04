@@ -572,7 +572,6 @@ export default function HomePage() {
     const index = profiles.findIndex((item) => item.profile_id === profileId);
     setProfiles((current) => current.filter((item) => item.profile_id !== profileId));
     if (index >= 0 && index <= profileIndex) setProfileIndex((current) => Math.max(0, current - 1));
-    window.dispatchEvent(new Event("incluna:interactions-changed"));
   }
 
   function changeProfile(direction: number) {
