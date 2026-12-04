@@ -67,6 +67,10 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   );
   if (photosError) throw new Error("Não foi possível carregar as fotos deste perfil.");
 
+  const { data: distanceRows, error: distanceError } = await supabase.rpc("get_profile_distances", { p_profile_ids: [profileId] });
+  if (distanceError) throw new Error("Não foi possível calcular a distância deste perfil.");
+  const distanceKm = ((distanceRows ?? []) as Array<{ profile_id: number; distance_km: number }>).find((item) => item.profile_id === profileId)?.distance_km ?? null;
+
   const fields = PROFILE_FIELDS.flatMap((field) => {
     const value = profile.public_data[field.key];
     if ((typeof value !== "string" || !value.trim() || value === "Don't know") && typeof value !== "number") return [];
@@ -79,5 +83,5 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Perfil";
   const age = typeof profile.public_data.Age === "number" || typeof profile.public_data.Age === "string" ? profile.public_data.Age : null;
   const city = typeof profile.public_data.City === "string" ? profile.public_data.City : null;
-  return <ProfileViewer name={name} age={age} city={city} photos={photos} fields={fields} ownProfile={false} profileId={profileId} ownProfileId={Number(ownProfile.id)} />;
+  return <ProfileViewer name={name} age={age} city={city} distanceKm={distanceKm} photos={photos} fields={fields} ownProfile={false} profileId={profileId} ownProfileId={Number(ownProfile.id)} />;
 }
