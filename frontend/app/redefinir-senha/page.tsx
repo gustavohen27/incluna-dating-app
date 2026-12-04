@@ -17,7 +17,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <Link className="auth-brand" href="/">◉ incluna</Link>
+        <Link className="auth-brand" href="/">◉ Incluna</Link>
         <span className="eyebrow">NOVA SENHA</span>
         <h1>Crie uma nova senha.</h1>
         <p className="auth-description">Escolha uma senha segura que cumpra todos os requisitos.</p>
