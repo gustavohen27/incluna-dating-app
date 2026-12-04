@@ -69,6 +69,17 @@ function readBroadcastMessage(value: unknown): ChatMessage | null {
   return { ...message, id: Number(message.id) } as ChatMessage;
 }
 
+function mergeMessages(...groups: ChatMessage[][]): ChatMessage[] {
+  const unique = new Map<number, ChatMessage>();
+  for (const group of groups) {
+    for (const message of group) unique.set(message.id, message);
+  }
+  return [...unique.values()].sort((a, b) => {
+    const timeDifference = Date.parse(a.created_at) - Date.parse(b.created_at);
+    return timeDifference || a.id - b.id;
+  });
+}
+
 export function ChatView() {
   const supabase = useMemo(() => createClient(), []);
   const [profileId, setProfileId] = useState<number | null>(null);
@@ -133,10 +144,21 @@ export function ChatView() {
     if (queryError) throw queryError;
     const rows = ((data ?? []) as ChatMessage[]).reverse();
     if (before) {
-      setMessages((current) => [...rows, ...current.filter((item) => !rows.some((row) => row.id === item.id))]);
+      setMessages((current) => {
+        if (selectedIdRef.current !== conversationId) return current;
+        if (messagesConversationIdRef.current !== conversationId) return rows;
+        return mergeMessages(current, rows);
+      });
     } else {
+      const sameConversation = messagesConversationIdRef.current === conversationId;
       messagesConversationIdRef.current = conversationId;
-      setMessages(rows);
+      setMessages((current) => {
+        // Ignore late responses from a conversation the user has already left.
+        if (selectedIdRef.current !== conversationId) return current;
+        // Keep messages already loaded from older pages and merge any realtime
+        // events that arrived while this server refresh was in flight.
+        return sameConversation ? mergeMessages(current, rows) : rows;
+      });
     }
     setHasMore(rows.length === 50);
     return rows;
