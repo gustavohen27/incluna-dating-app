@@ -544,7 +544,9 @@ export function ChatView() {
     if (!container) return;
     const distanceFromBottom = container.scrollHeight - container.clientHeight - container.scrollTop;
     isNearBottomRef.current = distanceFromBottom <= 120;
-    if (isNearBottomRef.current) setHasNewMessages(false);
+    // Keep the jump-to-latest control visible whenever the reader is away
+    // from the bottom, even if no new message has arrived.
+    setHasNewMessages(!isNearBottomRef.current);
 
     if (!restoringScrollRef.current && selectedId) {
       const containerTop = container.getBoundingClientRect().top;
@@ -713,7 +715,7 @@ export function ChatView() {
                       </article>
                     );
                   })}
-                {hasNewMessages && <button type="button" className="chat-new-messages-button" aria-label="Ir para as novas mensagens" title="Ir para as novas mensagens" onClick={() => {
+                {hasNewMessages && <button type="button" className="chat-new-messages-button" aria-label="Ir para a última mensagem" title="Ir para a última mensagem" onClick={() => {
                   const container = messagesContainerRef.current;
                   if (!container) return;
                   container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
