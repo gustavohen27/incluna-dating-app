@@ -14,6 +14,10 @@ export function ProfileFieldEditor({
   const isKnownOption = field.options?.includes(value) ?? true;
   const isLocationManaged = field.id === "basics.city";
 
+  // A localização é gerenciada exclusivamente pelo campo único da seção Localização.
+  // Mantemos o campo no modelo interno para compatibilidade com dados e validações existentes.
+  if (isLocationManaged) return null;
+
   return (
     <article className="profile-field" key={field.id}>
       <div className="profile-field-heading">
