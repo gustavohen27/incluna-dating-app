@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { DonationNavLink } from "@/app/components/donation-nav-link";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
 
 type ChatConversation = {
@@ -687,6 +688,7 @@ export function ChatView() {
         </Link>
         <div className="chat-topbar-side chat-topbar-right">
           <span className="chat-topbar-caption">Mensagens</span>
+          <DonationNavLink />
         </div>
       </header>
 
