@@ -84,7 +84,6 @@ export function ChatView() {
   const [error, setError] = useState("");
   const [mobileConversationOpen, setMobileConversationOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const messagesContainerRef = useRef<HTMLDivElement | null>(null);
   const loadingOlderRef = useRef(false);
   const olderScrollPositionRef = useRef<{ height: number; top: number } | null>(null);
@@ -352,7 +351,9 @@ export function ChatView() {
       skipNextAutoScrollRef.current = false;
       return;
     }
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    const container = messagesContainerRef.current;
+    if (!container) return;
+    container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
   }, [messages.length, selectedId]);
 
   function selectConversation(conversationId: string) {
@@ -497,7 +498,6 @@ export function ChatView() {
                       </article>
                     );
                   })}
-                <div ref={messagesEndRef} />
               </div>
               {error && <p className="chat-error" role="alert">{error}</p>}
               <form className="chat-composer" onSubmit={(event) => void sendMessage(event)}>
