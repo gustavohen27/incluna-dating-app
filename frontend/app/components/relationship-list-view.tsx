@@ -92,9 +92,9 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
       const next = profiles.filter((item) => item.profile_id !== profile.profile_id);
       setProfiles(next);
       cache.set(cacheKey, { profiles: next, photos, expiresAt: Date.now() + 90_000 });
-      cache.delete("matches");
-      cache.delete("incoming");
-      cache.delete("sent");
+      cache.delete(String(ownProfileId) + ":matches");
+      cache.delete(String(ownProfileId) + ":incoming");
+      cache.delete(String(ownProfileId) + ":sent");
       window.dispatchEvent(new Event("incluna:interactions-changed"));
       setNotice("Perfil desbloqueado. A relação anterior foi restaurada quando ainda era válida.");
     } catch (cause) {
@@ -115,9 +115,9 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
       if (result.error && !(action === "like" && result.error.code === "23505")) throw result.error;
       const next = profiles.filter((item) => item.profile_id !== profile.profile_id);
       setProfiles(next);
-      cache.set(kind, { profiles: next, photos, expiresAt: Date.now() + 90_000 });
-      cache.delete("matches");
-      cache.delete("sent");
+      cache.set(cacheKey, { profiles: next, photos, expiresAt: Date.now() + 90_000 });
+      cache.delete(String(ownProfileId) + ":matches");
+      cache.delete(String(ownProfileId) + ":sent");
       window.dispatchEvent(new Event("incluna:interactions-changed"));
       setNotice(action === "like" ? "Curtida enviada. Se o interesse for mútuo, vocês terão um Match." : "Perfil passado.");
     } catch (cause) {
@@ -130,8 +130,8 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
     if (action === "report") { setNotice("Denúncia enviada."); return; }
     const next = profiles.filter((item) => item.profile_id !== profile.profile_id);
     setProfiles(next);
-    cache.set(kind, { profiles: next, photos, expiresAt: Date.now() + 90_000 });
-    cache.delete("matches"); cache.delete("incoming"); cache.delete("sent");
+    cache.set(cacheKey, { profiles: next, photos, expiresAt: Date.now() + 90_000 });
+    cache.delete(String(ownProfileId) + ":matches"); cache.delete(String(ownProfileId) + ":incoming"); cache.delete(String(ownProfileId) + ":sent");
     window.dispatchEvent(new Event("incluna:interactions-changed"));
   }
 
