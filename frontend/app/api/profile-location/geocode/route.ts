@@ -15,11 +15,15 @@ type GeocodeAddress = {
   country?: string;
 };
 
+type GeocodeResponse = { city: string; state: string; country_code: string; country: string; latitude: number; longitude: number };
+
 type NominatimResult = {
   lat?: string;
   lon?: string;
   address?: GeocodeAddress;
 };
+
+const responseCache = new Map<string, { data: GeocodeResponse; expiresAt: number }>();
 
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -39,6 +43,7 @@ export async function POST(request: Request) {
 
   const mode = body.mode;
   let url: URL;
+  let cacheKey = "";
   if (mode === "search") {
     const city = typeof body.city === "string" ? body.city.trim() : "";
     const state = typeof body.state === "string" ? body.state.trim() : "";
@@ -46,6 +51,7 @@ export async function POST(request: Request) {
     if (city.length < 2 || city.length > 100 || state.length < 2 || state.length > 80 || country.length < 2 || country.length > 80) {
       return NextResponse.json({ error: "Informe cidade, estado/região e país válidos." }, { status: 400 });
     }
+    cacheKey = "search:" + [city, state, country].map((value) => value.toLocaleLowerCase("pt-BR").replace(/\\s+/g, " ")).join("|");
     url = new URL("https://nominatim.openstreetmap.org/search");
     url.search = new URLSearchParams({
       q: [city, state, country].join(", "),
@@ -60,6 +66,7 @@ export async function POST(request: Request) {
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
       return NextResponse.json({ error: "Coordenadas inválidas." }, { status: 400 });
     }
+    cacheKey = "reverse:" + (Math.round(latitude * 100) / 100) + "," + (Math.round(longitude * 100) / 100);
     url = new URL("https://nominatim.openstreetmap.org/reverse");
     url.search = new URLSearchParams({
       lat: String(latitude),
@@ -70,6 +77,11 @@ export async function POST(request: Request) {
     }).toString();
   } else {
     return NextResponse.json({ error: "Tipo de localização inválido." }, { status: 400 });
+  }
+
+  const cached = responseCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return NextResponse.json(cached.data, { headers: { "Cache-Control": "private, max-age=3600" } });
   }
 
   const { data: canGeocode, error: rateLimitError } = await supabase.rpc("claim_location_geocode_request");
@@ -103,14 +115,20 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Não encontramos cidade e região suficientes. Tente informar outra localidade." }, { status: 404 });
     }
 
-    return NextResponse.json({
+    const data: GeocodeResponse = {
       city: city.slice(0, 100),
       state: state.slice(0, 80),
       country_code: countryCode,
       country: address?.country ?? "",
       latitude,
       longitude,
-    }, { headers: { "Cache-Control": "no-store" } });
+    };
+    if (responseCache.size > 500) {
+      const firstKey = responseCache.keys().next().value;
+      if (firstKey) responseCache.delete(firstKey);
+    }
+    responseCache.set(cacheKey, { data, expiresAt: Date.now() + 24 * 60 * 60 * 1000 });
+    return NextResponse.json(data, { headers: { "Cache-Control": "private, max-age=3600" } });
   } catch {
     return NextResponse.json({ error: "O serviço de localização está temporariamente indisponível. Tente novamente." }, { status: 503 });
   }
