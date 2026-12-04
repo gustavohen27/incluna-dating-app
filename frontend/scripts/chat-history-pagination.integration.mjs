@@ -121,9 +121,9 @@ try {
 
   const { error: likeA } = await a.supabase.from("likes").insert({ from_id: a.profileId, to_id: b.profileId });
   check(!likeA, "Não foi possível criar a primeira curtida temporária.");
+  relationshipCreated = true;
   const { error: likeB } = await b.supabase.from("likes").insert({ from_id: b.profileId, to_id: a.profileId });
   check(!likeB, "Não foi possível criar a curtida recíproca temporária.");
-  relationshipCreated = true;
 
   const mutual = await inspectPair(a, b);
   check(mutual.conversation?.conversation_id, "A conversa temporária não foi criada.");
