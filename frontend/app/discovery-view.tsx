@@ -757,9 +757,10 @@ export default function HomePage() {
           <a className="nav-link active" href="#descobrir"><span>◈</span> Descobrir</a>
           <a className="nav-link" href="#recomendados"><span>✧</span> Recomendações</a>
           <Link className="nav-link" href="/perfis-passados"><span>↶</span> Perfis passados</Link>
-          <a className="nav-link" href="#matches"><span>♡</span> Matches</a>
-          <a className="nav-link" href="#curtidas-enviadas"><span>↗</span> Curtidas enviadas</a>
-          <a className="nav-link" href="#curtidas"><span>◎</span> Curtiram você</a>
+          <Link className="nav-link" href="/matches"><span>♡</span> Matches</Link>
+          <Link className="nav-link" href="/curtidas-enviadas"><span>↗</span> Curtidas enviadas</Link>
+          <Link className="nav-link" href="/curtidas-recebidas"><span>◎</span> Curtiram você</Link>
+          <Link className="nav-link" href="/pessoas-bloqueadas"><span>⊘</span> Pessoas bloqueadas</Link>
         </nav>
 
         <div className="filter-panel" id="configuracoes">
