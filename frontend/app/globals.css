@@ -1766,3 +1766,9 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
     max-height: 100%;
   }
 }
+
+/* Reduce off-screen rendering work in long chat histories without hiding messages. */
+.chat-message-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 88px;
+}
