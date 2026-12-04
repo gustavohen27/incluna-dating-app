@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { classifyAuthCallbackError } from "@/lib/auth/callback-errors";
+import { classifyAuthCallbackError, getAuthFlowId } from "@/lib/auth/callback-errors";
 
 function safeNextPath(value: string | null): string {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
@@ -19,6 +19,7 @@ function errorDestination(origin: string, reason: string, isRecovery: boolean) {
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get("code");
+  const flowId = getAuthFlowId(requestUrl.searchParams.get("sb_flow_id"));
   const message = requestUrl.searchParams.get("message") ?? "";
   const next = safeNextPath(requestUrl.searchParams.get("next"));
   const isRecovery = next === "/redefinir-senha";
@@ -48,7 +49,7 @@ export async function GET(request: Request) {
   if (code) {
     try {
       const supabase = await createClient();
-      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      const { error } = await supabase.auth.exchangeCodeForSession(code, flowId ? { flowId } : undefined);
       if (!error) return NextResponse.redirect(new URL(next, requestUrl.origin));
 
       return errorDestination(
