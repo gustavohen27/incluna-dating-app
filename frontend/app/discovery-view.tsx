@@ -663,6 +663,10 @@ export default function HomePage() {
 
   async function searchProfiles(nextValues = filterValues) {
     if (isActing || searchInFlight.current) return;
+    // Keep the currently displayed profile anchored while refreshing filters.
+    const currentProfileId = profiles[profileIndex]?.profile_id ?? null;
+    const previousProfileIndex = profileIndex;
+    const previousPhotoIndex = activePhotoIndex;
     searchInFlight.current = true;
     setIsSearching(true);
     setSearchMessage("Buscando perfis...");
@@ -685,14 +689,7 @@ export default function HomePage() {
       const results = ((data ?? []) as DiscoveryProfile[]).filter(
         (profile) => !passedIds.has(profile.profile_id) && !sentLikeIds.has(profile.profile_id),
       );
-      // When a radius is selected, show the closest eligible profiles first.
-      if (maxDistanceKm !== null) {
-        results.sort((a, b) => {
-          const distanceA = typeof a.public_data.Distance === "number" ? a.public_data.Distance : Number.POSITIVE_INFINITY;
-          const distanceB = typeof b.public_data.Distance === "number" ? b.public_data.Distance : Number.POSITIVE_INFINITY;
-          return distanceA - distanceB;
-        });
-      }
+      // Filtering must not reorder the discovery stack; distance only limits eligibility.
       const profilesWithDistance = results;
       setLikedYouProfileIds(((incomingData ?? []) as InteractionProfile[]).filter((item) => !passedIds.has(item.profile_id)).map((item) => item.profile_id));
       const { data: photoData, error: photoError } = await supabase.rpc("discover_profile_photos");
@@ -703,10 +700,17 @@ export default function HomePage() {
         (nextPhotoPaths[photo.profile_id] ??= []).push(photo.photo_path);
       }
       setPhotoPathsByProfile(nextPhotoPaths);
-      setActivePhotoIndex(0);
+      const preservedIndex = currentProfileId === null
+        ? -1
+        : profilesWithDistance.findIndex((profile) => profile.profile_id === currentProfileId);
+      const nextProfileIndex = preservedIndex >= 0
+        ? preservedIndex
+        : Math.min(previousProfileIndex, Math.max(0, profilesWithDistance.length - 1));
+      const keptCurrentProfile = preservedIndex >= 0;
       setHasSearched(true);
       setProfiles(profilesWithDistance);
-      setProfileIndex(0);
+      setProfileIndex(nextProfileIndex);
+      setActivePhotoIndex(keptCurrentProfile ? previousPhotoIndex : 0);
       setActionNotice("");
       setSearchMessage(results.length ? results.length + " perfil(is) encontrado(s) com informações públicas compatíveis." : "Nenhum perfil público encontrado com esses critérios. Tente ampliar seus filtros.");
     } catch (error) {
