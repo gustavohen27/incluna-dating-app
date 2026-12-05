@@ -2156,7 +2156,7 @@ body{background:var(--paper)}
   width: 100% !important;
   height: auto !important;
   aspect-ratio: 4 / 5 !important;
-  max-height: 145px !important;
+  max-height: none !important;
   overflow: hidden;
   padding: 0 !important;
 }
