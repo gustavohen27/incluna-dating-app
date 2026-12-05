@@ -14,7 +14,7 @@ export default async function PassedProfilesPage() {
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (profileError) throw new Error("Não foi possível verificar seu perfil com segurança.");
+  if (profileError) throw new Error("Could not securely verify your profile.");
   if (!profile) redirect("/onboarding");
 
   return <PassedProfilesView />;
