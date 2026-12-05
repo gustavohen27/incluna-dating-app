@@ -10,14 +10,14 @@ export function DeleteAccountPanel() {
   const [errorMessage, setErrorMessage] = useState("");
 
   async function deleteAccount() {
-    if (confirmation.trim().toLocaleUpperCase("pt-BR") !== "EXCLUIR" || busy) return;
+    if (confirmation.trim().toUpperCase() !== "DELETE" || busy) return;
     setBusy(true);
     setErrorMessage("");
 
     try {
       const supabase = createClient();
       const { data, error } = await supabase.functions.invoke("delete-account", {
-        body: { confirmation: "excluir" },
+        body: { confirmation: "delete" },
       });
 
       if (error || data?.success !== true) {
@@ -39,7 +39,7 @@ export function DeleteAccountPanel() {
       await supabase.auth.signOut().catch(() => undefined);
       window.location.replace("/login?account_deleted=1");
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Could not complete account deletion. Tente novamente mais tarde.");
+      setErrorMessage(error instanceof Error ? error.message : "Could not complete account deletion. Please try again later.");
       setBusy(false);
     }
   }
@@ -51,7 +51,7 @@ export function DeleteAccountPanel() {
       <p>This action removes your access and the data associated with your account, including your profile and photos. Some records may be retained when required for safety or legal retention, in accordance with applicable policies.</p>
       <p className="account-delete-legal-links">Also review the <Link href="/termos">Terms of Use</Link> and the <Link href="/privacidade">Privacy Policy</Link>.</p>
       <p><strong>This action cannot be undone through the app.</strong> Do not use this option just to sign out.</p>
-      <label htmlFor="delete-account-confirmation">To confirm, type <strong>EXCLUIR</strong>.</label>
+      <label htmlFor="delete-account-confirmation">To confirm, type <strong>DELETE</strong>.</label>
       <input
         id="delete-account-confirmation"
         type="text"
@@ -59,14 +59,14 @@ export function DeleteAccountPanel() {
         value={confirmation}
         onChange={(event) => setConfirmation(event.target.value)}
         disabled={busy}
-        placeholder="Type EXCLUIR"
+        placeholder="Type DELETE"
       />
       {errorMessage && <p className="account-delete-error" role="alert">{errorMessage}</p>}
       <button
         type="button"
         className="account-delete-button"
         onClick={() => void deleteAccount()}
-        disabled={busy || confirmation.trim().toLocaleUpperCase("pt-BR") !== "EXCLUIR"}
+        disabled={busy || confirmation.trim().toUpperCase() !== "DELETE"}
       >
         {busy ? "Deleting account..." : "Delete permanently"}
       </button>
