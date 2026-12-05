@@ -2908,3 +2908,67 @@ body{background:var(--paper)}
   z-index: 0 !important;
   margin-top: 12px;
 }
+
+/* Consistent card dimensions across Matches, likes, passed profiles and recommendations.
+   Discovery cards intentionally do not use these selectors. */
+.passed-card {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 420px !important;
+  min-height: 420px !important;
+  max-height: 420px !important;
+}
+.passed-card-photo {
+  flex: 0 0 235px !important;
+  width: 100%;
+  height: 235px !important;
+  min-height: 235px !important;
+  aspect-ratio: auto !important;
+}
+.passed-card-body {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  gap: 8px !important;
+  padding: 12px !important;
+}
+.passed-card-heading {
+  flex: 0 0 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  overflow: hidden !important;
+}
+.passed-card-heading h3,
+.passed-card-heading span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  text-overflow: ellipsis;
+}
+.passed-card-actions {
+  flex: 0 0 auto;
+  margin-top: auto;
+}
+.passed-card-actions > a.passed-like-button:only-child {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(100%, 190px);
+}
+.passed-card-body > .recommendation-indicators {
+  flex: 0 0 auto;
+  max-height: 34px;
+  overflow: hidden;
+}
+.passed-card-body > .recommendation-similarity,
+.passed-card-body > .recommendation-coverage {
+  flex: 0 0 15px;
+  max-height: 15px;
+  overflow: hidden;
+  line-height: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
