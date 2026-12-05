@@ -62,8 +62,18 @@ export async function GET(
     return unavailable();
   }
 
-  // Storage RLS independently checks the current session and ownership.
-  const { data: file, error: downloadError } = await supabase.storage
+  // Private photos are intentionally unavailable through the user-facing
+  // Storage policy. After verifying the live session, profile ownership,
+  // metadata ownership, and UUID-prefixed path above, use the server-only
+  // client to read this exact owner's object.
+  let admin: ReturnType<typeof createAdminClient>;
+  try {
+    admin = createAdminClient();
+  } catch {
+    return unavailable();
+  }
+
+  const { data: file, error: downloadError } = await admin.storage
     .from("photos")
     .download(photo.path);
 
