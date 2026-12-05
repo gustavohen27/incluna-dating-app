@@ -193,7 +193,7 @@ export function ProfileLocationPicker({
   }
 
   return (
-    <section className="profile-location-picker" aria-labelledby={mode + "-location-title"}>
+    <section className={"profile-location-picker " + (mode === "profile" ? "profile-location-picker--profile" : "profile-location-picker--onboarding")} aria-labelledby={mode + "-location-title"}>
       <div className="profile-location-heading">
         <span className="eyebrow">LOCALIZAÇÃO</span>
         <h2 id={mode + "-location-title"}>{mode === "onboarding" ? "Onde você está?" : "Minha localização"}</h2>
