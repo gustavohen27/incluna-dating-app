@@ -15,15 +15,24 @@ type GeocodeAddress = {
   country?: string;
 };
 
-type GeocodeResponse = { city: string; state: string; country_code: string; country: string; latitude: number; longitude: number };
+type GeocodeResponse = { city: string; state: string; country_code: string; country: string; latitude: number; longitude: number; label: string };
+type NominatimResult = { lat?: string; lon?: string; display_name?: string; address?: GeocodeAddress };
+const responseCache = new Map<string, { data: GeocodeResponse[] | GeocodeResponse; expiresAt: number }>();
 
-type NominatimResult = {
-  lat?: string;
-  lon?: string;
-  address?: GeocodeAddress;
-};
-
-const responseCache = new Map<string, { data: GeocodeResponse; expiresAt: number }>();
+function normalizeResult(result: NominatimResult): GeocodeResponse | null {
+  const address = result.address;
+  const city = address?.city ?? address?.town ?? address?.village ?? address?.municipality ?? address?.county;
+  const state = address?.state ?? address?.province ?? address?.region ?? address?.state_district;
+  const countryCode = address?.country_code?.toUpperCase();
+  const latitude = Number(result.lat);
+  const longitude = Number(result.lon);
+  if (!city || !state || !countryCode || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  return {
+    city: city.slice(0, 100), state: state.slice(0, 80), country_code: countryCode,
+    country: (address?.country ?? "").slice(0, 80), latitude, longitude,
+    label: (result.display_name ?? [city, state, address?.country].filter(Boolean).join(", ")).slice(0, 240),
+  };
+}
 
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -45,21 +54,13 @@ export async function POST(request: Request) {
   let url: URL;
   let cacheKey = "";
   if (mode === "search") {
-    const city = typeof body.city === "string" ? body.city.trim() : "";
-    const state = typeof body.state === "string" ? body.state.trim() : "";
-    const country = typeof body.country === "string" ? body.country.trim() : "";
-    if (city.length < 2 || city.length > 100 || state.length < 2 || state.length > 80 || country.length < 2 || country.length > 80) {
-      return NextResponse.json({ error: "Informe cidade, estado/região e país válidos." }, { status: 400 });
+    const query = typeof body.query === "string" ? body.query.trim() : "";
+    if (query.length < 2 || query.length > 160) {
+      return NextResponse.json({ error: "Digite pelo menos duas letras para buscar uma localidade." }, { status: 400 });
     }
-    cacheKey = "search:" + [city, state, country].map((value) => value.toLocaleLowerCase("pt-BR").replace(/\s+/g, " ")).join("|");
+    cacheKey = "search:" + query.toLocaleLowerCase("pt-BR");
     url = new URL("https://nominatim.openstreetmap.org/search");
-    url.search = new URLSearchParams({
-      q: [city, state, country].join(", "),
-      format: "jsonv2",
-      addressdetails: "1",
-      limit: "1",
-      "accept-language": "pt-BR",
-    }).toString();
+    url.search = new URLSearchParams({ q: query, format: "jsonv2", addressdetails: "1", limit: "8", "accept-language": "pt-BR" }).toString();
   } else if (mode === "reverse") {
     const latitude = Number(body.latitude);
     const longitude = Number(body.longitude);
@@ -103,26 +104,21 @@ export async function POST(request: Request) {
     });
     if (!response.ok) throw new Error("Geocoding provider unavailable");
     const payload = await response.json() as NominatimResult | NominatimResult[];
-    const result = Array.isArray(payload) ? payload[0] : payload;
-    const address = result?.address;
-    const city = address?.city ?? address?.town ?? address?.village ?? address?.municipality ?? address?.county;
-    const state = address?.state ?? address?.province ?? address?.region ?? address?.state_district;
-    const countryCode = address?.country_code?.toUpperCase();
-    const latitude = Number(result?.lat);
-    const longitude = Number(result?.lon);
-
-    if (!city || !state || !countryCode || !Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-      return NextResponse.json({ error: "Não encontramos cidade e região suficientes. Tente informar outra localidade." }, { status: 404 });
+    if (mode === "search") {
+      const results = (Array.isArray(payload) ? payload : [payload])
+        .map(normalizeResult)
+        .filter((item): item is GeocodeResponse => item !== null)
+        .filter((item, index, all) => all.findIndex((candidate) =>
+          candidate.city.toLocaleLowerCase("pt-BR") === item.city.toLocaleLowerCase("pt-BR") &&
+          candidate.state.toLocaleLowerCase("pt-BR") === item.state.toLocaleLowerCase("pt-BR") &&
+          candidate.country_code === item.country_code
+        ) === index);
+      responseCache.set(cacheKey, { data: results, expiresAt: Date.now() + 21600000 });
+      return NextResponse.json(results, { headers: { "Cache-Control": "private, max-age=3600" } });
     }
-
-    const data: GeocodeResponse = {
-      city: city.slice(0, 100),
-      state: state.slice(0, 80),
-      country_code: countryCode,
-      country: address?.country ?? "",
-      latitude,
-      longitude,
-    };
+    const result = Array.isArray(payload) ? payload[0] : payload;
+    const data = result ? normalizeResult(result) : null;
+    if (!data) return NextResponse.json({ error: "Não encontramos cidade e região suficientes. Tente outra localidade." }, { status: 404 });
     if (responseCache.size > 500) {
       const firstKey = responseCache.keys().next().value;
       if (firstKey) responseCache.delete(firstKey);
