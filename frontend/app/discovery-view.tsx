@@ -589,8 +589,8 @@ export default function HomePage() {
         console.error("Could not refresh unread message count", error);
         return;
       }
-      const total = (data ?? []).reduce((sum, row) => {
-        const count = Number((row as { unread_count?: unknown }).unread_count ?? 0);
+      const total = (data ?? []).reduce((sum: number, row: { unread_count?: unknown }) => {
+        const count = Number(row.unread_count ?? 0);
         return sum + (Number.isSafeInteger(count) && count > 0 ? count : 0);
       }, 0);
       if (active) setUnreadMessagesCount(total);
