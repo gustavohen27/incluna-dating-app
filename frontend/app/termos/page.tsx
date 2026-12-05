@@ -50,7 +50,7 @@ export default function TermsPage() {
         <p>During the prototype phase, there is no public commercial offering. If paid features are introduced, their terms must be disclosed in advance, and no charge will be made without the user’s express agreement.</p>
       </section>
       <section>
-        <h2>9. Cuidados em encontros</h2>
+        <h2>9. Safety when meeting in person</h2>
         <p>Incluna does not conduct background checks or guarantee the identity or conduct of other users. Be cautious when communicating and arranging in-person meetings. Choose public places, tell someone you trust, and do not send money, documents, or banking information to people you meet through the platform. In an immediate emergency, contact emergency services and the relevant authorities.</p>
       </section>
       <section>
