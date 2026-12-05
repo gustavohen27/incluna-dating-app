@@ -14,15 +14,15 @@ export function ProfileFieldEditor({
   const isKnownOption = field.options?.includes(value) ?? true;
   const isLocationManaged = field.id === "basics.city";
 
-  // A localização é gerenciada exclusivamente pelo campo único da seção Localização.
-  // Mantemos o campo no modelo interno para compatibilidade com dados e validações existentes.
+  // Location is managed exclusively by the single field in the Location section.
+  // Keep the field in the internal model for compatibility with existing data and validation.
   if (isLocationManaged) return null;
 
   return (
     <article className="profile-field" key={field.id}>
       <div className="profile-field-heading">
         <span className="profile-field-title">{field.label}</span>
-        <small>{currentVisibility === "public" ? "Visível no perfil público" : "Somente você pode ver"}</small>
+        <small>{currentVisibility === "public" ? "Visible on your public profile" : "Only you can see this"}</small>
       </div>
       <div className="profile-field-controls">
         <div className="profile-field-editor">
@@ -35,7 +35,7 @@ export function ProfileFieldEditor({
               onChange={(event) => setFieldValue(field.id, event.target.value)}
               aria-label={field.label}
             >
-              {!field.required && <option value="">Não informado</option>}
+              {!field.required && <option value="">Not provided</option>}
               {value && !isKnownOption && <option value={value}>{value} (valor atual)</option>}
               {field.options?.map((option) => <option value={option} key={option}>{field.optionLabels?.[option] ?? option}</option>)}
             </select>
@@ -57,8 +57,8 @@ export function ProfileFieldEditor({
             />
           )}
           <div className="profile-field-footer">
-            {field.required && <small className="profile-field-required">Obrigatório</small>}
-            <small className="profile-field-save-state">{isLocationManaged ? "Atualize cidade e região na seção Localização." : "Salvo ao clicar em “Salvar alterações”"}</small>
+            {field.required && <small className="profile-field-required">Required</small>}
+            <small className="profile-field-save-state">{isLocationManaged ? "Update your city and region in the Location section." : "Saved when you click “Save changes”"}</small>
           </div>
         </div>
         <div className="profile-field-privacy">
@@ -69,11 +69,11 @@ export function ProfileFieldEditor({
             aria-checked={currentVisibility === "public"}
             disabled={isSaving}
             onClick={() => setFieldVisibility(field.id, currentVisibility === "public" ? "private" : "public")}
-            aria-label={"Alterar " + field.label + " para " + (currentVisibility === "public" ? "privado" : "público")}
-            title="A alteração será aplicada ao salvar"
+            aria-label={"Alterar " + field.label + " para " + (currentVisibility === "public" ? "private" : "public")}
+            title="The change will be applied when saved"
           >
-            <span className="visibility-switch-option private-option">Privado</span>
-            <span className="visibility-switch-option public-option">Público</span>
+            <span className="visibility-switch-option private-option">Private</span>
+            <span className="visibility-switch-option public-option">Public</span>
             <span className="visibility-switch-thumb" aria-hidden="true" />
           </button>
         </div>
