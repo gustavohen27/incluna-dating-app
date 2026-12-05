@@ -2681,3 +2681,13 @@ body{background:var(--paper)}
 .profile-location-picker .profile-location-suggestions button span {
   text-align: left !important;
 }
+
+
+/* Force left alignment for onboarding search suggestions despite auth-form defaults. */
+.onboarding-form .profile-location-picker--onboarding .profile-location-suggestions,
+.onboarding-form .profile-location-picker--onboarding .profile-location-suggestions *,
+.onboarding-form .profile-location-picker--onboarding .profile-location-suggestions button,
+.onboarding-form .profile-location-picker--onboarding .profile-location-suggestions button strong,
+.onboarding-form .profile-location-picker--onboarding .profile-location-suggestions button span {
+  text-align: left !important;
+}
