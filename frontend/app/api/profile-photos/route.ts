@@ -287,7 +287,7 @@ export async function POST(request: NextRequest) {
   }
 
   return NextResponse.json(
-    { success: true, message: "Foto adicionada como privada." },
+    { success: true, message: "Photo added as private." },
     { status: 201 }
   );
 }
