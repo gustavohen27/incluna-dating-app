@@ -815,7 +815,7 @@ export default function HomePage() {
           <BrandMark />
           <span>Incluna</span>
         </a>
-        <button className="sidebar-toggle" type="button" onClick={() => setFiltersOpen((open) => !open)} aria-label={filtersOpen ? "Collapse filters" : "Expand filters"} aria-expanded={filtersOpen} title={filtersOpen ? "Recolher filtros" : "Expandir filtros"}><span aria-hidden="true">{filtersOpen ? "←" : "→"}</span></button>
+        <button className="sidebar-toggle" type="button" onClick={() => setFiltersOpen((open) => !open)} aria-label={filtersOpen ? "Collapse filters" : "Expand filters"} aria-expanded={filtersOpen} title={filtersOpen ? "Collapse filters" : "Expand filters"}><span aria-hidden="true">{filtersOpen ? "←" : "→"}</span></button>
 
         <div className="sidebar-intro">
           <span className="eyebrow">FIND YOUR CONNECTION</span>
