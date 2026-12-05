@@ -88,7 +88,7 @@ function readBroadcastMessage(value: unknown): ChatMessage | null {
 }
 
 function renderMessageBody(body: string) {
-  const pattern = /https?:\\/\\/[^\\s<>"']+/gi;
+  const pattern = /https?:\/\/[^\s<>"']+/gi;
   const nodes: Array<string | JSX.Element> = [];
   let cursor = 0;
   let index = 0;
@@ -96,7 +96,7 @@ function renderMessageBody(body: string) {
   for (const match of body.matchAll(pattern)) {
     const raw = match[0];
     const start = match.index ?? 0;
-    const trimmed = raw.replace(/[.,!?;:)}\\]]+$/g, "");
+    const trimmed = raw.replace(/[.,!?;:)}\]]+$/g, "");
     if (!trimmed) continue;
     let safeUrl: URL | null = null;
     try {
