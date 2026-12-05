@@ -2356,18 +2356,3 @@ body{background:var(--paper)}
   pointer-events: none;
 }
 
-/* Keep the active discovery card geometrically centered regardless of side previews. */
-.profile-stage {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
-}
-.profile-stage > .main-profile-frame {
-  grid-column: 1;
-  grid-row: 1;
-  justify-self: center;
-  width: min(100%, 350px);
-  min-width: 0;
-  flex: none;
-  margin-inline: auto;
-}
