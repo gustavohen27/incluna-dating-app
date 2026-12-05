@@ -143,7 +143,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
   const activePhotoPath = photoPaths[activePhoto] ?? null;
   const photoUrl = (path: string) => "/api/discovery-photos?path=" + encodeURIComponent(path);
   const publicName = typeof profile?.public_data.Name === "string" ? profile.public_data.Name : "Perfil sem nome público";
-  const distanceLabel = typeof profile?.public_data.Distance === "number"
+  const distanceLabel = typeof profile?.public_data.Distance === "string"
     ? formatLocationDistance(profile.public_data.Distance)
     : null;
   const profileDetails = [profile?.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
@@ -156,7 +156,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
     <div className={"neighbor-card neighbor-" + side} aria-hidden="true">
       {imagePath ? <img className="neighbor-card-image" src={photoUrl(imagePath)} alt="" loading="lazy" decoding="async" /> : <div className="neighbor-photo"><span>i</span></div>}
       <div className="neighbor-card-caption"><strong>{previewLabel(item)}</strong></div>
-      {typeof item.public_data.Distance === "number" && <span className="profile-distance-badge">{formatLocationDistance(item.public_data.Distance)}</span>}
+      {typeof item.public_data.Distance === "string" && <span className="profile-distance-badge">{formatLocationDistance(item.public_data.Distance)}</span>}
     </div>
   ) : null;
 
@@ -689,14 +689,6 @@ export default function HomePage() {
       const results = ((data ?? []) as DiscoveryProfile[]).filter(
         (profile) => !passedIds.has(profile.profile_id) && !sentLikeIds.has(profile.profile_id),
       );
-      // When a radius is selected, show the closest eligible profiles first.
-      if (maxDistanceKm !== null) {
-        results.sort((a, b) => {
-          const distanceA = typeof a.public_data.Distance === "number" ? a.public_data.Distance : Number.POSITIVE_INFINITY;
-          const distanceB = typeof b.public_data.Distance === "number" ? b.public_data.Distance : Number.POSITIVE_INFINITY;
-          return distanceA - distanceB;
-        });
-      }
       const profilesWithDistance = results;
       setLikedYouProfileIds(((incomingData ?? []) as InteractionProfile[]).filter((item) => !passedIds.has(item.profile_id)).map((item) => item.profile_id));
       const { data: photoData, error: photoError } = await supabase.rpc("discover_profile_photos");
@@ -909,7 +901,7 @@ export default function HomePage() {
                           <Link className="recommendation-card-photo" href={"/perfil/" + profile.profile_id} aria-label={"Ver perfil completo de " + name}>
                             {photoPath ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(photoPath)} alt="" loading="lazy" decoding="async" /> : <span>i</span>}
                             <span className="recommendation-card-overlay">{name}{profile.public_data.Age ? " · " + profile.public_data.Age : ""}</span>
-                            {typeof profile.public_data.Distance === "number" && <span className="profile-distance-badge">{formatLocationDistance(profile.public_data.Distance)}</span>}
+                            {typeof profile.public_data.Distance === "string" && <span className="profile-distance-badge">{formatLocationDistance(profile.public_data.Distance)}</span>}
                           </Link>
                           <div className="recommendation-card-content">
                             <button type="button" onClick={() => {
