@@ -2370,6 +2370,7 @@ body{background:var(--paper)}
 .donation-card { max-width: 680px; }
 .donation-page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px; }
 .donation-pix-panel { display: grid; gap: 16px; }
+.donation-pix-panel > .eyebrow { width: min(100%, 340px); justify-self: center; text-align: center; }
 .donation-pix-panel h2 { margin: 0; color: #f4f0fa; font-size: clamp(24px, 4vw, 32px); }
 .donation-pix-panel > p { margin: 0; color: #aaa3b8; font-size: 13px; line-height: 1.7; }
 .donation-pix-details { display: flex; flex-wrap: wrap; gap: 12px 24px; padding: 14px; border: 1px solid #302b45; border-radius: 12px; background: #111122; }
