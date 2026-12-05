@@ -819,7 +819,7 @@ export default function HomePage() {
   return (
     <main className="app-shell">
       <aside
-        className={"sidebar " + (filtersOpen ? "" : "is-collapsed") + (sidebarScrolling ? " is-scrolling" : "") + (mobilePanel === "filters" ? " mobile-filter-open" : "")}
+        className={"sidebar " + (filtersOpen || mobilePanel === "filters" ? "" : "is-collapsed") + (sidebarScrolling ? " is-scrolling" : "") + (mobilePanel === "filters" ? " mobile-filter-open" : "")}
         onScroll={handleSidebarScroll}
       >
         <a className="brand" href="#" aria-label="Incluna home">
@@ -926,13 +926,13 @@ export default function HomePage() {
         <div className={"mobile-discovery-controls" + (mobilePanel ? " mobile-panel-open mobile-panel-" + mobilePanel : "")}>
           {mobilePanel === null ? (
             <>
-              <button type="button" aria-label="Open pages" onClick={() => setMobilePanel("pages")}>☰</button>
+              <button type="button" aria-label="Open pages" onClick={() => setMobilePanel("pages")}>▦</button>
               <span className="mobile-incluna-mark"><BrandMark /></span>
-              <button type="button" aria-label="Open settings menu" onClick={() => setMobilePanel("settings")}>⚙</button>
+              <button type="button" aria-label="Open menu" onClick={() => setMobilePanel("settings")}>☰</button>
             </>
           ) : (
             <div className="mobile-panel-heading">
-              <strong>{mobilePanel === "pages" ? "Pages" : mobilePanel === "filters" ? "Filters" : "Settings"}</strong>
+              <strong>{mobilePanel === "pages" ? "Pages" : mobilePanel === "filters" ? "Filters" : "Menu"}</strong>
               <button type="button" aria-label="Close menu" onClick={() => setMobilePanel(null)}>×</button>
             </div>
           )}
@@ -948,7 +948,7 @@ export default function HomePage() {
             </nav>
           )}
           {mobilePanel === "settings" && (
-            <nav className="mobile-card-menu" aria-label="Settings" onClick={(event) => { if (event.target === event.currentTarget) setMobilePanel(null); }}>
+            <nav className="mobile-card-menu" aria-label="Menu" onClick={(event) => { if (event.target === event.currentTarget) setMobilePanel(null); }}>
               <button type="button" onClick={() => setMobilePanel("filters")}>⌘ Filters</button>
               <Link href="/chat">✉ Messages</Link>
               <Link href="/perfil">↗ Profile</Link>

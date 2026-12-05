@@ -87,7 +87,7 @@ export default function PassedProfilesView() {
   }, []);
 
   useEffect(() => {
-    setCarouselPage((current) => Math.min(current, Math.max(0, Math.ceil(profiles.length / 3) - 1)));
+    setCarouselPage((current) => Math.min(current, Math.max(0, Math.ceil(profiles.length / 4) - 1)));
   }, [profiles.length]);
 
   function handleSidebarScroll() {
@@ -220,7 +220,7 @@ export default function PassedProfilesView() {
             <div className="passed-carousel">
               <button className="interaction-carousel-arrow" type="button" aria-label="Previous profiles" onClick={() => setCarouselPage((current) => Math.max(0, current - 1))} disabled={carouselPage === 0}>‹</button>
               <div className="passed-grid">
-              {profiles.slice(carouselPage * 3, carouselPage * 3 + 3).map((profile) => {
+              {profiles.slice(carouselPage * 4, carouselPage * 4 + 4).map((profile) => {
                 const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Profile without a public name";
                 const details = [profile.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
                 const photoPath = photos[profile.profile_id];
@@ -253,8 +253,8 @@ export default function PassedProfilesView() {
                 );
               })}
               </div>
-              <button className="interaction-carousel-arrow" type="button" aria-label="Next profiles" onClick={() => setCarouselPage((current) => Math.min(Math.ceil(profiles.length / 3) - 1, current + 1))} disabled={carouselPage >= Math.ceil(profiles.length / 3) - 1}>›</button>
-              {Math.ceil(profiles.length / 3) > 1 && <span className="interaction-carousel-page">{carouselPage + 1} / {Math.ceil(profiles.length / 3)}</span>}
+              <button className="interaction-carousel-arrow" type="button" aria-label="Next profiles" onClick={() => setCarouselPage((current) => Math.min(Math.ceil(profiles.length / 4) - 1, current + 1))} disabled={carouselPage >= Math.ceil(profiles.length / 4) - 1}>›</button>
+              {Math.ceil(profiles.length / 4) > 1 && <span className="interaction-carousel-page">{carouselPage + 1} / {Math.ceil(profiles.length / 4)}</span>}
             </div>
           ) : (
             <div className="passed-empty">
