@@ -142,12 +142,13 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
   const activePhotoPath = photoPaths[activePhoto] ?? null;
   const photoUrl = (path: string) => "/api/discovery-photos?path=" + encodeURIComponent(path);
   const publicName = typeof profile?.public_data.Name === "string" ? profile.public_data.Name : "Perfil sem nome público";
-  const distanceLabel = typeof profile?.public_data.Distance === "number" ? profile.public_data.Distance + " km de você" : null;
-  const profileDetails = [profile?.public_data.Age, distanceLabel].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
+  const distanceLabel = typeof profile?.public_data.Distance === "number"
+    ? (profile.public_data.Distance < 1 ? "<1 km" : Math.round(profile.public_data.Distance) + " km")
+    : null;
+  const profileDetails = [profile?.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
   const previewLabel = (item: DiscoveryProfile | null) => {
     const name = typeof item?.public_data.Name === "string" ? item.public_data.Name : "Perfil";
-    const distance = typeof item?.public_data.Distance === "number" ? item.public_data.Distance + " km" : null;
-    const details = [item?.public_data.Age, distance].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
+    const details = [item?.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
     return details ? name + " · " + details : name;
   };
   const previewCard = (item: DiscoveryProfile | null, imagePath: string | null, side: "left" | "right") => item ? (
