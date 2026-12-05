@@ -164,7 +164,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
     <section className="switcher-section" id="visualizador-perfis" aria-label="Visualizador de perfis recomendados">
       <div className="switcher-heading">
         <div>
-          <span className="eyebrow">DESCUBRA COM CALMA</span>
+          <span className="eyebrow">DISCOVER AT YOUR OWN PACE</span>
           <h2>Uma pessoa de cada vez.</h2>
         </div>
         <span className="switcher-count">{profileCount ? (profileIndex + 1) + " / " + profileCount : "— / —"}</span>
@@ -180,7 +180,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
         <div className="main-profile-frame">
           {profile && <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={ownProfileId} context="discovery" disabled={isActing} onComplete={(action) => { if (action === "block") onRemoveProfile(profile.profile_id); }} />}
           <div className="main-photo">
-            {profile && <Link className="main-photo-profile-link" href={"/perfil/" + profile.profile_id} aria-label={"Visualizar perfil de " + publicName} />}
+            {profile && <Link className="main-photo-profile-link" href={"/perfil/" + profile.profile_id} aria-label={"View profile of " + publicName} />}
             {activePhotoPath ? <img className="discovery-main-photo-image" src={photoUrl(activePhotoPath)} alt={"Photo " + (activePhoto + 1) + " de " + publicName} fetchPriority="high" decoding="async" /> : <div className="photo-placeholder-mark">i</div>}
             {likedYou && <span className="discovery-liked-you-tag">♡ This person liked you</span>}
             {distanceLabel && <span className="profile-distance-badge">{distanceLabel}</span>}
@@ -370,7 +370,7 @@ function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId,
           return (
             <article className="interaction-profile-card" key={item.profile_id}>
               <ProfileActionMenu targetProfileId={item.profile_id} ownProfileId={ownProfileId} context={kind === "match" ? "match" : kind === "sent" ? "sent-like" : "incoming"} disabled={busyProfileId !== null} onComplete={(action) => onActionComplete(item, action)} />
-              <Link className="profile-card-click-overlay" href={"/perfil/" + item.profile_id} aria-label={"Visualizar perfil de " + name} />
+              <Link className="profile-card-click-overlay" href={"/perfil/" + item.profile_id} aria-label={"View profile of " + name} />
               <div className="interaction-profile-photo">
                 {photoPath ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(photoPath)} alt="" loading="lazy" decoding="async" /> : <span className="recommendation-card-placeholder">i</span>}
                 <span className="interaction-profile-tag">{kind === "match" ? "Match" : kind === "sent" ? "Like sent" : "Liked you"}</span>
@@ -818,9 +818,9 @@ export default function HomePage() {
         <button className="sidebar-toggle" type="button" onClick={() => setFiltersOpen((open) => !open)} aria-label={filtersOpen ? "Recolher filtros" : "Expandir filtros"} aria-expanded={filtersOpen} title={filtersOpen ? "Recolher filtros" : "Expandir filtros"}><span aria-hidden="true">{filtersOpen ? "←" : "→"}</span></button>
 
         <div className="sidebar-intro">
-          <span className="eyebrow">ENCONTRE SUA SINTONIA</span>
+          <span className="eyebrow">FIND YOUR CONNECTION</span>
           <h1>Connections that make sense.</h1>
-          <p>Mais afinidade. Menos julgamentos.</p>
+          <p>More connection. Less judgment.</p>
         </div>
 
         <nav className="main-nav" aria-label="Main navigation">
@@ -958,7 +958,7 @@ export default function HomePage() {
                       return (
                         <article className="recommendation-card" key={profile.profile_id}>
                           <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={viewerProfileId} context="discovery" onComplete={(action) => { if (action === "block") removeProfileFromDiscovery(profile.profile_id); }} />
-                          <Link className="recommendation-card-photo" href={"/perfil/" + profile.profile_id} aria-label={"View full profile de " + name}>
+                          <Link className="recommendation-card-photo" href={"/perfil/" + profile.profile_id} aria-label={"View full profile of " + name}>
                             {photoPath ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(photoPath)} alt="" loading="lazy" decoding="async" /> : <span>i</span>}
                             <span className="recommendation-card-overlay">{name}{profile.public_data.Age ? " · " + profile.public_data.Age : ""}</span>
                             {typeof profile.public_data.Distance === "string" && <span className="profile-distance-badge">{formatLocationDistance(profile.public_data.Distance)}</span>}
@@ -990,8 +990,8 @@ export default function HomePage() {
           </div>
 
           <footer className="page-footer">
-            <span>INCLUNA <i>·</i> CONEXÕES COM RESPEITO E LIBERDADE</span>
-            <span>Privacidade em primeiro lugar</span>
+            <span>INCLUNA <i>·</i> CONNECTIONS WITH RESPECT AND FREEDOM</span>
+            <span>Privacy comes first</span>
           </footer>
         </div>
       </div>
