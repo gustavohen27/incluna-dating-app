@@ -954,7 +954,7 @@ export default function HomePage() {
               <Link href="/chat">✉ Messages</Link>
               <Link href="/perfil">↗ Profile</Link>
               <Link href="/configuracoes">⚙ Account settings</Link>
-              <DonationNavLink />
+              <Link className="mobile-donation-link" href="/apoie">♡ Apoiar</Link>
               <form action={signOut} className="mobile-signout-form"><button type="submit">↪ Sign out</button></form>
             </nav>
           )}
