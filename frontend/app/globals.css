@@ -3326,18 +3326,19 @@ body{background:var(--paper)}
 
   /* Empty-state instruction is larger and centered, away from the name and photo selectors. */
   .app-shell .photo-status {
-    top: 50%;
-    right: 18px;
-    left: 18px;
+    top: auto;
+    right: 16px;
+    bottom: 120px;
+    left: 16px;
     width: auto;
     max-width: none;
-    padding: 11px 14px;
-    border-radius: 13px;
-    font-size: 15px;
-    line-height: 1.4;
+    padding: 9px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.35;
     text-align: center;
     white-space: normal;
-    transform: translateY(-50%);
+    transform: none;
   }
 
   /* Keep selectors inside the image area, above the action row. */
