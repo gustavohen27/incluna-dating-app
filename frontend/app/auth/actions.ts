@@ -36,7 +36,21 @@ export async function signIn(formData: FormData) {
   if (!email || !password) redirect("/login?error=generic");
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) redirect(`/login?error=${safeErrorCode(error.message, error.code)}`);
+  if (error) {
+    const errorCode = safeErrorCode(error.message, error.code);
+    if (errorCode === "unconfirmed") {
+      const cookieStore = await cookies();
+      cookieStore.set("incluna_signup_email", email, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 60 * 60 * 24,
+      });
+      redirect("/cadastro/confirmacao?pending=1");
+    }
+    redirect(`/login?error=${errorCode}`);
+  }
   redirect("/");
 }
 
