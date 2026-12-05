@@ -11,26 +11,26 @@ export default async function AuthErrorPage({ searchParams }: AuthErrorPageProps
   const isInvalid = reason === "invalid";
 
   const title = isRecovery
-    ? isExpired ? "Este link expirou." : isInvalid ? "Este link não é mais válido." : "Não foi possível validar o link."
-    : "Não foi possível confirmar.";
+    ? isExpired ? "This link has expired." : isInvalid ? "This link is no longer valid." : "Could not validate the link."
+    : "Could not confirm.";
 
   const description = isRecovery
     ? isExpired
-      ? "O link de recuperação expirou. Solicite um novo e-mail e abra o link mais recente."
+      ? "The recovery link has expired. Request a new email and open the latest link."
       : isInvalid
-        ? "O link já foi utilizado ou não pode mais ser validado. Solicite um novo e-mail de recuperação."
-        : "Não foi possível concluir a validação do link. Você pode solicitar um novo e-mail de recuperação."
-    : "O link pode ter expirado ou já ter sido utilizado. Solicite uma nova confirmação ou tente entrar novamente.";
+        ? "This link has already been used or can no longer be validated. Request a new recovery email."
+        : "Could not validate the link. You can request a new recovery email."
+    : "The link may have expired or already been used. Request a new confirmation email or try signing in again.";
 
   return (
     <main className="auth-page">
       <section className="auth-card">
         <Link className="auth-brand" href="/">◉ Incluna</Link>
-        <span className="eyebrow">AUTENTICAÇÃO</span>
+        <span className="eyebrow">AUTHENTICATION</span>
         <h1>{title}</h1>
         <p className="auth-description">{description}</p>
-        {isRecovery && <Link className="auth-primary-link" href="/recuperar-senha">Solicitar novo link de recuperação</Link>}
-        <Link className={isRecovery ? "auth-back" : "auth-primary-link"} href="/login">Voltar ao login</Link>
+        {isRecovery && <Link className="auth-primary-link" href="/recuperar-senha">Request a new recovery link</Link>}
+        <Link className={isRecovery ? "auth-back" : "auth-primary-link"} href="/login">Back to sign in</Link>
       </section>
     </main>
   );
