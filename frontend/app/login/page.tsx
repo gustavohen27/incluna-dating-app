@@ -6,8 +6,8 @@ const messages: Record<string, string> = {
   credentials: "Incorrect email or password.",
   weak_password: "Your password no longer meets the current security requirements. Use “Forgot password?” to create a new password that meets the updated rules.",
   unconfirmed: "Please confirm your email address before signing in.",
-  signout: "We couldn't confirm that you signed out. Please try again.",
-  generic: "We couldn't sign you in. Check your details and try again.",
+  signout: "We could not confirm that you signed out. Please try again.",
+  generic: "We could not sign you in. Check your details and try again.",
 };
 
 export default async function LoginPage({
@@ -34,7 +34,7 @@ export default async function LoginPage({
           <div className="auth-inline-link"><Link href="/recuperar-senha">Forgot password?</Link></div>
           <button type="submit">Sign in</button>
         </form>
-        <p className="auth-switch">Don't have an account yet? <Link href="/cadastro">Create an account</Link></p>
+        <p className="auth-switch">Do not have an account yet? <Link href="/cadastro">Create an account</Link></p>
         <nav className="auth-legal-links" aria-label="Legal documents"><Link href="/termos">Terms of Use</Link><Link href="/privacidade">Privacy Policy</Link></nav>
         <Link className="auth-back" href="/">Back to home</Link>
       </section>
