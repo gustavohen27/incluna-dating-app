@@ -3092,3 +3092,145 @@ body{background:var(--paper)}
   .profile-stage { height: calc(100dvh - 116px); }
   .profile-card-actions button { min-height: 43px; }
 }
+
+
+/* Mobile-only refinements for the Discovery card and full-screen navigation. */
+@media (max-width: 720px) {
+  /* Scope the Discovery-only hidden sections so other mobile pages remain untouched. */
+  .app-shell .welcome-row,
+  .app-shell .recommendations,
+  .app-shell .lower-sections,
+  .app-shell .page-footer { display: none; }
+
+  .app-shell .switcher-heading { min-height: 0; margin: 0 5px 5px; justify-content: flex-end; }
+  .app-shell .switcher-heading > div { display: none; }
+  .app-shell .switcher-count { margin-left: auto; }
+
+  .app-shell .main-profile-frame { gap: 0; }
+  .app-shell .main-photo { position: relative; overflow: hidden; }
+  .app-shell .photo-thumbnails {
+    position: absolute;
+    z-index: 5;
+    right: 0;
+    bottom: 12px;
+    left: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 0 10px;
+    background: transparent !important;
+  }
+  .app-shell .thumbnail-slot {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(255,255,255,.72);
+    border-radius: 9px;
+    background: transparent !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,.45);
+  }
+  .app-shell .thumbnail-slot.is-empty { background: transparent !important; }
+  .app-shell .profile-card-actions {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    gap: 8px;
+    width: 100%;
+    padding: 8px 0 0;
+  }
+  .app-shell .profile-card-actions > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 58px;
+    margin: 0;
+    border-radius: 13px;
+    font-size: 16px;
+  }
+
+  /* Full-screen Pages and Settings sheets; the blank area closes on outside touch. */
+  .mobile-discovery-controls:has(.mobile-panel-heading) {
+    position: fixed;
+    inset: 0;
+    z-index: 210;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    min-height: 100dvh;
+    padding: 0;
+    border: 0;
+    background: rgba(9,9,20,.985);
+    backdrop-filter: blur(18px);
+  }
+  .mobile-panel-heading {
+    flex: 0 0 66px;
+    min-height: 66px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .mobile-panel-heading > button {
+    width: 48px;
+    height: 48px;
+    font-size: 28px;
+  }
+  .mobile-panel-heading > button:first-child { visibility: hidden; pointer-events: none; }
+  .mobile-panel-heading > button:last-child { font-size: 30px; }
+  .mobile-card-menu {
+    position: static;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 12px;
+    width: 100%;
+    min-height: 0;
+    padding: 22px 20px max(24px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .mobile-card-menu > a,
+  .mobile-card-menu > button,
+  .mobile-card-menu .mobile-donation-link,
+  .mobile-signout-form > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 62px;
+    padding: 14px 16px;
+    border: 1px solid #39334b;
+    border-radius: 14px;
+    background: #19182f;
+    color: #eee8fa;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .mobile-signout-form { width: 100%; margin-top: auto; }
+  .mobile-signout-form > button {
+    border-color: rgba(255,45,149,.55);
+    background: rgba(255,45,149,.10);
+    color: #ffb5d8;
+    cursor: pointer;
+  }
+  .mobile-card-menu > a.mobile-donation-link { order: 0; }
+  .mobile-card-menu > a,
+  .mobile-card-menu > button { flex: 0 0 auto; }
+  .mobile-card-menu > a:active,
+  .mobile-card-menu > button:active,
+  .mobile-signout-form > button:active { transform: scale(.985); }
+
+  .sidebar.mobile-filter-open {
+    inset: 66px 0 0;
+    z-index: 205;
+    width: 100%;
+    height: calc(100dvh - 66px);
+    padding: 12px 18px max(22px, env(safe-area-inset-bottom));
+  }
+}
