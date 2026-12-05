@@ -1486,3 +1486,27 @@ button:focus-visible,a:focus-visible,summary:focus-visible { outline-color: #00e
 .sidebar .filter-panel#configuracoes .filter-icon {
   background: transparent !important;
 }
+
+
+/* Render private profile thumbnails as image elements without changing the gallery layout. */
+.profile-photo-image {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.profile-photo-image-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(12,10,16,.08), rgba(12,10,16,.58));
+}
+.profile-photo-slot .primary-photo-label,
+.profile-photo-slot .profile-photo-controls {
+  z-index: 2;
+}
