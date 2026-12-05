@@ -3,9 +3,9 @@ import "./globals.css";
 import "./auth.css";
 
 export const metadata: Metadata = {
-  title: "Incluna — conexões que fazem sentido",
+  title: "Incluna — meaningful connections",
   description:
-    "Uma nova forma de descobrir conexões por personalidade, interesses e afinidades.",
+    "A new way to discover connections through personality, interests, and shared affinities.",
 };
 
 export default function RootLayout({
@@ -14,7 +14,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" data-scroll-behavior="smooth">
+    <html lang="en" data-scroll-behavior="smooth">
       <body>{children}</body>
     </html>
   );
