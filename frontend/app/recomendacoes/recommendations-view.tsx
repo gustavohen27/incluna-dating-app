@@ -89,10 +89,10 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
         <nav className="main-nav" aria-label="Navegação principal">
           <Link className="nav-link" href="/"><span>◈</span> Descobrir</Link>
           <Link className="nav-link active" href="/recomendacoes" aria-current="page"><span>✧</span> Recomendações</Link>
-          <Link className="nav-link" href="/matches"><span>♡</span> Matches</Link>
-          <Link className="nav-link" href="/curtidas-recebidas"><span>◎</span> Curtidas recebidas</Link>
-          <Link className="nav-link" href="/curtidas-enviadas"><span>↗</span> Curtidas enviadas</Link>
           <Link className="nav-link" href="/perfis-passados"><span>↶</span> Perfis passados</Link>
+          <Link className="nav-link" href="/matches"><span>♡</span> Matches</Link>
+          <Link className="nav-link" href="/curtidas-recebidas"><span>↙</span> Curtiram você</Link>
+          <Link className="nav-link" href="/curtidas-enviadas"><span>↗</span> Curtidas enviadas</Link>
           <Link className="nav-link" href="/pessoas-bloqueadas"><span>⊘</span> Pessoas bloqueadas</Link>
         </nav>
         <div className="filter-panel passed-sidebar-note"><div className="filter-heading"><div><span className="eyebrow">CURADORIA</span><h2>Recomendações</h2></div><span className="filter-icon">✧</span></div><p>Perfis organizados pela semelhança entre respostas públicas, sem prever compatibilidade afetiva.</p></div>
