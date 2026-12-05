@@ -213,7 +213,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
               <span aria-hidden="true">×</span> Pass
             </button>
             <button className="profile-action-like" type="button" onClick={onLike} disabled={!profile || !canLike || isActing} aria-label="Like this profile">
-              <span aria-hidden="true">♡</span> Curtir
+              <span aria-hidden="true">♡</span> Like
             </button>
           </div>
         </div>
@@ -970,7 +970,7 @@ export default function HomePage() {
                               setProfileIndex(index);
                               setActivePhotoIndex(0);
                               document.getElementById("visualizador-perfis")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                            }}>Ver na descoberta</button>
+                            }}>View in Discover</button>
                           </div>
                         </article>
                       );
