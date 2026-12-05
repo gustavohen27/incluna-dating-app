@@ -153,7 +153,6 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
   const previewCard = (item: DiscoveryProfile | null, imagePath: string | null, side: "left" | "right") => item ? (
     <div className={"neighbor-card neighbor-" + side} aria-hidden="true">
       {imagePath ? <img className="neighbor-card-image" src={photoUrl(imagePath)} alt="" loading="lazy" decoding="async" /> : <div className="neighbor-photo"><span>i</span></div>}
-      {typeof item.public_data.Distance === "number" && <span className="profile-distance-badge">{item.public_data.Distance < 1 ? "<1 km" : Math.round(item.public_data.Distance) + " km"}</span>}
       <div className="neighbor-card-caption"><strong>{previewLabel(item)}</strong></div>
     </div>
   ) : null;
@@ -180,7 +179,6 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
           <div className="main-photo">
             {profile && <Link className="main-photo-profile-link" href={"/perfil/" + profile.profile_id} aria-label={"Visualizar perfil de " + publicName} />}
             {activePhotoPath ? <img className="discovery-main-photo-image" src={photoUrl(activePhotoPath)} alt={"Foto " + (activePhoto + 1) + " de " + publicName} fetchPriority="high" decoding="async" /> : <div className="photo-placeholder-mark">i</div>}
-            {profile && typeof profile.public_data.Distance === "number" && <span className="profile-distance-badge">{profile.public_data.Distance < 1 ? "<1 km" : Math.round(profile.public_data.Distance) + " km"}</span>}
             {likedYou && <span className="discovery-liked-you-tag">♡ Esta pessoa curtiu você</span>}
             <div className="photo-caption">
               <span className="photo-eyebrow">SEU PRÓXIMO ENCONTRO</span>
@@ -895,7 +893,7 @@ export default function HomePage() {
                   <div className="recommendation-grid">
                     {ranked.map(({ profile, indicators, comparableCategories, comparableIndicators, similarity }) => {
                       const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Perfil";
-                      const details = [profile.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
+                      
                       const photoPath = photoPathsByProfile[profile.profile_id]?.[0];
                       const indicatorCounts = [
                         { id: "goals", label: "Objetivos", count: indicators.filter((item) => item.id.startsWith("basics.")).length },
@@ -910,12 +908,10 @@ export default function HomePage() {
                           </Link>
                           <div className="recommendation-card-content">
                             <Link className="recommendation-card-name" href={"/perfil/" + profile.profile_id}>{name}</Link>
-                            <span className="recommendation-card-details">{details || "Informações públicas limitadas"}</span>
                             <div className="recommendation-indicators" aria-label="Categorias comparadas">
                               {indicatorCounts.map((group) => <span key={group.id}>{group.label} <strong>{group.count}</strong></span>)}
                             </div>
                             <span className="recommendation-similarity">{similarity.overallScore === null ? "Semelhança geral indisponível" : "Semelhança geral: " + similarity.overallScore + "%"}</span>
-                            <span className="recommendation-coverage">{comparableCategories} de 3 categorias · {comparableIndicators} {comparableIndicators === 1 ? "comparação" : "comparações"}</span>
                             <button type="button" onClick={() => {
                               const index = profiles.findIndex((item) => item.profile_id === profile.profile_id);
                               if (index < 0) return;
