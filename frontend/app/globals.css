@@ -2590,3 +2590,70 @@ body{background:var(--paper)}
 .profile-location-picker--onboarding .profile-location-heading p {
   margin-inline: auto !important;
 }
+
+
+/* Center the profile page introduction and its preview shortcut. */
+.profile-card > .eyebrow,
+.profile-card > h1,
+.profile-card > .profile-preview-actions {
+  text-align: center;
+  justify-content: center;
+}
+
+/* Keep the location picker centered and visually identical in onboarding and profile. */
+.profile-card > .profile-location-picker--profile,
+.onboarding-form > .profile-location-picker--onboarding {
+  width: 100%;
+  max-width: 620px;
+  justify-self: center;
+  margin-inline: auto;
+}
+
+/* Normalize form-control styling so onboarding does not inherit different auth-form controls. */
+.profile-location-picker .profile-location-search-row,
+.profile-location-picker .profile-location-search-control,
+.profile-location-picker .profile-location-actions,
+.profile-location-picker .profile-location-suggestions {
+  box-sizing: border-box;
+  width: 100%;
+}
+.profile-location-picker .profile-location-search-control input {
+  min-width: 0;
+  width: 100%;
+  text-align: left;
+  border: 1px solid #39334e;
+  border-radius: 10px;
+  background: #090914;
+  color: #f3f0fa;
+  font: inherit;
+}
+.profile-location-picker .profile-location-actions button {
+  min-height: 44px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.profile-location-picker .profile-location-suggestions {
+  text-align: left;
+}
+.profile-location-picker .profile-location-suggestions button {
+  display: grid;
+  width: 100%;
+  padding: 11px 13px;
+  border: 0;
+  border-bottom: 1px solid #302b45;
+  border-radius: 0;
+  background: transparent;
+  color: #f3f0fa;
+  text-align: left;
+}
+.profile-location-heading p {
+  max-width: 540px;
+  margin: 0 auto !important;
+  text-align: left !important;
+  line-height: 1.65;
+  white-space: normal;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  text-wrap: pretty;
+}
