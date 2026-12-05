@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 
-export function DonationPixPanel({ pixKey, keyType, receiverName, city, wisePaymentUrl }: {
+export function DonationPixPanel({ pixKey, receiverName, city, wisePaymentUrl }: {
   pixKey: string;
-  keyType: string;
   receiverName: string;
   city: string;
   wisePaymentUrl: string;
@@ -32,9 +31,7 @@ export function DonationPixPanel({ pixKey, keyType, receiverName, city, wisePaym
           <div className="donation-pix-details">
             {receiverName && <p><span>Recipient</span><strong>{receiverName}</strong></p>}
             {city && <p><span>City</span><strong>{city}</strong></p>}
-            {keyType && <p><span>Key type</span><strong>{keyType}</strong></p>}
           </div>
-          <div className="donation-amount-suggestions" aria-label="Suggested amounts"><span>R$ 5</span><span>R$ 10</span><span>R$ 20</span><span>R$ 50</span></div>
           <div className="donation-pix-key">
             <span>Pix key</span>
             <strong>{pixKey}</strong>

@@ -17,7 +17,6 @@ export default function SupportPage() {
         </header>
         <DonationPixPanel
           pixKey="d3fc9d4e-3c14-4d4d-98d8-3194aae0ca50"
-          keyType="Random key"
           receiverName={process.env.PIX_RECEIVER_NAME?.trim() ?? ""}
           city={process.env.PIX_RECEIVER_CITY?.trim() ?? ""}
           wisePaymentUrl="https://wise.com/pay/me/gustavoh3495"

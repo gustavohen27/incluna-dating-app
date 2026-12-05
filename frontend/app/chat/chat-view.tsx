@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { signOut } from "@/app/auth/actions";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactElement } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { DonationNavLink } from "@/app/components/donation-nav-link";
@@ -168,6 +169,11 @@ export function ChatView() {
   const [error, setError] = useState("");
   const [mobileConversationOpen, setMobileConversationOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [mobilePanel, setMobilePanel] = useState<"pages" | "settings" | null>(null);
+  const [activeMessageMenu, setActiveMessageMenu] = useState<number | null>(null);
+  const chatPageRef = useRef<HTMLElement | null>(null);
+  const messageHoldTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const suppressMessageClickRef = useRef(false);
   const messagesContainerRef = useRef<HTMLDivElement | null>(null);
   const loadingOlderRef = useRef(false);
   const olderScrollPositionRef = useRef<{ height: number; top: number } | null>(null);
@@ -267,6 +273,37 @@ export function ChatView() {
     void initialize();
     return () => { active = false; };
   }, [loadConversations, supabase]);
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const updateChatViewport = () => {
+      const page = chatPageRef.current;
+      if (!page || !viewport) return;
+      page.style.setProperty("--chat-visual-height", `${Math.round(viewport.height)}px`);
+      page.style.setProperty("--chat-visual-top", `${Math.round(viewport.offsetTop)}px`);
+    };
+    updateChatViewport();
+    viewport?.addEventListener("resize", updateChatViewport);
+    viewport?.addEventListener("scroll", updateChatViewport);
+    window.addEventListener("resize", updateChatViewport);
+    return () => {
+      viewport?.removeEventListener("resize", updateChatViewport);
+      viewport?.removeEventListener("scroll", updateChatViewport);
+      window.removeEventListener("resize", updateChatViewport);
+    };
+  }, []);
+
+  useEffect(() => () => {
+    if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current);
+  }, []);
+
+  useEffect(() => {
+    if (!mobilePanel) return;
+    window.history.pushState({ inclunaChatPanel: mobilePanel }, "");
+    const closePanel = () => setMobilePanel(null);
+    window.addEventListener("popstate", closePanel);
+    return () => window.removeEventListener("popstate", closePanel);
+  }, [mobilePanel]);
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 760px)");
@@ -748,7 +785,46 @@ export function ChatView() {
   }
 
   return (
-    <main className="chat-page">
+    <main className="chat-page" ref={chatPageRef} onClick={(event) => {
+      if (activeMessageMenu !== null && !(event.target as HTMLElement).closest(".chat-message-context-menu")) {
+        if (suppressMessageClickRef.current) { suppressMessageClickRef.current = false; return; }
+        setActiveMessageMenu(null);
+      }
+    }}>
+      <div className={"mobile-discovery-controls" + (mobilePanel ? " mobile-panel-open mobile-panel-" + mobilePanel : "")}>
+        {mobilePanel === null ? (
+          <>
+            <button type="button" aria-label="Open pages" onClick={() => setMobilePanel("pages")}>☰</button>
+            <span className="mobile-incluna-mark"><span className="brand-mark"><img src="/incluna-logo.svg" alt="" /></span></span>
+            <button type="button" aria-label="Open settings menu" onClick={() => setMobilePanel("settings")}>⚙</button>
+          </>
+        ) : (
+          <div className="mobile-panel-heading">
+            <strong>{mobilePanel === "pages" ? "Pages" : "Settings"}</strong>
+            <button type="button" aria-label="Close menu" onClick={() => setMobilePanel(null)}>×</button>
+          </div>
+        )}
+        {mobilePanel === "pages" && (
+          <nav className="mobile-card-menu" aria-label="Pages" onClick={(event) => { if (event.target === event.currentTarget) setMobilePanel(null); }}>
+            <Link href="/">◈ Discover</Link>
+            <Link href="/recomendacoes">✧ Recommendations</Link>
+            <Link href="/perfis-passados">↶ Passed profiles</Link>
+            <Link href="/matches">♡ Matches</Link>
+            <Link href="/curtidas-recebidas">↙ People Who Like You</Link>
+            <Link href="/curtidas-enviadas">↗ Likes sent</Link>
+            <Link href="/pessoas-bloqueadas">⊘ Blocked people</Link>
+          </nav>
+        )}
+        {mobilePanel === "settings" && (
+          <nav className="mobile-card-menu" aria-label="Settings" onClick={(event) => { if (event.target === event.currentTarget) setMobilePanel(null); }}>
+            <Link href="/chat">✉ Messages</Link>
+            <Link href="/perfil">↗ Profile</Link>
+            <Link href="/configuracoes">⚙ Account settings</Link>
+            <Link className="mobile-donation-link" href="/apoie">♡ Apoiar</Link>
+            <form action={signOut} className="mobile-signout-form"><button type="submit">↪ Sign out</button></form>
+          </nav>
+        )}
+      </div>
       <header className="chat-topbar">
         <div className="chat-topbar-side">
           <Link href="/" className="chat-home-button"><span aria-hidden="true">←</span> Home</Link>
@@ -804,11 +880,13 @@ export function ChatView() {
           ) : (
             <>
               <header className="chat-conversation-header">
-                <button type="button" className="chat-mobile-back" onClick={() => setMobileConversationOpen(false)} aria-label="Back to Matches">←</button>
-                <span className="chat-avatar">{initials(displayName(selectedConversation))}</span>
-                <div className="chat-contact-info">
-                  <strong>{displayName(selectedConversation)}</strong>
-                  <span>{typeof selectedConversation.other_public_data?.Age === "string" || typeof selectedConversation.other_public_data?.Age === "number" ? String(selectedConversation.other_public_data.Age) + " years old" : "Incluna Match"}</span>
+                <button type="button" className="chat-mobile-back" onClick={() => { setMobileConversationOpen(false); setActiveMessageMenu(null); }} aria-label="Back to Matches">←</button>
+                <div className="chat-contact-identity">
+                  <span className="chat-avatar">{initials(displayName(selectedConversation))}</span>
+                  <div className="chat-contact-info">
+                    <strong>{displayName(selectedConversation)}</strong>
+                    <span>{typeof selectedConversation.other_public_data?.Age === "string" || typeof selectedConversation.other_public_data?.Age === "number" ? String(selectedConversation.other_public_data.Age) + " years old" : "Incluna Match"}</span>
+                  </div>
                 </div>
                 <ProfileActionMenu targetProfileId={selectedConversation.other_profile_id} ownProfileId={profileId} context="chat" onComplete={(action) => { if (action === "unmatch" || action === "block") { setConversations((current) => current.filter((item) => item.conversation_id !== selectedConversation.conversation_id)); setSelectedId(null); setMessages([]); setMobileConversationOpen(false); } }} />
               </header>
@@ -819,12 +897,35 @@ export function ChatView() {
                   messages.map((message) => {
                     const own = message.sender_profile_id === profileId;
                     return (
-                      <article key={message.id} data-message-id={message.id} className={"chat-message-row" + (own ? " own" : " received")}>
-                        {!own && <MessageReportButton messageId={message.id} />}
+                      <article
+                        key={message.id}
+                        data-message-id={message.id}
+                        className={"chat-message-row" + (own ? " own" : " received") + (activeMessageMenu === message.id ? " has-context-menu" : "")}
+                        onContextMenu={(event) => { event.preventDefault(); setActiveMessageMenu(message.id); }}
+                        onTouchStart={() => {
+                          if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current);
+                          messageHoldTimerRef.current = setTimeout(() => {
+                            suppressMessageClickRef.current = true;
+                            setActiveMessageMenu(message.id);
+                          }, 520);
+                        }}
+                        onTouchMove={() => { if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current); }}
+                        onTouchEnd={() => { if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current); messageHoldTimerRef.current = null; }}
+                        onTouchCancel={() => { if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current); messageHoldTimerRef.current = null; }}
+                      >
                         <div className="chat-message-bubble">
                           <p>{renderMessageBody(message.body)}</p>
                           <time>{messageTime(message.created_at)}</time>
                         </div>
+                        {activeMessageMenu === message.id && (
+                          <div className="chat-message-context-menu" role="menu" onClick={(event) => event.stopPropagation()}>
+                            <button type="button" role="menuitem" onClick={() => {
+                              void navigator.clipboard.writeText(message.body).then(() => setActiveMessageMenu(null)).catch(() => setError("Could not copy this message."));
+                            }}>Copy message</button>
+                            {!own && <MessageReportButton messageId={message.id} />}
+                            <button type="button" role="menuitem" onClick={() => setActiveMessageMenu(null)}>Close</button>
+                          </div>
+                        )}
                       </article>
                     );
                   })}
@@ -847,7 +948,7 @@ export function ChatView() {
                   maxLength={4000}
                   aria-label="Write a message"
                 />
-                <button type="submit" disabled={!draft.trim() || sending || draft.trim().length > 4000} aria-label="Send message">{sending ? "…" : "➤"}</button>
+                <button type="submit" disabled={!draft.trim() || sending || draft.trim().length > 4000} aria-label="Send message">{sending ? "…" : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5 22 12 3 3.5l2.2 7.1L16 12l-10.8 1.4L3 20.5Z" fill="currentColor" /></svg>}</button>
               </form>
               <span className="chat-composer-hint">Text messages only · Enter to send · Shift + Enter for a new line</span>
             </>
