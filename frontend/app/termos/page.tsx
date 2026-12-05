@@ -43,7 +43,7 @@ export default function TermsPage() {
       <section>
         <h2>7. Segurança, denúncias e bloqueios</h2>
         <p>Quando os recursos correspondentes estiverem disponíveis, você poderá bloquear ou denunciar perfis e comportamentos. Denúncias poderão ser analisadas por pessoas autorizadas para segurança e moderação. Medidas como restrição, remoção de conteúdo ou encerramento de conta poderão ser adotadas para proteger usuários e aplicar estes Termos.</p>
-        <p>Atualmente, não há prazo específico de retenção de denúncias aprovado e não existe exclusão automática desses registros. As denúncias são mantidas com acesso restrito para fins de segurança e análise de abuso. O prazo, os critérios de eliminação e as hipóteses de preservação serão definidos após avaliação das finalidades e obrigações aplicáveis.</p>
+        <p>As denúncias são mantidas com acesso restrito para fins de segurança e análise de abuso. Quando uma denúncia estiver vinculada a uma mensagem, essa mensagem será preservada enquanto a análise estiver em andamento. Após a liberação formal da retenção, poderá ser eliminada depois de mais 6 meses. A denúncia poderá continuar armazenada mesmo após a eliminação da mensagem, conforme a Política de Privacidade.</p>
       </section>
       <section>
         <h2>8. Gratuidade e alterações comerciais</h2>
@@ -55,7 +55,7 @@ export default function TermsPage() {
       </section>
       <section>
         <h2>10. Exclusão de conta</h2>
-        <p>Você poderá solicitar a exclusão da conta pelos recursos disponibilizados no aplicativo. O fluxo técnico atual foi desenvolvido para remover a identidade de autenticação, o perfil, as fotos e as relações de curtida e bloqueio abrangidas pelo procedimento. Denúncias e outros registros poderão ser preservados quando necessário para segurança, exercício regular de direitos ou cumprimento de obrigação legal, conforme a Política de Privacidade.</p>
+        <p>Você poderá solicitar a exclusão da conta pelos recursos disponibilizados no aplicativo. O fluxo técnico atual foi desenvolvido para remover a identidade de autenticação, o perfil, as fotos e as relações de curtida e bloqueio abrangidas pelo procedimento. A exclusão encerra as conversas ativas associadas à conta, mas não apaga imediatamente as mensagens: elas ficam sujeitas ao prazo de até 6 meses contado do encerramento da conversa. Mensagens vinculadas a denúncias permanecem preservadas durante a análise e, após a liberação formal da retenção, por mais 6 meses. Denúncias e outros registros poderão ser preservados quando necessário para segurança, exercício regular de direitos ou cumprimento de obrigação legal, conforme a Política de Privacidade.</p>
       </section>
       <section>
         <h2>11. Alterações e legislação</h2>
