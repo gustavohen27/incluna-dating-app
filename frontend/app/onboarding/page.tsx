@@ -6,19 +6,19 @@ import { saveOnboardingProfile } from "./actions";
 import { ProfileLocationPicker } from "@/app/components/profile-location-picker";
 
 const LOOKING_FOR = [
-  ["life partner", "Companheiro(a) para a vida"],
-  ["marriage", "Casamento"],
-  ["dating", "Namoro"],
-  ["friendship", "Amizade"],
-  ["mutual connection", "Conexão mútua"],
+  ["life partner", "Life partner"],
+  ["marriage", "Marriage"],
+  ["dating", "Dating"],
+  ["friendship", "Friendship"],
+  ["mutual connection", "Mutual connection"],
 ];
 
 const RELATIONSHIP_STATUS = [
-  ["single", "Solteiro(a)"],
-  ["widowed", "Viúvo(a)"],
-  ["married", "Casado(a)"],
-  ["dating someone", "Em um relacionamento"],
-  ["divorced", "Divorciado(a)"],
+  ["single", "Single"],
+  ["widowed", "Widowed"],
+  ["married", "Married"],
+  ["dating someone", "In a relationship"],
+  ["divorced", "Divorced"],
 ];
 
 export default async function OnboardingPage({
@@ -39,7 +39,7 @@ export default async function OnboardingPage({
     .maybeSingle();
 
   if (profileError) {
-    throw new Error("Não foi possível verificar seu perfil com segurança.");
+    throw new Error("We could not safely verify your profile.");
   }
   if (profile) redirect("/");
 
@@ -47,52 +47,52 @@ export default async function OnboardingPage({
     <main className="auth-page onboarding-page">
       <section className="auth-card auth-card-wide onboarding-card">
         <Link className="auth-brand" href="/"><img src="/incluna-logo.svg" alt="" /> <span>Incluna</span></Link>
-        <span className="eyebrow">SEU ESPAÇO COMEÇA AQUI</span>
-        <h1>Vamos Criar Seu Perfil</h1>
+        <span className="eyebrow">YOUR SPACE STARTS HERE</span>
+        <h1>Let us create your profile</h1>
         <p className="auth-description">
-          Precisamos de algumas informações básicas para preparar sua experiência.
-          Você poderá complementar seu perfil depois.
+          We need a few basic details to set up your experience.
+          You can complete your profile later.
         </p>
 
         {params.error === "validation" && (
           <p className="auth-error" role="alert">
-            Confira os campos. A idade deve ser entre 18 e 100 anos e preencha as opções obrigatórias. A localização é opcional.
+            Please check the fields. Your age must be between 18 and 100, and all required options must be completed. Location is optional.
           </p>
         )}
         {params.error === "generic" && (
           <p className="auth-error" role="alert">
-            Não foi possível salvar seu perfil. Tente novamente.
+            We could not save your profile. Please try again.
           </p>
         )}
 
         <form action={saveOnboardingProfile} className="auth-form onboarding-form">
-          <label htmlFor="name">Como gostaria de ser chamado(a)?</label>
+          <label htmlFor="name">What would you like to be called?</label>
           <input id="name" name="name" type="text" minLength={2} maxLength={80} autoComplete="name" required />
 
-          <label htmlFor="age">Sua idade</label>
+          <label htmlFor="age">Your age</label>
           <input id="age" name="age" type="number" min={18} max={100} required />
 
-          <label htmlFor="looking_for">O que está procurando?</label>
+          <label htmlFor="looking_for">What are you looking for?</label>
           <select id="looking_for" name="looking_for" defaultValue="" required>
-            <option value="" disabled>Selecione uma opção</option>
+            <option value="" disabled>Select an option</option>
             {LOOKING_FOR.map(([value, label]) => <option value={value} key={value}>{label}</option>)}
           </select>
 
-          <label htmlFor="relationship_status">Seu estado de relacionamento</label>
+          <label htmlFor="relationship_status">Your relationship status</label>
           <select id="relationship_status" name="relationship_status" defaultValue="" required>
-            <option value="" disabled>Selecione uma opção</option>
+            <option value="" disabled>Select an option</option>
             {RELATIONSHIP_STATUS.map(([value, label]) => <option value={value} key={value}>{label}</option>)}
           </select>
 
           <ProfileLocationPicker mode="onboarding" />
 
           <p className="onboarding-privacy">
-            Seu perfil começa com as informações privadas. Nada será publicado automaticamente.
+            Your profile starts with private information. Nothing will be published automatically.
           </p>
-          <button type="submit">Salvar e continuar</button>
+          <button type="submit">Save and continue</button>
         </form>
         <form action={signOut} className="onboarding-signout">
-          <button type="submit">Sair da conta</button>
+          <button type="submit">Sign out</button>
         </form>
       </section>
     </main>
