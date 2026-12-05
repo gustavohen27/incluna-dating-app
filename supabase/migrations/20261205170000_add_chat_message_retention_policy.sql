@@ -115,7 +115,7 @@ security definer
 set search_path = ''
 as $function$
 declare
-  v_batch_size integer := pg_catalog.greatest(1, pg_catalog.least(pg_catalog.coalesce(p_batch_size, 500), 2000));
+  v_batch_size integer := greatest(1, least(coalesce(p_batch_size, 500), 2000));
   v_deleted integer := 0;
 begin
   with candidates as (
