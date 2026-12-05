@@ -2,8 +2,8 @@ import Link from "next/link";
 import { DonationPixPanel } from "./donation-pix-panel";
 
 export const metadata = {
-  title: "Apoiar",
-  description: "Apoie voluntariamente o criador do projeto.",
+  title: "Support",
+  description: "Voluntarily support the project creator.",
   robots: { index: false, follow: false },
 };
 
@@ -13,7 +13,7 @@ export default function SupportPage() {
       <section className="auth-card auth-card-wide donation-card">
         <header className="donation-page-header">
           <Link className="auth-brand" href="/"><img src="/incluna-logo.svg" alt="" /><span>Incluna</span></Link>
-          <Link className="profile-back" href="/" aria-label="Voltar à descoberta">←</Link>
+          <Link className="profile-back" href="/" aria-label="Back to Discover">←</Link>
         </header>
         <DonationPixPanel
           pixKey={process.env.PIX_KEY?.trim() ?? ""}
