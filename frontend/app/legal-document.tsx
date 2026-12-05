@@ -21,11 +21,8 @@ export function LegalDocument({
         </div>
         <span className="eyebrow">{eyebrow}</span>
         <h1>{title}</h1>
-        <p className="legal-draft-notice">
-          Documento preliminar do protótipo. Ainda depende de revisão jurídica e de confirmação das práticas operacionais antes de qualquer lançamento público.
-        </p>
         <div className="legal-body">{children}</div>
-        <p className="legal-version">Rascunho de trabalho · Versão de consentimento: {version}</p>
+        <p className="legal-version">Versão do documento: {version}</p>
         <nav className="legal-navigation" aria-label="Documentos legais">
           <Link href="/termos">Termos de Uso</Link>
           <Link href="/privacidade">Política de Privacidade</Link>
