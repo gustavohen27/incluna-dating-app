@@ -12,13 +12,13 @@ export default async function ConfirmationPage({ searchParams }: { searchParams:
           <img src="/incluna-logo.svg" alt="" />
           <span>Incluna</span>
         </Link>
-        <span className="eyebrow">QUASE LÁ</span>
+        <span className="eyebrow">ALMOST THERE</span>
         <h1>Confira Seu E-mail</h1>
-        <p className="auth-description">{pending === "1" ? "Sua conta já foi criada, mas o e-mail ainda não foi confirmado. Você não precisa criar outra conta: solicite um novo link abaixo e confirme o mesmo endereço." : "Enviamos as instruções para confirmar o cadastro no endereço abaixo. Se a mensagem não chegou, você pode solicitar outro envio."}</p>
-        {email ? <p className="auth-confirm-email" aria-label="E-mail informado no cadastro">{email}</p> : <p className="auth-legal-note">O endereço usado no cadastro não está disponível neste navegador. Volte ao cadastro para iniciar novamente.</p>}
-        {sent === "1" && <p className="profile-success" role="status">Se o endereço puder receber uma confirmação, enviaremos uma nova mensagem.</p>}
+        <p className="auth-description">{pending === "1" ? "Your account has been created, but your email has not been confirmed yet. You do not need to create another account: request a new link below and confirm the same email address." : "We sent the account confirmation instructions to the email address below. If the message did not arrive, you can request another one."}</p>
+        {email ? <p className="auth-confirm-email" aria-label="Email address used during sign-up">{email}</p> : <p className="auth-legal-note">The email address used during sign-up is not available in this browser. Return to sign-up to start again.</p>}
+        {sent === "1" && <p className="profile-success" role="status">If the address can receive a confirmation, we will send a new message.</p>}
         <form action={resendSignupConfirmation} className="auth-form">
-          <button type="submit" disabled={!email}>Reenviar confirmação</button>
+          <button type="submit" disabled={!email}>Resend confirmation</button>
         </form>
         <Link className="auth-primary-link auth-confirm-login-link" href="/login">Ir para o login</Link>
       </section>
