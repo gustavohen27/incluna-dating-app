@@ -85,22 +85,22 @@ export function ProfileChangesProvider({
 
   const setFieldValue = useCallback((fieldId: string, value: string) => {
     setValues((current) => ({ ...current, [fieldId]: value }));
-    setStatus("Há alterações aguardando salvamento.");
+    setStatus("There are changes waiting to be saved.");
   }, []);
 
   const setFieldVisibility = useCallback((fieldId: string, value: "public" | "private") => {
     setFieldVisibilityState((current) => ({ ...current, [fieldId]: value }));
-    setStatus("Há alterações aguardando salvamento.");
+    setStatus("There are changes waiting to be saved.");
   }, []);
 
   const setDiscoverable = useCallback((value: boolean) => {
     setDiscoverableState(value);
-    setStatus("Há alterações aguardando salvamento.");
+    setStatus("There are changes waiting to be saved.");
   }, []);
 
   const setPhotoVisibility = useCallback((photoId: number, value: boolean) => {
     setPhotoSettings((current) => current.map((photo) => photo.id === photoId ? { ...photo, isPublic: value } : photo));
-    setStatus("Há alterações aguardando salvamento.");
+    setStatus("There are changes waiting to be saved.");
   }, []);
 
   const setPrimaryPhoto = useCallback((photoId: number) => {
@@ -114,7 +114,7 @@ export function ProfileChangesProvider({
       sorted[selectedIndex] = { ...first, position: selected.position };
       return sorted;
     });
-    setStatus("Há alterações aguardando salvamento.");
+    setStatus("There are changes waiting to be saved.");
   }, []);
 
   const save = useCallback(async () => {
@@ -146,7 +146,7 @@ export function ProfileChangesProvider({
     }
 
     setIsSaving(true);
-    setStatus("Salvando todas as alterações...");
+    setStatus("Saving all changes...");
     try {
       const supabase = createClient();
       const { error } = await supabase.rpc("save_my_profile_changes", {
@@ -157,17 +157,17 @@ export function ProfileChangesProvider({
       });
       if (error) {
         setStatus(error.message.includes("Name and age")
-          ? "Para aparecer na descoberta, nome, idade e cidade precisam estar preenchidos e públicos."
-          : "Não foi possível salvar. Nenhuma alteração foi aplicada.");
+          ? "To appear in Discover, your name, age, and city must be filled in and public."
+          : "Could not save. No changes were applied.");
         return;
       }
       setSavedValues(values);
       setSavedVisibility(fieldVisibility);
       setSavedDiscoverable(discoverable);
       setSavedPhotoSettings(photoSettings);
-      setStatus("Alterações salvas com sucesso.");
+      setStatus("Changes saved successfully.");
     } catch {
-      setStatus("Não foi possível salvar. Nenhuma alteração foi aplicada.");
+      setStatus("Could not save. No changes were applied.");
     } finally {
       setIsSaving(false);
     }
@@ -207,9 +207,9 @@ export function ProfileChangesPanel() {
   return (
     <section className="profile-discovery-visibility" aria-labelledby="profile-discovery-visibility-title">
       <div className="profile-discovery-visibility-copy">
-        <span className="eyebrow">CONTROLE DE PRIVACIDADE</span>
+        <span className="eyebrow">PRIVACY CONTROLS</span>
         <h2 id="profile-discovery-visibility-title">Aparecer na descoberta</h2>
-        <p>Quando ativado, seu perfil poderá ser encontrado. Nome, idade e cidade precisam estar preenchidos e públicos individualmente. Os demais campos e as fotos mantêm suas próprias configurações.</p>
+        <p>When enabled, your profile can be discovered. Your name, age, and city must each be filled in and public. All other fields and photos keep their own settings.</p>
       </div>
       <button
         type="button"
@@ -218,16 +218,16 @@ export function ProfileChangesPanel() {
         aria-checked={isDiscoverable}
         onClick={() => setDiscoverable(!isDiscoverable)}
         disabled={isSaving}
-        aria-label="Permitir que meu perfil apareça na descoberta"
+        aria-label="Allow my profile to appear in Discover"
       >
-        <span className="visibility-switch-option private-option">Privado</span>
-        <span className="visibility-switch-option public-option">Público</span>
+        <span className="visibility-switch-option private-option">Private</span>
+        <span className="visibility-switch-option public-option">Public</span>
         <span className="visibility-switch-thumb" aria-hidden="true" />
       </button>
       <div className="profile-batch-save">
-        <p role="status" aria-live="polite">{status || (isDirty ? "Há alterações não salvas." : "Todas as alterações estão salvas.")}</p>
+        <p role="status" aria-live="polite">{status || (isDirty ? "There are unsaved changes." : "All changes are saved.")}</p>
         <button type="button" onClick={() => void save()} disabled={!isDirty || isSaving}>
-          {isSaving ? "Salvando..." : "Salvar alterações"}
+          {isSaving ? "Saving..." : "Save changes"}
         </button>
       </div>
     </section>
