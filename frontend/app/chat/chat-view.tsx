@@ -87,6 +87,54 @@ function readBroadcastMessage(value: unknown): ChatMessage | null {
   };
 }
 
+function renderMessageBody(body: string) {
+  const pattern = /https?:\\/\\/[^\\s<>"']+/gi;
+  const nodes: Array<string | JSX.Element> = [];
+  let cursor = 0;
+  let index = 0;
+
+  for (const match of body.matchAll(pattern)) {
+    const raw = match[0];
+    const start = match.index ?? 0;
+    const trimmed = raw.replace(/[.,!?;:)}\\]]+$/g, "");
+    if (!trimmed) continue;
+    let safeUrl: URL | null = null;
+    try {
+      const parsed = new URL(trimmed);
+      if (
+        (parsed.protocol === "https:" || parsed.protocol === "http:") &&
+        !parsed.username && !parsed.password &&
+        parsed.hostname.includes(".") &&
+        !parsed.hostname.startsWith(".") &&
+        !parsed.hostname.endsWith(".")
+      ) safeUrl = parsed;
+    } catch {
+      safeUrl = null;
+    }
+    nodes.push(body.slice(cursor, start));
+    if (safeUrl) {
+      nodes.push(
+        <a
+          key={"message-link-" + index}
+          href={safeUrl.href}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          referrerPolicy="no-referrer"
+        >{trimmed}</a>
+      );
+      index += 1;
+    } else {
+      nodes.push(trimmed);
+    }
+    const suffix = raw.slice(trimmed.length);
+    if (suffix) nodes.push(suffix);
+    cursor = start + raw.length;
+  }
+
+  nodes.push(body.slice(cursor));
+  return nodes;
+}
+
 function mergeMessages(...groups: ChatMessage[][]): ChatMessage[] {
   const unique = new Map<number, ChatMessage>();
   for (const group of groups) {
@@ -768,7 +816,7 @@ export function ChatView() {
                       <article key={message.id} data-message-id={message.id} className={"chat-message-row" + (own ? " own" : " received")}>
                         {!own && <MessageReportButton messageId={message.id} />}
                         <div className="chat-message-bubble">
-                          <p>{message.body}</p>
+                          <p>{renderMessageBody(message.body)}</p>
                           <time>{messageTime(message.created_at)}</time>
                         </div>
                       </article>
