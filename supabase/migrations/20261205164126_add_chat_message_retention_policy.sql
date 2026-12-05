@@ -65,7 +65,7 @@ security definer
 set search_path = ''
 as $function$
 declare
-  v_reason text := pg_catalog.btrim(pg_catalog.coalesce(p_release_reason, ''));
+  v_reason text := pg_catalog.btrim(coalesce(p_release_reason, ''));
   v_updated integer;
 begin
   if p_report_id is null or p_report_id <= 0 then
