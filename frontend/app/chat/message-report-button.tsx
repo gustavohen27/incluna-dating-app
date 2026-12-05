@@ -8,10 +8,10 @@ type Props = { messageId: number };
 
 const reasons = [
   ["spam", "Spam ou golpe"],
-  ["harassment", "Assédio ou comportamento abusivo"],
-  ["inappropriate_content", "Conteúdo impróprio"],
-  ["fake_profile", "Perfil falso"],
-  ["underage", "Suspeita de menor de idade"],
+  ["harassment", "Harassment or abusive behavior"],
+  ["inappropriate_content", "Inappropriate content"],
+  ["fake_profile", "Fake profile"],
+  ["underage", "Suspected underage user"],
   ["other", "Outro motivo"],
 ] as const;
 
@@ -65,10 +65,10 @@ export function MessageReportButton({ messageId }: Props) {
       if (error) throw error;
       setOpen(false);
       setDetails("");
-      setStatus("Denúncia enviada.");
+      setStatus("Report submitted.");
     } catch (cause) {
       console.error("Message report failed", cause);
-      setStatus("Não foi possível enviar a denúncia. Tente novamente.");
+      setStatus("Could not submit the report. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -80,13 +80,13 @@ export function MessageReportButton({ messageId }: Props) {
         type="button"
         ref={triggerRef}
         className="chat-message-report-trigger"
-        aria-label="Denunciar mensagem"
+        aria-label="Report message"
         aria-expanded={open}
         onClick={() => { togglePanel(); setStatus(""); }}
       >⋮</button>
       {open && typeof document !== "undefined" && createPortal(
         <form className="chat-message-report-panel" style={{ top: panelPosition.top, left: panelPosition.left }} onSubmit={(event) => void submit(event)}>
-          <strong>Denunciar mensagem</strong>
+          <strong>Report message</strong>
           <label>Motivo
             <select value={reason} onChange={(event) => setReason(event.target.value)}>
               {reasons.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -97,7 +97,7 @@ export function MessageReportButton({ messageId }: Props) {
           </label>
           <div className="chat-message-report-actions">
             <button type="button" disabled={busy} onClick={() => setOpen(false)}>Cancelar</button>
-            <button type="submit" disabled={busy}>{busy ? "Enviando..." : "Enviar denúncia"}</button>
+            <button type="submit" disabled={busy}>{busy ? "Sending..." : "Submit report"}</button>
           </div>
         </form>,
         document.body,
