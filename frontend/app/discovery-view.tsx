@@ -9,6 +9,7 @@ import { PROFILE_GROUPS, type ProfileFieldDefinition } from "@/lib/profile-field
 import { calculateSimilaritySummary, rankRecommendationCandidates } from "@/lib/compatibility";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
 import { DonationNavLink } from "@/app/components/donation-nav-link";
+import { formatLocationDistance } from "@/lib/location-distance";
 
 type DiscoveryProfile = { profile_id: number; public_data: Record<string, unknown> };
 type DiscoveryPhoto = { profile_id: number; photo_path: string; photo_position: number };
@@ -143,7 +144,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
   const photoUrl = (path: string) => "/api/discovery-photos?path=" + encodeURIComponent(path);
   const publicName = typeof profile?.public_data.Name === "string" ? profile.public_data.Name : "Perfil sem nome público";
   const distanceLabel = typeof profile?.public_data.Distance === "number"
-    ? (profile.public_data.Distance < 1 ? "<1 km" : Math.round(profile.public_data.Distance) + " km")
+    ? formatLocationDistance(profile.public_data.Distance)
     : null;
   const profileDetails = [profile?.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
   const previewLabel = (item: DiscoveryProfile | null) => {
@@ -155,7 +156,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
     <div className={"neighbor-card neighbor-" + side} aria-hidden="true">
       {imagePath ? <img className="neighbor-card-image" src={photoUrl(imagePath)} alt="" loading="lazy" decoding="async" /> : <div className="neighbor-photo"><span>i</span></div>}
       <div className="neighbor-card-caption"><strong>{previewLabel(item)}</strong></div>
-      {typeof item.public_data.Distance === "number" && <span className="profile-distance-badge">{item.public_data.Distance < 1 ? "<1 km" : Math.round(item.public_data.Distance) + " km"}</span>}
+      {typeof item.public_data.Distance === "number" && <span className="profile-distance-badge">{formatLocationDistance(item.public_data.Distance)}</span>}
     </div>
   ) : null;
 
@@ -908,7 +909,7 @@ export default function HomePage() {
                           <Link className="recommendation-card-photo" href={"/perfil/" + profile.profile_id} aria-label={"Ver perfil completo de " + name}>
                             {photoPath ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(photoPath)} alt="" loading="lazy" decoding="async" /> : <span>i</span>}
                             <span className="recommendation-card-overlay">{name}{profile.public_data.Age ? " · " + profile.public_data.Age : ""}</span>
-                            {typeof profile.public_data.Distance === "number" && <span className="profile-distance-badge">{profile.public_data.Distance < 1 ? "<1 km" : Math.round(profile.public_data.Distance) + " km"}</span>}
+                            {typeof profile.public_data.Distance === "number" && <span className="profile-distance-badge">{formatLocationDistance(profile.public_data.Distance)}</span>}
                           </Link>
                           <div className="recommendation-card-content">
                             <button type="button" onClick={() => {
