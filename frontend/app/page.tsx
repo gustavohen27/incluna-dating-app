@@ -15,7 +15,7 @@ export default async function HomePage() {
     .maybeSingle();
 
   if (profileError) {
-    throw new Error("Não foi possível verificar seu perfil com segurança.");
+    throw new Error("We could not safely verify your profile.");
   }
 
   if (!profile) redirect("/onboarding");
