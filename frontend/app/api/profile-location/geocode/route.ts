@@ -31,7 +31,7 @@ function cacheResponse(key: string, data: GeocodeResponse[] | GeocodeResponse, t
 function isAddressLikeQuery(query: string) {
   const normalized = query.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
   const addressTerms = /\b(rua|r\.?|avenida|av\.?|travessa|tv\.?|alameda|estrada|rodovia|rod\.?|praca|street|st\.?|avenue|ave\.?|road|rd\.?|highway|hwy|apartamento|apto\.?|casa|bloco|sala|cep|codigo postal|postal code|zip code)\b/;
-  return /\\d/.test(normalized) || addressTerms.test(normalized);
+  return /\d/.test(normalized) || addressTerms.test(normalized);
 }
 
 function normalizeResult(result: NominatimResult): GeocodeResponse | null {
