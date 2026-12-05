@@ -57,17 +57,33 @@ function readBroadcastMessage(value: unknown): ChatMessage | null {
   const candidate = event.payload?.record ?? event.payload?.new ?? event.record ?? event.new;
   if (!candidate || typeof candidate !== "object") return null;
   const message = candidate as Partial<ChatMessage>;
+  const id = typeof message.id === "string" || typeof message.id === "number"
+    ? Number(message.id)
+    : Number.NaN;
+  const body = message.body;
+  const createdAt = message.created_at;
+
+  // Treat Realtime payloads as untrusted input even though the server is the
+  // intended publisher. Reject malformed or oversized events before state/DOM.
   if (
-    typeof message.id !== "number" &&
-    typeof message.id !== "string"
-  ) return null;
-  if (
+    !Number.isSafeInteger(id) || id <= 0 ||
     typeof message.conversation_id !== "string" ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(message.conversation_id) ||
     typeof message.sender_profile_id !== "number" ||
-    typeof message.body !== "string" ||
-    typeof message.created_at !== "string"
+    !Number.isSafeInteger(message.sender_profile_id) || message.sender_profile_id <= 0 ||
+    typeof body !== "string" || !body.trim() ||
+    body.length > 4000 || new TextEncoder().encode(body).byteLength > 16000 ||
+    /[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/.test(body) ||
+    typeof createdAt !== "string" || !Number.isFinite(Date.parse(createdAt))
   ) return null;
-  return { ...message, id: Number(message.id) } as ChatMessage;
+
+  return {
+    id,
+    conversation_id: message.conversation_id,
+    sender_profile_id: message.sender_profile_id,
+    body,
+    created_at: createdAt,
+  };
 }
 
 function mergeMessages(...groups: ChatMessage[][]): ChatMessage[] {
