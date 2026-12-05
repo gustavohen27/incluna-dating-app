@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type Props = { messageId: number };
@@ -22,7 +22,7 @@ export function MessageReportButton({ messageId }: Props) {
   const [status, setStatus] = useState("");
   const supabase = createClient();
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
     setBusy(true);
