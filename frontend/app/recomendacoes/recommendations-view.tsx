@@ -137,11 +137,6 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
                 const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Profile without a public name";
                 const details = [profile.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
                 const path = photos[profile.profile_id];
-                const counts = [
-                  { id: "goals", label: "Goals", count: indicators.filter((item) => item.id.startsWith("basics.")).length },
-                  { id: "signs", label: "Zodiac signs", count: indicators.filter((item) => item.id === "lifestyle.zodiac" || item.id === "lifestyle.chinese_zodiac").length },
-                  { id: "personality", label: "Personality", count: indicators.filter((item) => item.id.startsWith("personality.")).length },
-                ].filter((item) => item.count > 0);
                 return <article className="passed-card" key={profile.profile_id}>
                   <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={ownProfileId} context="discovery" onComplete={(action) => handleAction(profile.profile_id, action)} />
                   <Link className="profile-card-click-overlay" href={"/perfil/" + profile.profile_id} aria-label={"View full profile of " + name} />
