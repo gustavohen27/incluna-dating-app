@@ -9,8 +9,8 @@ export default async function RecoverPasswordPage({ searchParams }: { searchPara
         <Link className="auth-brand" href="/">◉ Incluna</Link>
         <span className="eyebrow">ACCOUNT RECOVERY</span>
         <h1>Forgot your password?</h1>
-        <p className="auth-description">Enter the email address you used to sign up. If an eligible account exists, we'll send you a link to create a new password.</p>
-        {sent === "1" && <p className="profile-success" role="status">If the address is registered, you'll receive an email with the next steps. Please also check your spam folder.</p>}
+        <p className="auth-description">Enter the email address you used to sign up. If an eligible account exists, we will send you a link to create a new password.</p>
+        {sent === "1" && <p className="profile-success" role="status">If the address is registered, you will receive an email with the next steps. Please also check your spam folder.</p>}
         <form action={requestPasswordReset} className="auth-form">
           <label htmlFor="email">Account email</label>
           <input id="email" name="email" type="email" autoComplete="email" maxLength={320} required />
