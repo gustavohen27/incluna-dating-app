@@ -2739,3 +2739,18 @@ body{background:var(--paper)}
   text-underline-offset: 3px;
 }
 .auth-legal-links a:hover { color: #00e5ff; }
+
+
+/* Full-width chat header background and clearer spacing between right-side actions. */
+.chat-topbar {
+  width: calc(100% + 2 * clamp(12px, 2.5vw, 36px));
+  max-width: none;
+  margin-left: calc(-1 * clamp(12px, 2.5vw, 36px));
+  padding: 12px clamp(12px, 2.5vw, 36px);
+  background: #0d0d1b;
+  border-bottom: 1px solid #292844;
+}
+.chat-topbar-right { gap: 16px; }
+@media (max-width: 520px) {
+  .chat-topbar-right { gap: 9px; }
+}
