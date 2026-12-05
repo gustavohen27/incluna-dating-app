@@ -43,7 +43,7 @@ export function ProfileLocationPicker({
   const [suggestions, setSuggestions] = useState<ResolvedLocation[]>([]);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState(
-    mode === "profile" && initialCity ? "Localização salva." : "Informe sua cidade e confirme a localização.",
+    mode === "profile" ? "Localização opcional. Você pode deixar este campo em branco." : "Informe sua cidade e confirme a localização.",
   );
 
   function invalidateLocation() {
@@ -197,7 +197,7 @@ export function ProfileLocationPicker({
       <div className="profile-location-heading">
         <span className="eyebrow">LOCALIZAÇÃO</span>
         <h2 id={mode + "-location-title"}>{mode === "onboarding" ? "Onde você está?" : "Minha localização"}</h2>
-        <p>A localização ajuda a encontrar pessoas próximas. Digite somente uma cidade, região ou país e escolha um dos resultados, ou use o ícone de localização para identificar onde está. A busca usa o Nominatim/OpenStreetMap; se usar GPS, somente coordenadas arredondadas são enviadas para identificar a localidade. Não informe rua, número, CEP ou endereço completo.</p>
+        <p>{mode === "profile" ? "Opcional: deixe em branco se não quiser informar sua localização. Ela só será preenchida quando você escolher uma localidade ou usar o botão de localização atual. " : ""}A localização ajuda a encontrar pessoas próximas. Digite somente uma cidade, região ou país e escolha um dos resultados, ou use o ícone de localização para identificar onde está. A busca usa o Nominatim/OpenStreetMap; se usar GPS, somente coordenadas arredondadas são enviadas para identificar a localidade. Não informe rua, número, CEP ou endereço completo.</p>
       </div>
       <div className="profile-location-search-row">
         <label htmlFor={mode + "-location-query"}>Localização</label>
