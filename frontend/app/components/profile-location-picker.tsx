@@ -212,6 +212,8 @@ export function ProfileLocationPicker({
             autoComplete="off"
             disabled={busy}
           />
+        </div>
+        <div className="profile-location-actions">
           <button type="button" className="profile-location-search-button" onClick={searchManualLocation} disabled={busy}>
             {busy ? "Buscando..." : "Buscar local"}
           </button>
