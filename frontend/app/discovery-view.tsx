@@ -771,12 +771,12 @@ export default function HomePage() {
         </div>
 
         <nav className="main-nav" aria-label="Navegação principal">
-          <a className="nav-link active" href="#descobrir"><span>◈</span> Descobrir</a>
-          <a className="nav-link" href="/recomendacoes"><span>✧</span> Recomendações</a>
+          <a className="nav-link active" href="#descobrir" aria-current="page"><span>◈</span> Descobrir</a>
+          <Link className="nav-link" href="/recomendacoes"><span>✧</span> Recomendações</Link>
           <Link className="nav-link" href="/perfis-passados"><span>↶</span> Perfis passados</Link>
           <Link className="nav-link" href="/matches"><span>♡</span> Matches</Link>
-          <Link className="nav-link" href="/curtidas-enviadas"><span>↗</span> Curtidas enviadas</Link>
           <Link className="nav-link" href="/curtidas-recebidas"><span>↙</span> Curtiram você</Link>
+          <Link className="nav-link" href="/curtidas-enviadas"><span>↗</span> Curtidas enviadas</Link>
           <Link className="nav-link" href="/pessoas-bloqueadas"><span>⊘</span> Pessoas bloqueadas</Link>
         </nav>
 
