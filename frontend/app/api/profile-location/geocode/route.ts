@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 type GeocodeAddress = {
   city?: string;
@@ -47,6 +48,12 @@ export async function POST(request: Request) {
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) return NextResponse.json({ error: "Sessão necessária." }, { status: 401 });
 
+  const { data: { claims }, error: claimsError } = await supabase.auth.getClaims();
+  const sessionId = typeof claims?.session_id === "string" ? claims.session_id : null;
+  if (claimsError || claims?.sub !== user.id || !sessionId) {
+    return NextResponse.json({ error: "Sessão inválida." }, { status: 401 });
+  }
+
   let body: Record<string, unknown>;
   try {
     const parsed: unknown = await request.json();
@@ -93,7 +100,11 @@ export async function POST(request: Request) {
     return NextResponse.json(cached.data, { headers: { "Cache-Control": "private, max-age=3600" } });
   }
 
-  const { data: canGeocode, error: rateLimitError } = await supabase.rpc("claim_location_geocode_request");
+  const admin = createAdminClient();
+  const { data: canGeocode, error: rateLimitError } = await admin.rpc("claim_location_geocode_request", {
+    p_user_id: user.id,
+    p_session_id: sessionId,
+  });
   if (rateLimitError) {
     return NextResponse.json({ error: "Não foi possível validar a solicitação de localização." }, { status: 503 });
   }
