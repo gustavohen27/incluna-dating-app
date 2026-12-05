@@ -46,7 +46,7 @@ export function MessageReportButton({ messageId }: Props) {
   }
 
   return (
-    <div className="chat-message-report">
+    <div className={"chat-message-report" + (open ? " is-open" : "")}>
       <button
         type="button"
         className="chat-message-report-trigger"
