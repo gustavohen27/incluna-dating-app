@@ -23,10 +23,10 @@ const titles: Record<Kind, { title: string; eyebrow: string; description: string
 const nav = [
   ["◈", "Descobrir", "/"],
   ["✧", "Recomendações", "/recomendacoes"],
-  ["♡", "Matches", "/matches"],
-  ["◎", "Curtidas recebidas", "/curtidas-recebidas"],
-  ["↗", "Curtidas enviadas", "/curtidas-enviadas"],
   ["↶", "Perfis passados", "/perfis-passados"],
+  ["♡", "Matches", "/matches"],
+  ["↙", "Curtiram você", "/curtidas-recebidas"],
+  ["↗", "Curtidas enviadas", "/curtidas-enviadas"],
   ["⊘", "Pessoas bloqueadas", "/pessoas-bloqueadas"],
 ] as const;
 
