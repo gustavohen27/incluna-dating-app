@@ -55,10 +55,10 @@ export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
   try {
     if (!origin || new URL(origin).origin !== request.nextUrl.origin) {
-      return jsonError("Origem da requisição não autorizada.", 403);
+      return jsonError("Request origin is not authorized.", 403);
     }
   } catch {
-    return jsonError("Origem da requisição não autorizada.", 403);
+    return jsonError("Request origin is not authorized.", 403);
   }
 
   const supabase = await createClient();
@@ -68,46 +68,46 @@ export async function POST(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (authError || !user) {
-    return jsonError("Sua sessão expirou. Entre novamente.", 401);
+    return jsonError("Your session has expired. Please sign in again.", 401);
   }
 
   const { data: sessionIsActive, error: sessionError } = await supabase.rpc(
     "session_is_active"
   );
   if (sessionError || sessionIsActive !== true) {
-    return jsonError("Sua sessão expirou. Entre novamente.", 401);
+    return jsonError("Your session has expired. Please sign in again.", 401);
   }
 
   const { data: uploadAllowed, error: rateLimitError } = await supabase.rpc(
     "consume_profile_photo_upload_rate_limit"
   );
   if (rateLimitError) {
-    return jsonError("Não foi possível validar o limite de envios. Tente novamente mais tarde.", 503);
+    return jsonError("Could not verify the upload limit. Please try again later.", 503);
   }
   if (uploadAllowed !== true) {
     return NextResponse.json(
-      { error: "Você atingiu o limite de 10 tentativas de envio por hora. Tente novamente mais tarde." },
+      { error: "You have reached the limit of 10 upload attempts per hour. Please try again later." },
       { status: 429, headers: { "Retry-After": "3600" } }
     );
   }
 
   const contentLengthHeader = request.headers.get("content-length");
   if (contentLengthHeader !== null && !/^\d+$/.test(contentLengthHeader)) {
-    return jsonError("Cabeçalho de tamanho da requisição inválido.", 400);
+    return jsonError("Invalid request size header.", 400);
   }
   if (contentLengthHeader !== null && Number(contentLengthHeader) > MAX_REQUEST_BYTES) {
-    return jsonError("O envio ultrapassa o limite permitido.", 413);
+    return jsonError("The upload exceeds the allowed limit.", 413);
   }
 
   let formData: FormData;
   try {
     const boundedBody = await readBoundedBody(request, MAX_REQUEST_BYTES);
     if (boundedBody === null) {
-      return jsonError("O envio ultrapassa o limite permitido.", 413);
+      return jsonError("The upload exceeds the allowed limit.", 413);
     }
     const contentType = request.headers.get("content-type");
     if (!contentType?.toLowerCase().startsWith("multipart/form-data;")) {
-      return jsonError("Envie a imagem usando um formulário multipart.", 400);
+      return jsonError("Submit the image using a multipart form.", 400);
     }
     const bodyBuffer = new ArrayBuffer(boundedBody.byteLength);
     new Uint8Array(bodyBuffer).set(boundedBody);
@@ -115,24 +115,24 @@ export async function POST(request: NextRequest) {
       headers: { "content-type": contentType },
     }).formData();
   } catch {
-    return jsonError("Não foi possível ler a imagem enviada.", 400);
+    return jsonError("Could not read the uploaded image.", 400);
   }
 
   const entry = formData.get("file");
   if (!entry || typeof entry === "string" || !("arrayBuffer" in entry)) {
-    return jsonError("Envie uma única imagem.", 400);
+    return jsonError("Upload one image at a time.", 400);
   }
   const file = entry as File;
 
   if (file.size <= 0 || file.size > MAX_PHOTO_BYTES) {
-    return jsonError("A imagem original deve ter no máximo 2 MB.", 413);
+    return jsonError("The original image must be no larger than 2 MB.", 413);
   }
 
   const { data: consentActive, error: consentError } = await supabase.rpc(
     "has_active_photo_consent"
   );
   if (consentError || consentActive !== true) {
-    return jsonError("Autorize o armazenamento e processamento das fotos antes de enviar.", 403);
+    return jsonError("Please authorize photo storage and processing before uploading.", 403);
   }
 
   const { data: profile, error: profileError } = await supabase
@@ -142,7 +142,7 @@ export async function POST(request: NextRequest) {
     .maybeSingle();
 
   if (profileError || !profile) {
-    return jsonError("Não foi possível localizar seu perfil.", 404);
+    return jsonError("Could not find your profile.", 404);
   }
 
   const { data: currentPhotos, error: photosError } = await supabase
@@ -152,10 +152,10 @@ export async function POST(request: NextRequest) {
     .order("position", { ascending: true });
 
   if (photosError) {
-    return jsonError("Não foi possível verificar sua galeria.", 500);
+    return jsonError("Could not verify your gallery.", 500);
   }
   if ((currentPhotos?.length ?? 0) >= MAX_PROFILE_PHOTOS) {
-    return jsonError("Você pode manter no máximo seis fotos.", 409);
+    return jsonError("You can have up to six photos.", 409);
   }
 
   const requestedPositionRaw = formData.get("position");
@@ -164,11 +164,11 @@ export async function POST(request: NextRequest) {
     nextPosition = Math.max(-1, ...(currentPhotos ?? []).map((photo) => photo.position)) + 1;
   } else {
     if (typeof requestedPositionRaw !== "string" || !/^[0-5]$/.test(requestedPositionRaw)) {
-      return jsonError("O espaço escolhido para a foto não é válido.", 400);
+      return jsonError("The selected photo position is invalid.", 400);
     }
     nextPosition = Number(requestedPositionRaw);
     if ((currentPhotos ?? []).some((photo) => photo.position === nextPosition)) {
-      return jsonError("Esse espaço da galeria já está ocupado. Atualize a página e tente novamente.", 409);
+      return jsonError("This gallery position is already occupied. Refresh the page and try again.", 409);
     }
   }
 
@@ -179,14 +179,14 @@ export async function POST(request: NextRequest) {
     if (error instanceof PhotoImageValidationError) {
       return jsonError(error.message, 422);
     }
-    return jsonError("Não foi possível processar a imagem.", 422);
+    return jsonError("Could not process the image.", 422);
   }
 
   let admin: ReturnType<typeof createAdminClient>;
   try {
     admin = createAdminClient();
   } catch {
-    return jsonError("O envio de fotos ainda não está configurado no servidor.", 503);
+    return jsonError("Photo uploads are not configured on the server yet.", 503);
   }
 
   const incomingDigest = createHash("sha256").update(normalized).digest("hex");
@@ -197,13 +197,13 @@ export async function POST(request: NextRequest) {
 
     // Fail closed: do not accept another image if the existing gallery cannot be checked.
     if (existingFileError || !existingFile) {
-      return jsonError("Não foi possível conferir as fotos já existentes. Tente novamente.", 503);
+      return jsonError("Could not check existing photos. Please try again.", 503);
     }
 
     const existingBytes = Buffer.from(await existingFile.arrayBuffer());
     const existingDigest = createHash("sha256").update(existingBytes).digest("hex");
     if (existingDigest === incomingDigest) {
-      return jsonError("Essa foto já está na sua galeria. Escolha uma imagem diferente.", 409);
+      return jsonError("This photo is already in your gallery. Choose a different image.", 409);
     }
   }
 
@@ -222,18 +222,18 @@ export async function POST(request: NextRequest) {
       .from("photos")
       .remove([path]);
     if (cleanupError) {
-      return jsonError("O envio falhou e um arquivo temporário pode precisar de limpeza.", 500);
+      return jsonError("The upload failed, and a temporary file may need to be cleaned up.", 500);
     }
     if (
       uploadError.message.includes("23514") ||
       uploadError.message.toLowerCase().includes("at most 6")
     ) {
-      return jsonError("O limite de seis fotos foi atingido.", 409);
+      return jsonError("The six-photo limit has been reached.", 409);
     }
     if (uploadError.message.includes("Active photo consent")) {
-      return jsonError("Autorize o armazenamento e processamento das fotos antes de enviar.", 403);
+      return jsonError("Please authorize photo storage and processing before uploading.", 403);
     }
-    return jsonError("Não foi possível enviar a imagem. Tente novamente.", 400);
+    return jsonError("Could not upload the image. Please try again.", 400);
   }
 
   const { error: metadataError } = await admin
@@ -253,7 +253,7 @@ export async function POST(request: NextRequest) {
       .eq("path", path);
 
     if (metadataCleanupError) {
-      return jsonError("O registro da imagem falhou e precisa de verificação antes de tentar novamente.", 500);
+      return jsonError("The image record could not be saved and must be checked before trying again.", 500);
     }
 
     const { error: storageCleanupError } = await admin.storage
@@ -261,17 +261,17 @@ export async function POST(request: NextRequest) {
       .remove([path]);
 
     if (storageCleanupError) {
-      return jsonError("O registro falhou e um arquivo temporário pode precisar de limpeza.", 500);
+      return jsonError("The record could not be saved, and a temporary file may need to be cleaned up.", 500);
     }
 
     if (
       metadataError.message.includes("23514") ||
       metadataError.message.toLowerCase().includes("at most 6")
     ) {
-      return jsonError("O limite de seis fotos foi atingido.", 409);
+      return jsonError("The six-photo limit has been reached.", 409);
     }
     if (metadataError.message.includes("Active photo consent")) {
-      return jsonError("O consentimento de fotos foi revogado antes da conclusão do envio.", 403);
+      return jsonError("Photo consent was revoked before the upload was completed.", 403);
     }
     if (
       metadataError.code === "23505" &&
@@ -279,11 +279,11 @@ export async function POST(request: NextRequest) {
         metadataError.details?.includes("(profile_id, position)"))
     ) {
       return jsonError(
-        "Essa posição da galeria acabou de ser ocupada. Atualize a galeria e tente novamente.",
+        "This gallery position was just occupied. Refresh the gallery and try again.",
         409
       );
     }
-    return jsonError("Não foi possível registrar a imagem enviada.", 400);
+    return jsonError("Could not save the uploaded image record.", 400);
   }
 
   return NextResponse.json(
