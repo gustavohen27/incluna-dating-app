@@ -121,10 +121,11 @@ export function ProfileChangesProvider({
     if (!isDirty || isSaving) return;
 
     if (discoverable) {
-      const requiredIds = ["basics.display_name", "basics.age", "basics.city"];
+      // A localização é opcional; a descoberta exige apenas nome e idade válidos e públicos.
+      const requiredIds = ["basics.display_name", "basics.age"];
       for (const id of requiredIds) {
         if (!values[id]?.trim()) {
-          setStatus("Preencha nome, idade e cidade antes de ativar a descoberta.");
+          setStatus("Preencha nome e idade antes de ativar a descoberta.");
           return;
         }
       }
@@ -155,7 +156,7 @@ export function ProfileChangesProvider({
         p_photos: photoSettings.map((photo) => ({ id: photo.id, is_public: photo.isPublic, position: photo.position })),
       });
       if (error) {
-        setStatus(error.message.includes("Name, age and city")
+        setStatus(error.message.includes("Name and age")
           ? "Para aparecer na descoberta, nome, idade e cidade precisam estar preenchidos e públicos."
           : "Não foi possível salvar. Nenhuma alteração foi aplicada.");
         return;
