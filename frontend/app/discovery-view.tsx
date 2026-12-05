@@ -371,7 +371,7 @@ function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId,
               <ProfileActionMenu targetProfileId={item.profile_id} ownProfileId={ownProfileId} context={kind === "match" ? "match" : kind === "sent" ? "sent-like" : "incoming"} disabled={busyProfileId !== null} onComplete={(action) => onActionComplete(item, action)} />
               <Link className="profile-card-click-overlay" href={"/perfil/" + item.profile_id} aria-label={"Visualizar perfil de " + name} />
               <div className="interaction-profile-photo">
-                {photoPath ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(photoPath)} alt="" loading="lazy" decoding="async" /> : <span>i</span>}
+                {photoPath ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(photoPath)} alt="" loading="lazy" decoding="async" /> : <span className="recommendation-card-placeholder">i</span>}
                 <span className="interaction-profile-tag">{kind === "match" ? "Match" : kind === "sent" ? "Curtida enviada" : "Curtiu você"}</span>
               </div>
               <div className="interaction-profile-body">
@@ -776,7 +776,7 @@ export default function HomePage() {
           <Link className="nav-link" href="/perfis-passados"><span>↶</span> Perfis passados</Link>
           <Link className="nav-link" href="/matches"><span>♡</span> Matches</Link>
           <Link className="nav-link" href="/curtidas-enviadas"><span>↗</span> Curtidas enviadas</Link>
-          <Link className="nav-link" href="/curtidas-recebidas"><span>◎</span> Curtiram você</Link>
+          <Link className="nav-link" href="/curtidas-recebidas"><span>↙</span> Curtiram você</Link>
           <Link className="nav-link" href="/pessoas-bloqueadas"><span>⊘</span> Pessoas bloqueadas</Link>
         </nav>
 
