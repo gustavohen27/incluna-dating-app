@@ -2754,3 +2754,11 @@ body{background:var(--paper)}
 @media (max-width: 520px) {
   .chat-topbar-right { gap: 9px; }
 }
+
+@media (max-width: 760px) {
+  .chat-topbar {
+    width: calc(100% + 18px);
+    margin-left: -9px;
+    padding: 10px 9px;
+  }
+}
