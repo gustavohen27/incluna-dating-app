@@ -191,7 +191,8 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
               <strong>{profile ? publicName : hasSearched ? "No profiles available" : "Waiting for search"} <span>{profileDetails}</span></strong>
             </div>
             <span className="photo-status">{profile ? "Public profile information" : hasSearched ? "No profiles found with these filters" : "Apply filters to start searching"}</span>
-            <div className="photo-thumbnails" aria-label="Other profile photos">
+          </div>
+          <div className="photo-thumbnails" aria-label="Other profile photos">
             {Array.from({ length: 5 }, (_, index) => {
               const path = photoPaths[index];
               return (
@@ -208,7 +209,6 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
                 </button>
               );
             })}
-            </div>
           </div>
           <div className="profile-card-actions" aria-label="Profile actions">
             <button className="profile-action-pass" type="button" onClick={onPass} disabled={!profile || isActing} aria-label="Pass on this profile">
@@ -923,7 +923,7 @@ export default function HomePage() {
       </aside>
 
       <div className="main-column">
-        <div className="mobile-discovery-controls">
+        <div className={"mobile-discovery-controls" + (mobilePanel ? " mobile-panel-open mobile-panel-" + mobilePanel : "")}>
           {mobilePanel === null ? (
             <>
               <button type="button" aria-label="Open pages" onClick={() => setMobilePanel("pages")}>☰</button>
