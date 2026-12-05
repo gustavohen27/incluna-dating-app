@@ -10,6 +10,7 @@ import { calculateSimilaritySummary, rankRecommendationCandidates } from "@/lib/
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
 import { DonationNavLink } from "@/app/components/donation-nav-link";
 import { formatLocationDistance } from "@/lib/location-distance";
+import { signOut } from "@/app/auth/actions";
 
 type DiscoveryProfile = { profile_id: number; public_data: Record<string, unknown> };
 type DiscoveryPhoto = { profile_id: number; photo_path: string; photo_position: number };
@@ -190,8 +191,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
               <strong>{profile ? publicName : hasSearched ? "No profiles available" : "Waiting for search"} <span>{profileDetails}</span></strong>
             </div>
             <span className="photo-status">{profile ? "Public profile information" : hasSearched ? "No profiles found with these filters" : "Apply filters to start searching"}</span>
-          </div>
-          <div className="photo-thumbnails" aria-label="Other profile photos">
+            <div className="photo-thumbnails" aria-label="Other profile photos">
             {Array.from({ length: 5 }, (_, index) => {
               const path = photoPaths[index];
               return (
@@ -208,6 +208,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
                 </button>
               );
             })}
+            </div>
           </div>
           <div className="profile-card-actions" aria-label="Profile actions">
             <button className="profile-action-pass" type="button" onClick={onPass} disabled={!profile || isActing} aria-label="Pass on this profile">
@@ -555,6 +556,14 @@ export default function HomePage() {
   const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);
   const searchInFlight = useRef(false);
   const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (mobilePanel === null) return;
+    window.history.pushState({ inclunaMobilePanel: true }, "", window.location.pathname + "#mobile-menu");
+    const closeOnBack = () => setMobilePanel(null);
+    window.addEventListener("popstate", closeOnBack);
+    return () => window.removeEventListener("popstate", closeOnBack);
+  }, [mobilePanel]);
 
   useEffect(() => {
     let cancelled = false;
@@ -925,11 +934,11 @@ export default function HomePage() {
             <div className="mobile-panel-heading">
               <button type="button" aria-label="Return to discovery" onClick={() => setMobilePanel(null)}>‹</button>
               <strong>{mobilePanel === "pages" ? "Pages" : mobilePanel === "filters" ? "Filters" : "Settings"}</strong>
-              {mobilePanel === "filters" ? <button type="button" aria-label="Return to settings" onClick={() => setMobilePanel("settings")}>⚙</button> : <button type="button" aria-label="Close menu" onClick={() => setMobilePanel(null)}>×</button>}
+              <button type="button" aria-label="Close menu" onClick={() => setMobilePanel(null)}>×</button>
             </div>
           )}
           {mobilePanel === "pages" && (
-            <nav className="mobile-card-menu" aria-label="Pages">
+            <nav className="mobile-card-menu" aria-label="Pages" onClick={(event) => { if (event.target === event.currentTarget) setMobilePanel(null); }}>
               <button type="button" onClick={() => setMobilePanel(null)}>◈ Discover</button>
               <Link href="/recomendacoes">✧ Recommendations</Link>
               <Link href="/perfis-passados">↶ Passed profiles</Link>
@@ -940,12 +949,13 @@ export default function HomePage() {
             </nav>
           )}
           {mobilePanel === "settings" && (
-            <nav className="mobile-card-menu" aria-label="Settings">
-              <DonationNavLink />
+            <nav className="mobile-card-menu" aria-label="Settings" onClick={(event) => { if (event.target === event.currentTarget) setMobilePanel(null); }}>
+              <button type="button" onClick={() => setMobilePanel("filters")}>⌘ Filters</button>
               <Link href="/chat">✉ Messages</Link>
               <Link href="/perfil">↗ Profile</Link>
               <Link href="/configuracoes">⚙ Account settings</Link>
-              <button type="button" onClick={() => setMobilePanel("filters")}>⌘ Filters</button>
+              <DonationNavLink />
+              <form action={signOut} className="mobile-signout-form"><button type="submit">↪ Sign out</button></form>
             </nav>
           )}
         </div>
