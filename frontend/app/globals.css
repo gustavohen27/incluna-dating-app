@@ -3106,13 +3106,13 @@ body{background:var(--paper)}
   .app-shell .switcher-heading > div { display: none; }
   .app-shell .switcher-count { margin-left: auto; }
 
-  .app-shell .main-profile-frame { gap: 0; }
+  .app-shell .main-profile-frame { position: relative; gap: 0; }
   .app-shell .main-photo { position: relative; overflow: hidden; }
   .app-shell .photo-thumbnails {
     position: absolute;
     z-index: 5;
     right: 0;
-    bottom: 12px;
+    bottom: 82px;
     left: 0;
     display: flex;
     justify-content: center;
@@ -3152,7 +3152,7 @@ body{background:var(--paper)}
   }
 
   /* Full-screen Pages and Settings sheets; the blank area closes on outside touch. */
-  .mobile-discovery-controls:has(.mobile-panel-heading) {
+  .mobile-discovery-controls.mobile-panel-open:not(.mobile-panel-filters) {
     position: fixed;
     inset: 0;
     z-index: 210;
@@ -3226,6 +3226,19 @@ body{background:var(--paper)}
   .mobile-card-menu > button:active,
   .mobile-signout-form > button:active { transform: scale(.985); }
 
+  .mobile-discovery-controls.mobile-panel-filters {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 210;
+    display: flex;
+    min-height: 66px;
+    height: 66px;
+    padding: 0;
+    border: 0;
+    background: rgba(9,9,20,.985);
+  }
   .sidebar.mobile-filter-open {
     inset: 66px 0 0;
     z-index: 205;
