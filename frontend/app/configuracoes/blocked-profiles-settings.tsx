@@ -72,7 +72,7 @@ export function BlockedProfilesSettings({ cacheKey }: { cacheKey: string }) {
             return <div className="blocked-settings-item" key={item.profile_id}><div><strong>{name}</strong><span>{details || "Limited public information"}</span></div><button type="button" disabled={busyId !== null} onClick={() => void unblock(item)}>{busyId === item.profile_id ? "Please wait..." : "Unblock"}</button></div>;
           })}
         </div>
-      ) : <p className="auth-description">Você não tem people blocked no momento.</p>}
+      ) : <p className="auth-description">You have not blocked anyone.</p>}
       <Link className="blocked-settings-link" href="/pessoas-bloqueadas">Open full list</Link>
     </section>
   );
