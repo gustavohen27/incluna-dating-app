@@ -50,15 +50,14 @@ export function DonationPixPanel({ pixKey, keyType, receiverName, city, wisePaym
           <p>The Pix key will be available here once setup is complete.</p>
         </div>
       )}
-      <div className="donation-pix-pending">
+      <div className="donation-pix-pending donation-international-support">
         <strong>Supporting from another country?</strong>
         <p>You can also contribute internationally through Wise.</p>
         <a
-          className="donation-copy-button"
+          className="donation-copy-button donation-wise-button"
           href={wisePaymentUrl}
           target="_blank"
           rel="noopener noreferrer"
-          style={{ display: "block", textAlign: "center", textDecoration: "none" }}
         >
           Contribute with Wise
         </a>
