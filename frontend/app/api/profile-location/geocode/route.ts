@@ -48,7 +48,8 @@ export async function POST(request: Request) {
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) return NextResponse.json({ error: "Sessão necessária." }, { status: 401 });
 
-  const { data: { claims }, error: claimsError } = await supabase.auth.getClaims();
+  const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
+  const claims = claimsData?.claims;
   const sessionId = typeof claims?.session_id === "string" ? claims.session_id : null;
   if (claimsError || claims?.sub !== user.id || !sessionId) {
     return NextResponse.json({ error: "Sessão inválida." }, { status: 401 });
