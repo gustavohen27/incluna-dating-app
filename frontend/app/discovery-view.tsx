@@ -81,7 +81,7 @@ function MultiSelectFilter({
           aria-label={selected.length ? "Add another option for " + label : "Select " + label}
           onClick={() => setIsOpen((open) => !open)}
         >
-          {!selected.length && <span className="discovery-multi-select-trigger-label">Selecionar...</span>}
+          {!selected.length && <span className="discovery-multi-select-trigger-label">Select...</span>}
           <span className="discovery-multi-select-trigger-icon" aria-hidden="true">+</span>
         </button>
       </div>
@@ -161,11 +161,11 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
   ) : null;
 
   return (
-    <section className="switcher-section" id="visualizador-perfis" aria-label="Visualizador de perfis recomendados">
+    <section className="switcher-section" id="visualizador-perfis" aria-label="Recommended profile viewer">
       <div className="switcher-heading">
         <div>
           <span className="eyebrow">DISCOVER AT YOUR OWN PACE</span>
-          <h2>Uma pessoa de cada vez.</h2>
+          <h2>One person at a time.</h2>
         </div>
         <span className="switcher-count">{profileCount ? (profileIndex + 1) + " / " + profileCount : "— / —"}</span>
       </div>
@@ -181,7 +181,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
           {profile && <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={ownProfileId} context="discovery" disabled={isActing} onComplete={(action) => { if (action === "block") onRemoveProfile(profile.profile_id); }} />}
           <div className="main-photo">
             {profile && <Link className="main-photo-profile-link" href={"/perfil/" + profile.profile_id} aria-label={"View profile of " + publicName} />}
-            {activePhotoPath ? <img className="discovery-main-photo-image" src={photoUrl(activePhotoPath)} alt={"Photo " + (activePhoto + 1) + " de " + publicName} fetchPriority="high" decoding="async" /> : <div className="photo-placeholder-mark">i</div>}
+            {activePhotoPath ? <img className="discovery-main-photo-image" src={photoUrl(activePhotoPath)} alt={"Photo " + (activePhoto + 1) + " of " + publicName} fetchPriority="high" decoding="async" /> : <div className="photo-placeholder-mark">i</div>}
             {likedYou && <span className="discovery-liked-you-tag">♡ This person liked you</span>}
             {distanceLabel && <span className="profile-distance-badge">{distanceLabel}</span>}
             <div className="photo-caption">
@@ -248,7 +248,7 @@ function ProfileInformation({ profile, viewerProfileData }: { profile: Discovery
   const similaritySummary = calculateSimilaritySummary(viewerProfileData, profile?.public_data ?? null);
   const matchCategories = similaritySummary.indicators;
   const compatibilityGroups = [
-    { id: "goals", label: "Objetivos", description: "O que cada pessoa procura", score: similaritySummary.categories.find((item) => item.id === "goals")?.score ?? null, indicators: matchCategories.filter((item) => item.id.startsWith("basics.")) },
+    { id: "goals", label: "Goals", description: "What each person is looking for", score: similaritySummary.categories.find((item) => item.id === "goals")?.score ?? null, indicators: matchCategories.filter((item) => item.id.startsWith("basics.")) },
     { id: "signs", label: "Zodiac signs", description: "Similarity between astrological classifications", score: similaritySummary.categories.find((item) => item.id === "signs")?.score ?? null, indicators: matchCategories.filter((item) => item.id === "lifestyle.zodiac" || item.id === "lifestyle.chinese_zodiac") },
     { id: "personality", label: "Personality", description: "Similarity between personality systems", score: similaritySummary.categories.find((item) => item.id === "personality")?.score ?? null, indicators: matchCategories.filter((item) => item.id.startsWith("personality.")) },
   ].filter((group) => group.score !== null && group.indicators.length > 0);
@@ -361,7 +361,7 @@ function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId,
   const visible = items.slice(page * pageSize, page * pageSize + pageSize);
   return (
     <div className="interaction-carousel">
-      <button className="interaction-carousel-arrow" type="button" aria-label="Perfis anteriores" onClick={() => setPage((current) => Math.max(0, current - 1))} disabled={page === 0}>‹</button>
+      <button className="interaction-carousel-arrow" type="button" aria-label="Previous profiles" onClick={() => setPage((current) => Math.max(0, current - 1))} disabled={page === 0}>‹</button>
       <div className="interaction-profile-grid">
         {visible.map((item) => {
           const name = typeof item.public_data.Name === "string" ? item.public_data.Name : "Profile";
@@ -729,7 +729,7 @@ export default function HomePage() {
     if (isActing || searchInFlight.current) return;
     searchInFlight.current = true;
     setIsSearching(true);
-    setSearchMessage("Buscando perfis...");
+    setSearchMessage("Searching for profiles...");
     try {
       const supabase = createClient();
       const maxDistanceValue = nextValues["basics.distance_km"];
@@ -826,7 +826,7 @@ export default function HomePage() {
         <nav className="main-nav" aria-label="Main navigation">
           <a className="nav-link active" href="#descobrir" aria-current="page"><span>◈</span> Discover</a>
           <Link className="nav-link" href="/recomendacoes"><span>✧</span> Recommendations</Link>
-          <Link className="nav-link" href="/perfis-passados"><span>↶</span> Perfis passados</Link>
+          <Link className="nav-link" href="/perfis-passados"><span>↶</span> Passed profiles</Link>
           <Link className="nav-link" href="/matches"><span>♡</span> Matches</Link>
           <Link className="nav-link" href="/curtidas-recebidas"><span>↙</span> People Who Like You</Link>
           <Link className="nav-link" href="/curtidas-enviadas"><span>↗</span> Likes sent</Link>
@@ -836,7 +836,7 @@ export default function HomePage() {
         <div className="filter-panel" id="configuracoes">
           <div className="filter-heading">
             <div>
-              <span className="eyebrow">SUA BUSCA</span>
+              <span className="eyebrow">YOUR SEARCH</span>
               <h2>Preferences</h2>
             </div>
             <span className="filter-icon">⌘</span>
@@ -907,7 +907,7 @@ export default function HomePage() {
         </div>
 
         <div className="sidebar-bottom">
-          <div className="prototype-label"><span /> Ambiente de desenvolvimento</div>
+          <div className="prototype-label"><span /> Ambiente of desenvolvimento</div>
         </div>
       </aside>
 
@@ -915,7 +915,7 @@ export default function HomePage() {
         <header className="topbar">
           <div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Discover</div>
           <div className="topbar-right">
-            <div className="messages-nav-group">{unreadMessagesCount > 0 && <span className="messages-unread-badge" aria-label={`${unreadMessagesCount} mensagens unread`} aria-live="polite">{unreadMessagesCount > 99 ? "99+" : unreadMessagesCount}</span>}<Link className="messages-link" href="/chat" aria-label={unreadMessagesCount > 0 ? `Messages, ${unreadMessagesCount} unread` : "Messages"} title="Open chat">Messages <span aria-hidden="true">✉</span></Link></div>
+            <div className="messages-nav-group">{unreadMessagesCount > 0 && <span className="messages-unread-badge" aria-label={`${unreadMessagesCount} unread messages`} aria-live="polite">{unreadMessagesCount > 99 ? "99+" : unreadMessagesCount}</span>}<Link className="messages-link" href="/chat" aria-label={unreadMessagesCount > 0 ? `Messages, ${unreadMessagesCount} unread` : "Messages"} title="Open chat">Messages <span aria-hidden="true">✉</span></Link></div>
             <DonationNavLink />
             <Link className="profile-link" href="/perfil">Profile <span>↗</span></Link>
             <Link className="settings-link" href="/configuracoes" aria-label="Settings" title="Settings">⚙</Link>
@@ -951,7 +951,7 @@ export default function HomePage() {
                       
                       const photoPath = photoPathsByProfile[profile.profile_id]?.[0];
                       const indicatorCounts = [
-                        { id: "goals", label: "Objetivos", count: indicators.filter((item) => item.id.startsWith("basics.")).length },
+                        { id: "goals", label: "Goals", count: indicators.filter((item) => item.id.startsWith("basics.")).length },
                         { id: "signs", label: "Zodiac signs", count: indicators.filter((item) => item.id === "lifestyle.zodiac" || item.id === "lifestyle.chinese_zodiac").length },
                         { id: "personality", label: "Personality", count: indicators.filter((item) => item.id.startsWith("personality.")).length },
                       ].filter((group) => group.count > 0);
