@@ -19,8 +19,8 @@ const filterGroups = PROFILE_GROUPS.map((group) => {
     return {
       title: group.title,
       groups: [
-        { title: "Informações pessoais", fields: group.fields.filter((field) => field.id === "basics.age") },
-        { title: "Relacionamentos", fields: group.fields.filter((field) => field.id.startsWith("basics.relationship") || field.id === "basics.looking_for") },
+        { title: "Personal information", fields: group.fields.filter((field) => field.id === "basics.age") },
+        { title: "Relationships", fields: group.fields.filter((field) => field.id.startsWith("basics.relationship") || field.id === "basics.looking_for") },
       ],
     };
   }
@@ -78,7 +78,7 @@ function MultiSelectFilter({
           type="button"
           className={"discovery-multi-select-trigger " + (selected.length ? "has-selection" : "is-empty")}
           aria-expanded={isOpen}
-          aria-label={selected.length ? "Adicionar outra opção para " + label : "Selecionar " + label}
+          aria-label={selected.length ? "Add another option for " + label : "Select " + label}
           onClick={() => setIsOpen((open) => !open)}
         >
           {!selected.length && <span className="discovery-multi-select-trigger-label">Selecionar...</span>}
@@ -88,10 +88,10 @@ function MultiSelectFilter({
       {isOpen && (
         <div className="discovery-multi-select-menu">
           <label className="discovery-multi-select-search" htmlFor={searchId}>
-            <span className="sr-only">Pesquisar opções de {label}</span>
-            <input id={searchId} type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Pesquisar opções..." autoComplete="off" />
+            <span className="sr-only">Search options for {label}</span>
+            <input id={searchId} type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search options..." autoComplete="off" />
           </label>
-          <div className="discovery-multi-select-options" role="group" aria-label={"Opções de " + label}>
+          <div className="discovery-multi-select-options" role="group" aria-label={"Options for " + label}>
             {filteredOptions.map((option) => {
               const active = selected.includes(option);
               return (
@@ -107,7 +107,7 @@ function MultiSelectFilter({
                 </button>
               );
             })}
-            {filteredOptions.length === 0 && <span className="discovery-multi-select-empty">Nenhuma opção encontrada.</span>}
+            {filteredOptions.length === 0 && <span className="discovery-multi-select-empty">No options found.</span>}
           </div>
         </div>
       )}
@@ -127,8 +127,8 @@ function AgeRangeFilter({ minValue, maxValue, onChange }: { minValue: string; ma
         <div className="age-range-track">
           <div className="age-range-selected" />
         </div>
-        <input aria-label="Idade mínima" type="range" min={18} max={100} step={1} value={min} onChange={(event) => onChange("basics.age.min", String(Math.min(Number(event.target.value), max)))} />
-        <input aria-label="Idade máxima" type="range" min={18} max={100} step={1} value={max} onChange={(event) => onChange("basics.age.max", String(Math.max(Number(event.target.value), min)))} />
+        <input aria-label="Minimum age" type="range" min={18} max={100} step={1} value={min} onChange={(event) => onChange("basics.age.min", String(Math.min(Number(event.target.value), max)))} />
+        <input aria-label="Maximum age" type="range" min={18} max={100} step={1} value={max} onChange={(event) => onChange("basics.age.max", String(Math.max(Number(event.target.value), min)))} />
       </div>
     </div>
   );
@@ -142,13 +142,13 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
   const activePhoto = activePhotoIndex;
   const activePhotoPath = photoPaths[activePhoto] ?? null;
   const photoUrl = (path: string) => "/api/discovery-photos?path=" + encodeURIComponent(path);
-  const publicName = typeof profile?.public_data.Name === "string" ? profile.public_data.Name : "Perfil sem nome público";
+  const publicName = typeof profile?.public_data.Name === "string" ? profile.public_data.Name : "Profile without a public name";
   const distanceLabel = typeof profile?.public_data.Distance === "string"
     ? formatLocationDistance(profile.public_data.Distance)
     : null;
   const profileDetails = [profile?.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
   const previewLabel = (item: DiscoveryProfile | null) => {
-    const name = typeof item?.public_data.Name === "string" ? item.public_data.Name : "Perfil";
+    const name = typeof item?.public_data.Name === "string" ? item.public_data.Name : "Profile";
     const details = [item?.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
     return details ? name + " · " + details : name;
   };
@@ -173,7 +173,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
       <div className="profile-stage">
         {previewCard(previousProfile, previousPhotoPath, "left")}
 
-        <button className="switch-arrow previous" type="button" onClick={() => onChangeProfile(-1)} disabled={profileCount < 2 || profileIndex === 0 || isActing} aria-label="Voltar ao perfil anterior">
+        <button className="switch-arrow previous" type="button" onClick={() => onChangeProfile(-1)} disabled={profileCount < 2 || profileIndex === 0 || isActing} aria-label="Back to previous profile">
           <span>‹</span>
         </button>
 
@@ -181,16 +181,16 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
           {profile && <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={ownProfileId} context="discovery" disabled={isActing} onComplete={(action) => { if (action === "block") onRemoveProfile(profile.profile_id); }} />}
           <div className="main-photo">
             {profile && <Link className="main-photo-profile-link" href={"/perfil/" + profile.profile_id} aria-label={"Visualizar perfil de " + publicName} />}
-            {activePhotoPath ? <img className="discovery-main-photo-image" src={photoUrl(activePhotoPath)} alt={"Foto " + (activePhoto + 1) + " de " + publicName} fetchPriority="high" decoding="async" /> : <div className="photo-placeholder-mark">i</div>}
-            {likedYou && <span className="discovery-liked-you-tag">♡ Esta pessoa curtiu você</span>}
+            {activePhotoPath ? <img className="discovery-main-photo-image" src={photoUrl(activePhotoPath)} alt={"Photo " + (activePhoto + 1) + " de " + publicName} fetchPriority="high" decoding="async" /> : <div className="photo-placeholder-mark">i</div>}
+            {likedYou && <span className="discovery-liked-you-tag">♡ This person liked you</span>}
             {distanceLabel && <span className="profile-distance-badge">{distanceLabel}</span>}
             <div className="photo-caption">
-              <span className="photo-eyebrow">SEU PRÓXIMO ENCONTRO</span>
-              <strong>{profile ? publicName : hasSearched ? "Nenhum perfil disponível" : "Aguardando busca"} <span>{profileDetails}</span></strong>
+              <span className="photo-eyebrow">YOUR NEXT CONNECTION</span>
+              <strong>{profile ? publicName : hasSearched ? "No profiles available" : "Waiting for search"} <span>{profileDetails}</span></strong>
             </div>
-            <span className="photo-status">{profile ? "Informações públicas do perfil" : hasSearched ? "Nenhum perfil encontrado com estes filtros" : "Aplique os filtros para iniciar a busca"}</span>
+            <span className="photo-status">{profile ? "Public profile information" : hasSearched ? "No profiles found with these filters" : "Apply filters to start searching"}</span>
           </div>
-          <div className="photo-thumbnails" aria-label="Outras fotos do perfil">
+          <div className="photo-thumbnails" aria-label="Other profile photos">
             {Array.from({ length: 5 }, (_, index) => {
               const path = photoPaths[index];
               return (
@@ -200,7 +200,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
                   type="button"
                   onClick={() => path && onChangePhoto(index)}
                   disabled={!path}
-                  aria-label={path ? `Exibir foto ${index + 1}` : `Foto ${index + 1} indisponível`}
+                  aria-label={path ? `Show photo ${index + 1}` : `Photo ${index + 1} unavailable`}
                   aria-pressed={activePhoto === index}
                 >
                   {path ? <img src={photoUrl(path)} alt="" loading="lazy" decoding="async" /> : <span aria-hidden="true" />}
@@ -208,26 +208,26 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
               );
             })}
           </div>
-          <div className="profile-card-actions" aria-label="Ações do perfil">
-            <button className="profile-action-pass" type="button" onClick={onPass} disabled={!profile || isActing} aria-label="Passar este perfil">
-              <span aria-hidden="true">×</span> Passar
+          <div className="profile-card-actions" aria-label="Profile actions">
+            <button className="profile-action-pass" type="button" onClick={onPass} disabled={!profile || isActing} aria-label="Pass on this profile">
+              <span aria-hidden="true">×</span> Pass
             </button>
-            <button className="profile-action-like" type="button" onClick={onLike} disabled={!profile || !canLike || isActing} aria-label="Curtir este perfil">
+            <button className="profile-action-like" type="button" onClick={onLike} disabled={!profile || !canLike || isActing} aria-label="Like this profile">
               <span aria-hidden="true">♡</span> Curtir
             </button>
           </div>
         </div>
 
-        <button className="switch-arrow next" type="button" onClick={() => onChangeProfile(1)} disabled={profileCount < 2 || profileIndex >= profileCount - 1 || isActing} aria-label="Ir para o próximo perfil">
+        <button className="switch-arrow next" type="button" onClick={() => onChangeProfile(1)} disabled={profileCount < 2 || profileIndex >= profileCount - 1 || isActing} aria-label="Go to the next profile">
           <span>›</span>
         </button>
 
         {previewCard(nextProfile, nextPhotoPath, "right")}
       </div>
 
-      {viewerIsDiscoverable === false && <p className="profile-visibility-warning" role="status">Seu perfil não está público. Você pode curtir outras pessoas, mas elas não verão sua curtida em “Curtiram você” enquanto seu perfil permanecer privado.</p>}
+      {viewerIsDiscoverable === false && <p className="profile-visibility-warning" role="status">Your profile is not public. You can like other people, but they will not see your like in “People Who Like You” while your profile remains private.</p>}
       {actionNotice && <p className="profile-action-notice" role="status" aria-live="polite">{actionNotice}</p>}
-      <p className="switcher-hint">Use as setas para navegar ou os botões do cartão para curtir ou passar. Os perfis vizinhos ficam desfocados até serem selecionados.</p>
+      <p className="switcher-hint">Use the arrows to navigate or the card buttons to like or pass. Nearby profiles remain blurred until selected.</p>
     </section>
   );
 }
@@ -249,8 +249,8 @@ function ProfileInformation({ profile, viewerProfileData }: { profile: Discovery
   const matchCategories = similaritySummary.indicators;
   const compatibilityGroups = [
     { id: "goals", label: "Objetivos", description: "O que cada pessoa procura", score: similaritySummary.categories.find((item) => item.id === "goals")?.score ?? null, indicators: matchCategories.filter((item) => item.id.startsWith("basics.")) },
-    { id: "signs", label: "Signos", description: "Semelhança entre classificações astrológicas", score: similaritySummary.categories.find((item) => item.id === "signs")?.score ?? null, indicators: matchCategories.filter((item) => item.id === "lifestyle.zodiac" || item.id === "lifestyle.chinese_zodiac") },
-    { id: "personality", label: "Personalidade", description: "Semelhança entre sistemas tipológicos", score: similaritySummary.categories.find((item) => item.id === "personality")?.score ?? null, indicators: matchCategories.filter((item) => item.id.startsWith("personality.")) },
+    { id: "signs", label: "Zodiac signs", description: "Similarity between astrological classifications", score: similaritySummary.categories.find((item) => item.id === "signs")?.score ?? null, indicators: matchCategories.filter((item) => item.id === "lifestyle.zodiac" || item.id === "lifestyle.chinese_zodiac") },
+    { id: "personality", label: "Personality", description: "Similarity between personality systems", score: similaritySummary.categories.find((item) => item.id === "personality")?.score ?? null, indicators: matchCategories.filter((item) => item.id.startsWith("personality.")) },
   ].filter((group) => group.score !== null && group.indicators.length > 0);
 
   return (
@@ -258,31 +258,31 @@ function ProfileInformation({ profile, viewerProfileData }: { profile: Discovery
       <div className="profile-information-heading">
         <div className="profile-information-heading-main">
           <div>
-            <span className="eyebrow">ALÉM DA PRIMEIRA IMPRESSÃO</span>
-            <h2>Conheça melhor</h2>
+            <span className="eyebrow">BEYOND FIRST IMPRESSIONS</span>
+            <h2>Get to know them better</h2>
           </div>
           {profile && (
-            <Link className="profile-information-open-link" href={"/perfil/" + profile.profile_id} aria-label="Ver perfil completo" title="Ver perfil completo">
+            <Link className="profile-information-open-link" href={"/perfil/" + profile.profile_id} aria-label="View full profile" title="View full profile">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6M19 5l-9 9"/><path d="M18 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
             </Link>
           )}
         </div>
-        <span className="private-note">Informações compartilhadas pela pessoa</span>
+        <span className="private-note">Information shared by this person</span>
       </div>
-      <div className="match-overview" aria-label="Categorias de semelhança">
+      <div className="match-overview" aria-label="Similarity categories">
         <div className="match-overview-heading">
-          <strong>Semelhança entre respostas</strong>
-          <span>Medida descritiva, não previsão de relacionamento</span>
+          <strong>Similarity between answers</strong>
+          <span>A descriptive measure, not a relationship prediction</span>
         </div>
         <div className="match-overall-score">
-          <div><span>Semelhança geral</span><strong>{similaritySummary.overallScore === null ? "—" : similaritySummary.overallScore + "%"}</strong></div>
-          <p>{similaritySummary.overallScore === null ? (similaritySummary.availableCategoryCount === 1 ? "Há dados em apenas 1 das 3 categorias. São necessários pelo menos 2 grupos para calcular a medição geral." : "Ainda não há respostas públicas em comum suficientes para calcular a medição geral.") : "Calculada com pesos iguais entre " + similaritySummary.availableCategoryCount + " de 3 categorias disponíveis."}</p>
+          <div><span>Overall similarity</span><strong>{similaritySummary.overallScore === null ? "—" : similaritySummary.overallScore + "%"}</strong></div>
+          <p>{similaritySummary.overallScore === null ? (similaritySummary.availableCategoryCount === 1 ? "Data is available in only 1 of the 3 categories. At least 2 categories are required to calculate an overall measure." : "There are not enough shared public answers to calculate an overall measure yet.") : "Calculated with equal weighting across " + similaritySummary.availableCategoryCount + " of 3 available categories."}</p>
         </div>
         {compatibilityGroups.length ? compatibilityGroups.map((group) => (
           <details className="match-category" key={group.id}>
             <summary>
               <span className="match-category-copy"><strong>{group.label}</strong><small>{group.description}</small></span>
-              <span className="match-category-count">{group.indicators.length} {group.indicators.length === 1 ? "comparação" : "comparações"}</span>
+              <span className="match-category-count">{group.indicators.length} {group.indicators.length === 1 ? "comparison" : "comparisons"}</span>
               <span className="match-category-score">{group.score}%</span>
               <i aria-hidden="true" />
             </summary>
@@ -302,9 +302,9 @@ function ProfileInformation({ profile, viewerProfileData }: { profile: Discovery
               ))}
             </div>
           </details>
-        )) : <p className="match-no-data">Nenhuma resposta pública em comum para comparar.</p>}
+        )) : <p className="match-no-data">No shared public answers to compare.</p>}
 
-        <p className="match-disclaimer">As três categorias têm o mesmo peso. Dentro de Personalidade, sistemas relacionados são agrupados para reduzir contagem duplicada. Respostas ausentes ou privadas são ignoradas; signos são apenas uma referência recreativa. Semelhança não significa atração nem prevê a qualidade de uma relação.</p>
+        <p className="match-disclaimer">As três categorias têm o mesmo peso. Dentro de Personality, sistemas relacionados são agrupados para reduzir contagem duplicada. Respostas ausentes ou privadas são ignoradas; signos são apenas uma referência recreativa. Semelhança não significa atração nem prevê a qualidade de uma relação.</p>
       </div>
       {profile && visibleGroups.length > 0 ? (
         <div className="information-public-categories">
@@ -330,8 +330,8 @@ function ProfileInformation({ profile, viewerProfileData }: { profile: Discovery
         <div className="information-empty">
           <span className="information-symbol">✧</span>
           <div>
-            <strong>{profile ? "A pessoa ainda não compartilhou outros detalhes." : "As informações do perfil aparecem aqui."}</strong>
-            <p>Personalidade, interesses, valores e estilo de vida — somente os dados que a pessoa escolher tornar públicos.</p>
+            <strong>{profile ? "This person has not shared any other details." : "Profile information appears here."}</strong>
+            <p>Personality, interesses, valores e estilo de vida — somente os dados que a pessoa escolher tornar públicos.</p>
           </div>
         </div>
       )}
@@ -364,7 +364,7 @@ function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId,
       <button className="interaction-carousel-arrow" type="button" aria-label="Perfis anteriores" onClick={() => setPage((current) => Math.max(0, current - 1))} disabled={page === 0}>‹</button>
       <div className="interaction-profile-grid">
         {visible.map((item) => {
-          const name = typeof item.public_data.Name === "string" ? item.public_data.Name : "Perfil";
+          const name = typeof item.public_data.Name === "string" ? item.public_data.Name : "Profile";
           const details = [item.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
           const photoPath = photos[item.profile_id];
           return (
@@ -373,17 +373,17 @@ function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId,
               <Link className="profile-card-click-overlay" href={"/perfil/" + item.profile_id} aria-label={"Visualizar perfil de " + name} />
               <div className="interaction-profile-photo">
                 {photoPath ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(photoPath)} alt="" loading="lazy" decoding="async" /> : <span className="recommendation-card-placeholder">i</span>}
-                <span className="interaction-profile-tag">{kind === "match" ? "Match" : kind === "sent" ? "Curtida enviada" : "Curtiu você"}</span>
+                <span className="interaction-profile-tag">{kind === "match" ? "Match" : kind === "sent" ? "Like sent" : "Liked you"}</span>
               </div>
               <div className="interaction-profile-body">
-                <div><strong>{name}</strong><span>{details || "Informações públicas limitadas"}</span></div>
-                {kind === "incoming" ? <div className="interaction-incoming-actions"><button type="button" onClick={() => onLikeBack(item)} disabled={busyProfileId !== null}>{busyProfileId === item.profile_id ? "Enviando..." : "Curtir de volta"}</button><button type="button" onClick={() => onPass(item)} disabled={busyProfileId !== null}>Passar</button></div> : <span className="interaction-match-confirmed">{kind === "match" ? "Interesse mútuo" : "Você curtiu este perfil"}</span>}
+                <div><strong>{name}</strong><span>{details || "Limited public information"}</span></div>
+                {kind === "incoming" ? <div className="interaction-incoming-actions"><button type="button" onClick={() => onLikeBack(item)} disabled={busyProfileId !== null}>{busyProfileId === item.profile_id ? "Sending..." : "Like back"}</button><button type="button" onClick={() => onPass(item)} disabled={busyProfileId !== null}>Pass</button></div> : <span className="interaction-match-confirmed">{kind === "match" ? "Mutual interest" : "You liked this profile"}</span>}
               </div>
             </article>
           );
         })}
       </div>
-      <button className="interaction-carousel-arrow" type="button" aria-label="Próximos perfis" onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))} disabled={page >= pageCount - 1}>›</button>
+      <button className="interaction-carousel-arrow" type="button" aria-label="Next profiles" onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))} disabled={page >= pageCount - 1}>›</button>
       {pageCount > 1 && <span className="interaction-carousel-page">{page + 1} / {pageCount}</span>}
     </div>
   );
@@ -442,7 +442,7 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
         }
       } catch (error) {
         console.error("Could not load likes and matches", error);
-        setLoadError("Não foi possível carregar suas conexões agora. Tente atualizar.");
+        setLoadError("Could not load your connections right now. Try refreshing.");
       } finally {
         setLoading(false);
       }
@@ -476,7 +476,7 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
       window.dispatchEvent(new Event("incluna:interactions-changed"));
     } catch (error) {
       console.error("Could not pass incoming like", error);
-      setLoadError("Não foi possível passar este perfil. Tente novamente.");
+      setLoadError("Could not pass on this profile. Please try again.");
     } finally {
       setBusyProfileId(null);
     }
@@ -507,26 +507,26 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
       }, 1450);
     } catch (error) {
       console.error("Could not like back", error);
-      setLoadError("Não foi possível enviar a curtida. Tente novamente.");
+      setLoadError("Could not send the like. Please try again.");
       setBusyProfileId(null);
     }
   }
 
-  const refreshButton = <button className="interaction-refresh-icon" type="button" onClick={() => void loadInteractions(true)} disabled={loading || busyProfileId !== null} aria-label="Atualizar conexões" title="Atualizar conexões"><span aria-hidden="true">⟳</span></button>;
+  const refreshButton = <button className="interaction-refresh-icon" type="button" onClick={() => void loadInteractions(true)} disabled={loading || busyProfileId !== null} aria-label="Refresh connections" title="Refresh connections"><span aria-hidden="true">⟳</span></button>;
   return (
     <div className="interaction-sections">
       <section className="strip-section" id="matches">
-        <div className="strip-heading"><div><h3>Matches</h3><p>Conexões com interesse mútuo</p></div>{refreshButton}</div>
-        {loading ? <div className="empty-strip">Carregando seus Matches...</div> : matches.length ? <InteractionCarousel items={matches} kind="match" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onPass={passIncoming} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">♡</span><span>Seus Matches aparecerão aqui quando houver curtidas mútuas.</span></div>}
+        <div className="strip-heading"><div><h3>Matches</h3><p>Connections with mutual interest</p></div>{refreshButton}</div>
+        {loading ? <div className="empty-strip">Loading your Matches...</div> : matches.length ? <InteractionCarousel items={matches} kind="match" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onPass={passIncoming} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">♡</span><span>Your Matches will appear here when there are mutual likes.</span></div>}
       </section>
       <section className="strip-section" id="curtidas-enviadas">
-        <div className="strip-heading"><div><h3>Curtidas enviadas</h3><p>Perfis que você curtiu e ainda não deram Match</p></div>{refreshButton}</div>
-        {loading ? <div className="empty-strip">Carregando curtidas enviadas...</div> : sentLikes.length ? <InteractionCarousel items={sentLikes} kind="sent" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onPass={passIncoming} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">♡</span><span>Os perfis que você curtir aparecerão aqui até que haja um Match.</span></div>}
+        <div className="strip-heading"><div><h3>Likes sent</h3><p>Profiles you liked that have not matched with you yet</p></div>{refreshButton}</div>
+        {loading ? <div className="empty-strip">Loading sent likes...</div> : sentLikes.length ? <InteractionCarousel items={sentLikes} kind="sent" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onPass={passIncoming} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">♡</span><span>Profiles you like will appear here until a Match occurs.</span></div>}
       </section>
       <section className="strip-section" id="curtidas">
-        <div className="strip-heading"><div><h3>Curtiram você</h3><p>Pessoas que demonstraram interesse</p></div>{refreshButton}</div>
+        <div className="strip-heading"><div><h3>People Who Like You</h3><p>People who have shown interest</p></div>{refreshButton}</div>
         {loadError && <p className="interaction-error" role="alert">{loadError}</p>}
-        {loading ? <div className="empty-strip">Carregando curtidas...</div> : incomingLikes.length ? <InteractionCarousel items={incomingLikes} kind="incoming" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onPass={passIncoming} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">✧</span><span>Quando alguém curtir seu perfil, aparecerá aqui.</span></div>}
+        {loading ? <div className="empty-strip">Loading likes...</div> : incomingLikes.length ? <InteractionCarousel items={incomingLikes} kind="incoming" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onPass={passIncoming} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">✧</span><span>When someone likes your profile, they will appear here.</span></div>}
       </section>
       {matchCelebration && <div className="match-celebration" role="status" aria-live="assertive"><span>Match!</span></div>}
     </div>
@@ -547,7 +547,7 @@ export default function HomePage() {
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const [isSearching, setIsSearching] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
-  const [searchMessage, setSearchMessage] = useState("Defina suas preferências e aplique os filtros para buscar perfis públicos.");
+  const [searchMessage, setSearchMessage] = useState("Set your preferences and apply filters to find public profiles.");
   const [isActing, setIsActing] = useState(false);
   const [actionNotice, setActionNotice] = useState("");
   const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);
@@ -654,7 +654,7 @@ export default function HomePage() {
     const nextProfiles = profiles.filter((item) => item.profile_id !== profileId);
     setProfiles(nextProfiles);
     setProfileIndex(Math.min(profileIndex, Math.max(0, nextProfiles.length - 1)));
-    if (nextProfiles.length === 0) setSearchMessage("Você já avaliou todos os perfis desta busca. Aplique os filtros novamente para atualizar.");
+    if (nextProfiles.length === 0) setSearchMessage("You have already reviewed all profiles in this search. Apply the filters again to refresh.");
     setActivePhotoIndex(0);
   }
 
@@ -667,12 +667,12 @@ export default function HomePage() {
       const supabase = createClient();
       const { error } = await supabase.rpc("pass_profile", { p_target_profile_id: profile.profile_id });
       if (error) throw error;
-      setActionNotice("Perfil movido para Perfis passados.");
+      setActionNotice("Profile moved to Passed profiles.");
       window.dispatchEvent(new Event("incluna:interactions-changed"));
       animateRemoveCurrentProfile(profile.profile_id);
     } catch (error) {
       console.error("Could not save profile pass", error);
-      setActionNotice("Não foi possível registrar o desinteresse. Tente novamente.");
+      setActionNotice("Could not record your pass. Please try again.");
     } finally {
       setIsActing(false);
     }
@@ -710,16 +710,16 @@ export default function HomePage() {
       window.dispatchEvent(new Event("incluna:interactions-changed"));
       if (reciprocalError) {
         console.error("Could not verify reciprocal like", reciprocalError);
-        setActionNotice("Curtida enviada. Não foi possível confirmar um Match agora.");
+        setActionNotice("Like sent. Não foi possível confirmar um Match agora.");
       } else if (reciprocalLike) {
-        setActionNotice("É um Match! Vocês curtiram um ao outro.");
+        setActionNotice("It is a Match! You liked each other.");
       } else {
-        setActionNotice(existingLike ? "Você já havia curtido este perfil." : "Curtida enviada.");
+        setActionNotice(existingLike ? "You had already liked this profile." : "Like sent.");
       }
       animateRemoveCurrentProfile(profile.profile_id);
     } catch (error) {
       console.error("Could not like discovery profile", error);
-      setActionNotice("Não foi possível enviar a curtida. Tente novamente.");
+      setActionNotice("Could not send the like. Please try again.");
     } finally {
       setIsActing(false);
     }
@@ -764,13 +764,13 @@ export default function HomePage() {
       setProfiles(profilesWithDistance);
       setProfileIndex(0);
       setActionNotice("");
-      setSearchMessage(results.length ? results.length + " perfil(is) encontrado(s) com informações públicas compatíveis." : "Nenhum perfil público encontrado com esses critérios. Tente ampliar seus filtros.");
+      setSearchMessage(results.length ? results.length + " profile(s) found with compatible public information." : "No public profiles found with these criteria. Try broadening your filters.");
     } catch (error) {
       console.error("Discovery search failed", error);
       const message = error instanceof Error ? error.message : String(error);
       setSearchMessage(message.includes("Set your location")
-        ? "Configure sua localização no perfil antes de filtrar por distância."
-        : "Não foi possível realizar a busca agora. Tente novamente.");
+        ? "Set your location in your profile before filtering by distance."
+        : "Could not complete the search right now. Please try again.");
     } finally {
       setIsSearching(false);
       searchInFlight.current = false;
@@ -811,7 +811,7 @@ export default function HomePage() {
         className={"sidebar " + (filtersOpen ? "" : "is-collapsed") + (sidebarScrolling ? " is-scrolling" : "")}
         onScroll={handleSidebarScroll}
       >
-        <a className="brand" href="#" aria-label="Incluna início">
+        <a className="brand" href="#" aria-label="Incluna home">
           <BrandMark />
           <span>Incluna</span>
         </a>
@@ -819,25 +819,25 @@ export default function HomePage() {
 
         <div className="sidebar-intro">
           <span className="eyebrow">ENCONTRE SUA SINTONIA</span>
-          <h1>Conexões que fazem sentido.</h1>
+          <h1>Connections that make sense.</h1>
           <p>Mais afinidade. Menos julgamentos.</p>
         </div>
 
-        <nav className="main-nav" aria-label="Navegação principal">
-          <a className="nav-link active" href="#descobrir" aria-current="page"><span>◈</span> Descobrir</a>
-          <Link className="nav-link" href="/recomendacoes"><span>✧</span> Recomendações</Link>
+        <nav className="main-nav" aria-label="Main navigation">
+          <a className="nav-link active" href="#descobrir" aria-current="page"><span>◈</span> Discover</a>
+          <Link className="nav-link" href="/recomendacoes"><span>✧</span> Recommendations</Link>
           <Link className="nav-link" href="/perfis-passados"><span>↶</span> Perfis passados</Link>
           <Link className="nav-link" href="/matches"><span>♡</span> Matches</Link>
-          <Link className="nav-link" href="/curtidas-recebidas"><span>↙</span> Curtiram você</Link>
-          <Link className="nav-link" href="/curtidas-enviadas"><span>↗</span> Curtidas enviadas</Link>
-          <Link className="nav-link" href="/pessoas-bloqueadas"><span>⊘</span> Pessoas bloqueadas</Link>
+          <Link className="nav-link" href="/curtidas-recebidas"><span>↙</span> People Who Like You</Link>
+          <Link className="nav-link" href="/curtidas-enviadas"><span>↗</span> Likes sent</Link>
+          <Link className="nav-link" href="/pessoas-bloqueadas"><span>⊘</span> Blocked people</Link>
         </nav>
 
         <div className="filter-panel" id="configuracoes">
           <div className="filter-heading">
             <div>
               <span className="eyebrow">SUA BUSCA</span>
-              <h2>Preferências</h2>
+              <h2>Preferences</h2>
             </div>
             <span className="filter-icon">⌘</span>
           </div>
@@ -877,23 +877,23 @@ export default function HomePage() {
             </details>
           ))}
           <details className="filter-item">
-            <summary><span>Distância</span><span className="filter-chevron" aria-hidden="true" /></summary>
+            <summary><span>Distance</span><span className="filter-chevron" aria-hidden="true" /></summary>
             <div className="filter-subgroups">
               <div className="discovery-filter-control">
-                <label htmlFor="filter-basics-distance">Distância máxima</label>
-                <small className="discovery-distance-hint">Ao limitar a distância, os perfis serão exibidos do mais próximo ao mais distante.</small>
+                <label htmlFor="filter-basics-distance">Distance máxima</label>
+                <small className="discovery-distance-hint">When you set a distance limit, profiles are shown from nearest to farthest.</small>
                 <select
                   id="filter-basics-distance"
                   value={getTextFilterValue("basics.distance_km")}
                   onChange={(event) => updateFilter("basics.distance_km", event.target.value)}
                 >
-                  <option value="">Qualquer distância</option>
-                  <option value="10">Até 10 km</option>
-                  <option value="25">Até 25 km</option>
-                  <option value="50">Até 50 km</option>
-                  <option value="100">Até 100 km</option>
-                  <option value="250">Até 250 km</option>
-                  <option value="500">Até 500 km</option>
+                  <option value="">Any distance</option>
+                  <option value="10">Up to 10 km</option>
+                  <option value="25">Up to 25 km</option>
+                  <option value="50">Up to 50 km</option>
+                  <option value="100">Up to 100 km</option>
+                  <option value="250">Up to 250 km</option>
+                  <option value="500">Up to 500 km</option>
                 </select>
               </div>
             </div>
@@ -903,7 +903,7 @@ export default function HomePage() {
             <button type="button" className="apply-discovery-filters" onClick={() => void searchProfiles()} disabled={isSearching || isActing}>{isSearching ? "Buscando..." : "Aplicar filtros"}</button>
           </div>
           <p className="discovery-search-message" role="status" aria-live="polite">{searchMessage}</p>
-          <p className="privacy-hint">A busca considera somente informações que a pessoa escolheu compartilhar. Campos privados ou não preenchidos não são usados como incompatibilidade.</p>
+          <p className="privacy-hint">Search only considers information that a person has chosen to share. Private or unanswered fields are not treated as incompatibilities.</p>
         </div>
 
         <div className="sidebar-bottom">
@@ -913,52 +913,52 @@ export default function HomePage() {
 
       <div className="main-column">
         <header className="topbar">
-          <div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Descobrir</div>
+          <div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Discover</div>
           <div className="topbar-right">
-            <div className="messages-nav-group">{unreadMessagesCount > 0 && <span className="messages-unread-badge" aria-label={`${unreadMessagesCount} mensagens não lidas`} aria-live="polite">{unreadMessagesCount > 99 ? "99+" : unreadMessagesCount}</span>}<Link className="messages-link" href="/chat" aria-label={unreadMessagesCount > 0 ? `Mensagens, ${unreadMessagesCount} não lidas` : "Mensagens"} title="Abrir chat">Mensagens <span aria-hidden="true">✉</span></Link></div>
+            <div className="messages-nav-group">{unreadMessagesCount > 0 && <span className="messages-unread-badge" aria-label={`${unreadMessagesCount} mensagens unread`} aria-live="polite">{unreadMessagesCount > 99 ? "99+" : unreadMessagesCount}</span>}<Link className="messages-link" href="/chat" aria-label={unreadMessagesCount > 0 ? `Messages, ${unreadMessagesCount} unread` : "Messages"} title="Open chat">Messages <span aria-hidden="true">✉</span></Link></div>
             <DonationNavLink />
-            <Link className="profile-link" href="/perfil">Perfil <span>↗</span></Link>
-            <Link className="settings-link" href="/configuracoes" aria-label="Configurações" title="Configurações">⚙</Link>
+            <Link className="profile-link" href="/perfil">Profile <span>↗</span></Link>
+            <Link className="settings-link" href="/configuracoes" aria-label="Settings" title="Settings">⚙</Link>
           </div>
         </header>
 
         <div className="content-area" id="descobrir">
           <section className="welcome-row">
             <div>
-              <span className="eyebrow">UM ESPAÇO PARA CONEXÕES REAIS</span>
-              <h2>Conhecer alguém vai além da primeira impressão.</h2>
-              <p>Personalidade, interesses, valores e estilo de vida ajudam a contar uma história mais completa.</p>
+              <span className="eyebrow">A SPACE FOR REAL CONNECTIONS</span>
+              <h2>Getting to know someone goes beyond first impressions.</h2>
+              <p>Personality, interesses, valores e estilo de vida ajudam a contar uma história mais completa.</p>
             </div>
           </section>
 
           <section className="recommendations" id="recomendados">
             <div className="section-title">
-              <div><span className="eyebrow">RECOMENDAÇÕES</span><h3>Perfis com respostas parecidas</h3></div>
+              <div><span className="eyebrow">RECOMENDAÇÕES</span><h3>Profiles with similar answers</h3></div>
             </div>
             {(() => {
               const ranked = rankRecommendationCandidates(viewerProfileData, profiles).slice(0, 3);
               if (!hasSearched) {
-                return <div className="recommendation-empty"><span className="sparkle">✳</span><span>Aplique os filtros para encontrar perfis e organizar recomendações com base nas informações públicas comparáveis.</span></div>;
+                return <div className="recommendation-empty"><span className="sparkle">✳</span><span>Apply filters to find profiles and organize recommendations based on comparable public information.</span></div>;
               }
               if (!ranked.length) {
-                return <div className="recommendation-empty"><span className="sparkle">✧</span><span>Não há dados compartilhados suficientes para ordenar recomendações nesta busca. Isso não significa incompatibilidade.</span></div>;
+                return <div className="recommendation-empty"><span className="sparkle">✧</span><span>There is not enough shared data to rank recommendations in this search. This does not mean incompatibility.</span></div>;
               }
               return (
                 <>
                   <div className="recommendation-grid">
                     {ranked.map(({ profile, indicators, comparableCategories, comparableIndicators, similarity }) => {
-                      const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Perfil";
+                      const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Profile";
                       
                       const photoPath = photoPathsByProfile[profile.profile_id]?.[0];
                       const indicatorCounts = [
                         { id: "goals", label: "Objetivos", count: indicators.filter((item) => item.id.startsWith("basics.")).length },
-                        { id: "signs", label: "Signos", count: indicators.filter((item) => item.id === "lifestyle.zodiac" || item.id === "lifestyle.chinese_zodiac").length },
-                        { id: "personality", label: "Personalidade", count: indicators.filter((item) => item.id.startsWith("personality.")).length },
+                        { id: "signs", label: "Zodiac signs", count: indicators.filter((item) => item.id === "lifestyle.zodiac" || item.id === "lifestyle.chinese_zodiac").length },
+                        { id: "personality", label: "Personality", count: indicators.filter((item) => item.id.startsWith("personality.")).length },
                       ].filter((group) => group.count > 0);
                       return (
                         <article className="recommendation-card" key={profile.profile_id}>
                           <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={viewerProfileId} context="discovery" onComplete={(action) => { if (action === "block") removeProfileFromDiscovery(profile.profile_id); }} />
-                          <Link className="recommendation-card-photo" href={"/perfil/" + profile.profile_id} aria-label={"Ver perfil completo de " + name}>
+                          <Link className="recommendation-card-photo" href={"/perfil/" + profile.profile_id} aria-label={"View full profile de " + name}>
                             {photoPath ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(photoPath)} alt="" loading="lazy" decoding="async" /> : <span>i</span>}
                             <span className="recommendation-card-overlay">{name}{profile.public_data.Age ? " · " + profile.public_data.Age : ""}</span>
                             {typeof profile.public_data.Distance === "string" && <span className="profile-distance-badge">{formatLocationDistance(profile.public_data.Distance)}</span>}
@@ -976,7 +976,7 @@ export default function HomePage() {
                       );
                     })}
                   </div>
-                  <p className="recommendation-note">A ordenação prioriza a semelhança geral quando pelo menos duas categorias estão disponíveis. Perfis com dados em apenas uma categoria continuam visíveis, mas não recebem uma nota geral.</p>
+                  <p className="recommendation-note">Ranking prioritizes overall similarity when at least two categories are available. Profiles with data in only one category remain visible but do not receive an overall score.</p>
                 </>
               );
             })()}
