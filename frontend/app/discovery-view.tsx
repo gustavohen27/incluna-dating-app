@@ -580,8 +580,8 @@ export default function HomePage() {
   useEffect(() => {
     if (viewerProfileId === null) return;
     let active = true;
-    let channel: ReturnType<ReturnType<typeof createClient>["channel"]> | null = null;
     const supabase = createClient();
+    let channel: ReturnType<typeof supabase.channel> | null = null;
 
     const refreshUnreadCount = async () => {
       const { data, error } = await supabase.rpc("list_my_conversations");
