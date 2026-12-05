@@ -32,7 +32,7 @@ export async function saveOnboardingProfile(formData: FormData) {
     ageValue < 18 ||
     ageValue > 100 ||
     (city.length > 0 && (city.length < 2 || city.length > 100)) ||
-    (locationSource !== "" && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 || !Number.isFinite(longitude) || longitude < -180 || longitude > 180 || locationState.length < 2 || locationState.length > 80 || !/^[A-Z]{2}$/.test(countryCode) || !["gps", "manual"].includes(locationSource))) ||
+    (locationSource !== "" && (city.length < 2 || city.length > 100 || !Number.isFinite(latitude) || latitude < -90 || latitude > 90 || !Number.isFinite(longitude) || longitude < -180 || longitude > 180 || locationState.length < 2 || locationState.length > 80 || !/^[A-Z]{2}$/.test(countryCode) || !["gps", "manual"].includes(locationSource))) ||
     !LOOKING_FOR.includes(lookingFor as (typeof LOOKING_FOR)[number]) ||
     !RELATIONSHIP_STATUS.includes(relationshipStatus as (typeof RELATIONSHIP_STATUS)[number])
   ) {
