@@ -73,7 +73,7 @@ function readBroadcastMessage(value: unknown): ChatMessage | null {
     !Number.isSafeInteger(message.sender_profile_id) || message.sender_profile_id <= 0 ||
     typeof body !== "string" || !body.trim() ||
     body.length > 4000 || new TextEncoder().encode(body).byteLength > 16000 ||
-    /[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/.test(body) ||
+    /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(body) ||
     typeof createdAt !== "string" || !Number.isFinite(Date.parse(createdAt))
   ) return null;
 
