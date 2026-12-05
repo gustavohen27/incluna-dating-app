@@ -2849,3 +2849,6 @@ body{background:var(--paper)}
 .chat-message-report-actions button[type="submit"] { border-color: transparent; background: linear-gradient(115deg,#00e5ff,#a855f7 52%,#ff2d95); color: #090914; }
 .chat-message-report-actions button:disabled { opacity: .55; cursor: wait; }
 .chat-message-report-status { display: block; max-width: 190px; color: #aaa3b8; font-size: 9px; line-height: 1.4; }
+
+.chat-message-bubble a { color: #00e5ff; text-decoration: underline; text-decoration-color: #00e5ff88; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.chat-message-bubble a:hover { color: #a9f7ff; }
