@@ -18,19 +18,19 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
     <main className="auth-page">
       <section className="auth-card">
         <Link className="auth-brand" href="/">◉ Incluna</Link>
-        <span className="eyebrow">NOVA SENHA</span>
-        <h1>Crie uma nova senha.</h1>
-        <p className="auth-description">Escolha uma senha segura que cumpra todos os requisitos.</p>
-        {error === "validation" && <p className="auth-error" role="alert">As senhas precisam cumprir todos os requisitos informados e ser iguais.</p>}
-        {error === "same_password" && <p className="auth-error" role="alert">A nova senha precisa ser diferente da senha que você já utiliza. Escolha outra senha e tente novamente.</p>}
-        {error === "generic" && <p className="auth-error" role="alert">Não foi possível atualizar a senha. Se o problema continuar, solicite um novo link.</p>}
+        <span className="eyebrow">NEW PASSWORD</span>
+        <h1>Create a new password.</h1>
+        <p className="auth-description">Choose a secure password that meets all the requirements.</p>
+        {error === "validation" && <p className="auth-error" role="alert">Both password fields must meet all the requirements and match.</p>}
+        {error === "same_password" && <p className="auth-error" role="alert">Your new password must be different from your current password. Choose another password and try again.</p>}
+        {error === "generic" && <p className="auth-error" role="alert">We couldn't update your password. If the problem continues, request a new link.</p>}
         <form action={updateRecoveredPassword} className="auth-form">
-          <label htmlFor="password">Nova senha</label>
+          <label htmlFor="password">New password</label>
           <input id="password" name="password" type="password" autoComplete="new-password" minLength={12} required />
           <small>{PASSWORD_HELP_TEXT}</small>
-          <label htmlFor="password_confirmation">Confirme a nova senha</label>
+          <label htmlFor="password_confirmation">Confirm new password</label>
           <input id="password_confirmation" name="password_confirmation" type="password" autoComplete="new-password" minLength={12} required />
-          <button type="submit">Salvar nova senha</button>
+          <button type="submit">Save new password</button>
         </form>
       </section>
     </main>
