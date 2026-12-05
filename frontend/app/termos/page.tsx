@@ -3,67 +3,67 @@ import { LegalDocument } from "../legal-document";
 
 export default function TermsPage() {
   return (
-    <LegalDocument title="Termos de Uso" eyebrow="REGRAS DE UTILIZAÇÃO" version={TERMS_VERSION}>
+    <LegalDocument title="Terms of Use" eyebrow="TERMS OF SERVICE" version={TERMS_VERSION}>
       <section>
-        <h2>1. Sobre o Incluna e aceitação</h2>
-        <p>O Incluna é um projeto de plataforma online destinado a pessoas com 18 anos ou mais que desejam conhecer outras pessoas para amizade, relacionamentos amorosos ou outras conexões compatíveis. O produto está em desenvolvimento e seu acesso pode ser limitado a testes e convites.</p>
-        <p>Ao criar uma conta, você declara que leu e aceita estes Termos e a Política de Privacidade.</p>
+        <h2>1. About Incluna and acceptance</h2>
+        <p>Incluna is an online platform project intended for people aged 18 or older who want to meet others for friendship, romantic relationships, or other compatible connections. The product is under development, and access may be limited to testing and invitations.</p>
+        <p>By creating an account, you confirm that you have read and accept these Terms and the Privacy Policy.</p>
       </section>
       <section>
         <h2>2. Quem pode utilizar</h2>
         <ul>
-          <li>O Incluna é destinado exclusivamente a pessoas com 18 anos ou mais.</li>
-          <li>O cadastro solicita uma declaração de maioridade, mas essa declaração não equivale a verificação documental ou biométrica.</li>
-          <li>Não utilize o serviço se tiver menos de 18 anos. Se houver indícios de uso por menor de idade, o acesso poderá ser restringido e a conta poderá ser encerrada, observadas as obrigações legais.</li>
+          <li>Incluna is intended exclusively for people aged 18 or older.</li>
+          <li>Registration asks you to declare that you are an adult, but this declaration is not equivalent to document or biometric verification.</li>
+          <li>Do not use the service if you are under 18. If there are indications that a minor is using the service, access may be restricted and the account may be closed, subject to legal obligations.</li>
         </ul>
       </section>
       <section>
-        <h2>3. Conta e informações do perfil</h2>
+        <h2>3. Account and profile information</h2>
         <ul>
-          <li>Forneça informações verdadeiras, atualizadas e referentes a você.</li>
-          <li>Não crie perfis falsos, não se passe por outra pessoa e não utilize fotos ou informações sem autorização.</li>
-          <li>Proteja suas credenciais e informe o canal de contato se suspeitar de uso não autorizado.</li>
-          <li>Os campos de perfil e as fotos devem permanecer privados por padrão. A visibilidade depende dos controles efetivamente disponibilizados no produto.</li>
+          <li>Provide truthful, up-to-date information about yourself.</li>
+          <li>Do not create fake profiles, impersonate another person, or use photos or information without permission.</li>
+          <li>Protect your credentials and contact us if you suspect unauthorized use.</li>
+          <li>Profile fields and photos are private by default. Visibility depends on the controls actually made available in the product.</li>
         </ul>
       </section>
       <section>
-        <h2>4. Conduta proibida</h2>
-        <p>É proibido utilizar o Incluna para assediar, ameaçar, perseguir, discriminar, intimidar, aplicar golpes, extorquir, se passar por terceiros, compartilhar imagens íntimas sem consentimento, publicar conteúdo ilegal, coletar dados por meios automatizados, acessar contas alheias ou contornar controles de segurança.</p>
+        <h2>4. Prohibited conduct</h2>
+        <p>You may not use Incluna to harass, threaten, stalk, discriminate against, or intimidate others; commit fraud or extortion; impersonate third parties; share intimate images without consent; publish illegal content; collect data through automated means; access other people’s accounts; or bypass security controls.</p>
       </section>
       <section>
-        <h2>5. Conteúdo enviado por você</h2>
-        <p>Você mantém os direitos sobre as fotos e informações que enviar e declara possuir os direitos ou autorizações necessários. Não envie imagens de terceiros sem autorização.</p>
-        <p>O armazenamento e processamento de fotos dependem de autorização específica. Essa autorização é separada da decisão de tornar cada foto pública. Revogar a autorização torna as fotos privadas e bloqueia novos envios, mas não apaga automaticamente os arquivos já armazenados. A exclusão desses arquivos deve ocorrer pelo procedimento de exclusão de fotos ou de conta disponibilizado pelo serviço.</p>
+        <h2>5. Content you submit</h2>
+        <p>You retain the rights to the photos and information you submit and declare that you have the necessary rights or permissions. Do not submit images of third parties without authorization.</p>
+        <p>Photo storage and processing require specific authorization. This authorization is separate from the decision to make each photo public. Revoking authorization makes photos private and blocks new uploads, but does not automatically delete files already stored. Those files must be deleted through the photo or account deletion process provided by the service.</p>
       </section>
       <section>
         <h2>6. Funcionalidades e disponibilidade</h2>
-        <p>O Incluna ainda está em desenvolvimento. Telas, recursos, critérios de descoberta e funcionalidades podem ser alterados, limitados ou removidos durante os testes. A presença de uma descrição neste documento não significa que o recurso já esteja disponível.</p>
-        <p>Não garantimos que você encontrará amizades, matches ou relacionamentos, nem que as informações fornecidas por outras pessoas sejam verdadeiras.</p>
+        <p>Incluna is still under development. Screens, features, discovery criteria, and functionality may be changed, limited, or removed during testing. A feature being described in this document does not mean it is already available.</p>
+        <p>We do not guarantee that you will find friendships, Matches, or relationships, or that information provided by other people is accurate.</p>
       </section>
       <section>
-        <h2>7. Segurança, denúncias e bloqueios</h2>
-        <p>Quando os recursos correspondentes estiverem disponíveis, você poderá bloquear ou denunciar perfis e comportamentos. Denúncias poderão ser analisadas por pessoas autorizadas para segurança e moderação. Medidas como restrição, remoção de conteúdo ou encerramento de conta poderão ser adotadas para proteger usuários e aplicar estes Termos.</p>
-        <p>As denúncias são mantidas com acesso restrito para fins de segurança e análise de abuso. Quando uma denúncia estiver vinculada a uma mensagem, essa mensagem será preservada enquanto a análise estiver em andamento. Após a liberação formal da retenção, poderá ser eliminada depois de mais 6 meses. A denúncia poderá continuar armazenada mesmo após a eliminação da mensagem, conforme a Política de Privacidade.</p>
+        <h2>7. Safety, reports, and blocks</h2>
+        <p>When the relevant features are available, you may block or report profiles and behavior. Reports may be reviewed by authorized personnel for safety and moderation. Measures such as restrictions, content removal, or account closure may be taken to protect users and enforce these Terms.</p>
+        <p>Reports are kept with restricted access for safety and abuse-review purposes. When a report is linked to a message, that message is preserved while the review is ongoing. After the retention hold is formally released, the message may be deleted after an additional 6 months. The report may remain stored even after the message is deleted, as described in the Privacy Policy.</p>
       </section>
       <section>
-        <h2>8. Gratuidade e alterações comerciais</h2>
-        <p>Durante o protótipo, não há oferta comercial pública. Caso sejam introduzidos recursos pagos, as condições deverão ser informadas previamente e nenhuma cobrança deverá ocorrer sem concordância expressa do usuário.</p>
+        <h2>8. Free access and commercial changes</h2>
+        <p>During the prototype phase, there is no public commercial offering. If paid features are introduced, their terms must be disclosed in advance, and no charge will be made without the user’s express agreement.</p>
       </section>
       <section>
         <h2>9. Cuidados em encontros</h2>
-        <p>O Incluna não verifica antecedentes nem garante a identidade ou a conduta de outros usuários. Tenha cautela ao conversar e marcar encontros presenciais. Prefira locais públicos, avise alguém de confiança e não envie dinheiro, documentos ou dados bancários a pessoas que conheceu pela plataforma. Em situação de risco imediato, procure os serviços de emergência e as autoridades competentes.</p>
+        <p>Incluna does not conduct background checks or guarantee the identity or conduct of other users. Be cautious when communicating and arranging in-person meetings. Choose public places, tell someone you trust, and do not send money, documents, or banking information to people you meet through the platform. In an immediate emergency, contact emergency services and the relevant authorities.</p>
       </section>
       <section>
-        <h2>10. Exclusão de conta</h2>
-        <p>Você poderá solicitar a exclusão da conta pelos recursos disponibilizados no aplicativo. O fluxo técnico atual foi desenvolvido para remover a identidade de autenticação, o perfil, as fotos e as relações de curtida e bloqueio abrangidas pelo procedimento. A exclusão encerra as conversas ativas associadas à conta, mas não apaga imediatamente as mensagens: elas ficam sujeitas ao prazo de até 6 meses contado do encerramento da conversa. Mensagens vinculadas a denúncias permanecem preservadas durante a análise e, após a liberação formal da retenção, por mais 6 meses. Denúncias e outros registros poderão ser preservados quando necessário para segurança, exercício regular de direitos ou cumprimento de obrigação legal, conforme a Política de Privacidade.</p>
+        <h2>10. Account deletion</h2>
+        <p>You may request account deletion through the features made available in the app. The current technical process is designed to remove the authentication identity, profile, photos, and like and block relationships covered by the process. Deletion ends active conversations associated with the account, but does not immediately delete messages: they are subject to a period of up to 6 months from the conversation end date. Messages linked to reports remain preserved during review and, after the retention hold is formally released, for an additional 6 months. Reports and other records may be retained when necessary for safety, the exercise of legal rights, or compliance with legal obligations, as described in the Privacy Policy.</p>
       </section>
       <section>
-        <h2>11. Alterações e legislação</h2>
-        <p>Estes Termos poderão ser atualizados para refletir mudanças no produto, nas práticas ou na legislação. Mudanças relevantes deverão ser comunicadas pela plataforma ou por e-mail. Aplicam-se as leis brasileiras, preservados os direitos que não possam ser afastados pela legislação aplicável, inclusive os direitos previstos no Código de Defesa do Consumidor.</p>
+        <h2>11. Changes and governing law</h2>
+        <p>These Terms may be updated to reflect changes to the product, practices, or legislation. Significant changes will be communicated through the platform or by email. Brazilian law applies, without limiting rights that cannot be waived under applicable law, including rights under the Consumer Protection Code.</p>
       </section>
       <section>
         <h2>12. Contato</h2>
-        <p>Para dúvidas ou solicitações relacionadas ao serviço, entre em contato pelo e-mail <a href="mailto:incluna@protonmail.com">incluna@protonmail.com</a>.</p>
+        <p>For questions or requests related to the service, contact us at <a href="mailto:incluna@protonmail.com">incluna@protonmail.com</a>.</p>
       </section>
     </LegalDocument>
   );
