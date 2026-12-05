@@ -550,6 +550,7 @@ export default function HomePage() {
   const [searchMessage, setSearchMessage] = useState("Defina suas preferências e aplique os filtros para buscar perfis públicos.");
   const [isActing, setIsActing] = useState(false);
   const [actionNotice, setActionNotice] = useState("");
+  const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);
   const searchInFlight = useRef(false);
   const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -575,6 +576,58 @@ export default function HomePage() {
     void loadOwnProfile();
     return () => { cancelled = true; };
   }, []);
+
+  useEffect(() => {
+    if (viewerProfileId === null) return;
+    let active = true;
+    let channel: ReturnType<ReturnType<typeof createClient>["channel"]> | null = null;
+    const supabase = createClient();
+
+    const refreshUnreadCount = async () => {
+      const { data, error } = await supabase.rpc("list_my_conversations");
+      if (error) {
+        console.error("Could not refresh unread message count", error);
+        return;
+      }
+      const total = (data ?? []).reduce((sum, row) => {
+        const count = Number((row as { unread_count?: unknown }).unread_count ?? 0);
+        return sum + (Number.isSafeInteger(count) && count > 0 ? count : 0);
+      }, 0);
+      if (active) setUnreadMessagesCount(total);
+    };
+
+    void refreshUnreadCount();
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") void refreshUnreadCount();
+    };
+    window.addEventListener("focus", refreshUnreadCount);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    const fallbackTimer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refreshUnreadCount();
+    }, 30000);
+
+    void (async () => {
+      const { data } = await supabase.auth.getSession();
+      if (!active || !data.session?.access_token) return;
+      await supabase.realtime.setAuth(data.session.access_token);
+      if (!active) return;
+      channel = supabase
+        .channel("inbox:" + viewerProfileId, { config: { private: true } })
+        .on("broadcast", { event: "message" }, () => { void refreshUnreadCount(); })
+        .on("broadcast", { event: "conversation_started" }, () => { void refreshUnreadCount(); })
+        .subscribe();
+    })().catch((error) => {
+      console.error("Could not subscribe to unread message notifications", error);
+    });
+
+    return () => {
+      active = false;
+      window.clearInterval(fallbackTimer);
+      window.removeEventListener("focus", refreshUnreadCount);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      if (channel) void supabase.removeChannel(channel);
+    };
+  }, [viewerProfileId]);
 
   function removeProfileFromDiscovery(profileId: number) {
     const index = profiles.findIndex((item) => item.profile_id === profileId);
@@ -856,7 +909,7 @@ export default function HomePage() {
           <div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Descobrir</div>
           <div className="topbar-right">
             <DonationNavLink />
-            <Link className="messages-link" href="/chat" aria-label="Mensagens" title="Abrir chat">Mensagens <span aria-hidden="true">✉</span></Link>
+            <Link className="messages-link" href="/chat" aria-label={unreadMessagesCount > 0 ? `Mensagens, ${unreadMessagesCount} não lidas` : "Mensagens"} title="Abrir chat">Mensagens <span aria-hidden="true">✉</span>{unreadMessagesCount > 0 && <span className="messages-unread-badge">{unreadMessagesCount > 99 ? "99+" : unreadMessagesCount}</span>}</Link>
             <Link className="profile-link" href="/perfil">Perfil <span>↗</span></Link>
             <Link className="settings-link" href="/configuracoes" aria-label="Configurações" title="Configurações">⚙</Link>
           </div>
