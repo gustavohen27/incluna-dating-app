@@ -2959,6 +2959,8 @@ body{background:var(--paper)}
 }
 .passed-card-actions > .interaction-match-confirmed {
   display: block;
+  grid-column: 1 / -1;
+  justify-self: stretch;
   width: 100%;
   text-align: center;
 }
