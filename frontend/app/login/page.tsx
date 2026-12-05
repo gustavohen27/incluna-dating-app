@@ -2,12 +2,12 @@ import Link from "next/link";
 import { signIn } from "@/app/auth/actions";
 
 const messages: Record<string, string> = {
-  account_deleted: "Sua conta foi excluída. Você saiu do Incluna.",
-  credentials: "E-mail ou senha incorretos.",
-  weak_password: "Sua senha não atende mais aos requisitos de segurança atuais. Use “Esqueci minha senha” para criar uma nova senha que cumpra as regras atualizadas.",
-  unconfirmed: "Confirme seu e-mail antes de entrar.",
-  signout: "Não foi possível confirmar a saída da conta. Tente novamente.",
-  generic: "Não foi possível entrar. Confira os dados e tente novamente.",
+  account_deleted: "Your account has been deleted. You have been signed out of Incluna.",
+  credentials: "Incorrect email or password.",
+  weak_password: "Your password no longer meets the current security requirements. Use “Forgot password?” to create a new password that meets the updated rules.",
+  unconfirmed: "Please confirm your email address before signing in.",
+  signout: "We couldn't confirm that you signed out. Please try again.",
+  generic: "We couldn't sign you in. Check your details and try again.",
 };
 
 export default async function LoginPage({
@@ -20,23 +20,23 @@ export default async function LoginPage({
     <main className="auth-page">
       <section className="auth-card">
         <Link className="auth-brand" href="/"><img src="/incluna-logo.svg" alt="" /> <span>Incluna</span></Link>
-        <span className="eyebrow">BEM-VINDO DE VOLTA</span>
-        <h1>Entre na sua conta.</h1>
-        <p className="auth-description">Continue sua jornada por conexões com mais significado.</p>
+        <span className="eyebrow">WELCOME BACK</span>
+        <h1>Sign in to your account.</h1>
+        <p className="auth-description">Continue your journey toward more meaningful connections.</p>
         {account_deleted === "1" && <p className="profile-success" role="status">{messages.account_deleted}</p>}
-        {password_changed === "1" && <p className="profile-success" role="status">Senha atualizada. Entre novamente com sua nova senha.</p>}
+        {password_changed === "1" && <p className="profile-success" role="status">Password updated. Sign in again with your new password.</p>}
         {error && <p className="auth-error" role="alert">{messages[error] ?? messages.generic}</p>}
         <form action={signIn} className="auth-form">
-          <label htmlFor="email">E-mail</label>
+          <label htmlFor="email">Email</label>
           <input id="email" name="email" type="email" autoComplete="email" required />
-          <label htmlFor="password">Senha</label>
+          <label htmlFor="password">Password</label>
           <input id="password" name="password" type="password" autoComplete="current-password" required />
-          <div className="auth-inline-link"><Link href="/recuperar-senha">Esqueci minha senha</Link></div>
-          <button type="submit">Entrar</button>
+          <div className="auth-inline-link"><Link href="/recuperar-senha">Forgot password?</Link></div>
+          <button type="submit">Sign in</button>
         </form>
-        <p className="auth-switch">Ainda não tem uma conta? <Link href="/cadastro">Criar conta</Link></p>
-        <nav className="auth-legal-links" aria-label="Documentos legais"><Link href="/termos">Termos de uso</Link><Link href="/privacidade">Política de privacidade</Link></nav>
-        <Link className="auth-back" href="/">Voltar ao início</Link>
+        <p className="auth-switch">Don't have an account yet? <Link href="/cadastro">Create an account</Link></p>
+        <nav className="auth-legal-links" aria-label="Legal documents"><Link href="/termos">Terms of Use</Link><Link href="/privacidade">Privacy Policy</Link></nav>
+        <Link className="auth-back" href="/">Back to home</Link>
       </section>
     </main>
   );
