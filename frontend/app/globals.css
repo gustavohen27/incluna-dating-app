@@ -2657,3 +2657,27 @@ body{background:var(--paper)}
   hyphens: auto;
   text-wrap: pretty;
 }
+
+
+/* Final location-picker alignment and sizing corrections. */
+.profile-card > .eyebrow,
+.profile-card > h1 {
+  text-align: left !important;
+  justify-content: flex-start !important;
+}
+.profile-card > .profile-preview-actions {
+  text-align: center;
+  justify-content: center;
+}
+.profile-card > .profile-location-picker--profile {
+  width: 100%;
+  max-width: 500px;
+  justify-self: center;
+  margin-inline: auto;
+}
+.profile-location-picker .profile-location-suggestions,
+.profile-location-picker .profile-location-suggestions button,
+.profile-location-picker .profile-location-suggestions button strong,
+.profile-location-picker .profile-location-suggestions button span {
+  text-align: left !important;
+}
