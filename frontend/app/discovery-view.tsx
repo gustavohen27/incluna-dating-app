@@ -71,7 +71,7 @@ function MultiSelectFilter({
         {selected.map((option) => (
           <span className="discovery-selected-chip" key={option}>
             {optionLabels?.[option] ?? option}
-            <button type="button" onClick={() => onToggle(option)} aria-label={"Remover " + (optionLabels?.[option] ?? option)}>×</button>
+            <button type="button" onClick={() => onToggle(option)} aria-label={"Remove " + (optionLabels?.[option] ?? option)}>×</button>
           </span>
         ))}
         <button
@@ -122,7 +122,7 @@ function AgeRangeFilter({ minValue, maxValue, onChange }: { minValue: string; ma
   const width = ((max - min) / 82) * 100;
   return (
     <div className="age-range-control">
-      <div className="age-range-values"><span>{minValue || "18"} anos</span><span>{maxValue || "100"} anos</span></div>
+      <div className="age-range-values"><span>{minValue || "18"} years</span><span>{maxValue || "100"} years</span></div>
       <div className="age-range-slider" style={{ "--age-range-left": left + "%", "--age-range-width": width + "%" } as React.CSSProperties}>
         <div className="age-range-track">
           <div className="age-range-selected" />
@@ -312,7 +312,7 @@ function ProfileInformation({ profile, viewerProfileData }: { profile: Discovery
             <details className="information-public-category" key={group.title} open={index === 0}>
               <summary>
                 <strong>{group.title}</strong>
-                <span>{group.fields.length} {group.fields.length === 1 ? "tipo" : "tipos"}</span>
+                <span>{group.fields.length} {group.fields.length === 1 ? "type" : "types"}</span>
                 <i aria-hidden="true" />
               </summary>
               <div className="information-public-grid">
@@ -815,7 +815,7 @@ export default function HomePage() {
           <BrandMark />
           <span>Incluna</span>
         </a>
-        <button className="sidebar-toggle" type="button" onClick={() => setFiltersOpen((open) => !open)} aria-label={filtersOpen ? "Recolher filtros" : "Expandir filtros"} aria-expanded={filtersOpen} title={filtersOpen ? "Recolher filtros" : "Expandir filtros"}><span aria-hidden="true">{filtersOpen ? "←" : "→"}</span></button>
+        <button className="sidebar-toggle" type="button" onClick={() => setFiltersOpen((open) => !open)} aria-label={filtersOpen ? "Collapse filters" : "Expand filters"} aria-expanded={filtersOpen} title={filtersOpen ? "Recolher filtros" : "Expandir filtros"}><span aria-hidden="true">{filtersOpen ? "←" : "→"}</span></button>
 
         <div className="sidebar-intro">
           <span className="eyebrow">FIND YOUR CONNECTION</span>
@@ -899,8 +899,8 @@ export default function HomePage() {
             </div>
           </details>
           <div className="discovery-filter-actions">
-            <button type="button" onClick={() => { setFilterValues({}); void searchProfiles({}); }} disabled={isSearching || isActing}>Limpar filtros</button>
-            <button type="button" className="apply-discovery-filters" onClick={() => void searchProfiles()} disabled={isSearching || isActing}>{isSearching ? "Buscando..." : "Aplicar filtros"}</button>
+            <button type="button" onClick={() => { setFilterValues({}); void searchProfiles({}); }} disabled={isSearching || isActing}>Clear filters</button>
+            <button type="button" className="apply-discovery-filters" onClick={() => void searchProfiles()} disabled={isSearching || isActing}>{isSearching ? "Searching..." : "Apply filters"}</button>
           </div>
           <p className="discovery-search-message" role="status" aria-live="polite">{searchMessage}</p>
           <p className="privacy-hint">Search only considers information that a person has chosen to share. Private or unanswered fields are not treated as incompatibilities.</p>
