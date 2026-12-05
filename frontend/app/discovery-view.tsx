@@ -907,7 +907,7 @@ export default function HomePage() {
         </div>
 
         <div className="sidebar-bottom">
-          <div className="prototype-label"><span /> Ambiente of desenvolvimento</div>
+          <div className="prototype-label"><span /> Development environment</div>
         </div>
       </aside>
 
