@@ -304,7 +304,7 @@ function ProfileInformation({ profile, viewerProfileData }: { profile: Discovery
           </details>
         )) : <p className="match-no-data">No shared public answers to compare.</p>}
 
-        <p className="match-disclaimer">As três categorias têm o mesmo peso. Dentro de Personality, sistemas relacionados são agrupados para reduzir contagem duplicada. Respostas ausentes ou privadas são ignoradas; signos são apenas uma referência recreativa. Semelhança não significa atração nem prevê a qualidade de uma relação.</p>
+        <p className="match-disclaimer">The three categories have equal weight. Within Personality, related systems are grouped to reduce duplicate counting. Missing or private answers are ignored; zodiac signs are for entertainment only. Similarity does not imply attraction or predict relationship quality.</p>
       </div>
       {profile && visibleGroups.length > 0 ? (
         <div className="information-public-categories">
@@ -331,7 +331,7 @@ function ProfileInformation({ profile, viewerProfileData }: { profile: Discovery
           <span className="information-symbol">✧</span>
           <div>
             <strong>{profile ? "This person has not shared any other details." : "Profile information appears here."}</strong>
-            <p>Personality, interesses, valores e estilo de vida — somente os dados que a pessoa escolher tornar públicos.</p>
+            <p>Personality, interests, values, and lifestyle — only the information this person chooses to make public.</p>
           </div>
         </div>
       )}
@@ -710,7 +710,7 @@ export default function HomePage() {
       window.dispatchEvent(new Event("incluna:interactions-changed"));
       if (reciprocalError) {
         console.error("Could not verify reciprocal like", reciprocalError);
-        setActionNotice("Like sent. Não foi possível confirmar um Match agora.");
+        setActionNotice("Like sent. Could not confirm a Match right now.");
       } else if (reciprocalLike) {
         setActionNotice("It is a Match! You liked each other.");
       } else {
@@ -880,7 +880,7 @@ export default function HomePage() {
             <summary><span>Distance</span><span className="filter-chevron" aria-hidden="true" /></summary>
             <div className="filter-subgroups">
               <div className="discovery-filter-control">
-                <label htmlFor="filter-basics-distance">Distance máxima</label>
+                <label htmlFor="filter-basics-distance">Maximum distance</label>
                 <small className="discovery-distance-hint">When you set a distance limit, profiles are shown from nearest to farthest.</small>
                 <select
                   id="filter-basics-distance"
@@ -927,13 +927,13 @@ export default function HomePage() {
             <div>
               <span className="eyebrow">A SPACE FOR REAL CONNECTIONS</span>
               <h2>Getting to know someone goes beyond first impressions.</h2>
-              <p>Personality, interesses, valores e estilo de vida ajudam a contar uma história mais completa.</p>
+              <p>Personality, interests, values, and lifestyle help tell a more complete story.</p>
             </div>
           </section>
 
           <section className="recommendations" id="recomendados">
             <div className="section-title">
-              <div><span className="eyebrow">RECOMENDAÇÕES</span><h3>Profiles with similar answers</h3></div>
+              <div><span className="eyebrow">RECOMMENDATIONS</span><h3>Profiles with similar answers</h3></div>
             </div>
             {(() => {
               const ranked = rankRecommendationCandidates(viewerProfileData, profiles).slice(0, 3);
