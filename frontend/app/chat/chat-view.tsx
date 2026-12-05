@@ -26,7 +26,7 @@ type ChatMessage = {
 
 function displayName(conversation: ChatConversation) {
   const name = conversation.other_public_data?.Name;
-  return typeof name === "string" && name.trim() ? name.trim() : "Perfil";
+  return typeof name === "string" && name.trim() ? name.trim() : "Profile";
 }
 
 function initials(name: string) {
@@ -254,12 +254,12 @@ export function ChatView() {
           .select("id")
           .eq("user_id", authData.user.id)
           .maybeSingle();
-        if (profileError || !profile) throw new Error("Não foi possível localizar seu perfil.");
+        if (profileError || !profile) throw new Error("Could not find your profile.");
         if (!active) return;
         setProfileId(Number(profile.id));
         await loadConversations();
       } catch (cause) {
-        if (active) setError(cause instanceof Error ? cause.message : "Não foi possível carregar o chat.");
+        if (active) setError(cause instanceof Error ? cause.message : "Could not load the chat.");
       } finally {
         if (active) setLoading(false);
       }
@@ -294,7 +294,7 @@ export function ChatView() {
         await loadConversations();
       })
       .catch((cause) => {
-        if (active) setError(cause instanceof Error ? cause.message : "Não foi possível carregar as mensagens.");
+        if (active) setError(cause instanceof Error ? cause.message : "Could not load messages.");
       })
       .finally(() => {
         if (active) setLoadingMessages(false);
@@ -352,7 +352,7 @@ export function ChatView() {
         // the newly selected conversation is still loading its first page.
         if (messagesConversationIdRef.current !== incoming.conversation_id) {
           void loadMessages(incoming.conversation_id).catch((cause) => {
-            setError(cause instanceof Error ? cause.message : "Não foi possível sincronizar as mensagens.");
+            setError(cause instanceof Error ? cause.message : "Could not sync messages.");
           });
           return;
         }
@@ -378,7 +378,7 @@ export function ChatView() {
         const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
         if (sessionError) throw sessionError;
         if (!sessionData.session?.access_token) {
-          throw new Error("Sua sessão expirou. Entre novamente para continuar usando o chat.");
+          throw new Error("Your session has expired. Sign in again to continue using the chat.");
         }
         await supabase.realtime.setAuth(sessionData.session.access_token);
         if (!active) return;
@@ -402,7 +402,7 @@ export function ChatView() {
               retryTimer = null;
               setError("");
               void refreshChatAfterRealtimeConnect().catch((cause) => {
-                if (active) setError(cause instanceof Error ? cause.message : "Não foi possível sincronizar o chat.");
+                if (active) setError(cause instanceof Error ? cause.message : "Could not sync the chat.");
               });
               return;
             }
@@ -434,27 +434,27 @@ export function ChatView() {
               if (/Unauthorized|MalformedJWT|JwtSignatureError/i.test(reason)) {
                 if (retryTimer) clearTimeout(retryTimer);
                 retryTimer = null;
-                setError("O Supabase recusou a autenticação do chat em tempo real. Atualize a página; se o problema continuar, entre novamente na conta.");
+                setError("Supabase rejected real-time chat authentication. Refresh the page; if the problem continues, sign in again.");
                 return;
               }
 
               if (/InvalidJWTExpiration|expired/i.test(reason)) {
-                setError("A sessão do chat está sendo renovada…");
+                setError("Refreshing chat session…");
                 void supabase.auth.refreshSession().then(async ({ data, error: refreshError }) => {
                   if (!active) return;
                   if (refreshError || !data.session?.access_token) {
-                    setError("Sua sessão expirou. Entre novamente para continuar usando o chat.");
+                    setError("Your session has expired. Sign in again to continue using the chat.");
                     return;
                   }
                   await supabase.realtime.setAuth(data.session.access_token);
                   scheduleReconnect(true);
                 }).catch(() => {
-                  if (active) setError("Não foi possível renovar a sessão do chat. Entre novamente.");
+                  if (active) setError("Could not refresh the chat session. Please sign in again.");
                 });
                 return;
               }
 
-              setError("A conexão em tempo real foi interrompida. Tentando restabelecer a conexão…");
+              setError("The real-time connection was interrupted. Trying to reconnect…");
               scheduleReconnect();
             }
           });
@@ -471,7 +471,7 @@ export function ChatView() {
         retryTimer = null;
         void subscribe().catch((cause) => {
           if (active) {
-            setError(cause instanceof Error ? cause.message : "Não foi possível reconectar ao chat em tempo real.");
+            setError(cause instanceof Error ? cause.message : "Could not reconnect to real-time chat.");
             scheduleReconnect();
           }
         });
@@ -505,14 +505,14 @@ export function ChatView() {
       if (document.visibilityState !== "visible") return;
       void refreshChatAfterRealtimeConnect()
         .then(() => {
-          setError((current) => current === "A conexão em tempo real foi interrompida. Tentando restabelecer a conexão…" ? "" : current);
+          setError((current) => current === "The real-time connection was interrupted. Trying to reconnect…" ? "" : current);
         })
         .catch(() => undefined);
     }, 10000);
 
     void subscribe().catch((cause) => {
       if (active) {
-        setError(cause instanceof Error ? cause.message : "Não foi possível conectar ao chat em tempo real.");
+        setError(cause instanceof Error ? cause.message : "Could not connect to real-time chat.");
         scheduleReconnect();
       }
     });
@@ -636,7 +636,7 @@ export function ChatView() {
       await loadMessages(selectedId, { createdAt: messages[0].created_at, id: messages[0].id });
     } catch (cause) {
       olderScrollPositionRef.current = null;
-      setError(cause instanceof Error ? cause.message : "Não foi possível carregar mensagens anteriores.");
+      setError(cause instanceof Error ? cause.message : "Could not load earlier messages.");
     } finally {
       loadingOlderRef.current = false;
       setLoadingOlder(false);
@@ -733,7 +733,7 @@ export function ChatView() {
       await supabase.rpc("mark_conversation_read", { p_conversation_id: selectedId });
     } catch (cause) {
       if (selectedIdRef.current === selectedId) {
-        setError(cause instanceof Error && cause.message.includes("message_rate_limited") ? "Você enviou mensagens muito rapidamente. Aguarde um minuto antes de tentar novamente." : cause instanceof Error && cause.message.includes("too_many_message_links") ? "Envie no máximo três links por mensagem." : cause instanceof Error && (cause.message.includes("unsupported_message_link") || cause.message.includes("invalid_message_link")) ? "Um dos links não é permitido. Use endereços HTTP ou HTTPS válidos, sem dados de acesso." : cause instanceof Error && cause.message.includes("conversation_not_available") ? "Esta conversa não está mais disponível." : cause instanceof Error ? cause.message : "Não foi possível enviar a mensagem.");
+        setError(cause instanceof Error && cause.message.includes("message_rate_limited") ? "You are sending messages too quickly. Wait one minute before trying again." : cause instanceof Error && cause.message.includes("too_many_message_links") ? "Send no more than three links per message." : cause instanceof Error && (cause.message.includes("unsupported_message_link") || cause.message.includes("invalid_message_link")) ? "One of the links is not allowed. Use valid HTTP or HTTPS addresses without login credentials." : cause instanceof Error && cause.message.includes("conversation_not_available") ? "This conversation is no longer available." : cause instanceof Error ? cause.message : "Could not send the message.");
       }
     } finally {
       setSending(false);
@@ -751,7 +751,7 @@ export function ChatView() {
     <main className="chat-page">
       <header className="chat-topbar">
         <div className="chat-topbar-side">
-          <Link href="/" className="chat-home-button"><span aria-hidden="true">←</span> Início</Link>
+          <Link href="/" className="chat-home-button"><span aria-hidden="true">←</span> Home</Link>
         </div>
         <Link href="/" className="chat-brand" aria-label="Incluna — página inicial">
           <span className="chat-brand-mark" aria-hidden="true"><img src="/incluna-logo.svg" alt="" /></span>
@@ -759,19 +759,19 @@ export function ChatView() {
         </Link>
         <div className="chat-topbar-side chat-topbar-right">
           <DonationNavLink />
-          <span className="chat-topbar-caption">Mensagens</span>
+          <span className="chat-topbar-caption">Messages</span>
         </div>
       </header>
 
       <section className={"chat-layout" + (mobileConversationOpen ? " mobile-conversation-open" : "")}>
         <aside className="chat-matches-panel">
           <div className="chat-panel-heading">
-            <div><span className="eyebrow">SUAS CONEXÕES</span><h1>Matches</h1></div>
+            <div><span className="eyebrow">YOUR CONNECTIONS</span><h1>Matches</h1></div>
             <span className="chat-count">{conversations.length}</span>
           </div>
           <div className="chat-matches-list">
-            {loading ? <div className="chat-empty-state">Carregando matches…</div> :
-              conversations.length === 0 ? <div className="chat-empty-state"><span className="chat-empty-icon">✳</span><strong>Seus matches aparecerão aqui.</strong><span>Quando houver uma conexão mútua, vocês poderão conversar.</span></div> :
+            {loading ? <div className="chat-empty-state">Loading Matches…</div> :
+              conversations.length === 0 ? <div className="chat-empty-state"><span className="chat-empty-icon">✳</span><strong>Your Matches will appear here.</strong><span>When you have a mutual connection, you will be able to chat.</span></div> :
               conversations.map((conversation) => {
                 const name = displayName(conversation);
                 return (
@@ -785,7 +785,7 @@ export function ChatView() {
                     <span className="chat-avatar">{initials(name)}</span>
                     <span className="chat-match-copy">
                       <span className="chat-match-line"><strong>{name}</strong><time>{formatTime(conversation.last_message_at)}</time></span>
-                      <span className="chat-match-preview">{conversation.last_message_text || "Vocês deram match! Envie uma mensagem."}</span>
+                      <span className="chat-match-preview">{conversation.last_message_text || "You matched! Send a message."}</span>
                     </span>
                     {conversation.unread_count > 0 && <span className="chat-unread-count">{conversation.unread_count > 99 ? "99+" : conversation.unread_count}</span>}
                   </button>
@@ -798,24 +798,24 @@ export function ChatView() {
           {!selectedConversation ? (
             <div className="chat-no-selection">
               <span className="chat-empty-icon">✳</span>
-              <h2>Uma conversa começa aqui.</h2>
-              <p>Selecione um match para trocar mensagens.</p>
+              <h2>A conversation starts here.</h2>
+              <p>Select a Match to start chatting.</p>
             </div>
           ) : (
             <>
               <header className="chat-conversation-header">
-                <button type="button" className="chat-mobile-back" onClick={() => setMobileConversationOpen(false)} aria-label="Voltar para matches">←</button>
+                <button type="button" className="chat-mobile-back" onClick={() => setMobileConversationOpen(false)} aria-label="Back to Matches">←</button>
                 <span className="chat-avatar">{initials(displayName(selectedConversation))}</span>
                 <div className="chat-contact-info">
                   <strong>{displayName(selectedConversation)}</strong>
-                  <span>{typeof selectedConversation.other_public_data?.Age === "string" || typeof selectedConversation.other_public_data?.Age === "number" ? String(selectedConversation.other_public_data.Age) + " anos" : "Match do Incluna"}</span>
+                  <span>{typeof selectedConversation.other_public_data?.Age === "string" || typeof selectedConversation.other_public_data?.Age === "number" ? String(selectedConversation.other_public_data.Age) + " years old" : "Incluna Match"}</span>
                 </div>
                 <ProfileActionMenu targetProfileId={selectedConversation.other_profile_id} ownProfileId={profileId} context="chat" onComplete={(action) => { if (action === "unmatch" || action === "block") { setConversations((current) => current.filter((item) => item.conversation_id !== selectedConversation.conversation_id)); setSelectedId(null); setMessages([]); setMobileConversationOpen(false); } }} />
               </header>
               <div ref={messagesContainerRef} className="chat-messages-area" onScroll={handleMessagesScroll}>
-                {loadingOlder && <div className="chat-load-older" role="status">Carregando mensagens anteriores…</div>}
-                {loadingMessages ? <div className="chat-empty-state">Carregando mensagens…</div> :
-                  messages.length === 0 ? <div className="chat-first-message"><span>✳</span><strong>Vocês deram match!</strong><p>Que tal começar com um olá?</p></div> :
+                {loadingOlder && <div className="chat-load-older" role="status">Loading earlier messages…</div>}
+                {loadingMessages ? <div className="chat-empty-state">Loading messages…</div> :
+                  messages.length === 0 ? <div className="chat-first-message"><span>✳</span><strong>You matched!</strong><p>How about starting with a hello?</p></div> :
                   messages.map((message) => {
                     const own = message.sender_profile_id === profileId;
                     return (
@@ -828,7 +828,7 @@ export function ChatView() {
                       </article>
                     );
                   })}
-                {hasNewMessages && <button type="button" className="chat-new-messages-button" aria-label="Ir para a última mensagem" title="Ir para a última mensagem" onClick={() => {
+                {hasNewMessages && <button type="button" className="chat-new-messages-button" aria-label="Go to latest message" title="Go to latest message" onClick={() => {
                   const container = messagesContainerRef.current;
                   if (!container) return;
                   container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
@@ -847,9 +847,9 @@ export function ChatView() {
                   maxLength={4000}
                   aria-label="Escreva uma mensagem"
                 />
-                <button type="submit" disabled={!draft.trim() || sending || draft.trim().length > 4000} aria-label="Enviar mensagem">{sending ? "…" : "➤"}</button>
+                <button type="submit" disabled={!draft.trim() || sending || draft.trim().length > 4000} aria-label="Send message">{sending ? "…" : "➤"}</button>
               </form>
-              <span className="chat-composer-hint">Somente mensagens de texto · Enter para enviar · Shift + Enter para pular linha</span>
+              <span className="chat-composer-hint">Text messages only · Enter to send · Shift + Enter for a new line</span>
             </>
           )}
         </section>
