@@ -39,9 +39,9 @@ export default function PassedProfilesView() {
     try {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("Sessão não encontrada.");
+      if (!user) throw new Error("Session not found.");
       const { data: ownProfile, error: ownProfileError } = await supabase.from("people").select("id").eq("user_id", user.id).maybeSingle();
-      if (ownProfileError || !ownProfile) throw new Error("Perfil não encontrado.");
+      if (ownProfileError || !ownProfile) throw new Error("Profile not found.");
       setOwnProfileId(Number(ownProfile.id));
       const { data, error: passError } = await supabase.rpc("list_passed_profiles");
       if (passError) throw passError;
@@ -72,7 +72,7 @@ export default function PassedProfilesView() {
       setPhotos(photoMap);
     } catch (cause) {
       console.error("Could not load passed profiles", cause);
-      setError("Não foi possível carregar seus perfis passados. Tente novamente.");
+      setError("Could not load your passed profiles. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -123,10 +123,10 @@ export default function PassedProfilesView() {
         }
       }
       setProfiles((current) => current.filter((item) => item.profile_id !== profile.profile_id));
-      setNotice(matched ? "É um Match! Vocês curtiram um ao outro." : "Curtida enviada. O perfil saiu da lista de passados.");
+      setNotice(matched ? "It is a Match! You liked each other." : "Like sent. The profile was removed from your passed list.");
     } catch (cause) {
       console.error("Could not like passed profile", cause);
-      setError("Não foi possível enviar a curtida. O perfil continua na sua lista.");
+      setError("Could not send the like. The profile remains on your list.");
     } finally {
       setActingId(null);
     }
@@ -144,10 +144,10 @@ export default function PassedProfilesView() {
       });
       if (restoreError) throw restoreError;
       setProfiles((current) => current.filter((item) => item.profile_id !== profile.profile_id));
-      setNotice("Perfil restaurado. Ele poderá aparecer novamente quando você atualizar a descoberta.");
+      setNotice("Profile restored. It may appear again when you refresh Discover.");
     } catch (cause) {
       console.error("Could not restore passed profile", cause);
-      setError("Não foi possível restaurar o perfil. Tente novamente.");
+      setError("Could not restore the profile. Please try again.");
     } finally {
       setActingId(null);
     }
@@ -156,22 +156,22 @@ export default function PassedProfilesView() {
   return (
     <main className="app-shell">
       <aside className={"sidebar " + (sidebarOpen ? "" : "is-collapsed") + (sidebarScrolling ? " is-scrolling" : "")} onScroll={handleSidebarScroll}>
-        <Link className="brand" href="/" aria-label="Incluna início">
+        <Link className="brand" href="/" aria-label="Incluna home">
           <span className="brand-mark" aria-hidden="true"><img src="/incluna-logo.svg" alt="" /></span>
           <span>incluna</span>
         </Link>
-        <button className="sidebar-toggle" type="button" onClick={() => setSidebarOpen((open) => !open)} aria-label={sidebarOpen ? "Recolher navegação" : "Expandir navegação"} aria-expanded={sidebarOpen} title={sidebarOpen ? "Recolher navegação" : "Expandir navegação"}><span aria-hidden="true">{sidebarOpen ? "←" : "→"}</span></button>
+        <button className="sidebar-toggle" type="button" onClick={() => setSidebarOpen((open) => !open)} aria-label={sidebarOpen ? "Collapse navigation" : "Expand navigation"} aria-expanded={sidebarOpen} title={sidebarOpen ? "Collapse navigation" : "Expand navigation"}><span aria-hidden="true">{sidebarOpen ? "←" : "→"}</span></button>
         <div className="sidebar-intro">
           <span className="eyebrow">ENCONTRE SUA SINTONIA</span>
-          <h1>Conexões que fazem sentido.</h1>
-          <p>Mais afinidade. Menos julgamentos.</p>
+          <h1>Connections that make sense.</h1>
+          <p>More compatibility. Less judgment.</p>
         </div>
-        <nav className="main-nav" aria-label="Navegação principal">
-          <Link className="nav-link" href="/"><span>◈</span> Descobrir</Link>
-          <Link className="nav-link" href="/recomendacoes"><span>✧</span> Recomendações</Link>
+        <nav className="main-nav" aria-label="Main navigation">
+          <Link className="nav-link" href="/"><span>◈</span> Discover</Link>
+          <Link className="nav-link" href="/recomendacoes"><span>✧</span> Recommendations</Link>
           <Link className="nav-link active" href="/perfis-passados" aria-current="page"><span>↶</span> Perfis passados</Link>
           <Link className="nav-link" href="/matches"><span>♡</span> Matches</Link>
-          <Link className="nav-link" href="/curtidas-recebidas"><span>↙</span> Curtiram você</Link>
+          <Link className="nav-link" href="/curtidas-recebidas"><span>↙</span> People Who Like You</Link>
           <Link className="nav-link" href="/curtidas-enviadas"><span>↗</span> Curtidas enviadas</Link>
           <Link className="nav-link" href="/pessoas-bloqueadas"><span>⊘</span> Pessoas bloqueadas</Link>
         </nav>
@@ -180,7 +180,7 @@ export default function PassedProfilesView() {
             <div><span className="eyebrow">SUAS ESCOLHAS</span><h2>Perfis passados</h2></div>
             <span className="filter-icon">↶</span>
           </div>
-          <p>Perfis que você decidiu retirar da descoberta. Você pode reconsiderar ou demonstrar interesse.</p>
+          <p>Profiles you chose to remove from Discover. You can reconsider or show interest again.</p>
         </div>
         <div className="sidebar-bottom">
           <div className="prototype-label"><span /> Ambiente de desenvolvimento</div>
@@ -192,22 +192,22 @@ export default function PassedProfilesView() {
           <div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Perfis passados</div>
           <div className="topbar-right">
             <button className="messages-link" type="button" disabled aria-label="Mensagens — em breve" title="Chat global — em breve">Messages <span aria-hidden="true">✉</span></button>
-            <Link className="profile-link" href="/perfil">Perfil <span>↗</span></Link>
-            <Link className="settings-link" href="/configuracoes" aria-label="Configurações" title="Configurações">⚙</Link>
+            <Link className="profile-link" href="/perfil">Profile <span>↗</span></Link>
+            <Link className="settings-link" href="/configuracoes" aria-label="Settings" title="Settings">⚙</Link>
           </div>
         </header>
 
         <div className="content-area passed-content">
           <section className="welcome-row">
             <div>
-              <span className="eyebrow">HISTÓRICO DE DESCOBERTA</span>
+              <span className="eyebrow">DISCOVERY HISTORY</span>
               <h2>Perfis passados</h2>
             </div>
-            <p>Suas decisões continuam sob seu controle. Você pode curtir alguém ou restaurar o perfil à descoberta.</p>
+            <p>Your decisions remain under your control. You can like someone or restore a profile to Discover.</p>
           </section>
 
           <div className="passed-toolbar">
-            <span>{profiles.length} {profiles.length === 1 ? "perfil" : "perfis"} na sua lista</span>
+            <span>{profiles.length} {profiles.length === 1 ? "profile" : "profiles"} on your list</span>
             <button className="interaction-refresh-icon" type="button" onClick={() => void loadProfiles()} disabled={loading || actingId !== null} aria-label="Atualizar perfis passados" title="Atualizar perfis passados"><span aria-hidden="true">⟳</span></button>
           </div>
 
@@ -215,13 +215,13 @@ export default function PassedProfilesView() {
           {error && <p className="passed-error" role="alert">{error}</p>}
 
           {loading ? (
-            <div className="passed-empty"><span className="sparkle">✧</span><strong>Carregando seus perfis passados...</strong></div>
+            <div className="passed-empty"><span className="sparkle">✧</span><strong>Loading your passed profiles...</strong></div>
           ) : profiles.length > 0 ? (
             <div className="passed-carousel">
               <button className="interaction-carousel-arrow" type="button" aria-label="Perfis anteriores" onClick={() => setCarouselPage((current) => Math.max(0, current - 1))} disabled={carouselPage === 0}>‹</button>
               <div className="passed-grid">
               {profiles.slice(carouselPage * 3, carouselPage * 3 + 3).map((profile) => {
-                const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Perfil sem nome público";
+                const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Profile without a public name";
                 const details = [profile.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
                 const photoPath = photos[profile.profile_id];
                 const photoUrl = photoPath ? "/api/discovery-photos?path=" + encodeURIComponent(photoPath) : null;
@@ -229,11 +229,11 @@ export default function PassedProfilesView() {
                 return (
                   <article className="passed-card" key={profile.profile_id}>
                     <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={ownProfileId} context="passed" disabled={actingId !== null} onComplete={(action) => { if (action === "block") setProfiles((current) => current.filter((item) => item.profile_id !== profile.profile_id)); }} />
-                    <Link className="profile-card-click-overlay" href={"/perfil/" + profile.profile_id} aria-label={"Visualizar perfil de " + name} />
+                    <Link className="profile-card-click-overlay" href={"/perfil/" + profile.profile_id} aria-label={"View profile of " + name} />
                     <div className="passed-card-photo">
-                      {photoUrl ? <img src={photoUrl} alt={"Foto de " + name} /> : <span className="photo-placeholder-mark">i</span>}
+                      {photoUrl ? <img src={photoUrl} alt={"Photo of " + name} /> : <span className="photo-placeholder-mark">i</span>}
                       {typeof profile.public_data.Distance === "string" && <span className="profile-distance-badge">{formatLocationDistance(profile.public_data.Distance)}</span>}
-                      <span className="passed-card-label">Perfil passado</span>
+                      <span className="passed-card-label">Passed profile</span>
                     </div>
                     <div className="passed-card-body">
                       <div className="passed-card-heading">
@@ -242,7 +242,7 @@ export default function PassedProfilesView() {
                       </div>
                       <div className="passed-card-actions">
                         <button className="passed-like-button" type="button" onClick={() => void likeProfile(profile)} disabled={actingId !== null}>
-                          {busy ? "Aguarde..." : "♡ Curtir"}
+                          {busy ? "Please wait..." : "♡ Like"}
                         </button>
                         <button className="passed-restore-button" type="button" onClick={() => void restoreProfile(profile)} disabled={actingId !== null}>
                           Restaurar
@@ -253,21 +253,21 @@ export default function PassedProfilesView() {
                 );
               })}
               </div>
-              <button className="interaction-carousel-arrow" type="button" aria-label="Próximos perfis" onClick={() => setCarouselPage((current) => Math.min(Math.ceil(profiles.length / 3) - 1, current + 1))} disabled={carouselPage >= Math.ceil(profiles.length / 3) - 1}>›</button>
+              <button className="interaction-carousel-arrow" type="button" aria-label="Next profiles" onClick={() => setCarouselPage((current) => Math.min(Math.ceil(profiles.length / 3) - 1, current + 1))} disabled={carouselPage >= Math.ceil(profiles.length / 3) - 1}>›</button>
               {Math.ceil(profiles.length / 3) > 1 && <span className="interaction-carousel-page">{carouselPage + 1} / {Math.ceil(profiles.length / 3)}</span>}
             </div>
           ) : (
             <div className="passed-empty">
               <span className="sparkle">↶</span>
-              <strong>{error ? "Não foi possível exibir a lista." : "Sua lista está vazia."}</strong>
-              <p>Quando você passar um perfil na descoberta, ele aparecerá aqui para que possa reconsiderar depois.</p>
-              <Link href="/">Voltar para Descobrir</Link>
+              <strong>{error ? "Could not display the list." : "Your list is empty."}</strong>
+              <p>When you pass on a profile in Discover, it will appear here so you can reconsider later.</p>
+              <Link href="/">Voltar para Discover</Link>
             </div>
           )}
 
           <footer className="page-footer">
-            <span>INCLUNA <i>·</i> CONEXÕES COM RESPEITO E LIBERDADE</span>
-            <span>Privacidade em primeiro lugar</span>
+            <span>INCLUNA <i>·</i> CONNECTIONS WITH RESPECT AND FREEDOM</span>
+            <span>Privacy comes first</span>
           </footer>
         </div>
       </div>
