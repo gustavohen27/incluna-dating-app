@@ -36,7 +36,7 @@ export default function TermsPage() {
         <p>Photo storage and processing require specific authorization. This authorization is separate from the decision to make each photo public. Revoking authorization makes photos private and blocks new uploads, but does not automatically delete files already stored. Those files must be deleted through the photo or account deletion process provided by the service.</p>
       </section>
       <section>
-        <h2>6. Funcionalidades e disponibilidade</h2>
+        <h2>6. Features and availability</h2>
         <p>Incluna is still under development. Screens, features, discovery criteria, and functionality may be changed, limited, or removed during testing. A feature being described in this document does not mean it is already available.</p>
         <p>We do not guarantee that you will find friendships, Matches, or relationships, or that information provided by other people is accurate.</p>
       </section>
@@ -62,7 +62,7 @@ export default function TermsPage() {
         <p>These Terms may be updated to reflect changes to the product, practices, or legislation. Significant changes will be communicated through the platform or by email. Brazilian law applies, without limiting rights that cannot be waived under applicable law, including rights under the Consumer Protection Code.</p>
       </section>
       <section>
-        <h2>12. Contato</h2>
+        <h2>12. Contact</h2>
         <p>For questions or requests related to the service, contact us at <a href="mailto:incluna@protonmail.com">incluna@protonmail.com</a>.</p>
       </section>
     </LegalDocument>
