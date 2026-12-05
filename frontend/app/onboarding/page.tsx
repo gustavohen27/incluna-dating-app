@@ -46,9 +46,9 @@ export default async function OnboardingPage({
   return (
     <main className="auth-page onboarding-page">
       <section className="auth-card auth-card-wide onboarding-card">
-        <Link className="auth-brand" href="/">Incluna</Link>
+        <Link className="auth-brand" href="/"><img src="/incluna-logo.svg" alt="" /> <span>Incluna</span></Link>
         <span className="eyebrow">SEU ESPAÇO COMEÇA AQUI</span>
-        <h1>Vamos criar seu perfil</h1>
+        <h1>Vamos Criar Seu Perfil</h1>
         <p className="auth-description">
           Precisamos de algumas informações básicas para preparar sua experiência.
           Você poderá complementar seu perfil depois.
