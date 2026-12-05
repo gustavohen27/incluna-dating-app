@@ -13,7 +13,7 @@ export default function PrivacyPage() {
         <h2>2. Quais dados podem ser tratados</h2>
         <ul>
           <li><strong>Conta:</strong> endereço de e-mail, identificadores e informações necessárias à autenticação. A senha é gerenciada pelo serviço de autenticação; o Incluna não deve armazená-la em texto simples.</li>
-          <li><strong>Perfil:</strong> nome, idade, cidade, objetivo de conexão, situação de relacionamento e informações opcionais de personalidade, aparência e estilo de vida que você preencher.</li>
+          <li><strong>Perfil e localização:</strong> nome, idade, cidade, objetivo de conexão, situação de relacionamento e informações opcionais de personalidade, aparência e estilo de vida que você preencher. Quando você escolhe uma localidade ou autoriza o GPS, o Incluna trata coordenadas aproximadas para associar o perfil a uma região e calcular distâncias; não é necessário informar endereço residencial.</li>
           <li><strong>Dados que podem ser sensíveis:</strong> informações sobre religião, gênero ou interesses afetivos/sexuais, conforme os campos oferecidos e preenchidos. O tratamento desses dados exige proteção reforçada e uma hipótese legal válida nos termos da LGPD.</li>
           <li><strong>Fotos:</strong> imagens enviadas por você. O processamento atual reencoda as imagens e remove metadados incorporados, como dados EXIF, quando presentes.</li>
           <li><strong>Segurança e uso:</strong> consentimentos, preferências, curtidas, bloqueios, denúncias e registros técnicos necessários à proteção da conta e do serviço, conforme os recursos efetivamente habilitados.</li>
@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       </section>
       <section>
         <h2>3. Para que utilizamos os dados</h2>
-        <p>Os dados podem ser utilizados para criar e manter a conta, permitir a configuração do perfil, operar recursos solicitados, aplicar preferências de privacidade, proteger o serviço, investigar abuso e cumprir obrigações legais ou responder a solicitações válidas de autoridades.</p>
+        <p>Os dados podem ser utilizados para criar e manter a conta, permitir a configuração do perfil, operar recursos solicitados, aplicar preferências de privacidade, calcular distâncias aproximadas entre perfis, proteger o serviço, investigar abuso e cumprir obrigações legais ou responder a solicitações válidas de autoridades.</p>
         <p>As bases legais devem ser avaliadas conforme cada finalidade. Dados pessoais sensíveis somente serão tratados nas hipóteses autorizadas pelo art. 11 da LGPD. Quando o consentimento for utilizado, ele deverá ser específico, informado e revogável. A decisão sobre um campo não implica consentimento para os demais.</p>
       </section>
       <section>
@@ -35,11 +35,11 @@ export default function PrivacyPage() {
         <ul>
           <li><strong>Outros usuários:</strong> somente campos expressamente configurados como públicos e disponibilizados pelo recurso correspondente podem ser exibidos. Campos privados não devem ser expostos na descoberta.</li>
           <li><strong>Fotos:</strong> a visualização por outras pessoas depende de uma decisão de publicação separada. A autorização de armazenamento, por si só, não torna uma foto pública.</li>
-          <li><strong>Prestadores de serviço:</strong> o projeto utiliza Supabase para autenticação, banco de dados e armazenamento. O provedor de hospedagem do frontend e outros prestadores deverão ser identificados nesta Política antes do lançamento público.</li>
+          <li><strong>Prestadores de serviço:</strong> o projeto utiliza Supabase para autenticação, banco de dados e armazenamento. Para pesquisar ou identificar localidades, o servidor consulta o serviço público Nominatim, que utiliza dados do OpenStreetMap. Na busca manual, o texto da localidade informado é enviado ao Nominatim. Quando você usa o GPS, as coordenadas do navegador são arredondadas para duas casas decimais antes da consulta reversa. O Nominatim recebe esses dados diretamente do servidor do Incluna e pode tratá-los conforme suas próprias regras e políticas; consulte a <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noreferrer">política de uso do Nominatim</a> e as informações da <a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noreferrer">OpenStreetMap Foundation</a>. O provedor de hospedagem do frontend e outros prestadores deverão ser identificados nesta Política antes do lançamento público.</li>
           <li><strong>Denúncias:</strong> quando o recurso estiver habilitado, o conteúdo deverá ser acessível apenas a pessoas autorizadas para segurança e moderação.</li>
           <li><strong>Autoridades:</strong> dados poderão ser compartilhados quando exigido por lei, ordem judicial ou solicitação válida de autoridade competente.</li>
         </ul>
-        <p>Prestadores podem processar dados em servidores fora do Brasil. Países, mecanismos e garantias de transferência internacional precisam ser confirmados com cada fornecedor antes da publicação definitiva, observando a LGPD e a regulamentação da ANPD.</p>
+        <p>As coordenadas aproximadas associadas ao perfil são armazenadas em área privada do banco de dados e utilizadas no servidor para calcular distâncias. Elas não são exibidas como latitude/longitude para outros usuários; a interface apresenta apenas faixas de distância aproximadas. A cidade e a região não integram a projeção pública da descoberta. A busca manual envia ao Nominatim o texto da localidade digitado; a consulta por GPS envia coordenadas arredondadas a duas casas decimais. O serviço externo pode receber e registrar dados técnicos da conexão conforme suas próprias políticas. Prestadores podem processar dados em servidores fora do Brasil. Países, mecanismos e garantias de transferência internacional precisam ser confirmados com cada fornecedor antes da publicação definitiva, observando a LGPD e a regulamentação da ANPD.</p>
       </section>
       <section>
         <h2>6. Retenção e exclusão</h2>
