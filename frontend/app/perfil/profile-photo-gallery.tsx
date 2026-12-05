@@ -187,10 +187,16 @@ export function ProfilePhotoGallery({
             <div
               className={`profile-photo-slot ${index === 0 ? "primary-photo-slot" : "secondary-photo-slot"} ${photo?.url || preview ? "has-photo" : ""} ${file ? "photo-staged" : ""}`}
               key={photo?.id ?? `empty-${index}`}
-              style={photo?.url ? { backgroundImage: `linear-gradient(180deg, rgba(12,10,16,.08), rgba(12,10,16,.58)), url("${photo.url}")` } : preview ? { backgroundImage: `linear-gradient(180deg, rgba(12,10,16,.08), rgba(12,10,16,.42)), url("${preview}")` } : undefined}
+              style={!photo && preview ? { backgroundImage: `linear-gradient(180deg, rgba(12,10,16,.08), rgba(12,10,16,.42)), url("${preview}")` } : undefined}
               role="group"
               aria-label={photo ? `Foto ${index + 1} do perfil` : `Espaço para foto ${index + 1}`}
             >
+              {photo?.url && (
+                <>
+                  <img className="profile-photo-image" src={photo.url} alt="" aria-hidden="true" decoding="async" />
+                  <span className="profile-photo-image-overlay" aria-hidden="true" />
+                </>
+              )}
               {index === 0 && <span className="primary-photo-label">FOTO PRINCIPAL</span>}
               {!photo && !file && (
                 <button type="button" className="photo-slot-add" onClick={() => chooseSlot(index)} disabled={busy || isSaving || photos.length + Object.keys(staged).length >= MAX_PROFILE_PHOTOS}>
