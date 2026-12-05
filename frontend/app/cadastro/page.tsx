@@ -42,7 +42,6 @@ export default async function SignUpPage({
               <p><label htmlFor="privacy_accepted">Li e aceito a</label> <Link href="/privacidade">Política de privacidade</Link>.</p>
             </div>
           </div>
-          <p className="auth-legal-note">Os documentos legais ainda estão em revisão. Este cadastro não representa lançamento público do Incluna.</p>
           <button type="submit">Criar conta</button>
         </form>
         <p className="auth-switch">Já tem uma conta? <Link href="/login">Entrar</Link></p>
