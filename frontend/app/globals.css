@@ -1140,7 +1140,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .main-photo { height: 390px; min-height: 390px; max-height: 390px; aspect-ratio: auto; }
 .photo-thumbnails { min-height: 61px; height: 61px; align-items: center; }
 .thumbnail-slot { flex: 0 0 39px; overflow: hidden; }
-.thumbnail-slot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
 .thumbnail-slot.is-empty span { display: block; width: 8px; height: 8px; border-radius: 50%; background: #655a70; }
 .profile-card-actions { min-height: 55px; height: 55px; align-items: center; }
 .main-profile-frame { transition: opacity .16s ease, transform .16s ease; }
@@ -2239,14 +2239,14 @@ body{background:var(--paper)}
 .match-row-meter,.match-row-meter span {
   border-color: #292844 !important;
 }
-.match-overview { background: linear-gradient(145deg,rgba(0,229,255,.055),rgba(168,85,247,.09),#111122) !important; }
+
 .match-category { background: #111122 !important; }
 .match-category > summary { background: #19182f !important; }
-.match-category-indicators { background: #0d0d1b !important; }
+
 .match-row,.match-row-copy { background: transparent !important; }
 .match-row-copy strong,.match-category-copy strong,.match-category-score { color: #f5f5ff !important; }
 .match-row-copy small,.match-row-copy .match-coverage,.match-category-copy small,.match-category-count,.match-row-value { color: #aaa9c4 !important; }
-.match-row-meter,.match-coverage-track { background: #343250 !important; }
+
 .match-row-meter span,.match-coverage-track span { background: var(--neon-gradient) !important; }
 .passed-card,.passed-card-body,.passed-card-heading { background-color: #111122 !important; }
 .passed-card { border-color: #292844 !important; }
