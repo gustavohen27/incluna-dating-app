@@ -50,7 +50,7 @@ export async function GET(
   const parts = path.split("/");
   if (
     parts.length !== 2 ||
-    parts[0] !== user.id &&
+    parts[0] === user.id ||
     !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(parts[0]) ||
     !/^[A-Za-z0-9._-]{1,180}$/.test(parts[1]) ||
     parts[1] === "." ||
