@@ -28,10 +28,12 @@ export function DonationPixPanel({ pixKey, receiverName, city, wisePaymentUrl }:
       <p>If you enjoy what I do and would like to support me, you can contribute any amount voluntarily.</p>
       {pixKey ? (
         <>
-          <div className="donation-pix-details">
-            {receiverName && <p><span>Recipient</span><strong>{receiverName}</strong></p>}
-            {city && <p><span>City</span><strong>{city}</strong></p>}
-          </div>
+          {(receiverName || city) && (
+            <div className="donation-pix-details">
+              {receiverName && <p><span>Recipient</span><strong>{receiverName}</strong></p>}
+              {city && <p><span>City</span><strong>{city}</strong></p>}
+            </div>
+          )}
           <div className="donation-pix-key">
             <span>Pix key</span>
             <strong>{pixKey}</strong>
