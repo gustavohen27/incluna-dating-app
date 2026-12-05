@@ -4,7 +4,6 @@ import { PASSWORD_HELP_TEXT } from "@/lib/auth/password-policy";
 
 const messages: Record<string, string> = {
   validation: "Complete all fields, confirm the required agreements, and use a password that meets every requirement.",
-  invite: "Invalid invitation code.",
   generic: "We couldn't complete your registration with these details. Check your information and try again.",
 };
 
@@ -21,7 +20,7 @@ export default async function SignUpPage({
         <Link className="auth-brand" href="/"><img src="/incluna-logo.svg" alt="" /> <span>Incluna</span></Link>
         <span className="eyebrow">YOUR SPACE STARTS HERE</span>
         <h1>Create your account.</h1>
-        <p className="auth-description">This experimental registration is currently available by invitation code only.</p>
+        <p className="auth-description">Create your Incluna account and start building meaningful connections.</p>
         {error && <p className="auth-error" role="alert">{messages[error] ?? messages.generic}</p>}
         <form action={signUp} className="auth-form">
           <label htmlFor="email">Email</label>
@@ -29,8 +28,6 @@ export default async function SignUpPage({
           <label htmlFor="password">Password</label>
           <input id="password" name="password" type="password" autoComplete="new-password" minLength={12} required />
           <small>{PASSWORD_HELP_TEXT}</small>
-          <label htmlFor="invite_code">Invitation code</label>
-          <input id="invite_code" name="invite_code" type="password" autoComplete="off" required />
           <div className="consent-list">
             <label className="consent-check"><input type="checkbox" name="adult_declaration" required /> I confirm that I am 18 years old or older.</label>
             <div className="consent-check">
