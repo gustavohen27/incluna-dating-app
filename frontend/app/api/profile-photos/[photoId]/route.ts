@@ -144,7 +144,7 @@ export async function DELETE(
   try {
     admin = createAdminClient();
   } catch {
-    return NextResponse.json({ error: "A exclusão de fotos não está configurada no servidor." }, { status: 503 });
+    return NextResponse.json({ error: "Photo deletion is not configured on the server." }, { status: 503 });
   }
 
   // Remove the object first. If metadata deletion fails, retry is safe:
@@ -156,7 +156,7 @@ export async function DELETE(
 
   const { error: storageError } = await admin.storage.from("photos").remove([photo.path]);
   if (storageError) {
-    return NextResponse.json({ error: "Não foi possível remover o arquivo da foto." }, { status: 500 });
+    return NextResponse.json({ error: "Could not remove the photo file." }, { status: 500 });
   }
 
   // Do not delete the database reference merely because Storage.remove returned
@@ -166,7 +166,7 @@ export async function DELETE(
     .list(folder, { search: objectName, limit: 100 });
   if (verifyStorageError || remainingObjects?.some((item) => item.name === objectName)) {
     return NextResponse.json(
-      { error: "O Storage não confirmou a remoção do arquivo. O registro foi preservado para uma nova tentativa." },
+      { error: "Storage did not confirm that the file was removed. The record was preserved so you can try again." },
       { status: 503 }
     );
   }
@@ -182,7 +182,7 @@ export async function DELETE(
 
   if (deleteError || !deletedPhoto) {
     return NextResponse.json(
-      { error: "O arquivo foi removido, mas o registro ainda precisa ser finalizado. Tente excluir novamente." },
+      { error: "The file was removed, but the record still needs to be finalized. Please try deleting it again." },
       { status: 503 }
     );
   }
