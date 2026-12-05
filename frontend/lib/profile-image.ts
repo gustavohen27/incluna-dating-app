@@ -20,10 +20,10 @@ export class PhotoImageValidationError extends Error {
  */
 export async function normalizeProfileImage(input: Buffer): Promise<Buffer> {
   if (!Buffer.isBuffer(input) || input.length === 0) {
-    throw new PhotoImageValidationError("A imagem está vazia ou é inválida.");
+    throw new PhotoImageValidationError("The image is empty or invalid.");
   }
   if (input.length > MAX_PHOTO_BYTES) {
-    throw new PhotoImageValidationError("A imagem original deve ter no máximo 2 MB.");
+    throw new PhotoImageValidationError("The original image must be no larger than 2 MB.");
   }
 
   const options = {
@@ -35,7 +35,7 @@ export async function normalizeProfileImage(input: Buffer): Promise<Buffer> {
   try {
     const metadata = await sharp(input, options).metadata();
     if (!metadata.format || !["jpeg", "png", "webp"].includes(metadata.format)) {
-      throw new PhotoImageValidationError("Use uma imagem JPEG, PNG ou WebP.");
+      throw new PhotoImageValidationError("Use a JPEG, PNG, or WebP image.");
     }
     const width = metadata.width ?? 0;
     const height = metadata.height ?? 0;
@@ -46,10 +46,10 @@ export async function normalizeProfileImage(input: Buffer): Promise<Buffer> {
       height > MAX_IMAGE_DIMENSION ||
       width * height > MAX_IMAGE_PIXELS
     ) {
-      throw new PhotoImageValidationError("A resolução dessa imagem é muito grande.");
+      throw new PhotoImageValidationError("This image's resolution is too large.");
     }
     if ((metadata.pages ?? 1) > 1) {
-      throw new PhotoImageValidationError("Imagens animadas não são aceitas.");
+      throw new PhotoImageValidationError("Animated images are not supported.");
     }
 
     // Decode/resize the untrusted original only once. If the first JPEG is
@@ -76,9 +76,9 @@ export async function normalizeProfileImage(input: Buffer): Promise<Buffer> {
       if (output.length <= MAX_PROCESSED_PHOTO_BYTES) return output;
     }
 
-    throw new PhotoImageValidationError("A imagem processada ultrapassa 2 MB.");
+    throw new PhotoImageValidationError("The processed image exceeds 2 MB.");
   } catch (error) {
     if (error instanceof PhotoImageValidationError) throw error;
-    throw new PhotoImageValidationError("O arquivo está corrompido ou não pôde ser processado.");
+    throw new PhotoImageValidationError("The file is corrupted or could not be processed.");
   }
 }
