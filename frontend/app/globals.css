@@ -2443,3 +2443,12 @@ body{background:var(--paper)}
   font-size: 8px;
   letter-spacing: 0;
 }
+
+
+/* Keep the no-photo marker centered within compact recommendation photos. */
+.recommendation-card-photo .recommendation-card-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
