@@ -30,7 +30,7 @@ export function DeleteAccountPanel() {
             // Keep the user-facing message generic; diagnostics remain in server logs.
           }
         }
-        throw new Error(`Não foi possível concluir a exclusão.${detail} Nenhum sucesso foi confirmado. Entre em contato com o suporte antes de tentar novamente.`);
+        throw new Error(`Could not complete account deletion.${detail} No successful deletion was confirmed. Contact support before trying again.`);
       }
 
       // Clear the local session when possible, then force a full navigation.
@@ -39,19 +39,19 @@ export function DeleteAccountPanel() {
       await supabase.auth.signOut().catch(() => undefined);
       window.location.replace("/login?account_deleted=1");
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Não foi possível concluir a exclusão. Tente novamente mais tarde.");
+      setErrorMessage(error instanceof Error ? error.message : "Could not complete account deletion. Tente novamente mais tarde.");
       setBusy(false);
     }
   }
 
   return (
     <section className="account-delete-panel" aria-labelledby="delete-account-title">
-      <span className="eyebrow">AÇÃO PERMANENTE</span>
-      <h2 id="delete-account-title">Excluir minha conta</h2>
-      <p>Essa ação remove seu acesso e os dados associados à sua conta, incluindo perfil e fotos. Alguns registros podem ser mantidos quando houver obrigação de segurança ou retenção legal, conforme as políticas aplicáveis.</p>
-      <p className="account-delete-legal-links">Consulte também os <Link href="/termos">Termos de Uso</Link> e a <Link href="/privacidade">Política de Privacidade</Link>.</p>
-      <p><strong>Essa operação não pode ser desfeita pelo aplicativo.</strong> Não use esta opção apenas para sair da conta.</p>
-      <label htmlFor="delete-account-confirmation">Para confirmar, digite <strong>EXCLUIR</strong>.</label>
+      <span className="eyebrow">PERMANENT ACTION</span>
+      <h2 id="delete-account-title">Delete my account</h2>
+      <p>This action removes your access and the data associated with your account, including your profile and photos. Some records may be retained when required for safety or legal retention, in accordance with applicable policies.</p>
+      <p className="account-delete-legal-links">Also review the <Link href="/termos">Terms of Use</Link> and the <Link href="/privacidade">Privacy Policy</Link>.</p>
+      <p><strong>This action cannot be undone through the app.</strong> Do not use this option just to sign out.</p>
+      <label htmlFor="delete-account-confirmation">To confirm, type <strong>EXCLUIR</strong>.</label>
       <input
         id="delete-account-confirmation"
         type="text"
@@ -59,7 +59,7 @@ export function DeleteAccountPanel() {
         value={confirmation}
         onChange={(event) => setConfirmation(event.target.value)}
         disabled={busy}
-        placeholder="Digite EXCLUIR"
+        placeholder="Type EXCLUIR"
       />
       {errorMessage && <p className="account-delete-error" role="alert">{errorMessage}</p>}
       <button
@@ -68,9 +68,9 @@ export function DeleteAccountPanel() {
         onClick={() => void deleteAccount()}
         disabled={busy || confirmation.trim().toLocaleUpperCase("pt-BR") !== "EXCLUIR"}
       >
-        {busy ? "Excluindo conta..." : "Excluir definitivamente"}
+        {busy ? "Deleting account..." : "Delete permanently"}
       </button>
-      <p className="account-delete-note">A exclusão é processada no servidor pela função autenticada. Se ocorrer uma falha, a conta pode permanecer temporariamente bloqueada enquanto o problema é investigado.</p>
+      <p className="account-delete-note">Deletion is processed on the server by the authenticated function. If an error occurs, the account may remain temporarily locked while the issue is investigated.</p>
     </section>
   );
 }
