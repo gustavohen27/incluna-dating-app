@@ -13,12 +13,12 @@ type Props = {
 };
 
 const reportReasons = [
-  ["spam", "Spam ou golpe"],
-  ["harassment", "Assédio ou comportamento abusivo"],
-  ["inappropriate_content", "Conteúdo impróprio"],
-  ["fake_profile", "Perfil falso"],
-  ["underage", "Suspeita de menor de idade"],
-  ["other", "Outro motivo"],
+  ["spam", "Spam or scam"],
+  ["harassment", "Harassment or abusive behavior"],
+  ["inappropriate_content", "Inappropriate content"],
+  ["fake_profile", "Fake profile"],
+  ["underage", "Suspected underage user"],
+  ["other", "Other"],
 ] as const;
 
 export function ProfileActionMenu({ targetProfileId, ownProfileId, context, onComplete, disabled = false }: Props) {
@@ -99,12 +99,12 @@ export function ProfileActionMenu({ targetProfileId, ownProfileId, context, onCo
       }
       setOpen(false);
       setReportOpen(false);
-      setMessage(action === "report" ? "Denúncia enviada." : action === "block" ? "Perfil bloqueado." : action === "unmatch" ? "Match desfeito." : "Curtida cancelada.");
+      setMessage(action === "report" ? "Report submitted." : action === "block" ? "Profile blocked." : action === "unmatch" ? "Match removed." : "Like canceled.");
       if (action !== "report") window.dispatchEvent(new Event("incluna:interactions-changed"));
       onComplete?.(action);
     } catch (error) {
       console.error("Profile action failed", error);
-      setMessage(action === "report" ? "Não foi possível enviar a denúncia." : "Não foi possível concluir esta ação. Tente novamente.");
+      setMessage(action === "report" ? "Could not submit the report." : "Could not complete this action. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -116,7 +116,7 @@ export function ProfileActionMenu({ targetProfileId, ownProfileId, context, onCo
         ref={triggerRef}
         type="button"
         className="profile-action-menu-trigger"
-        aria-label="Mais ações"
+        aria-label="More actions"
         aria-expanded={open}
         disabled={disabled || busy}
         onClick={() => {
@@ -132,21 +132,21 @@ export function ProfileActionMenu({ targetProfileId, ownProfileId, context, onCo
           role="menu"
           style={panelPosition ? { top: panelPosition.top, right: panelPosition.right } : { top: 80, right: 12 }}
         >
-          {canUnmatch && <button type="button" role="menuitem" disabled={busy} onClick={() => { if (window.confirm("Desfazer este Match? A conversa será encerrada para ambos, mas o histórico será preservado no servidor.")) void run("unmatch"); }}>Desfazer Match</button>}
-          {canCancelLike && <button type="button" role="menuitem" disabled={busy} onClick={() => { if (window.confirm("Cancelar sua curtida neste perfil? Se houver Match, ele também será encerrado.")) void run("cancel-like"); }}>Cancelar curtida</button>}
-          <button type="button" role="menuitem" disabled={busy} onClick={() => { if (window.confirm("Bloquear este perfil? A conexão e a conversa serão encerradas para ambos.")) void run("block"); }}>Bloquear</button>
-          <button type="button" role="menuitem" disabled={busy} onClick={() => setReportOpen((value) => !value)}>Denunciar</button>
+          {canUnmatch && <button type="button" role="menuitem" disabled={busy} onClick={() => { if (window.confirm("Remove this Match? The conversation will end for both people, but the history will be preserved on the server.")) void run("unmatch"); }}>Remove Match</button>}
+          {canCancelLike && <button type="button" role="menuitem" disabled={busy} onClick={() => { if (window.confirm("Cancel your like for this profile? If there is a Match, it will also end.")) void run("cancel-like"); }}>Cancel like</button>}
+          <button type="button" role="menuitem" disabled={busy} onClick={() => { if (window.confirm("Block this profile? The connection and conversation will end for both people.")) void run("block"); }}>Block</button>
+          <button type="button" role="menuitem" disabled={busy} onClick={() => setReportOpen((value) => !value)}>Report</button>
           {reportOpen && (
             <form className="profile-action-report-form" onSubmit={(event) => { event.preventDefault(); void run("report"); }}>
-              <label>Motivo
+              <label>Reason
                 <select value={reason} onChange={(event) => setReason(event.target.value)}>
                   {reportReasons.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
               </label>
-              <label>Detalhes (opcional)
-                <textarea value={details} maxLength={2000} rows={3} onChange={(event) => setDetails(event.target.value)} placeholder="Conte o que aconteceu..." />
+              <label>Details (optional)
+                <textarea value={details} maxLength={2000} rows={3} onChange={(event) => setDetails(event.target.value)} placeholder="Tell us what happened..." />
               </label>
-              <button type="submit" disabled={busy}>{busy ? "Enviando..." : "Enviar denúncia"}</button>
+              <button type="submit" disabled={busy}>{busy ? "Sending..." : "Submit report"}</button>
             </form>
           )}
           {message && <p role="status">{message}</p>}
