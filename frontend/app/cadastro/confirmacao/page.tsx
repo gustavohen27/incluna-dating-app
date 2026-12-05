@@ -13,7 +13,7 @@ export default async function ConfirmationPage({ searchParams }: { searchParams:
           <span>Incluna</span>
         </Link>
         <span className="eyebrow">QUASE LÁ</span>
-        <h1>Confira seu e-mail</h1>
+        <h1>Confira Seu E-mail</h1>
         <p className="auth-description">{pending === "1" ? "Sua conta já foi criada, mas o e-mail ainda não foi confirmado. Você não precisa criar outra conta: solicite um novo link abaixo e confirme o mesmo endereço." : "Enviamos as instruções para confirmar o cadastro no endereço abaixo. Se a mensagem não chegou, você pode solicitar outro envio."}</p>
         {email ? <p className="auth-confirm-email" aria-label="E-mail informado no cadastro">{email}</p> : <p className="auth-legal-note">O endereço usado no cadastro não está disponível neste navegador. Volte ao cadastro para iniciar novamente.</p>}
         {sent === "1" && <p className="profile-success" role="status">Se o endereço puder receber uma confirmação, enviaremos uma nova mensagem.</p>}
