@@ -65,7 +65,7 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
           ]);
       if (photoError) throw photoError;
       if (distanceError) throw distanceError;
-      const distanceByProfile = new Map(((distanceRows ?? []) as Array<{ profile_id: number; distance_km: number }>).map((row) => [row.profile_id, row.distance_km]));
+      const distanceByProfile = new Map(((distanceRows ?? []) as Array<{ profile_id: number; distance_km: string }>).map((row) => [row.profile_id, row.distance_km]));
       const profilesWithDistance = items.map((item) => ({
         ...item,
         public_data: {
@@ -181,7 +181,7 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
                 return <article className="passed-card" key={profile.profile_id}>
                   {kind !== "blocked" && <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={ownProfileId} context={kind === "matches" ? "match" : kind === "sent" ? "sent-like" : "incoming"} disabled={busyId !== null} onComplete={(action) => actionComplete(profile, action)} />}
                   <Link className="profile-card-click-overlay" href={"/perfil/" + profile.profile_id} aria-label={"Visualizar perfil de " + name} />
-                  <div className="passed-card-photo">{photoUrl ? <img src={photoUrl} alt={"Foto de " + name} loading="lazy" decoding="async" /> : <span className="photo-placeholder-mark">i</span>}{typeof profile.public_data.Distance === "number" && <span className="profile-distance-badge">{formatLocationDistance(profile.public_data.Distance)}</span>}<span className="passed-card-label">{kind === "matches" ? "Match" : kind === "incoming" ? "Curtiu você" : kind === "sent" ? "Curtida enviada" : "Bloqueado"}</span></div>
+                  <div className="passed-card-photo">{photoUrl ? <img src={photoUrl} alt={"Foto de " + name} loading="lazy" decoding="async" /> : <span className="photo-placeholder-mark">i</span>}{typeof profile.public_data.Distance === "string" && <span className="profile-distance-badge">{formatLocationDistance(profile.public_data.Distance)}</span>}<span className="passed-card-label">{kind === "matches" ? "Match" : kind === "incoming" ? "Curtiu você" : kind === "sent" ? "Curtida enviada" : "Bloqueado"}</span></div>
                   <div className="passed-card-body"><div className="passed-card-heading"><h3>{name}</h3>{details && <span>{details}</span>}</div><div className="passed-card-actions">
                     {kind === "matches" && <Link className="passed-like-button" href={"/chat?profileId=" + profile.profile_id}>Abrir conversa</Link>}
                     {kind === "incoming" && <><button className="passed-like-button" type="button" disabled={busyId !== null} onClick={() => void incomingAction(profile, "like")}>♡ Curtir de volta</button><button className="passed-restore-button" type="button" disabled={busyId !== null} onClick={() => void incomingAction(profile, "pass")}>Passar</button></>}
