@@ -50,7 +50,7 @@ export function ProfileLocationPicker({
     setCountryCode("");
     setCoordinates(null);
     setSource(null);
-    setStatus("Localização alterada. Use o botão Buscar para confirmar.");
+    setStatus("Localização alterada. Use “Buscar local” para confirmar.");
   }
 
   async function resolveLocation(payload: Record<string, unknown>, selectedSource: LocationSource) {
@@ -121,9 +121,9 @@ export function ProfileLocationPicker({
     }, "manual");
   }
 
-  function searchLocation() {
+  function searchCurrentLocation() {
     if (!navigator.geolocation) {
-      searchManualLocation();
+      setStatus("Este navegador não oferece suporte à localização por GPS. Informe o local desejado e use “Buscar local”.");
       return;
     }
 
@@ -139,12 +139,7 @@ export function ProfileLocationPicker({
       },
       () => {
         setBusy(false);
-        if (locationQuery.trim()) {
-          setStatus("GPS não autorizado. Vamos buscar a localização informada.");
-          searchManualLocation();
-        } else {
-          setStatus("GPS não autorizado. Informe cidade, estado/região e país e toque em Buscar novamente.");
-        }
+        setStatus("Não foi possível acessar o GPS. Você pode informar qualquer cidade e usar “Buscar local”.");
       },
       { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 },
     );
@@ -155,7 +150,7 @@ export function ProfileLocationPicker({
       <div className="profile-location-heading">
         <span className="eyebrow">LOCALIZAÇÃO</span>
         <h2 id={mode + "-location-title"}>{mode === "onboarding" ? "Onde você está?" : "Minha localização"}</h2>
-        <p>A localização ajuda a encontrar pessoas próximas. Informe cidade, estado/região e país e toque em Buscar. O navegador solicitará permissão para usar o GPS; se você não autorizar, a localização informada será pesquisada manualmente. Seu endereço e suas coordenadas exatas nunca serão exibidos.</p>
+        <p>A localização ajuda a encontrar pessoas próximas. Você pode informar qualquer cidade, estado/região e país, ou usar o GPS para localizar onde está. Seu endereço e suas coordenadas exatas nunca serão exibidos.</p>
       </div>
       <div className="profile-location-search-row">
         <label htmlFor={mode + "-location-query"}>Localização</label>
@@ -169,8 +164,11 @@ export function ProfileLocationPicker({
             autoComplete="off"
             disabled={busy}
           />
-          <button type="button" className="profile-location-search-button" onClick={searchLocation} disabled={busy}>
-            {busy ? "Buscando..." : "Buscar"}
+          <button type="button" className="profile-location-search-button" onClick={searchManualLocation} disabled={busy}>
+            {busy ? "Buscando..." : "Buscar local"}
+          </button>
+          <button type="button" className="profile-location-search-button" onClick={searchCurrentLocation} disabled={busy}>
+            Usar GPS
           </button>
         </div>
       </div>
