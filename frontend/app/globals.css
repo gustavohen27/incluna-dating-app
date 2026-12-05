@@ -2151,6 +2151,18 @@ body{background:var(--paper)}
   display: grid;
   gap: 6px;
 }
+/* Recommendation cards need room for the photo and details; the legacy 120px
+   height was clipping the lower half of the card. */
+.recommendation-card {
+  height: auto !important;
+  min-height: 350px !important;
+  max-height: none !important;
+}
+.recommendation-card-photo {
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
 @media (max-width: 620px) {
   .recommendation-card { max-width: 100% !important; }
 }
