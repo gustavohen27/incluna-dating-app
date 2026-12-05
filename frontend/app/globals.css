@@ -2561,3 +2561,10 @@ body{background:var(--paper)}
   .profile-location-actions { gap: 8px; }
   .profile-location-actions button { padding-inline: 8px; font-size: 11px; }
 }
+
+
+/* Keep location guidance readable and left-aligned. */
+.profile-location-heading p {
+  margin-inline: 0 !important;
+  text-align: left !important;
+}
