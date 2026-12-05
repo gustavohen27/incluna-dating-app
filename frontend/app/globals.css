@@ -3769,3 +3769,72 @@ body{background:var(--paper)}
   .app-shell .passed-content .passed-card-photo { min-height: 132px; }
   .app-shell .passed-content .passed-card-body { padding: 7px 5px; }
 }
+
+
+/* Final mobile chat layout overrides: keep the Matches inbox as the initial view. */
+@media (max-width: 760px) {
+  .chat-page .chat-layout {
+    position: relative !important;
+    display: block !important;
+    flex: 1 1 0 !important;
+    width: 100%;
+    min-height: 0 !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: hidden;
+  }
+  .chat-page .chat-matches-panel,
+  .chat-page .chat-conversation-panel {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+  }
+  .chat-page .chat-conversation-panel {
+    display: none !important;
+    flex-direction: column !important;
+  }
+  .chat-page .chat-layout.mobile-conversation-open .chat-matches-panel {
+    display: none !important;
+  }
+  .chat-page .chat-layout.mobile-conversation-open .chat-conversation-panel {
+    display: flex !important;
+  }
+  .chat-page .chat-conversation-header .profile-action-menu-root {
+    top: 50% !important;
+    right: 14px !important;
+    transform: translateY(-50%) !important;
+  }
+  .chat-page .chat-contact-info span {
+    display: none !important;
+  }
+  .chat-page .chat-avatar-photo {
+    position: relative;
+    overflow: hidden;
+    border-radius: 50%;
+  }
+  .chat-page .chat-avatar-photo img {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .chat-page .chat-avatar-photo > span {
+    position: relative;
+    z-index: 0;
+  }
+  .chat-page .chat-messages-area {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+}
