@@ -12,7 +12,7 @@ const reasons = [
   ["inappropriate_content", "Inappropriate content"],
   ["fake_profile", "Fake profile"],
   ["underage", "Suspected underage user"],
-  ["other", "Outro motivo"],
+  ["other", "Other"],
 ] as const;
 
 export function MessageReportButton({ messageId }: Props) {
@@ -87,7 +87,7 @@ export function MessageReportButton({ messageId }: Props) {
       {open && typeof document !== "undefined" && createPortal(
         <form className="chat-message-report-panel" style={{ top: panelPosition.top, left: panelPosition.left }} onSubmit={(event) => void submit(event)}>
           <strong>Report message</strong>
-          <label>Motivo
+          <label>Reason
             <select value={reason} onChange={(event) => setReason(event.target.value)}>
               {reasons.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
