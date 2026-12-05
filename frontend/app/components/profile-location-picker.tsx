@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type LocationSource = "gps" | "manual";
@@ -41,10 +41,32 @@ export function ProfileLocationPicker({
   const [coordinates, setCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
   const [source, setSource] = useState<LocationSource | null>(initialSource);
   const [suggestions, setSuggestions] = useState<ResolvedLocation[]>([]);
+  const suggestionsRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState(
     mode === "profile" ? "Localização opcional. Você pode deixar este campo em branco." : "Informe sua cidade e confirme a localização.",
   );
+
+  useEffect(() => {
+    if (suggestions.length === 0) return;
+
+    function handlePointerDown(event: PointerEvent) {
+      if (!suggestionsRef.current?.contains(event.target as Node)) {
+        setSuggestions([]);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setSuggestions([]);
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [suggestions.length]);
 
   function invalidateLocation() {
     setCity("");
@@ -222,7 +244,7 @@ export function ProfileLocationPicker({
           </button>
         </div>
         {suggestions.length > 0 && (
-          <div className="profile-location-suggestions" role="listbox" aria-label="Localidades encontradas">
+          <div ref={suggestionsRef} className="profile-location-suggestions" role="listbox" aria-label="Localidades encontradas">
             {suggestions.map((item, index) => (
               <button type="button" role="option" aria-selected="false" key={item.country_code + "-" + item.city + "-" + item.state + "-" + index} onClick={() => void selectLocation(item)} disabled={busy}>
                 <strong>{item.city}</strong>
