@@ -73,7 +73,22 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .welcome-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; margin-bottom: 24px; }
 .welcome-row h2 { max-width: 570px; margin: 9px 0 0; font-size: clamp(23px, 2.5vw, 31px); line-height: 1.18; letter-spacing: -1.1px; }
 .welcome-row > p { max-width: 310px; margin: 0 0 3px; color: var(--muted); font-size: 11px; line-height: 1.7; }
-.recommendations { margin-bottom: 22px; }
+/* Keep the home recommendation cards above the discovery viewer stacking layer. */
+.recommendations {
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+  overflow: visible;
+  margin-bottom: 22px;
+}
+.recommendation-grid,
+.recommendation-card {
+  position: relative;
+  z-index: 1;
+}
+.profile-stage {
+  z-index: 0;
+}
 .section-title { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 11px; }
 .section-title h3, .strip-heading h3 { margin: 5px 0 0; font-size: 15px; }
 .muted-label { color: #928a9d; font-size: 10px; }
