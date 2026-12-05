@@ -2770,15 +2770,6 @@ body{background:var(--paper)}
   gap: 8px;
   flex: 0 0 auto;
 }
-.messages-unread-slot {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  width: 30px;
-  min-width: 30px;
-  height: 34px;
-  flex: 0 0 30px;
-}
 .messages-unread-badge {
   display: inline-grid;
   place-items: center;
