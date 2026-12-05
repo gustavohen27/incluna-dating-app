@@ -2895,11 +2895,16 @@ body{background:var(--paper)}
   justify-content: flex-start !important;
   text-align: left !important;
 }
+.settings-card {
+  isolation: isolate;
+}
 .settings-card > h1 {
   position: relative;
-  z-index: 2;
+  z-index: 10 !important;
+  isolation: isolate;
 }
 .settings-card > .auth-description {
   position: relative;
-  z-index: 1;
+  z-index: 0 !important;
+  margin-top: 12px;
 }
