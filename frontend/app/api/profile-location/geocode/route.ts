@@ -16,7 +16,7 @@ type GeocodeAddress = {
   country?: string;
 };
 
-type GeocodeResponse = { city: string; state: string; country_code: string; country: string; latitude: number; longitude: number; label: string };
+type GeocodeResponse = { city: string; state: string; country_code: string; country: string; latitude: number; longitude: number };
 type NominatimResult = { lat?: string; lon?: string; display_name?: string; address?: GeocodeAddress };
 const responseCache = new Map<string, { data: GeocodeResponse[] | GeocodeResponse; expiresAt: number }>();
 
@@ -26,6 +26,12 @@ function cacheResponse(key: string, data: GeocodeResponse[] | GeocodeResponse, t
     if (firstKey) responseCache.delete(firstKey);
   }
   responseCache.set(key, { data, expiresAt: Date.now() + ttl });
+}
+
+function isAddressLikeQuery(query: string) {
+  const normalized = query.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("pt-BR");
+  const addressTerms = /\\b(rua|r\\.?|avenida|av\\.?|travessa|tv\\.?|alameda|estrada|rodovia|rod\\.?|praca|street|st\\.?|avenue|ave\\.?|road|rd\\.?|highway|hwy|apartamento|apto\\.?|casa|bloco|sala|cep|codigo postal|postal code|zip code)\\b/;
+  return /\\d/.test(normalized) || addressTerms.test(normalized);
 }
 
 function normalizeResult(result: NominatimResult): GeocodeResponse | null {
@@ -39,7 +45,6 @@ function normalizeResult(result: NominatimResult): GeocodeResponse | null {
   return {
     city: city.slice(0, 100), state: state.slice(0, 80), country_code: countryCode,
     country: (address?.country ?? "").slice(0, 80), latitude, longitude,
-    label: (result.display_name ?? [city, state, address?.country].filter(Boolean).join(", ")).slice(0, 240),
   };
 }
 
@@ -73,6 +78,9 @@ export async function POST(request: Request) {
     const query = typeof body.query === "string" ? body.query.trim() : "";
     if (query.length < 2 || query.length > 160) {
       return NextResponse.json({ error: "Digite pelo menos duas letras para buscar uma localidade." }, { status: 400 });
+    }
+    if (isAddressLikeQuery(query)) {
+      return NextResponse.json({ error: "Para proteger sua privacidade, pesquise somente cidade, região ou país. Não informe rua, número, CEP ou endereço completo." }, { status: 400 });
     }
     cacheKey = "search:" + query.toLocaleLowerCase("pt-BR");
     url = new URL("https://nominatim.openstreetmap.org/search");
