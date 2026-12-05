@@ -924,8 +924,8 @@ export default function HomePage() {
           ) : (
             <div className="mobile-panel-heading">
               <button type="button" aria-label="Return to discovery" onClick={() => setMobilePanel(null)}>‹</button>
-              <strong>{mobilePanel === "pages" ? "Pages" : "Settings"}</strong>
-              <button type="button" aria-label="Close menu" onClick={() => setMobilePanel(null)}>×</button>
+              <strong>{mobilePanel === "pages" ? "Pages" : mobilePanel === "filters" ? "Filters" : "Settings"}</strong>
+              {mobilePanel === "filters" ? <button type="button" aria-label="Return to settings" onClick={() => setMobilePanel("settings")}>⚙</button> : <button type="button" aria-label="Close menu" onClick={() => setMobilePanel(null)}>×</button>}
             </div>
           )}
           {mobilePanel === "pages" && (
