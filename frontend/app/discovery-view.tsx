@@ -536,7 +536,7 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
 
 export default function HomePage() {
   const [filtersOpen, setFiltersOpen] = useState(true);
-  const [mobilePanel, setMobilePanel] = useState<"pages" | "settings" | null>(null);
+  const [mobilePanel, setMobilePanel] = useState<"pages" | "settings" | "filters" | null>(null);
   const [sidebarScrolling, setSidebarScrolling] = useState(false);
   const [filterValues, setFilterValues] = useState<Record<string, string | string[]>>({});
   const [profiles, setProfiles] = useState<DiscoveryProfile[]>([]);
@@ -810,7 +810,7 @@ export default function HomePage() {
   return (
     <main className="app-shell">
       <aside
-        className={"sidebar " + (filtersOpen ? "" : "is-collapsed") + (sidebarScrolling ? " is-scrolling" : "")}
+        className={"sidebar " + (filtersOpen ? "" : "is-collapsed") + (sidebarScrolling ? " is-scrolling" : "") + (mobilePanel === "filters" ? " mobile-filter-open" : "")}
         onScroll={handleSidebarScroll}
       >
         <a className="brand" href="#" aria-label="Incluna home">
@@ -945,7 +945,7 @@ export default function HomePage() {
               <Link href="/chat">✉ Messages</Link>
               <Link href="/perfil">↗ Profile</Link>
               <Link href="/configuracoes">⚙ Account settings</Link>
-              <button type="button" onClick={() => { setMobilePanel(null); document.getElementById("configuracoes")?.scrollIntoView({ behavior: "smooth" }); }}>⌘ Filters</button>
+              <button type="button" onClick={() => setMobilePanel("filters")}>⌘ Filters</button>
             </nav>
           )}
         </div>
