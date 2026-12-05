@@ -10,7 +10,7 @@ export default function TermsPage() {
         <p>By creating an account, you confirm that you have read and accept these Terms and the Privacy Policy.</p>
       </section>
       <section>
-        <h2>2. Quem pode utilizar</h2>
+        <h2>2. Who can use Incluna</h2>
         <ul>
           <li>Incluna is intended exclusively for people aged 18 or older.</li>
           <li>Registration asks you to declare that you are an adult, but this declaration is not equivalent to document or biometric verification.</li>
