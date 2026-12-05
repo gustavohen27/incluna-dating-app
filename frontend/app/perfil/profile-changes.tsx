@@ -121,11 +121,11 @@ export function ProfileChangesProvider({
     if (!isDirty || isSaving) return;
 
     if (discoverable) {
-      // A localização é opcional; a descoberta exige apenas nome e idade válidos e públicos.
+      // Location is optional; Discover only requires a valid, public name and age.
       const requiredIds = ["basics.display_name", "basics.age"];
       for (const id of requiredIds) {
         if (!values[id]?.trim()) {
-          setStatus("Preencha nome e idade antes de ativar a descoberta.");
+          setStatus("Enter your name and age before enabling Discover.");
           return;
         }
       }
@@ -208,7 +208,7 @@ export function ProfileChangesPanel() {
     <section className="profile-discovery-visibility" aria-labelledby="profile-discovery-visibility-title">
       <div className="profile-discovery-visibility-copy">
         <span className="eyebrow">PRIVACY CONTROLS</span>
-        <h2 id="profile-discovery-visibility-title">Aparecer na descoberta</h2>
+        <h2 id="profile-discovery-visibility-title">Appear in Discover</h2>
         <p>When enabled, your profile can be discovered. Your name, age, and city must each be filled in and public. All other fields and photos keep their own settings.</p>
       </div>
       <button
