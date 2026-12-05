@@ -2388,7 +2388,7 @@ body{background:var(--paper)}
 .donation-pix-pending { padding: 18px; border: 1px solid #39334e; border-radius: 12px; background: #111122; }
 .donation-pix-pending strong { color: #e8dcfa; font-size: 13px; }
 .donation-pix-pending p { margin: 7px 0 0; color: #aaa3b8; font-size: 12px; line-height: 1.6; }
-.donation-pix-panel > :not(.eyebrow):not(.donation-international-support):not(small) {
+.donation-pix-panel > :not(.eyebrow):not(h2):not(p):not(.donation-international-support):not(small) {
   width: min(100%, 340px);
   justify-self: center;
   text-align: center;
