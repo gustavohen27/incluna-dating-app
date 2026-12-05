@@ -58,7 +58,7 @@ export function ProfilePhotoUpload({
 
         if (!response.ok) {
           const detail = result.error ?? "Could not upload one of the photos.";
-          throw new Error(uploaded > 0 ? uploaded + " foto(s) adicionada(s). " + detail : detail);
+          throw new Error(uploaded > 0 ? uploaded + " photo(s) added. " + detail : detail);
         }
         uploaded += 1;
       }
@@ -87,7 +87,7 @@ export function ProfilePhotoUpload({
           aria-label="Select photos to add to your profile"
         />
       </label>
-      <small>JPEG, PNG ou WebP · up to 2 MB per image · maximum of six photos</small>
+      <small>JPEG, PNG, or WebP · up to 2 MB per image · maximum of six photos</small>
       {message && <p role="status" className="profile-photo-upload-message">{message}</p>}
     </div>
   );
