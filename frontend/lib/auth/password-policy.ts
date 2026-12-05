@@ -4,11 +4,11 @@ import { MIN_PASSWORD_LENGTH } from "./constants.ts";
 const SUPABASE_ALLOWED_SYMBOLS = "!@#$%^&*()_+-=[]{};':\"\\|<>?,./`~";
 
 export const PASSWORD_REQUIREMENTS = [
-  `Pelo menos ${MIN_PASSWORD_LENGTH} caracteres`,
-  "uma letra minúscula",
-  "uma letra maiúscula",
-  "um número",
-  "um símbolo permitido pelo Supabase",
+  `At least ${MIN_PASSWORD_LENGTH} characters`,
+  "one lowercase letter",
+  "one uppercase letter",
+  "one digit",
+  "one symbol allowed by Supabase",
 ] as const;
 
 export function isPasswordValid(password: string): boolean {
@@ -22,4 +22,4 @@ export function isPasswordValid(password: string): boolean {
 }
 
 export const PASSWORD_HELP_TEXT =
-  "Use pelo menos 12 caracteres, incluindo uma letra minúscula, uma maiúscula, um número e um símbolo (como !, @, # ou ?).";
+  "Use at least 12 characters, including one lowercase letter, one uppercase letter, one digit, and one symbol (such as !, @, #, or ?).";
