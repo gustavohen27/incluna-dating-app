@@ -2764,12 +2764,26 @@ body{background:var(--paper)}
 }
 
 
-.messages-link { position: relative; }
+.messages-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.messages-unread-slot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 30px;
+  min-width: 30px;
+  height: 34px;
+  flex: 0 0 30px;
+}
 .messages-unread-badge {
   display: inline-grid;
   place-items: center;
-  min-width: 18px;
-  height: 18px;
+  min-width: 20px;
+  height: 20px;
   padding: 0 5px;
   border-radius: 10px;
   background: #ff2d95;
@@ -2777,4 +2791,5 @@ body{background:var(--paper)}
   font-size: 9px;
   font-weight: 800;
   line-height: 1;
+  white-space: nowrap;
 }
