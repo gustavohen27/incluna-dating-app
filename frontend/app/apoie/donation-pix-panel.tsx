@@ -23,33 +23,33 @@ export function DonationPixPanel({ pixKey, keyType, receiverName, city }: {
 
   return (
     <section className="donation-pix-panel">
-      <span className="eyebrow">APOIO VOLUNTÁRIO</span>
-      <h2>Apoie meu trabalho</h2>
-      <p>Se você gosta do que faço e deseja me apoiar, pode enviar qualquer valor voluntariamente.</p>
+      <span className="eyebrow">VOLUNTARY SUPPORT</span>
+      <h2>Support my work</h2>
+      <p>If you enjoy what I do and would like to support me, you can contribute any amount voluntarily.</p>
       {pixKey ? (
         <>
           <div className="donation-pix-details">
             {receiverName && <p><span>Recebedor</span><strong>{receiverName}</strong></p>}
-            {city && <p><span>Cidade</span><strong>{city}</strong></p>}
-            {keyType && <p><span>Tipo de chave</span><strong>{keyType}</strong></p>}
+            {city && <p><span>City</span><strong>{city}</strong></p>}
+            {keyType && <p><span>Key type</span><strong>{keyType}</strong></p>}
           </div>
-          <div className="donation-amount-suggestions" aria-label="Valores sugeridos"><span>R$ 5</span><span>R$ 10</span><span>R$ 20</span><span>R$ 50</span></div>
+          <div className="donation-amount-suggestions" aria-label="Suggested amounts"><span>R$ 5</span><span>R$ 10</span><span>R$ 20</span><span>R$ 50</span></div>
           <div className="donation-pix-key">
-            <span>Chave Pix</span>
+            <span>Pix key</span>
             <strong>{pixKey}</strong>
           </div>
           <button className="donation-copy-button" type="button" onClick={() => void copyPixKey()}>
-            {copied ? "Chave copiada" : "Copiar chave Pix"}
+            {copied ? "Key copied" : "Copy Pix key"}
           </button>
-          <p className="donation-instructions">No aplicativo do seu banco, escolha Pix, selecione pagamento por chave, cole a chave acima e informe o valor que deseja contribuir.</p>
+          <p className="donation-instructions">In your banking app, choose Pix, select payment by key, paste the key above, and enter the amount you would like to contribute.</p>
         </>
       ) : (
         <div className="donation-pix-pending">
-          <strong>Estamos preparando o recebimento por Pix.</strong>
-          <p>A chave Pix será disponibilizada aqui assim que a configuração for concluída.</p>
+          <strong>We are preparing to receive Pix payments.</strong>
+          <p>The Pix key will be available here once setup is complete.</p>
         </div>
       )}
-      <small>Contribuição espontânea. Antes de confirmar, confira o nome do recebedor exibido pelo seu banco.</small>
+      <small>Voluntary contribution. Before confirming, check the recipient name shown by your bank.</small>
     </section>
   );
 }
