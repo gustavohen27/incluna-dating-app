@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactElement } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { DonationNavLink } from "@/app/components/donation-nav-link";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
@@ -89,7 +89,7 @@ function readBroadcastMessage(value: unknown): ChatMessage | null {
 
 function renderMessageBody(body: string) {
   const pattern = /https?:\/\/[^\s<>"']+/gi;
-  const nodes: Array<string | JSX.Element> = [];
+  const nodes: Array<string | ReactElement> = [];
   let cursor = 0;
   let index = 0;
 
