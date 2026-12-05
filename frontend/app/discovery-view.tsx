@@ -536,6 +536,7 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
 
 export default function HomePage() {
   const [filtersOpen, setFiltersOpen] = useState(true);
+  const [mobilePanel, setMobilePanel] = useState<"pages" | "settings" | null>(null);
   const [sidebarScrolling, setSidebarScrolling] = useState(false);
   const [filterValues, setFilterValues] = useState<Record<string, string | string[]>>({});
   const [profiles, setProfiles] = useState<DiscoveryProfile[]>([]);
@@ -913,6 +914,41 @@ export default function HomePage() {
       </aside>
 
       <div className="main-column">
+        <div className="mobile-discovery-controls">
+          {mobilePanel === null ? (
+            <>
+              <button type="button" aria-label="Open pages" onClick={() => setMobilePanel("pages")}>☰</button>
+              <span className="mobile-incluna-mark"><BrandMark /></span>
+              <button type="button" aria-label="Open settings menu" onClick={() => setMobilePanel("settings")}>⚙</button>
+            </>
+          ) : (
+            <div className="mobile-panel-heading">
+              <button type="button" aria-label="Return to discovery" onClick={() => setMobilePanel(null)}>‹</button>
+              <strong>{mobilePanel === "pages" ? "Pages" : "Settings"}</strong>
+              <button type="button" aria-label="Close menu" onClick={() => setMobilePanel(null)}>×</button>
+            </div>
+          )}
+          {mobilePanel === "pages" && (
+            <nav className="mobile-card-menu" aria-label="Pages">
+              <button type="button" onClick={() => setMobilePanel(null)}>◈ Discover</button>
+              <Link href="/recomendacoes">✧ Recommendations</Link>
+              <Link href="/perfis-passados">↶ Passed profiles</Link>
+              <Link href="/matches">♡ Matches</Link>
+              <Link href="/curtidas-recebidas">↙ People Who Like You</Link>
+              <Link href="/curtidas-enviadas">↗ Likes sent</Link>
+              <Link href="/pessoas-bloqueadas">⊘ Blocked people</Link>
+            </nav>
+          )}
+          {mobilePanel === "settings" && (
+            <nav className="mobile-card-menu" aria-label="Settings">
+              <DonationNavLink />
+              <Link href="/chat">✉ Messages</Link>
+              <Link href="/perfil">↗ Profile</Link>
+              <Link href="/configuracoes">⚙ Account settings</Link>
+              <button type="button" onClick={() => { setMobilePanel(null); document.getElementById("configuracoes")?.scrollIntoView({ behavior: "smooth" }); }}>⌘ Filters</button>
+            </nav>
+          )}
+        </div>
         <header className="topbar">
           <div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Discover</div>
           <div className="topbar-right">
