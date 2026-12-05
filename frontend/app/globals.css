@@ -2998,3 +2998,17 @@ body{background:var(--paper)}
   white-space: nowrap;
 }
 
+/* Keep primary page and brand headings above decorative background layers. */
+.sidebar > .brand,
+.sidebar-intro > h1,
+.content-area h1,
+.content-area h2,
+.auth-card > h1,
+.profile-card > h1,
+.settings-card > h1,
+.page-header h1,
+.page-title {
+  position: relative;
+  z-index: 10;
+  isolation: isolate;
+}
