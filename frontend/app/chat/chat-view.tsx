@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { createClient } from "@/lib/supabase/client";
 import { DonationNavLink } from "@/app/components/donation-nav-link";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
+import { MessageReportButton } from "./message-report-button";
 
 type ChatConversation = {
   conversation_id: string;
@@ -765,6 +766,7 @@ export function ChatView() {
                     const own = message.sender_profile_id === profileId;
                     return (
                       <article key={message.id} data-message-id={message.id} className={"chat-message-row" + (own ? " own" : " received")}>
+                        {!own && <MessageReportButton messageId={message.id} />}
                         <div className="chat-message-bubble">
                           <p>{message.body}</p>
                           <time>{messageTime(message.created_at)}</time>
