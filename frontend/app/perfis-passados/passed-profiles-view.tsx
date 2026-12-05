@@ -162,7 +162,7 @@ export default function PassedProfilesView() {
         </Link>
         <button className="sidebar-toggle" type="button" onClick={() => setSidebarOpen((open) => !open)} aria-label={sidebarOpen ? "Collapse navigation" : "Expand navigation"} aria-expanded={sidebarOpen} title={sidebarOpen ? "Collapse navigation" : "Expand navigation"}><span aria-hidden="true">{sidebarOpen ? "←" : "→"}</span></button>
         <div className="sidebar-intro">
-          <span className="eyebrow">ENCONTRE SUA SINTONIA</span>
+          <span className="eyebrow">FIND YOUR CONNECTION</span>
           <h1>Connections that make sense.</h1>
           <p>More compatibility. Less judgment.</p>
         </div>
@@ -172,7 +172,7 @@ export default function PassedProfilesView() {
           <Link className="nav-link active" href="/perfis-passados" aria-current="page"><span>↶</span> Passed Profiles</Link>
           <Link className="nav-link" href="/matches"><span>♡</span> Matches</Link>
           <Link className="nav-link" href="/curtidas-recebidas"><span>↙</span> People Who Like You</Link>
-          <Link className="nav-link" href="/curtidas-enviadas"><span>↗</span> Curtidas enviadas</Link>
+          <Link className="nav-link" href="/curtidas-enviadas"><span>↗</span> Sent Likes</Link>
           <Link className="nav-link" href="/pessoas-bloqueadas"><span>⊘</span> Pessoas bloqueadas</Link>
         </nav>
         <div className="filter-panel passed-sidebar-note">
@@ -191,7 +191,7 @@ export default function PassedProfilesView() {
         <header className="topbar">
           <div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Passed Profiles</div>
           <div className="topbar-right">
-            <button className="messages-link" type="button" disabled aria-label="Mensagens — em breve" title="Chat global — em breve">Messages <span aria-hidden="true">✉</span></button>
+            <button className="messages-link" type="button" disabled aria-label="Messages — coming soon" title="Global chat — coming soon">Messages <span aria-hidden="true">✉</span></button>
             <Link className="profile-link" href="/perfil">Profile <span>↗</span></Link>
             <Link className="settings-link" href="/configuracoes" aria-label="Settings" title="Settings">⚙</Link>
           </div>
