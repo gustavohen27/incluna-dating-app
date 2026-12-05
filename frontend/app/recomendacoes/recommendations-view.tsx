@@ -67,14 +67,14 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
       cache.set(ownProfileId, { ranked: nextRanked, photos: photoMap, expiresAt: Date.now() + 90_000 });
     } catch (cause) {
       console.error("Could not load recommendations", cause);
-      setError("Não foi possível carregar as recomendações. Tente atualizar.");
+      setError("Could not load recommendations. Please try refreshing.");
     } finally { setLoading(false); }
   }, [ownProfileId, ownProfileData]);
 
   useEffect(() => { void load(); }, [load]);
 
   function handleAction(profileId: number, action: "unmatch" | "cancel-like" | "block" | "report") {
-    if (action === "report") { setNotice("Denúncia enviada."); return; }
+    if (action === "report") { setNotice("Report submitted."); return; }
     if (action === "block") {
       const next = ranked.filter((item) => item.profile.profile_id !== profileId);
       setRanked(next); cache.delete(ownProfileId);
@@ -84,57 +84,57 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
   return (
     <main className="app-shell">
       <aside className={"sidebar " + (sidebarOpen ? "" : "is-collapsed")}>
-        <Link className="brand" href="/" aria-label="Incluna início"><span className="brand-mark" aria-hidden="true"><img src="/incluna-logo.svg" alt="" /></span><span>Incluna</span></Link>
-        <button className="sidebar-toggle" type="button" onClick={() => setSidebarOpen((open) => !open)} aria-label={sidebarOpen ? "Recolher navegação" : "Expandir navegação"} aria-expanded={sidebarOpen}><span aria-hidden="true">{sidebarOpen ? "←" : "→"}</span></button>
-        <div className="sidebar-intro"><span className="eyebrow">ENCONTRE SUA SINTONIA</span><h1>Conexões que fazem sentido.</h1><p>Mais afinidade. Menos julgamentos.</p></div>
-        <nav className="main-nav" aria-label="Navegação principal">
-          <Link className="nav-link" href="/"><span>◈</span> Descobrir</Link>
-          <Link className="nav-link active" href="/recomendacoes" aria-current="page"><span>✧</span> Recomendações</Link>
+        <Link className="brand" href="/" aria-label="Incluna home"><span className="brand-mark" aria-hidden="true"><img src="/incluna-logo.svg" alt="" /></span><span>Incluna</span></Link>
+        <button className="sidebar-toggle" type="button" onClick={() => setSidebarOpen((open) => !open)} aria-label={sidebarOpen ? "Collapse navigation" : "Expand navigation"} aria-expanded={sidebarOpen}><span aria-hidden="true">{sidebarOpen ? "←" : "→"}</span></button>
+        <div className="sidebar-intro"><span className="eyebrow">FIND YOUR CONNECTION</span><h1>Connections that make sense.</h1><p>More compatibility. Less judgment.</p></div>
+        <nav className="main-nav" aria-label="Main navigation">
+          <Link className="nav-link" href="/"><span>◈</span> Discover</Link>
+          <Link className="nav-link active" href="/recomendacoes" aria-current="page"><span>✧</span> Recommendations</Link>
           <Link className="nav-link" href="/perfis-passados"><span>↶</span> Perfis passados</Link>
           <Link className="nav-link" href="/matches"><span>♡</span> Matches</Link>
-          <Link className="nav-link" href="/curtidas-recebidas"><span>↙</span> Curtiram você</Link>
+          <Link className="nav-link" href="/curtidas-recebidas"><span>↙</span> People Who Like You</Link>
           <Link className="nav-link" href="/curtidas-enviadas"><span>↗</span> Curtidas enviadas</Link>
           <Link className="nav-link" href="/pessoas-bloqueadas"><span>⊘</span> Pessoas bloqueadas</Link>
         </nav>
-        <div className="filter-panel passed-sidebar-note"><div className="filter-heading"><div><span className="eyebrow">CURADORIA</span><h2>Recomendações</h2></div><span className="filter-icon">✧</span></div><p>Perfis organizados pela semelhança entre respostas públicas, sem prever compatibilidade afetiva.</p></div>
+        <div className="filter-panel passed-sidebar-note"><div className="filter-heading"><div><span className="eyebrow">CURATION</span><h2>Recommendations</h2></div><span className="filter-icon">✧</span></div><p>Profiles organized by similarity between public answers, without predicting romantic compatibility.</p></div>
         <div className="sidebar-bottom"><div className="prototype-label"><span /> Ambiente de desenvolvimento</div></div>
       </aside>
       <div className="main-column">
-        <header className="topbar"><div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Recomendações</div><div className="topbar-right"><DonationNavLink /><Link className="messages-link" href="/chat">Mensagens <span aria-hidden="true">✉</span></Link><Link className="profile-link" href="/perfil">Perfil <span>↗</span></Link><Link className="settings-link" href="/configuracoes" aria-label="Configurações" title="Configurações">⚙</Link></div></header>
+        <header className="topbar"><div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Recommendations</div><div className="topbar-right"><DonationNavLink /><Link className="messages-link" href="/chat">Messages <span aria-hidden="true">✉</span></Link><Link className="profile-link" href="/perfil">Profile <span>↗</span></Link><Link className="settings-link" href="/configuracoes" aria-label="Settings" title="Settings">⚙</Link></div></header>
         <div className="content-area passed-content">
-          <section className="welcome-row"><div><span className="eyebrow">CURADORIA DE PERFIS</span><h2>Perfis com respostas parecidas</h2></div><p>As recomendações priorizam semelhanças entre objetivos, signos e sistemas de personalidade com dados públicos disponíveis.</p></section>
-          <div className="passed-toolbar"><span>{ranked.length} {ranked.length === 1 ? "perfil recomendado" : "perfis recomendados"}</span><button className="interaction-refresh-icon" type="button" onClick={() => void load(true)} disabled={loading} aria-label="Atualizar recomendações" title="Atualizar recomendações">⟳</button></div>
+          <section className="welcome-row"><div><span className="eyebrow">CURATION DE PERFIS</span><h2>Profiles with similar answers</h2></div><p>Recommendations prioritize similarities in goals, zodiac signs, and personality systems using available public data.</p></section>
+          <div className="passed-toolbar"><span>{ranked.length} {ranked.length === 1 ? "perfil recomendado" : "perfis recomendados"}</span><button className="interaction-refresh-icon" type="button" onClick={() => void load(true)} disabled={loading} aria-label="Refresh recommendations" title="Refresh recommendations">⟳</button></div>
           {notice && <p className="passed-notice" role="status">{notice}</p>}
           {error && <p className="passed-error" role="alert">{error}</p>}
-          {loading ? <div className="passed-empty"><span className="sparkle">✧</span><strong>Organizando recomendações...</strong></div> : ranked.length ? (
+          {loading ? <div className="passed-empty"><span className="sparkle">✧</span><strong>Organizing recommendations...</strong></div> : ranked.length ? (
             <div className="passed-grid relationship-list-grid">
               {ranked.map(({ profile, indicators, comparableCategories, comparableIndicators, similarity }) => {
-                const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Perfil sem nome público";
+                const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Profile without a public name";
                 const details = [profile.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
                 const path = photos[profile.profile_id];
                 const counts = [
                   { id: "goals", label: "Objetivos", count: indicators.filter((item) => item.id.startsWith("basics.")).length },
                   { id: "signs", label: "Signos", count: indicators.filter((item) => item.id === "lifestyle.zodiac" || item.id === "lifestyle.chinese_zodiac").length },
-                  { id: "personality", label: "Personalidade", count: indicators.filter((item) => item.id.startsWith("personality.")).length },
+                  { id: "personality", label: "Personality", count: indicators.filter((item) => item.id.startsWith("personality.")).length },
                 ].filter((item) => item.count > 0);
                 return <article className="passed-card" key={profile.profile_id}>
                   <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={ownProfileId} context="discovery" onComplete={(action) => handleAction(profile.profile_id, action)} />
-                  <Link className="profile-card-click-overlay" href={"/perfil/" + profile.profile_id} aria-label={"Ver perfil completo de " + name} />
+                  <Link className="profile-card-click-overlay" href={"/perfil/" + profile.profile_id} aria-label={"View full profile of " + name} />
                   <div className="passed-card-photo">{path ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(path)} alt="" loading="lazy" decoding="async" /> : <span className="photo-placeholder-mark">i</span>}{typeof profile.public_data.Distance === "string" && <span className="profile-distance-badge">{formatLocationDistance(profile.public_data.Distance)}</span>}<span className="passed-card-label">Recomendado</span></div>
                   <div className="passed-card-body">
                     <div>
-                      <div className="passed-card-heading"><h3>{name}</h3><span>{details || "Informações públicas limitadas"}</span></div>
+                      <div className="passed-card-heading"><h3>{name}</h3><span>{details || "Limited public information"}</span></div>
                     </div>
                     <div className="recommendation-indicators">{counts.map((item) => <span key={item.id}>{item.label} <strong>{item.count}</strong></span>)}</div>
-                    <span className="recommendation-similarity">{similarity.overallScore === null ? "Semelhança geral indisponível" : "Semelhança geral: " + similarity.overallScore + "%"}</span>
-                    <span className="recommendation-coverage">{comparableCategories} de 3 categorias · {comparableIndicators} {comparableIndicators === 1 ? "comparação" : "comparações"}</span>
+                    <span className="recommendation-similarity">{similarity.overallScore === null ? "Overall similarity unavailable" : "Overall similarity: " + similarity.overallScore + "%"}</span>
+                    <span className="recommendation-coverage">{comparableCategories} de 3 categorias · {comparableIndicators} {comparableIndicators === 1 ? "comparison" : "comparisons"}</span>
                   </div>
                 </article>;
               })}
             </div>
-          ) : <div className="passed-empty"><span className="sparkle">✧</span><strong>Nenhuma recomendação disponível agora.</strong><p>As recomendações aparecerão quando houver perfis públicos com respostas comparáveis.</p><Link href="/">Voltar para Descobrir</Link></div>}
-          <p className="recommendation-note">A semelhança descreve respostas parecidas; não indica atração, sucesso afetivo ou probabilidade de Match. Dados ausentes ou privados são ignorados e signos são recreativos.</p>
-          <footer className="page-footer"><span>INCLUNA <i>·</i> CONEXÕES COM RESPEITO E LIBERDADE</span><span>Privacidade em primeiro lugar</span></footer>
+          ) : <div className="passed-empty"><span className="sparkle">✧</span><strong>No recommendations available right now.</strong><p>Recommendations will appear when there are public profiles with comparable answers.</p><Link href="/">Voltar para Discover</Link></div>}
+          <p className="recommendation-note">Similarity describes similar answers; it does not indicate attraction, relationship success, or the likelihood of a Match. Missing or private data is ignored, and zodiac signs are for entertainment.</p>
+          <footer className="page-footer"><span>INCLUNA <i>·</i> CONNECTIONS WITH RESPECT AND FREEDOM</span><span>Privacy comes first</span></footer>
         </div>
       </div>
     </main>
