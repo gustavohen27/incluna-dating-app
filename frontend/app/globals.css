@@ -2852,3 +2852,39 @@ body{background:var(--paper)}
 
 .chat-message-bubble a { color: #00e5ff; text-decoration: underline; text-decoration-color: #00e5ff88; text-underline-offset: 2px; overflow-wrap: anywhere; }
 .chat-message-bubble a:hover { color: #a9f7ff; }
+
+
+/* Message report control: centered, minimal and layered above neighboring bubbles. */
+.chat-message-row:has(.chat-message-report.is-open) {
+  z-index: 40;
+}
+.chat-message-report {
+  z-index: 2;
+  align-self: center;
+}
+.chat-message-report.is-open {
+  z-index: 41;
+}
+.chat-message-report-trigger {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #aaa3b8;
+  opacity: 0;
+  transition: color .15s ease, opacity .15s ease;
+}
+.chat-message-row:hover .chat-message-report-trigger,
+.chat-message-report-trigger:focus-visible,
+.chat-message-report.is-open .chat-message-report-trigger {
+  color: #f3f0fa;
+  opacity: 1;
+}
+.chat-message-report-panel {
+  z-index: 42;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, 8px);
+}
+@media (hover: none) {
+  .chat-message-report-trigger { opacity: 1; }
+}
