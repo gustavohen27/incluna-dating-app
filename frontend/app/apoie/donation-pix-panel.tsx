@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 
-export function DonationPixPanel({ pixKey, keyType, receiverName, city }: {
+export function DonationPixPanel({ pixKey, keyType, receiverName, city, wisePaymentUrl }: {
   pixKey: string;
   keyType: string;
   receiverName: string;
   city: string;
+  wisePaymentUrl: string;
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -29,7 +30,7 @@ export function DonationPixPanel({ pixKey, keyType, receiverName, city }: {
       {pixKey ? (
         <>
           <div className="donation-pix-details">
-            {receiverName && <p><span>Recebedor</span><strong>{receiverName}</strong></p>}
+            {receiverName && <p><span>Recipient</span><strong>{receiverName}</strong></p>}
             {city && <p><span>City</span><strong>{city}</strong></p>}
             {keyType && <p><span>Key type</span><strong>{keyType}</strong></p>}
           </div>
@@ -49,6 +50,19 @@ export function DonationPixPanel({ pixKey, keyType, receiverName, city }: {
           <p>The Pix key will be available here once setup is complete.</p>
         </div>
       )}
+      <div className="donation-pix-pending">
+        <strong>Supporting from another country?</strong>
+        <p>You can also contribute internationally through Wise.</p>
+        <a
+          className="donation-copy-button"
+          href={wisePaymentUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ display: "block", textAlign: "center", textDecoration: "none" }}
+        >
+          Contribute with Wise
+        </a>
+      </div>
       <small>Voluntary contribution. Before confirming, check the recipient name shown by your bank.</small>
     </section>
   );
