@@ -2503,3 +2503,61 @@ body{background:var(--paper)}
 .profile-location-suggestions button:focus-visible { outline: none; background: #24203a; }
 .profile-location-suggestions button strong { font-size: 12px; }
 .profile-location-suggestions button span { color: #aaa3b8; font-size: 11px; }
+
+
+/* Onboarding location picker: centered, wider, with both actions below the field. */
+.onboarding-form > .profile-location-picker {
+  width: 100%;
+  max-width: none;
+  justify-self: stretch;
+  text-align: center;
+}
+.profile-location-picker {
+  width: 100%;
+  justify-items: center;
+}
+.profile-location-heading,
+.profile-location-search-row,
+.profile-location-status,
+.profile-location-attribution {
+  width: 100%;
+  text-align: center;
+}
+.profile-location-heading p { margin-inline: auto; }
+.profile-location-search-row { width: 100%; }
+.profile-location-search-row > label { text-align: center; }
+.profile-location-search-control { width: 100%; }
+.profile-location-search-control input { width: 100%; text-align: center; }
+.profile-location-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  width: 100%;
+  gap: 10px;
+}
+.profile-location-actions button {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.profile-location-actions .profile-location-search-button {
+  background: linear-gradient(115deg,#00e5ff,#a855f7);
+  color: #090914;
+}
+.profile-location-actions .profile-location-gps-icon {
+  flex: initial;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #a855f7;
+  background: #211b35;
+  color: #e9d9ff;
+}
+.profile-location-suggestions { text-align: left; }
+@media (max-width: 640px) {
+  .profile-location-picker { padding: 16px 14px; }
+  .profile-location-actions { gap: 8px; }
+  .profile-location-actions button { padding-inline: 8px; font-size: 11px; }
+}
