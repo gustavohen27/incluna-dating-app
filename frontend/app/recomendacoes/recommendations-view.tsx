@@ -90,7 +90,7 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
         <nav className="main-nav" aria-label="Main navigation">
           <Link className="nav-link" href="/"><span>◈</span> Discover</Link>
           <Link className="nav-link active" href="/recomendacoes" aria-current="page"><span>✧</span> Recommendations</Link>
-          <Link className="nav-link" href="/perfis-passados"><span>↶</span> Perfis passados</Link>
+          <Link className="nav-link" href="/perfis-passados"><span>↶</span> Passed Profiles</Link>
           <Link className="nav-link" href="/matches"><span>♡</span> Matches</Link>
           <Link className="nav-link" href="/curtidas-recebidas"><span>↙</span> People Who Like You</Link>
           <Link className="nav-link" href="/curtidas-enviadas"><span>↗</span> Curtidas enviadas</Link>
