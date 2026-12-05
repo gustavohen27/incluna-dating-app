@@ -177,19 +177,19 @@ export default function PassedProfilesView() {
         </nav>
         <div className="filter-panel passed-sidebar-note">
           <div className="filter-heading">
-            <div><span className="eyebrow">SUAS ESCOLHAS</span><h2>Perfis passados</h2></div>
+            <div><span className="eyebrow">YOUR CHOICES</span><h2>Passed Profiles</h2></div>
             <span className="filter-icon">↶</span>
           </div>
           <p>Profiles you chose to remove from Discover. You can reconsider or show interest again.</p>
         </div>
         <div className="sidebar-bottom">
-          <div className="prototype-label"><span /> Ambiente de desenvolvimento</div>
+          <div className="prototype-label"><span /> Development environment</div>
         </div>
       </aside>
 
       <div className="main-column">
         <header className="topbar">
-          <div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Perfis passados</div>
+          <div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Passed Profiles</div>
           <div className="topbar-right">
             <button className="messages-link" type="button" disabled aria-label="Mensagens — em breve" title="Chat global — em breve">Messages <span aria-hidden="true">✉</span></button>
             <Link className="profile-link" href="/perfil">Profile <span>↗</span></Link>
@@ -201,14 +201,14 @@ export default function PassedProfilesView() {
           <section className="welcome-row">
             <div>
               <span className="eyebrow">DISCOVERY HISTORY</span>
-              <h2>Perfis passados</h2>
+              <h2>Passed Profiles</h2>
             </div>
             <p>Your decisions remain under your control. You can like someone or restore a profile to Discover.</p>
           </section>
 
           <div className="passed-toolbar">
             <span>{profiles.length} {profiles.length === 1 ? "profile" : "profiles"} on your list</span>
-            <button className="interaction-refresh-icon" type="button" onClick={() => void loadProfiles()} disabled={loading || actingId !== null} aria-label="Atualizar perfis passados" title="Atualizar perfis passados"><span aria-hidden="true">⟳</span></button>
+            <button className="interaction-refresh-icon" type="button" onClick={() => void loadProfiles()} disabled={loading || actingId !== null} aria-label="Refresh passed profiles" title="Refresh passed profiles"><span aria-hidden="true">⟳</span></button>
           </div>
 
           {notice && <p className="passed-notice" role="status" aria-live="polite">{notice}</p>}
@@ -218,7 +218,7 @@ export default function PassedProfilesView() {
             <div className="passed-empty"><span className="sparkle">✧</span><strong>Loading your passed profiles...</strong></div>
           ) : profiles.length > 0 ? (
             <div className="passed-carousel">
-              <button className="interaction-carousel-arrow" type="button" aria-label="Perfis anteriores" onClick={() => setCarouselPage((current) => Math.max(0, current - 1))} disabled={carouselPage === 0}>‹</button>
+              <button className="interaction-carousel-arrow" type="button" aria-label="Previous profiles" onClick={() => setCarouselPage((current) => Math.max(0, current - 1))} disabled={carouselPage === 0}>‹</button>
               <div className="passed-grid">
               {profiles.slice(carouselPage * 3, carouselPage * 3 + 3).map((profile) => {
                 const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Profile without a public name";
@@ -245,7 +245,7 @@ export default function PassedProfilesView() {
                           {busy ? "Please wait..." : "♡ Like"}
                         </button>
                         <button className="passed-restore-button" type="button" onClick={() => void restoreProfile(profile)} disabled={actingId !== null}>
-                          Restaurar
+                          Restore
                         </button>
                       </div>
                     </div>
@@ -261,7 +261,7 @@ export default function PassedProfilesView() {
               <span className="sparkle">↶</span>
               <strong>{error ? "Could not display the list." : "Your list is empty."}</strong>
               <p>When you pass on a profile in Discover, it will appear here so you can reconsider later.</p>
-              <Link href="/">Voltar para Discover</Link>
+              <Link href="/">Back to Discover</Link>
             </div>
           )}
 
