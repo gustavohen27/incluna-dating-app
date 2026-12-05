@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 type Props = { messageId: number };
 
 const reasons = [
-  ["spam", "Spam ou golpe"],
+  ["spam", "Spam or scam"],
   ["harassment", "Harassment or abusive behavior"],
   ["inappropriate_content", "Inappropriate content"],
   ["fake_profile", "Fake profile"],
@@ -92,11 +92,11 @@ export function MessageReportButton({ messageId }: Props) {
               {reasons.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </label>
-          <label>Detalhes (opcional)
-            <textarea value={details} maxLength={2000} rows={3} onChange={(event) => setDetails(event.target.value)} placeholder="Conte o que aconteceu..." />
+          <label>Details (optional)
+            <textarea value={details} maxLength={2000} rows={3} onChange={(event) => setDetails(event.target.value)} placeholder="Tell us what happened..." />
           </label>
           <div className="chat-message-report-actions">
-            <button type="button" disabled={busy} onClick={() => setOpen(false)}>Cancelar</button>
+            <button type="button" disabled={busy} onClick={() => setOpen(false)}>Cancel</button>
             <button type="submit" disabled={busy}>{busy ? "Sending..." : "Submit report"}</button>
           </div>
         </form>,
