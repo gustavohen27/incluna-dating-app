@@ -3044,3 +3044,51 @@ body{background:var(--paper)}
   line-height: 1.25;
   box-sizing: border-box;
 }
+
+
+/* Mobile discovery: full-screen profile card and compact app navigation. */
+.mobile-discovery-controls { display: none; }
+@media (max-width: 720px) {
+  .app-shell { min-height: 100dvh; }
+  .app-shell > .sidebar { display: none; }
+  .mobile-discovery-controls { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; justify-content: space-between; min-height: 54px; padding: 7px 14px; border-bottom: 1px solid var(--line); background: rgba(9,9,20,.97); backdrop-filter: blur(16px); }
+  .mobile-discovery-controls > button, .mobile-panel-heading > button { display: grid; place-items: center; width: 39px; height: 39px; border: 1px solid #494054; border-radius: 11px; background: #211d29; color: #f5f5ff; font-size: 21px; }
+  .mobile-incluna-mark .brand-mark { width: 29px; height: 29px; }
+  .mobile-panel-heading { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 14px; }
+  .mobile-panel-heading strong { flex: 1; text-align: center; font-size: 14px; }
+  .mobile-card-menu { position: absolute; top: 54px; right: 0; left: 0; z-index: 61; display: grid; gap: 10px; padding: 18px 24px 22px; border-bottom: 1px solid var(--line); background: rgba(17,17,34,.99); box-shadow: 0 18px 35px rgba(0,0,0,.4); }
+  .mobile-card-menu > a, .mobile-card-menu > button, .mobile-card-menu .donation-nav-link { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 46px; padding: 11px 14px; border: 1px solid #39334b; border-radius: 11px; background: #19182f; color: #eee8fa; font-size: 13px; font-weight: 650; text-align: center; }
+  .mobile-card-menu > button { cursor: pointer; }
+  .main-column { margin-left: 0 !important; }
+  .main-column > .topbar { display: none; }
+  .content-area { width: 100%; padding: 10px 10px 22px; }
+  .welcome-row, .recommendations, .lower-sections, .page-footer { display: none; }
+  .switcher-section { margin: 0 auto 16px; }
+  .switcher-heading { align-items: center; margin: 3px 5px 9px; }
+  .switcher-heading .eyebrow { font-size: 8px; }
+  .switcher-heading h2 { margin-top: 3px; font-size: 15px; }
+  .switcher-count { font-size: 11px; }
+  .profile-stage { min-height: 0; height: calc(100dvh - 128px); max-height: 780px; overflow: visible; }
+  .main-profile-frame { display: flex; flex-direction: column; width: min(100%, 560px); height: 100%; min-height: 0; padding: 7px; border-radius: 19px; touch-action: pan-y; }
+  .main-photo { flex: 1 1 auto; width: 100%; min-height: 0; max-height: none; aspect-ratio: auto; border-radius: 13px; }
+  .discovery-main-photo-image { width: 100%; height: 100%; object-fit: cover; }
+  .photo-caption { padding: 55px 17px 17px; }
+  .photo-caption strong { font-size: clamp(20px, 6vw, 27px); }
+  .photo-thumbnails { flex: 0 0 auto; padding: 7px 2px 3px; }
+  .thumbnail-slot { width: 32px; height: 32px; }
+  .profile-card-actions { flex: 0 0 auto; padding: 7px 4px 4px; }
+  .switch-arrow, .neighbor-card, .switcher-hint { display: none; }
+  .profile-information { width: 100%; margin: 0 auto 15px; padding: 16px 13px; border-radius: 15px; }
+  .profile-information-heading { flex-direction: column; align-items: stretch; gap: 7px; }
+  .match-overview, .information-public-categories, .match-category, .information-public-category { width: 100%; }
+  .information-public-category { margin-top: 9px; }
+  .information-public-grid { grid-template-columns: minmax(0,1fr); }
+  .profile-visibility-warning, .profile-action-notice { margin: 8px 5px; }
+  .sidebar.mobile-filter-open { position: fixed; inset: 54px 0 0; z-index: 55; display: flex; width: 100%; height: calc(100dvh - 54px); min-height: 0; padding: 12px 18px 22px; overflow-y: auto; border: 0; border-radius: 0; }
+  .sidebar.mobile-filter-open .brand, .sidebar.mobile-filter-open .sidebar-intro, .sidebar.mobile-filter-open .main-nav, .sidebar.mobile-filter-open .sidebar-bottom, .sidebar.mobile-filter-open .sidebar-toggle { display: none; }
+  .sidebar.mobile-filter-open .filter-panel { display: block; width: 100%; margin: 0; padding-top: 8px; border-top: 0; }
+}
+@media (max-width: 380px) {
+  .profile-stage { height: calc(100dvh - 116px); }
+  .profile-card-actions button { min-height: 43px; }
+}
