@@ -25,7 +25,7 @@ export function DonationPixPanel({ pixKey, keyType, receiverName, city }: {
     <section className="donation-pix-panel">
       <span className="eyebrow">APOIO VOLUNTÁRIO</span>
       <h2>Apoie meu trabalho</h2>
-      <p>Se você gosta do que faço e deseja me apoiar, pode enviar qualquer valor voluntariamente. O apoio é destinado a mim e não está necessariamente vinculado à manutenção da Incluna. Não há vantagens ou recursos extras em troca.</p>
+      <p>Se você gosta do que faço e deseja me apoiar, pode enviar qualquer valor voluntariamente.</p>
       {pixKey ? (
         <>
           <div className="donation-pix-details">
