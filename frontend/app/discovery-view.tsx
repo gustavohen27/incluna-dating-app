@@ -915,8 +915,8 @@ export default function HomePage() {
         <header className="topbar">
           <div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Descobrir</div>
           <div className="topbar-right">
+            <div className="messages-nav-group">{unreadMessagesCount > 0 && <span className="messages-unread-badge" aria-label={`${unreadMessagesCount} mensagens não lidas`} aria-live="polite">{unreadMessagesCount > 99 ? "99+" : unreadMessagesCount}</span>}<Link className="messages-link" href="/chat" aria-label={unreadMessagesCount > 0 ? `Mensagens, ${unreadMessagesCount} não lidas` : "Mensagens"} title="Abrir chat">Mensagens <span aria-hidden="true">✉</span></Link></div>
             <DonationNavLink />
-            <div className="messages-nav-group"><span className="messages-unread-slot" aria-live="polite">{unreadMessagesCount > 0 && <span className="messages-unread-badge" aria-label={`${unreadMessagesCount} mensagens não lidas`}>{unreadMessagesCount > 99 ? "99+" : unreadMessagesCount}</span>}</span><Link className="messages-link" href="/chat" aria-label={unreadMessagesCount > 0 ? `Mensagens, ${unreadMessagesCount} não lidas` : "Mensagens"} title="Abrir chat">Mensagens <span aria-hidden="true">✉</span></Link></div>
             <Link className="profile-link" href="/perfil">Perfil <span>↗</span></Link>
             <Link className="settings-link" href="/configuracoes" aria-label="Configurações" title="Configurações">⚙</Link>
           </div>
