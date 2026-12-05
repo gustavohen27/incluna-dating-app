@@ -23,7 +23,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
         <p className="auth-description">Choose a secure password that meets all the requirements.</p>
         {error === "validation" && <p className="auth-error" role="alert">Both password fields must meet all the requirements and match.</p>}
         {error === "same_password" && <p className="auth-error" role="alert">Your new password must be different from your current password. Choose another password and try again.</p>}
-        {error === "generic" && <p className="auth-error" role="alert">We couldn't update your password. If the problem continues, request a new link.</p>}
+        {error === "generic" && <p className="auth-error" role="alert">We could not update your password. If the problem continues, request a new link.</p>}
         <form action={updateRecoveredPassword} className="auth-form">
           <label htmlFor="password">New password</label>
           <input id="password" name="password" type="password" autoComplete="new-password" minLength={12} required />
