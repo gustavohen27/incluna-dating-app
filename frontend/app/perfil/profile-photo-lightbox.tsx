@@ -38,19 +38,19 @@ export function ProfilePhotoLightbox({
         type="button"
         className="profile-photo-fullscreen-trigger"
         onClick={() => { setActiveIndex(initialIndex); setOpen(true); }}
-        aria-label={`Visualizar foto ${initialIndex + 1} em tela cheia`}
-        title="Visualizar em tela cheia"
+        aria-label={`View photo ${initialIndex + 1} in full screen`}
+        title="View in full screen"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M8 3H3v5 M3 3l6 6 M16 3h5v5 M21 3l-6 6 M8 21H3v-5 M3 21l6-6 M16 21h5v-5 M21 21l-6-6" />
         </svg>
       </button>
       {open && (
-        <div className="photo-lightbox" role="dialog" aria-modal="true" aria-label="Visualização das fotos do perfil">
-          <button type="button" className="photo-lightbox-close" onClick={() => setOpen(false)} aria-label="Fechar visualização">×</button>
-          {availablePhotos.length > 1 && <button type="button" className="photo-lightbox-arrow previous" onClick={() => setActiveIndex((index) => (index - 1 + availablePhotos.length) % availablePhotos.length)} aria-label="Foto anterior">‹</button>}
-          <img src={activePhoto.url ?? ""} alt={`Foto ${activeIndex + 1} do perfil`} />
-          {availablePhotos.length > 1 && <button type="button" className="photo-lightbox-arrow next" onClick={() => setActiveIndex((index) => (index + 1) % availablePhotos.length)} aria-label="Próxima foto">›</button>}
+        <div className="photo-lightbox" role="dialog" aria-modal="true" aria-label="Profile photo viewer">
+          <button type="button" className="photo-lightbox-close" onClick={() => setOpen(false)} aria-label="Close viewer">×</button>
+          {availablePhotos.length > 1 && <button type="button" className="photo-lightbox-arrow previous" onClick={() => setActiveIndex((index) => (index - 1 + availablePhotos.length) % availablePhotos.length)} aria-label="Previous photo">‹</button>}
+          <img src={activePhoto.url ?? ""} alt={`Profile photo ${activeIndex + 1}`} />
+          {availablePhotos.length > 1 && <button type="button" className="photo-lightbox-arrow next" onClick={() => setActiveIndex((index) => (index + 1) % availablePhotos.length)} aria-label="Next photo">›</button>}
           <span className="photo-lightbox-count">{activeIndex + 1} / {availablePhotos.length}</span>
         </div>
       )}
