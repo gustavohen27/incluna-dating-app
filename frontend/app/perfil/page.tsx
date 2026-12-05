@@ -45,10 +45,6 @@ export default async function ProfilePage({
   const { data: photoConsentActive, error: photoConsentError } = await supabase.rpc("has_active_photo_consent");
   if (photoConsentError) throw new Error("Não foi possível verificar o consentimento de fotos.");
 
-  const { data: locationRows, error: locationError } = await supabase.rpc("get_my_profile_location");
-  if (locationError) throw new Error("Não foi possível carregar sua localização com segurança.");
-  const savedLocation = (locationRows ?? [])[0] as { city: string; state: string; country_code: string; source: "gps" | "manual" } | undefined;
-  const profileCityParts = typeof profileData.City === "string" ? profileData.City.split(",").map((part) => part.trim()) : [];
 
   const photos = (photoRows ?? []).map((photo) => ({
     id: photo.id as number,
@@ -111,14 +107,7 @@ export default async function ProfilePage({
           )}
         </section>
 
-        <ProfileLocationPicker
-          mode="profile"
-          initialCity={savedLocation?.city ?? profileCityParts[0] ?? ""}
-          initialState={savedLocation?.state ?? profileCityParts[1] ?? ""}
-          initialCountryCode={savedLocation?.country_code ?? "BR"}
-          initialCountryName={savedLocation?.country_code === "BR" ? "Brasil" : savedLocation?.country_code ?? "Brasil"}
-          initialSource={savedLocation?.source ?? null}
-        />
+        <ProfileLocationPicker mode="profile" />
 
         <div className="profile-groups">
           {PROFILE_GROUPS.map((group) => (
