@@ -3177,7 +3177,7 @@ body{background:var(--paper)}
     height: 48px;
     font-size: 28px;
   }
-  .mobile-panel-heading > button:first-child { visibility: hidden; pointer-events: none; }
+  .mobile-panel-heading > button:first-child { visibility: visible; pointer-events: auto; }
   .mobile-panel-heading > button:last-child { font-size: 30px; }
   .mobile-card-menu {
     position: static;
