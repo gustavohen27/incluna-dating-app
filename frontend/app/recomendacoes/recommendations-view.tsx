@@ -24,6 +24,7 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [busyId, setBusyId] = useState<number | null>(null);
 
   const load = useCallback(async (force = false) => {
     const cached = cache.get(ownProfileId);
@@ -73,6 +74,30 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
 
   useEffect(() => { void load(); }, [load]);
 
+  async function handleRecommendationDecision(profileId: number, action: "like" | "pass") {
+    if (busyId !== null) return;
+    setBusyId(profileId);
+    setError("");
+    setNotice("");
+    try {
+      const supabase = createClient();
+      const result = action === "like"
+        ? await supabase.from("likes").insert({ from_id: ownProfileId, to_id: profileId })
+        : await supabase.rpc("pass_profile", { p_target_profile_id: profileId });
+      if (result.error && !(action === "like" && result.error.code === "23505")) throw result.error;
+      const next = ranked.filter((item) => item.profile.profile_id !== profileId);
+      setRanked(next);
+      cache.set(ownProfileId, { ranked: next, photos, expiresAt: Date.now() + 90_000 });
+      window.dispatchEvent(new Event("incluna:interactions-changed"));
+      setNotice(action === "like" ? "Like sent." : "Profile passed.");
+    } catch (cause) {
+      console.error("Could not update recommendation", cause);
+      setError("Could not complete this action. Please try again.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   function handleAction(profileId: number, action: "unmatch" | "cancel-like" | "block" | "report") {
     if (action === "report") { setNotice("Report submitted."); return; }
     if (action === "block") {
@@ -108,7 +133,7 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
           {error && <p className="passed-error" role="alert">{error}</p>}
           {loading ? <div className="passed-empty"><span className="sparkle">✧</span><strong>Organizing recommendations...</strong></div> : ranked.length ? (
             <div className="passed-grid relationship-list-grid">
-              {ranked.map(({ profile, indicators, comparableCategories, comparableIndicators, similarity }) => {
+              {ranked.map(({ profile }) => {
                 const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Profile without a public name";
                 const details = [profile.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
                 const path = photos[profile.profile_id];
@@ -125,9 +150,10 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
                     <div>
                       <div className="passed-card-heading"><h3>{name}</h3><span>{details || "Limited public information"}</span></div>
                     </div>
-                    <div className="recommendation-indicators">{counts.map((item) => <span key={item.id}>{item.label} <strong>{item.count}</strong></span>)}</div>
-                    <span className="recommendation-similarity">{similarity.overallScore === null ? "Overall similarity unavailable" : "Overall similarity: " + similarity.overallScore + "%"}</span>
-                    <span className="recommendation-coverage">{comparableCategories} of 3 categories · {comparableIndicators} {comparableIndicators === 1 ? "comparison" : "comparisons"}</span>
+                    <div className="passed-card-actions">
+                      <button className="passed-like-button" type="button" disabled={busyId !== null} onClick={() => void handleRecommendationDecision(profile.profile_id, "like")}>♡ Like</button>
+                      <button className="passed-restore-button" type="button" disabled={busyId !== null} onClick={() => void handleRecommendationDecision(profile.profile_id, "pass")}>Pass</button>
+                    </div>
                   </div>
                 </article>;
               })}
