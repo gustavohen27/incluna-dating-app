@@ -7,8 +7,7 @@ export default function TermsPage() {
       <section>
         <h2>1. Sobre o Incluna e aceitação</h2>
         <p>O Incluna é um projeto de plataforma online destinado a pessoas com 18 anos ou mais que desejam conhecer outras pessoas para amizade, relacionamentos amorosos ou outras conexões compatíveis. O produto está em desenvolvimento e seu acesso pode ser limitado a testes e convites.</p>
-        <p>Nesta fase, o projeto é administrado por Gustavo Henrique Silva de Souza, pessoa física. Para contato, dúvidas ou solicitações, utilize <a href="mailto:incluna@protonmail.com">incluna@protonmail.com</a>. Estes dados deverão ser revisados antes de qualquer oferta comercial ou lançamento público.</p>
-        <p>Ao criar uma conta durante os testes, você declara que leu e aceita estes Termos e a Política de Privacidade. Estes documentos ainda são preliminares e não devem ser considerados a versão final para lançamento público.</p>
+        <p>Ao criar uma conta, você declara que leu e aceita estes Termos e a Política de Privacidade.</p>
       </section>
       <section>
         <h2>2. Quem pode utilizar</h2>
@@ -44,7 +43,7 @@ export default function TermsPage() {
       <section>
         <h2>7. Segurança, denúncias e bloqueios</h2>
         <p>Quando os recursos correspondentes estiverem disponíveis, você poderá bloquear ou denunciar perfis e comportamentos. Denúncias poderão ser analisadas por pessoas autorizadas para segurança e moderação. Medidas como restrição, remoção de conteúdo ou encerramento de conta poderão ser adotadas para proteger usuários e aplicar estes Termos.</p>
-        <p>Até a conclusão da revisão jurídica e operacional, não há prazo específico de retenção de denúncias aprovado e não existe autorização para exclusão automática desses registros. As denúncias são mantidas com acesso restrito para fins de segurança e análise de abuso. O prazo, os critérios de eliminação e as hipóteses de preservação serão definidos após avaliação das finalidades e obrigações aplicáveis.</p>
+        <p>Atualmente, não há prazo específico de retenção de denúncias aprovado e não existe exclusão automática desses registros. As denúncias são mantidas com acesso restrito para fins de segurança e análise de abuso. O prazo, os critérios de eliminação e as hipóteses de preservação serão definidos após avaliação das finalidades e obrigações aplicáveis.</p>
       </section>
       <section>
         <h2>8. Gratuidade e alterações comerciais</h2>
