@@ -154,7 +154,6 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
               })}
             </div>
           ) : <div className="passed-empty"><span className="sparkle">✧</span><strong>No recommendations available right now.</strong><p>Recommendations will appear when there are public profiles with comparable answers.</p><Link href="/">Back to Discover</Link></div>}
-          <p className="recommendation-note">Similarity describes similar answers; it does not indicate attraction, relationship success, or the likelihood of a Match. Missing or private data is ignored, and zodiac signs are for entertainment.</p>
           <footer className="page-footer"><span>INCLUNA <i>·</i> CONNECTIONS WITH RESPECT AND FREEDOM</span><span>Privacy comes first</span></footer>
         </div>
       </div>
