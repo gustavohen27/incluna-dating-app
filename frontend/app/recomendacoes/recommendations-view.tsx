@@ -93,7 +93,7 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
           <Link className="nav-link" href="/perfis-passados"><span>↶</span> Passed Profiles</Link>
           <Link className="nav-link" href="/matches"><span>♡</span> Matches</Link>
           <Link className="nav-link" href="/curtidas-recebidas"><span>↙</span> People Who Like You</Link>
-          <Link className="nav-link" href="/curtidas-enviadas"><span>↗</span> Curtidas enviadas</Link>
+          <Link className="nav-link" href="/curtidas-enviadas"><span>↗</span> Sent Likes</Link>
           <Link className="nav-link" href="/pessoas-bloqueadas"><span>⊘</span> Pessoas bloqueadas</Link>
         </nav>
         <div className="filter-panel passed-sidebar-note"><div className="filter-heading"><div><span className="eyebrow">CURATION</span><h2>Recommendations</h2></div><span className="filter-icon">✧</span></div><p>Profiles organized by similarity between public answers, without predicting romantic compatibility.</p></div>
@@ -132,7 +132,7 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
                 </article>;
               })}
             </div>
-          ) : <div className="passed-empty"><span className="sparkle">✧</span><strong>No recommendations available right now.</strong><p>Recommendations will appear when there are public profiles with comparable answers.</p><Link href="/">Voltar para Discover</Link></div>}
+          ) : <div className="passed-empty"><span className="sparkle">✧</span><strong>No recommendations available right now.</strong><p>Recommendations will appear when there are public profiles with comparable answers.</p><Link href="/">Back to Discover</Link></div>}
           <p className="recommendation-note">Similarity describes similar answers; it does not indicate attraction, relationship success, or the likelihood of a Match. Missing or private data is ignored, and zodiac signs are for entertainment.</p>
           <footer className="page-footer"><span>INCLUNA <i>·</i> CONNECTIONS WITH RESPECT AND FREEDOM</span><span>Privacy comes first</span></footer>
         </div>
