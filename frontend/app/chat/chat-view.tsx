@@ -753,7 +753,7 @@ export function ChatView() {
         <div className="chat-topbar-side">
           <Link href="/" className="chat-home-button"><span aria-hidden="true">←</span> Home</Link>
         </div>
-        <Link href="/" className="chat-brand" aria-label="Incluna — página inicial">
+        <Link href="/" className="chat-brand" aria-label="Incluna — home page">
           <span className="chat-brand-mark" aria-hidden="true"><img src="/incluna-logo.svg" alt="" /></span>
           <span>Incluna</span>
         </Link>
@@ -842,10 +842,10 @@ export function ChatView() {
                   value={draft}
                   onChange={(event) => setDraft(event.target.value)}
                   onKeyDown={handleComposerKeyDown}
-                  placeholder="Escreva uma mensagem…"
+                  placeholder="Write a message…"
                   rows={1}
                   maxLength={4000}
-                  aria-label="Escreva uma mensagem"
+                  aria-label="Write a message"
                 />
                 <button type="submit" disabled={!draft.trim() || sending || draft.trim().length > 4000} aria-label="Send message">{sending ? "…" : "➤"}</button>
               </form>
