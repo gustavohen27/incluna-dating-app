@@ -20,6 +20,7 @@ export default function SupportPage() {
           keyType={process.env.PIX_KEY_TYPE?.trim() ?? ""}
           receiverName={process.env.PIX_RECEIVER_NAME?.trim() ?? ""}
           city={process.env.PIX_RECEIVER_CITY?.trim() ?? ""}
+          wisePaymentUrl="https://wise.com/pay/me/gustavoh3495"
         />
       </section>
     </main>
