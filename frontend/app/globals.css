@@ -3062,7 +3062,7 @@ body{background:var(--paper)}
   .main-column { margin-left: 0 !important; }
   .main-column > .topbar { display: none; }
   .content-area { width: 100%; padding: 10px 10px 22px; }
-  .welcome-row, .recommendations, .lower-sections, .page-footer { display: none; }
+  .app-shell .welcome-row, .app-shell .recommendations, .app-shell .lower-sections, .app-shell .page-footer { display: none; }
   .switcher-section { margin: 0 auto 16px; }
   .switcher-heading { align-items: center; margin: 3px 5px 9px; }
   .switcher-heading .eyebrow { font-size: 8px; }
