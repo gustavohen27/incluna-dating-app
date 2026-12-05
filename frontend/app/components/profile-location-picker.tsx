@@ -36,7 +36,7 @@ export function ProfileLocationPicker({
   const [countryCode, setCountryCode] = useState(initialCountryCode);
   const [countryName, setCountryName] = useState(initialCountryName);
   const [locationQuery, setLocationQuery] = useState(
-    [initialCity, initialState, initialCountryName].filter(Boolean).join(", "),
+    [initialCity, initialState, initialCity || initialState ? initialCountryName : ""].filter(Boolean).join(", "),
   );
   const [coordinates, setCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
   const [source, setSource] = useState<LocationSource | null>(initialSource);
