@@ -68,7 +68,7 @@ export async function signUp(formData: FormData) {
   const { data, error } = await supabase.auth.signUp({
     email, password,
     options: {
-      emailRedirectTo: new URL("/", siteUrl()).toString(),
+      emailRedirectTo: new URL("/auth/callback?next=/", siteUrl()).toString(),
       data: { adult_declaration: true, terms_accepted: true, privacy_accepted: true, terms_version: TERMS_VERSION, privacy_version: PRIVACY_VERSION, invite_code: inviteCode },
     },
   });
@@ -147,7 +147,7 @@ export async function resendSignupConfirmation() {
     await supabase.auth.resend({
       type: "signup",
       email,
-      options: { emailRedirectTo: new URL("/", siteUrl()).toString() },
+      options: { emailRedirectTo: new URL("/auth/callback?next=/", siteUrl()).toString() },
     });
   }
   redirect("/cadastro/confirmacao?sent=1");
