@@ -2909,20 +2909,20 @@ body{background:var(--paper)}
   margin-top: 12px;
 }
 
-/* Consistent card dimensions across Matches, likes, passed profiles and recommendations.
+/* Consistent portrait cards across Matches, likes, passed profiles and recommendations.
    Discovery cards intentionally do not use these selectors. */
 .passed-card {
   display: flex !important;
   flex-direction: column !important;
-  height: 420px !important;
-  min-height: 420px !important;
-  max-height: 420px !important;
+  height: 430px !important;
+  min-height: 430px !important;
+  max-height: 430px !important;
 }
 .passed-card-photo {
-  flex: 0 0 235px !important;
+  flex: 0 0 290px !important;
   width: 100%;
-  height: 235px !important;
-  min-height: 235px !important;
+  height: 290px !important;
+  min-height: 290px !important;
   aspect-ratio: auto !important;
 }
 .passed-card-body {
@@ -2931,13 +2931,13 @@ body{background:var(--paper)}
   flex-direction: column !important;
   min-height: 0 !important;
   overflow: hidden !important;
-  gap: 8px !important;
-  padding: 12px !important;
+  gap: 4px !important;
+  padding: 8px !important;
 }
 .passed-card-heading {
-  flex: 0 0 38px !important;
-  min-height: 38px !important;
-  max-height: 38px !important;
+  flex: 0 0 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
   overflow: hidden !important;
 }
 .passed-card-heading h3,
@@ -2957,17 +2957,22 @@ body{background:var(--paper)}
   justify-self: center;
   width: min(100%, 190px);
 }
+.passed-card-actions > .interaction-match-confirmed {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
 .passed-card-body > .recommendation-indicators {
   flex: 0 0 auto;
-  max-height: 34px;
+  max-height: 26px;
   overflow: hidden;
 }
 .passed-card-body > .recommendation-similarity,
 .passed-card-body > .recommendation-coverage {
-  flex: 0 0 15px;
-  max-height: 15px;
+  flex: 0 0 13px;
+  max-height: 13px;
   overflow: hidden;
-  line-height: 15px;
+  line-height: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
