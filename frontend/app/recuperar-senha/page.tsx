@@ -7,16 +7,16 @@ export default async function RecoverPasswordPage({ searchParams }: { searchPara
     <main className="auth-page">
       <section className="auth-card">
         <Link className="auth-brand" href="/">◉ Incluna</Link>
-        <span className="eyebrow">RECUPERAR ACESSO</span>
-        <h1>Esqueceu sua senha?</h1>
-        <p className="auth-description">Informe o e-mail usado no cadastro. Se houver uma conta elegível, enviaremos um link para criar uma nova senha.</p>
-        {sent === "1" && <p className="profile-success" role="status">Se o endereço estiver cadastrado, você receberá um e-mail com as próximas instruções. Confira também o spam.</p>}
+        <span className="eyebrow">ACCOUNT RECOVERY</span>
+        <h1>Forgot your password?</h1>
+        <p className="auth-description">Enter the email address you used to sign up. If an eligible account exists, we'll send you a link to create a new password.</p>
+        {sent === "1" && <p className="profile-success" role="status">If the address is registered, you'll receive an email with the next steps. Please also check your spam folder.</p>}
         <form action={requestPasswordReset} className="auth-form">
-          <label htmlFor="email">E-mail da conta</label>
+          <label htmlFor="email">Account email</label>
           <input id="email" name="email" type="email" autoComplete="email" maxLength={320} required />
-          <button type="submit">Enviar link de recuperação</button>
+          <button type="submit">Send recovery link</button>
         </form>
-        <Link className="auth-back" href="/login">Voltar ao login</Link>
+        <Link className="auth-back" href="/login">Back to sign in</Link>
       </section>
     </main>
   );
