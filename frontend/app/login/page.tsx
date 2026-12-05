@@ -35,6 +35,7 @@ export default async function LoginPage({
           <button type="submit">Entrar</button>
         </form>
         <p className="auth-switch">Ainda não tem uma conta? <Link href="/cadastro">Criar conta</Link></p>
+        <nav className="auth-legal-links" aria-label="Documentos legais"><Link href="/termos">Termos de uso</Link><Link href="/privacidade">Política de privacidade</Link></nav>
         <Link className="auth-back" href="/">Voltar ao início</Link>
       </section>
     </main>
