@@ -155,23 +155,23 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
   return (
     <main className="app-shell">
       <aside className={"sidebar " + (sidebarOpen ? "" : "is-collapsed")}>
-        <Link className="brand" href="/" aria-label="Incluna início"><span className="brand-mark" aria-hidden="true"><img src="/incluna-logo.svg" alt="" /></span><span>incluna</span></Link>
+        <Link className="brand" href="/" aria-label="Incluna home"><span className="brand-mark" aria-hidden="true"><img src="/incluna-logo.svg" alt="" /></span><span>incluna</span></Link>
         <button className="sidebar-toggle" type="button" onClick={() => setSidebarOpen((open) => !open)} aria-label={sidebarOpen ? "Collapse navigation" : "Expand navigation"} aria-expanded={sidebarOpen}><span aria-hidden="true">{sidebarOpen ? "←" : "→"}</span></button>
-        <div className="sidebar-intro"><span className="eyebrow">ENCONTRE SUA SINTONIA</span><h1>Conexões que fazem sentido.</h1><p>Mais afinidade. Menos julgamentos.</p></div>
+        <div className="sidebar-intro"><span className="eyebrow">FIND YOUR CONNECTION</span><h1>Connections that make sense.</h1><p>More compatibility. Less judgment.</p></div>
         <nav className="main-nav" aria-label="Main navigation">
           {nav.map(([icon, label, href]) => <Link key={href} className={"nav-link " + (href === (kind === "matches" ? "/matches" : kind === "incoming" ? "/curtidas-recebidas" : kind === "sent" ? "/curtidas-enviadas" : "/pessoas-bloqueadas") ? "active" : "")} href={href}><span>{icon}</span> {label}</Link>)}
         </nav>
-        <div className="filter-panel passed-sidebar-note"><div className="filter-heading"><div><span className="eyebrow">SUAS CONEXÕES</span><h2>{meta.title}</h2></div><span className="filter-icon">♡</span></div><p>{meta.description}</p></div>
-        <div className="sidebar-bottom"><div className="prototype-label"><span /> Ambiente de desenvolvimento</div></div>
+        <div className="filter-panel passed-sidebar-note"><div className="filter-heading"><div><span className="eyebrow">YOUR CONNECTIONS</span><h2>{meta.title}</h2></div><span className="filter-icon">♡</span></div><p>{meta.description}</p></div>
+        <div className="sidebar-bottom"><div className="prototype-label"><span /> Development environment</div></div>
       </aside>
       <div className="main-column">
-        <header className="topbar"><div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> {meta.title}</div><div className="topbar-right"><DonationNavLink /><Link className="messages-link" href="/chat">Mensagens <span aria-hidden="true">✉</span></Link><Link className="profile-link" href="/perfil">Perfil <span>↗</span></Link><Link className="settings-link" href="/configuracoes" aria-label="Settings" title="Settings">⚙</Link></div></header>
+        <header className="topbar"><div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> {meta.title}</div><div className="topbar-right"><DonationNavLink /><Link className="messages-link" href="/chat">Messages <span aria-hidden="true">✉</span></Link><Link className="profile-link" href="/perfil">Profile <span>↗</span></Link><Link className="settings-link" href="/configuracoes" aria-label="Settings" title="Settings">⚙</Link></div></header>
         <div className="content-area passed-content">
           <section className="welcome-row"><div><span className="eyebrow">{meta.eyebrow}</span><h2>{meta.title}</h2></div><p>{meta.description}</p></section>
-          <div className="passed-toolbar"><span>{profiles.length} {profiles.length === 1 ? "profile" : "profiles"} nesta lista</span><button className="interaction-refresh-icon" type="button" onClick={() => void load(true)} disabled={loading || busyId !== null} aria-label="Refresh list" title="Refresh list"><span aria-hidden="true">⟳</span></button></div>
+          <div className="passed-toolbar"><span>{profiles.length} {profiles.length === 1 ? "profile" : "profiles"} in this list</span><button className="interaction-refresh-icon" type="button" onClick={() => void load(true)} disabled={loading || busyId !== null} aria-label="Refresh list" title="Refresh list"><span aria-hidden="true">⟳</span></button></div>
           {notice && <p className="passed-notice" role="status" aria-live="polite">{notice}</p>}
           {error && <p className="passed-error" role="alert">{error}</p>}
-          {loading ? <div className="passed-empty"><span className="sparkle">✧</span><strong>Carregando...</strong></div> : profiles.length ? (
+          {loading ? <div className="passed-empty"><span className="sparkle">✧</span><strong>Loading...</strong></div> : profiles.length ? (
             <div className="passed-grid relationship-list-grid">
               {profiles.map((profile) => {
                 const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Profile without a public name";
@@ -183,16 +183,16 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
                   <Link className="profile-card-click-overlay" href={"/perfil/" + profile.profile_id} aria-label={"View profile of " + name} />
                   <div className="passed-card-photo">{photoUrl ? <img src={photoUrl} alt={"Photo of " + name} loading="lazy" decoding="async" /> : <span className="photo-placeholder-mark">i</span>}{typeof profile.public_data.Distance === "string" && <span className="profile-distance-badge">{formatLocationDistance(profile.public_data.Distance)}</span>}<span className="passed-card-label">{kind === "matches" ? "Match" : kind === "incoming" ? "Liked you" : kind === "sent" ? "Like sent" : "Blocked"}</span></div>
                   <div className="passed-card-body"><div className="passed-card-heading"><h3>{name}</h3>{details && <span>{details}</span>}</div><div className="passed-card-actions">
-                    {kind === "matches" && <Link className="passed-like-button" href={"/chat?profileId=" + profile.profile_id}>Abrir conversa</Link>}
-                    {kind === "incoming" && <><button className="passed-like-button" type="button" disabled={busyId !== null} onClick={() => void incomingAction(profile, "like")}>♡ Curtir de volta</button><button className="passed-restore-button" type="button" disabled={busyId !== null} onClick={() => void incomingAction(profile, "pass")}>Passar</button></>}
+                    {kind === "matches" && <Link className="passed-like-button" href={"/chat?profileId=" + profile.profile_id}>Open conversation</Link>}
+                    {kind === "incoming" && <><button className="passed-like-button" type="button" disabled={busyId !== null} onClick={() => void incomingAction(profile, "like")}>♡ Like back</button><button className="passed-restore-button" type="button" disabled={busyId !== null} onClick={() => void incomingAction(profile, "pass")}>Pass</button></>}
                     {kind === "blocked" && <button className="passed-restore-button" type="button" disabled={busyId !== null} onClick={() => void unblock(profile)}>{busyId === profile.profile_id ? "Please wait..." : "Unblock"}</button>}
-                    {kind === "sent" && <span className="interaction-match-confirmed">Você curtiu este perfil</span>}
+                    {kind === "sent" && <span className="interaction-match-confirmed">You liked this profile</span>}
                   </div></div>
                 </article>;
               })}
             </div>
-          ) : <div className="passed-empty"><span className="sparkle">♡</span><strong>{error ? "Could not display the list." : "Your list is empty."}</strong><p>{meta.empty}</p><Link href="/">Voltar para Descobrir</Link></div>}
-          <footer className="page-footer"><span>INCLUNA <i>·</i> CONEXÕES COM RESPEITO E LIBERDADE</span><span>Privacidade em primeiro lugar</span></footer>
+          ) : <div className="passed-empty"><span className="sparkle">♡</span><strong>{error ? "Could not display the list." : "Your list is empty."}</strong><p>{meta.empty}</p><Link href="/">Back to Discover</Link></div>}
+          <footer className="page-footer"><span>INCLUNA <i>·</i> CONNECTIONS WITH RESPECT AND FREEDOM</span><span>Privacy comes first</span></footer>
         </div>
       </div>
     </main>
