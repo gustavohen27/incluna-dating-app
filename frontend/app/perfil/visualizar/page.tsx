@@ -16,7 +16,7 @@ export default async function OwnProfilePreviewPage() {
     .select("id, data, visibility")
     .eq("user_id", user.id)
     .maybeSingle();
-  if (error) throw new Error("Não foi possível carregar seu perfil.");
+  if (error) throw new Error("Could not load your profile.");
   if (!profile) redirect("/onboarding");
 
   const data = (profile.data ?? {}) as Record<string, unknown>;
@@ -25,17 +25,17 @@ export default async function OwnProfilePreviewPage() {
     .select("id, position")
     .eq("profile_id", profile.id)
     .order("position", { ascending: true });
-  if (photosError) throw new Error("Não foi possível carregar suas fotos.");
+  if (photosError) throw new Error("Could not load your photos.");
 
   const fields = PROFILE_FIELDS.flatMap((field) => {
     const value = data[field.key];
     if ((typeof value !== "string" || !value.trim() || value === "Don't know") && typeof value !== "number") return [];
     return [{ field, value: value as string | number, visibility: visibility[field.id] === "public" ? "public" as const : "private" as const }];
   });
-  const name = typeof data.Name === "string" && data.Name.trim() ? data.Name : "Seu perfil";
+  const name = typeof data.Name === "string" && data.Name.trim() ? data.Name : "Your profile";
   const age = typeof data.Age === "number" || typeof data.Age === "string" ? data.Age : null;
   return <ProfileViewer name={name} age={age} ownProfile photos={(photos ?? []).map((photo) => ({
     src: "/api/profile-photos/" + photo.id,
-    label: "Foto do seu perfil " + (photo.position + 1),
+    label: "Your profile photo " + (photo.position + 1),
   }))} fields={fields} />;
 }
