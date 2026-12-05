@@ -29,7 +29,7 @@ export default async function ProfilePage({
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (error) throw new Error("Não foi possível carregar seu perfil com segurança.");
+  if (error) throw new Error("Could not securely load your profile.");
   if (!profile) redirect("/onboarding");
 
   const profileData = (profile.data ?? {}) as Record<string, unknown>;
@@ -40,10 +40,10 @@ export default async function ProfilePage({
     .eq("profile_id", profile.id)
     .order("position", { ascending: true });
 
-  if (photosError) throw new Error("Não foi possível carregar suas fotos com segurança.");
+  if (photosError) throw new Error("Could not securely load your photos.");
 
   const { data: photoConsentActive, error: photoConsentError } = await supabase.rpc("has_active_photo_consent");
-  if (photoConsentError) throw new Error("Não foi possível verificar o consentimento de fotos.");
+  if (photoConsentError) throw new Error("Could not verify photo consent.");
 
 
   const photos = (photoRows ?? []).map((photo) => ({
@@ -61,47 +61,46 @@ export default async function ProfilePage({
       <section className="auth-card auth-card-wide profile-card">
         <div className="profile-page-top">
           <Link className="auth-brand" href="/"><img src="/incluna-logo.svg" alt="" /><span>Incluna</span></Link>
-          <Link className="profile-back" href="/" aria-label="Voltar à descoberta" title="Voltar à descoberta"><span aria-hidden="true">←</span></Link>
+          <Link className="profile-back" href="/" aria-label="Back to Discover" title="Back to Discover"><span aria-hidden="true">←</span></Link>
         </div>
-        <span className="eyebrow">SEU ESPAÇO, SUAS ESCOLHAS</span>
-        <h1>Meu perfil</h1>
-        <div className="profile-preview-actions"><Link className="profile-preview-link" href="/perfil/visualizar">Visualizar meu perfil ↗</Link></div>
+        <span className="eyebrow">YOUR SPACE, YOUR CHOICES</span>
+        <h1>My Profile</h1>
+        <div className="profile-preview-actions"><Link className="profile-preview-link" href="/perfil/visualizar">View my profile ↗</Link></div>
         <p className="auth-description">
-          Organize suas informações por categoria e escolha individualmente o que poderá aparecer
-          para outras pessoas. Tudo começa privado.
+          Organize your information by category and choose what can be shared with others. Everything starts private.
         </p>
         <ProfileChangesPanel />
-        {params.location_error === "save" && <p className="auth-error" role="alert">O perfil foi criado, mas não foi possível salvar a localização. Configure-a novamente abaixo.</p>}
-        {params.saved === "1" && <p className="profile-success" role="status">Alteração salva.</p>}
-        {params.error === "validation" && <p className="auth-error" role="alert">O valor informado não é válido para esse campo.</p>}
-        {params.error === "save" && <p className="auth-error" role="alert">Não foi possível salvar. Nenhuma alteração foi confirmada.</p>}
-        {params.photo_error === "visibility" && <p className="auth-error" role="alert">Não foi possível alterar a privacidade da foto. Verifique se o consentimento de fotos está ativo.</p>}
-        {params.photo_error === "delete" && <p className="auth-error" role="alert">Não foi possível excluir a foto. Tente novamente.</p>}
-        {params.photo_error === "consent" && <p className="auth-error" role="alert">Não foi possível atualizar o consentimento. Nenhuma alteração foi confirmada.</p>}
-        {params.photo_consent === "active" && <p className="profile-success" role="status">Consentimento registrado. Suas fotos continuam privadas até você publicá-las individualmente.</p>}
-        {params.photo_consent === "revoked" && photoConsentActive !== true && <p className="profile-success" role="status">Consentimento revogado. Todas as suas fotos foram tornadas privadas.</p>}
-        {params.photo_deleted === "1" && <p className="profile-success" role="status">Foto excluída.</p>}
-        {params.photo_primary === "1" && <p className="profile-success" role="status">Foto principal atualizada.</p>}
-        {params.photo_error === "primary" && <p className="auth-error" role="alert">Não foi possível definir essa foto como principal. Atualize a página e tente novamente.</p>}
+        {params.location_error === "save" && <p className="auth-error" role="alert">Your profile was created, but the location could not be saved. Please set it up again below.</p>}
+        {params.saved === "1" && <p className="profile-success" role="status">Changes saved.</p>}
+        {params.error === "validation" && <p className="auth-error" role="alert">The value entered is not valid for this field.</p>}
+        {params.error === "save" && <p className="auth-error" role="alert">Could not save. No changes were confirmed.</p>}
+        {params.photo_error === "visibility" && <p className="auth-error" role="alert">Could not change photo privacy. Make sure photo consent is active.</p>}
+        {params.photo_error === "delete" && <p className="auth-error" role="alert">Could not delete the photo. Please try again.</p>}
+        {params.photo_error === "consent" && <p className="auth-error" role="alert">Could not update consent. No changes were confirmed.</p>}
+        {params.photo_consent === "active" && <p className="profile-success" role="status">Consent recorded. Your photos will remain private until you make each one public.</p>}
+        {params.photo_consent === "revoked" && photoConsentActive !== true && <p className="profile-success" role="status">Consent revoked. All your photos have been made private.</p>}
+        {params.photo_deleted === "1" && <p className="profile-success" role="status">Photo deleted.</p>}
+        {params.photo_primary === "1" && <p className="profile-success" role="status">Main photo updated.</p>}
+        {params.photo_error === "primary" && <p className="auth-error" role="alert">Could not set this photo as the main photo. Refresh the page and try again.</p>}
 
         <section className="profile-photos-section" aria-labelledby="profile-photos-title">
           <div className="profile-section-heading">
             <div>
-              <span className="eyebrow">SUA GALERIA</span>
-              <h2 id="profile-photos-title">Fotos do perfil</h2>
+              <span className="eyebrow">YOUR GALLERY</span>
+              <h2 id="profile-photos-title">Profile photos</h2>
             </div>
             <span className="profile-section-count">{photos.length} / 6</span>
           </div>
           <ProfilePhotoGallery photos={photos} consentActive={photoConsentActive === true} />
           <p className="profile-photo-note">
-            As imagens são convertidas para JPEG, redimensionadas e têm metadados removidos antes do envio. O limite de seis fotos e o consentimento também são impostos pelo backend. A visualização das fotos verifica sua sessão e suas permissões a cada solicitação, sem gerar URLs compartilháveis.
+            Images are converted to JPEG, resized, and stripped of metadata before upload. The six-photo limit and consent requirement are also enforced by the backend. Photo viewing checks your session and permissions on every request, without generating shareable URLs.
           </p>
           {photoConsentActive === true && (
             <div className="profile-photo-consent-footer">
-              <p>Consentimento ativo · suas fotos permanecem privadas até você publicá-las.</p>
+              <p>Consent active · your photos remain private until you make them public.</p>
               <form action={setPhotoConsent}>
                 <input type="hidden" name="granted" value="false" />
-                <button type="submit" className="profile-photo-consent-revoke">Revogar consentimento</button>
+                <button type="submit" className="profile-photo-consent-revoke">Revoke consent</button>
               </form>
             </div>
           )}
@@ -113,7 +112,7 @@ export default async function ProfilePage({
           {PROFILE_GROUPS.map((group) => (
             <details className="profile-group" key={group.title}>
               <summary className="profile-group-heading">
-                <span><span className="eyebrow">CATEGORIA</span><strong>{group.title}</strong></span>
+                <span><span className="eyebrow">CATEGORY</span><strong>{group.title}</strong></span>
                 <span className="profile-chevron" aria-hidden="true">⌄</span>
               </summary>
               {"subgroups" in group ? (
@@ -141,14 +140,13 @@ export default async function ProfilePage({
         </div>
 
         <p className="profile-privacy-note">
-          Gender, Interested in e Religion continuarão em uma etapa separada, pois exigem consentimentos individuais.
-          Tornar um campo público não garante sua inclusão na descoberta: o backend também precisa autorizá-lo.
+          Gender, Interested in, and Religion will remain in a separate step because they require individual consent. Making a field public does not guarantee it will appear in Discover: the backend must also authorize it.
         </p>
         <div className="profile-account-actions">
           <form action={signOut} className="onboarding-signout">
-            <button type="submit">Sair da conta</button>
+            <button type="submit">Sign out</button>
           </form>
-          <Link href="/configuracoes" className="profile-settings-link" aria-label="Abrir configurações" title="Configurações">
+          <Link href="/configuracoes" className="profile-settings-link" aria-label="Open settings" title="Settings">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.527-.94 3.31.842 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.527-.842 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.527.94-3.31-.842-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.527.842-3.31 2.37-2.37.996.613 2.296.07 2.572-1.065z" />
               <path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
