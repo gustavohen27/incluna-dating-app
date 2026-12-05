@@ -727,7 +727,7 @@ export function ChatView() {
       await supabase.rpc("mark_conversation_read", { p_conversation_id: selectedId });
     } catch (cause) {
       if (selectedIdRef.current === selectedId) {
-        setError(cause instanceof Error && cause.message.includes("message_rate_limited") ? "Você enviou mensagens muito rapidamente. Aguarde um minuto antes de tentar novamente." : cause instanceof Error && cause.message.includes("conversation_not_available") ? "Esta conversa não está mais disponível." : cause instanceof Error ? cause.message : "Não foi possível enviar a mensagem.");
+        setError(cause instanceof Error && cause.message.includes("message_rate_limited") ? "Você enviou mensagens muito rapidamente. Aguarde um minuto antes de tentar novamente." : cause instanceof Error && cause.message.includes("too_many_message_links") ? "Envie no máximo três links por mensagem." : cause instanceof Error && (cause.message.includes("unsupported_message_link") || cause.message.includes("invalid_message_link")) ? "Um dos links não é permitido. Use endereços HTTP ou HTTPS válidos, sem dados de acesso." : cause instanceof Error && cause.message.includes("conversation_not_available") ? "Esta conversa não está mais disponível." : cause instanceof Error ? cause.message : "Não foi possível enviar a mensagem.");
       }
     } finally {
       setSending(false);
