@@ -7,7 +7,6 @@ export default function PrivacyPage() {
       <section>
         <h2>1. Quem é responsável pelos dados</h2>
         <p>O controlador do protótipo Incluna é Gustavo Henrique Silva de Souza, pessoa física que administra o projeto nesta fase. O canal para dúvidas, solicitações e exercício de direitos relacionados a dados pessoais é <a href="mailto:incluna@protonmail.com">incluna@protonmail.com</a>.</p>
-        <p>A identificação e os dados de contato do controlador deverão ser confirmados e revisados antes da publicação definitiva.</p>
       </section>
       <section>
         <h2>2. Quais dados podem ser tratados</h2>
@@ -23,7 +22,7 @@ export default function PrivacyPage() {
       <section>
         <h2>3. Para que utilizamos os dados</h2>
         <p>Os dados podem ser utilizados para criar e manter a conta, permitir a configuração do perfil, operar recursos solicitados, aplicar preferências de privacidade, calcular distâncias aproximadas entre perfis, proteger o serviço, investigar abuso e cumprir obrigações legais ou responder a solicitações válidas de autoridades.</p>
-        <p>As bases legais devem ser avaliadas conforme cada finalidade. Dados pessoais sensíveis somente serão tratados nas hipóteses autorizadas pelo art. 11 da LGPD. Quando o consentimento for utilizado, ele deverá ser específico, informado e revogável. A decisão sobre um campo não implica consentimento para os demais.</p>
+        <p>Dados pessoais sensíveis somente serão tratados nas hipóteses autorizadas pelo art. 11 da LGPD. Quando o consentimento for utilizado, ele deverá ser específico, informado e revogável. A decisão sobre um campo não implica consentimento para os demais.</p>
       </section>
       <section>
         <h2>4. Consentimentos e fotos</h2>
@@ -35,17 +34,17 @@ export default function PrivacyPage() {
         <ul>
           <li><strong>Outros usuários:</strong> somente campos expressamente configurados como públicos e disponibilizados pelo recurso correspondente podem ser exibidos. Campos privados não devem ser expostos na descoberta.</li>
           <li><strong>Fotos:</strong> a visualização por outras pessoas depende de uma decisão de publicação separada. A autorização de armazenamento, por si só, não torna uma foto pública.</li>
-          <li><strong>Prestadores de serviço:</strong> o projeto utiliza Supabase para autenticação, banco de dados e armazenamento. Para pesquisar ou identificar localidades, o servidor consulta o serviço público Nominatim, que utiliza dados do OpenStreetMap. Na busca manual, o texto da localidade informado é enviado ao Nominatim. Quando você usa o GPS, as coordenadas do navegador são arredondadas para duas casas decimais antes da consulta reversa. O Nominatim recebe esses dados diretamente do servidor do Incluna e pode tratá-los conforme suas próprias regras e políticas; consulte a <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noreferrer">política de uso do Nominatim</a> e as informações da <a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noreferrer">OpenStreetMap Foundation</a>. O provedor de hospedagem do frontend e outros prestadores deverão ser identificados nesta Política antes do lançamento público.</li>
+          <li><strong>Prestadores de serviço:</strong> o projeto utiliza Supabase para autenticação, banco de dados e armazenamento. Para pesquisar ou identificar localidades, o servidor consulta o serviço público Nominatim, que utiliza dados do OpenStreetMap. Na busca manual, o texto da localidade informado é enviado ao Nominatim. Quando você usa o GPS, as coordenadas do navegador são arredondadas para duas casas decimais antes da consulta reversa. O Nominatim recebe esses dados diretamente do servidor do Incluna e pode tratá-los conforme suas próprias regras e políticas; consulte a <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noreferrer">política de uso do Nominatim</a> e as informações da <a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noreferrer">OpenStreetMap Foundation</a>.</li>
           <li><strong>Denúncias:</strong> quando o recurso estiver habilitado, o conteúdo deverá ser acessível apenas a pessoas autorizadas para segurança e moderação.</li>
           <li><strong>Autoridades:</strong> dados poderão ser compartilhados quando exigido por lei, ordem judicial ou solicitação válida de autoridade competente.</li>
         </ul>
-        <p>As coordenadas aproximadas associadas ao perfil são armazenadas em área privada do banco de dados e utilizadas no servidor para calcular distâncias. Elas não são exibidas como latitude/longitude para outros usuários; a interface apresenta apenas faixas de distância aproximadas. A cidade e a região não integram a projeção pública da descoberta. A busca manual envia ao Nominatim o texto da localidade digitado; a consulta por GPS envia coordenadas arredondadas a duas casas decimais. O serviço externo pode receber e registrar dados técnicos da conexão conforme suas próprias políticas. Prestadores podem processar dados em servidores fora do Brasil. Países, mecanismos e garantias de transferência internacional precisam ser confirmados com cada fornecedor antes da publicação definitiva, observando a LGPD e a regulamentação da ANPD.</p>
+        <p>As coordenadas aproximadas associadas ao perfil são armazenadas em área privada do banco de dados e utilizadas no servidor para calcular distâncias. Elas não são exibidas como latitude/longitude para outros usuários; a interface apresenta apenas faixas de distância aproximadas. A cidade e a região não integram a projeção pública da descoberta. A busca manual envia ao Nominatim o texto da localidade digitado; a consulta por GPS envia coordenadas arredondadas a duas casas decimais. O serviço externo pode receber e registrar dados técnicos da conexão conforme suas próprias políticas. Prestadores podem processar dados em servidores fora do Brasil. O tratamento por prestadores localizados fora do Brasil deverá observar a LGPD e a regulamentação da ANPD sobre transferência internacional de dados.</p>
       </section>
       <section>
         <h2>6. Retenção e exclusão</h2>
         <p>Os dados devem ser mantidos somente pelo tempo necessário às finalidades informadas, ao cumprimento de obrigações legais, à segurança do serviço ou ao exercício regular de direitos.</p>
         <p>O fluxo atual de autoexclusão foi desenvolvido para remover a identidade de autenticação, o perfil, as fotos e as relações de curtida e bloqueio abrangidas pela operação. A exclusão de conta não significa que todo registro será apagado em qualquer circunstância.</p>
-        <p>Até a conclusão da revisão jurídica e operacional, não há prazo específico de retenção de denúncias aprovado e não existe autorização para exclusão automática desses registros. As denúncias permanecem armazenadas sob controles de acesso restritos; a definição de prazo, critérios de eliminação e hipóteses de preservação será feita posteriormente, considerando as finalidades, obrigações legais e direitos dos titulares. Quando um perfil é excluído, referências a ele podem ser removidas sem apagar automaticamente o conteúdo da denúncia que precise ser preservado.</p>
+        <p>Atualmente, não há prazo específico de retenção de denúncias aprovado e não existe exclusão automática desses registros. As denúncias permanecem armazenadas sob controles de acesso restritos; a definição de prazo, critérios de eliminação e hipóteses de preservação será feita posteriormente, considerando as finalidades, obrigações legais e direitos dos titulares. Quando um perfil é excluído, referências a ele podem ser removidas sem apagar automaticamente o conteúdo da denúncia que precise ser preservado.</p>
         <p>Os prazos de retenção de backups, logs técnicos e dados mantidos pelos prestadores ainda precisam ser confirmados com as configurações efetivas dos serviços. Não é informado um prazo de eliminação de backups que ainda não tenha sido tecnicamente validado.</p>
       </section>
       <section>
@@ -64,7 +63,7 @@ export default function PrivacyPage() {
       </section>
       <section>
         <h2>10. Atualizações</h2>
-        <p>Esta Política poderá ser atualizada para refletir mudanças no produto, nos prestadores, nas práticas de tratamento ou na legislação. Mudanças relevantes deverão ser comunicadas pela plataforma ou por e-mail. A versão e a data de vigência definitivas serão informadas após revisão e aprovação.</p>
+        <p>Esta Política poderá ser atualizada para refletir mudanças no produto, nos prestadores, nas práticas de tratamento ou na legislação. Mudanças relevantes deverão ser comunicadas pela plataforma ou por e-mail. </p>
       </section>
     </LegalDocument>
   );
