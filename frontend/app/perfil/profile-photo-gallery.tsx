@@ -41,7 +41,7 @@ export function ProfilePhotoGallery({
   function changePhotoVisibility(photoId: number, nextValue: boolean) {
     if (busy || isSaving) return;
     setPhotoVisibility(photoId, nextValue);
-    setMessage("Privacidade da foto alterada. Clique em “Salvar alterações” para confirmar.");
+    setMessage("Photo privacy changed. Click “Save changes” to confirm.");
   }
 
   function chooseSlot(index: number) {
@@ -54,7 +54,7 @@ export function ProfilePhotoGallery({
     event.target.value = "";
     if (!file || activeSlot === null) return;
     if (file.size <= 0 || file.size > MAX_PHOTO_BYTES) {
-      setMessage("Cada imagem original deve ter no máximo 2 MB.");
+      setMessage("Each original image must be no larger than 2 MB.");
       return;
     }
     const previousUrl = previewUrls.current[activeSlot];
@@ -87,12 +87,12 @@ export function ProfilePhotoGallery({
       });
       if (!response.ok) {
         const result = (await response.json().catch(() => ({}))) as { error?: string };
-        throw new Error(result.error ?? "Não foi possível excluir a foto. Tente novamente.");
+        throw new Error(result.error ?? "Could not delete the photo. Please try again.");
       }
-      setMessage("Foto excluída.");
+      setMessage("Photo deleted.");
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Não foi possível excluir a foto.");
+      setMessage(error instanceof Error ? error.message : "Could not delete the photo.");
     } finally {
       setBusy(false);
     }
@@ -100,20 +100,20 @@ export function ProfilePhotoGallery({
 
   async function acceptPhotoConsent() {
     if (busy || !ownershipConfirmed || !processingConsent) {
-      setMessage("Marque as duas declarações para aceitar os termos.");
+      setMessage("Check both statements to accept the terms.");
       return;
     }
     setBusy(true);
     setMessage("");
     try {
       const result = await grantPhotoConsent(ownershipConfirmed, processingConsent);
-      if (!result.ok) throw new Error("Não foi possível registrar o consentimento. Tente novamente.");
+      if (!result.ok) throw new Error("Could not record consent. Please try again.");
       setOwnershipConfirmed(false);
       setProcessingConsent(false);
-      setMessage("Consentimento registrado. Agora você pode enviar suas fotos quando quiser.");
+      setMessage("Consent recorded. You can now upload your photos whenever you like.");
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Não foi possível registrar o consentimento.");
+      setMessage(error instanceof Error ? error.message : "Could not record consent.");
     } finally {
       setBusy(false);
     }
@@ -125,11 +125,11 @@ export function ProfilePhotoGallery({
       .sort((a, b) => a.slot - b.slot);
     if (!selected.length || busy) return;
     if (photos.length + selected.length > MAX_PROFILE_PHOTOS) {
-      setMessage("Você pode manter no máximo seis fotos.");
+      setMessage("You can keep up to six photos.");
       return;
     }
     if (!consentActive) {
-      setMessage("Aceite os termos de consentimento antes de enviar fotos.");
+      setMessage("Accept the consent terms before uploading photos.");
       return;
     }
 
@@ -148,8 +148,8 @@ export function ProfilePhotoGallery({
         });
         const result = (await response.json().catch(() => ({}))) as { error?: string };
         if (!response.ok) {
-          const detail = result.error ?? "Não foi possível enviar uma das fotos.";
-          throw new Error(uploaded > 0 ? uploaded + " foto(s) adicionada(s). " + detail : detail);
+          const detail = result.error ?? "Could not upload one of the photos.";
+          throw new Error(uploaded > 0 ? uploaded + " photo(s) added. " + detail : detail);
         }
         uploaded += 1;
       }
@@ -159,10 +159,10 @@ export function ProfilePhotoGallery({
       setStaged({});
       setOwnershipConfirmed(false);
       setProcessingConsent(false);
-      setMessage(uploaded === 1 ? "Foto enviada como privada." : "Fotos enviadas como privadas.");
+      setMessage(uploaded === 1 ? "Photo uploaded as private." : "Photos uploaded as private.");
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Não foi possível enviar as fotos.");
+      setMessage(error instanceof Error ? error.message : "Could not upload the photos.");
       if (uploaded > 0) {
         setStaged((current) => {
           const next = { ...current };
@@ -179,7 +179,7 @@ export function ProfilePhotoGallery({
   const slots = Array.from({ length: MAX_PROFILE_PHOTOS }, (_, index) => effectivePhotos.find((photo) => photo.position === index) ?? null);
   return (
     <>
-      <div className="profile-photo-grid" aria-label="Grade para até seis fotos">
+      <div className="profile-photo-grid" aria-label="Grid for up to six photos">
         {slots.map((photo, index) => {
           const file = staged[index];
           const preview = file ? previewUrls.current[index] : null;
@@ -189,7 +189,7 @@ export function ProfilePhotoGallery({
               key={photo?.id ?? `empty-${index}`}
               style={!photo && preview ? { backgroundImage: `linear-gradient(180deg, rgba(12,10,16,.08), rgba(12,10,16,.42)), url("${preview}")` } : undefined}
               role="group"
-              aria-label={photo ? `Foto ${index + 1} do perfil` : `Espaço para foto ${index + 1}`}
+              aria-label={photo ? `Profile photo ${index + 1}` : `Photo slot ${index + 1}`}
             >
               {photo?.url && (
                 <>
@@ -197,48 +197,48 @@ export function ProfilePhotoGallery({
                   <span className="profile-photo-image-overlay" aria-hidden="true" />
                 </>
               )}
-              {index === 0 && <span className="primary-photo-label">FOTO PRINCIPAL</span>}
+              {index === 0 && <span className="primary-photo-label">MAIN PHOTO</span>}
               {!photo && !file && (
                 <button type="button" className="photo-slot-add" onClick={() => chooseSlot(index)} disabled={busy || isSaving || photos.length + Object.keys(staged).length >= MAX_PROFILE_PHOTOS}>
                   <span className="photo-slot-plus">＋</span>
-                  <small>Adicionar foto</small>
+                  <small>Add photo</small>
                 </button>
               )}
               {file && (
                 <div className="photo-staged-controls">
-                  <small>Pronta para envio</small>
-                  <button type="button" onClick={() => removeStaged(index)} disabled={busy}>Remover seleção</button>
+                  <small>Ready to upload</small>
+                  <button type="button" onClick={() => removeStaged(index)} disabled={busy}>Remove selection</button>
                 </div>
               )}
               {photo && <ProfilePhotoLightbox photos={effectivePhotos} initialPhotoId={photo.id} />}
               {photo && (
                 <div className="profile-photo-controls">
-                  <small>{photo.url ? (photo.isPublic ? "Pública" : "Privada") : "Foto indisponível"}</small>
-                  <button type="button" disabled={busy || isSaving || !photo.url || (!photo.isPublic && !consentActive)} onClick={() => changePhotoVisibility(photo.id, !photo.isPublic)}>{photo.isPublic ? "Tornar privada" : "Tornar pública"}</button>
-                  {index > 0 && <button type="button" className="profile-photo-primary" disabled={isSaving} onClick={() => setPrimaryPhoto(photo.id)}>Definir como principal</button>}
-                  <button type="button" className="profile-photo-delete" disabled={busy || isSaving} onClick={() => void deletePhoto(photo.id)}>Excluir foto</button>
+                  <small>{photo.url ? (photo.isPublic ? "Public" : "Private") : "Photo unavailable"}</small>
+                  <button type="button" disabled={busy || isSaving || !photo.url || (!photo.isPublic && !consentActive)} onClick={() => changePhotoVisibility(photo.id, !photo.isPublic)}>{photo.isPublic ? "Make private" : "Make public"}</button>
+                  {index > 0 && <button type="button" className="profile-photo-primary" disabled={isSaving} onClick={() => setPrimaryPhoto(photo.id)}>Set as primary</button>}
+                  <button type="button" className="profile-photo-delete" disabled={busy || isSaving} onClick={() => void deletePhoto(photo.id)}>Delete photo</button>
                 </div>
               )}
             </div>
           );
         })}
       </div>
-      <input ref={inputRef} className="profile-photo-hidden-input" type="file" accept="image/jpeg,image/png,image/webp" onChange={onFileChange} aria-label="Selecionar foto para o espaço escolhido" />
+      <input ref={inputRef} className="profile-photo-hidden-input" type="file" accept="image/jpeg,image/png,image/webp" onChange={onFileChange} aria-label="Select a photo for the chosen slot" />
       <div className="profile-photo-upload">
         {!consentActive && (
           <div className="profile-photo-consent-form" aria-live="polite">
-            <p>Antes de enviar fotos, confirme as duas declarações:</p>
-            <label><input type="checkbox" checked={ownershipConfirmed} onChange={(event) => setOwnershipConfirmed(event.target.checked)} disabled={busy} /> Declaro que as fotos enviadas são minhas e mostram apenas a mim.</label>
-            <label><input type="checkbox" checked={processingConsent} onChange={(event) => setProcessingConsent(event.target.checked)} disabled={busy} /> Autorizo o Incluna a armazenar e processar as fotos que eu enviar para operar as funcionalidades da plataforma.</label>
+            <p>Before uploading photos, confirm both statements:</p>
+            <label><input type="checkbox" checked={ownershipConfirmed} onChange={(event) => setOwnershipConfirmed(event.target.checked)} disabled={busy} /> I confirm that the photos I upload belong to me and show only me.</label>
+            <label><input type="checkbox" checked={processingConsent} onChange={(event) => setProcessingConsent(event.target.checked)} disabled={busy} /> I authorize Incluna to store and process the photos I upload to operate the platform features.</label>
             <button type="button" className="profile-photo-submit" onClick={acceptPhotoConsent} disabled={busy || !ownershipConfirmed || !processingConsent}>
-              {busy ? "Registrando…" : "Aceitar termos"}
+              {busy ? "Recording…" : "Accept terms"}
             </button>
           </div>
         )}
         <button type="button" className="profile-photo-submit" onClick={submitPhotos} disabled={busy || !Object.keys(staged).length || !consentActive}>
-          {busy ? "Enviando fotos…" : "Enviar fotos"}
+          {busy ? "Uploading photos…" : "Upload photos"}
         </button>
-        <small>JPEG, PNG ou WebP · até 2 MB por imagem · máximo de seis fotos</small>
+        <small>JPEG, PNG ou WebP · up to 2 MB per image · maximum of six photos</small>
         {message && <p role="status" className="profile-photo-upload-message">{message}</p>}
       </div>
     </>
