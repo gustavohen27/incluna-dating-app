@@ -36,7 +36,7 @@ export function ProfileFieldEditor({
               aria-label={field.label}
             >
               {!field.required && <option value="">Not provided</option>}
-              {value && !isKnownOption && <option value={value}>{value} (valor atual)</option>}
+              {value && !isKnownOption && <option value={value}>{value} (current value)</option>}
               {field.options?.map((option) => <option value={option} key={option}>{field.optionLabels?.[option] ?? option}</option>)}
             </select>
           ) : (
@@ -52,7 +52,7 @@ export function ProfileFieldEditor({
               minLength={field.type === "text" ? field.min : undefined}
               maxLength={field.type === "text" ? field.max : undefined}
               required={field.required}
-              placeholder={field.type === "text" ? "Digite sua resposta" : undefined}
+              placeholder={field.type === "text" ? "Enter your answer" : undefined}
               aria-label={field.label}
             />
           )}
@@ -69,7 +69,7 @@ export function ProfileFieldEditor({
             aria-checked={currentVisibility === "public"}
             disabled={isSaving}
             onClick={() => setFieldVisibility(field.id, currentVisibility === "public" ? "private" : "public")}
-            aria-label={"Alterar " + field.label + " para " + (currentVisibility === "public" ? "private" : "public")}
+            aria-label={"Change " + field.label + " to " + (currentVisibility === "public" ? "private" : "public")}
             title="The change will be applied when saved"
           >
             <span className="visibility-switch-option private-option">Private</span>
