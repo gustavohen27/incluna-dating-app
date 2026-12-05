@@ -197,7 +197,7 @@ export function ProfileLocationPicker({
       <div className="profile-location-heading">
         <span className="eyebrow">LOCALIZAÇÃO</span>
         <h2 id={mode + "-location-title"}>{mode === "onboarding" ? "Onde você está?" : "Minha localização"}</h2>
-        <p>A localização ajuda a encontrar pessoas próximas. Digite uma cidade, região ou país e escolha um dos resultados, ou use o ícone de localização para identificar onde está. Seu endereço e suas coordenadas exatas nunca serão exibidos.</p>
+        <p>A localização ajuda a encontrar pessoas próximas. Digite somente uma cidade, região ou país e escolha um dos resultados, ou use o ícone de localização para identificar onde está. A busca usa o Nominatim/OpenStreetMap; se usar GPS, somente coordenadas arredondadas são enviadas para identificar a localidade. Não informe rua, número, CEP ou endereço completo.</p>
       </div>
       <div className="profile-location-search-row">
         <label htmlFor={mode + "-location-query"}>Localização</label>
