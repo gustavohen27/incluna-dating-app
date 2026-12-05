@@ -173,7 +173,7 @@ export default function PassedProfilesView() {
           <Link className="nav-link" href="/matches"><span>♡</span> Matches</Link>
           <Link className="nav-link" href="/curtidas-recebidas"><span>↙</span> People Who Like You</Link>
           <Link className="nav-link" href="/curtidas-enviadas"><span>↗</span> Sent Likes</Link>
-          <Link className="nav-link" href="/pessoas-bloqueadas"><span>⊘</span> Pessoas bloqueadas</Link>
+          <Link className="nav-link" href="/pessoas-bloqueadas"><span>⊘</span> Blocked people</Link>
         </nav>
         <div className="filter-panel passed-sidebar-note">
           <div className="filter-heading">
