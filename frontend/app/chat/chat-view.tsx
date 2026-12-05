@@ -88,10 +88,13 @@ function readBroadcastMessage(value: unknown): ChatMessage | null {
 }
 
 function renderMessageBody(body: string) {
-  const pattern = /https?:\/\/[^\s<>"']+/gi;
+  // Stop a match when another HTTP(S) scheme begins, even if the sender
+  // pasted URLs without spaces or line breaks between them.
+  const pattern = /https?:\/\/(?:(?!https?:\/\/)[^\s<>"'])+/gi;
   const nodes: Array<string | ReactElement> = [];
   let cursor = 0;
   let index = 0;
+  let previousWasLink = false;
 
   for (const match of body.matchAll(pattern)) {
     const raw = match[0];
@@ -113,6 +116,9 @@ function renderMessageBody(body: string) {
     }
     nodes.push(body.slice(cursor, start));
     if (safeUrl) {
+      // Add a visible separator for adjacent URLs so they never look like
+      // one long, misleading address in the conversation.
+      if (previousWasLink && start === cursor) nodes.push(" ");
       nodes.push(
         <a
           key={"message-link-" + index}
@@ -128,13 +134,13 @@ function renderMessageBody(body: string) {
     }
     const suffix = raw.slice(trimmed.length);
     if (suffix) nodes.push(suffix);
+    previousWasLink = safeUrl !== null;
     cursor = start + raw.length;
   }
 
   nodes.push(body.slice(cursor));
   return nodes;
 }
-
 function mergeMessages(...groups: ChatMessage[][]): ChatMessage[] {
   const unique = new Map<number, ChatMessage>();
   for (const group of groups) {
