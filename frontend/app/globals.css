@@ -3012,3 +3012,35 @@ body{background:var(--paper)}
   z-index: 10;
   isolation: isolate;
 }
+
+
+/* Prevent page-title containers from clipping text vertically or horizontally. */
+.auth-card,
+.onboarding-card,
+.profile-card,
+.sidebar-intro,
+.content-area,
+.page-header {
+  overflow: visible;
+}
+
+.auth-card > h1,
+.onboarding-card > h1,
+.profile-card > h1,
+.sidebar-intro > h1,
+.content-area h1,
+.content-area h2,
+.page-header h1,
+.page-title {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+  box-sizing: border-box;
+}
