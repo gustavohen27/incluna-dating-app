@@ -19,6 +19,14 @@ type GeocodeResponse = { city: string; state: string; country_code: string; coun
 type NominatimResult = { lat?: string; lon?: string; display_name?: string; address?: GeocodeAddress };
 const responseCache = new Map<string, { data: GeocodeResponse[] | GeocodeResponse; expiresAt: number }>();
 
+function cacheResponse(key: string, data: GeocodeResponse[] | GeocodeResponse, ttl: number) {
+  if (responseCache.size >= 500 && !responseCache.has(key)) {
+    const firstKey = responseCache.keys().next().value;
+    if (firstKey) responseCache.delete(firstKey);
+  }
+  responseCache.set(key, { data, expiresAt: Date.now() + ttl });
+}
+
 function normalizeResult(result: NominatimResult): GeocodeResponse | null {
   const address = result.address;
   const city = address?.city ?? address?.town ?? address?.village ?? address?.municipality ?? address?.county;
@@ -113,17 +121,13 @@ export async function POST(request: Request) {
           candidate.state.toLocaleLowerCase("pt-BR") === item.state.toLocaleLowerCase("pt-BR") &&
           candidate.country_code === item.country_code
         ) === index);
-      responseCache.set(cacheKey, { data: results, expiresAt: Date.now() + 21600000 });
+      cacheResponse(cacheKey, results, 21600000);
       return NextResponse.json(results, { headers: { "Cache-Control": "private, max-age=3600" } });
     }
     const result = Array.isArray(payload) ? payload[0] : payload;
     const data = result ? normalizeResult(result) : null;
     if (!data) return NextResponse.json({ error: "Não encontramos cidade e região suficientes. Tente outra localidade." }, { status: 404 });
-    if (responseCache.size > 500) {
-      const firstKey = responseCache.keys().next().value;
-      if (firstKey) responseCache.delete(firstKey);
-    }
-    responseCache.set(cacheKey, { data, expiresAt: Date.now() + 24 * 60 * 60 * 1000 });
+    cacheResponse(cacheKey, data, 24 * 60 * 60 * 1000);
     return NextResponse.json(data, { headers: { "Cache-Control": "private, max-age=3600" } });
   } catch {
     return NextResponse.json({ error: "O serviço de localização está temporariamente indisponível. Tente novamente." }, { status: 503 });
