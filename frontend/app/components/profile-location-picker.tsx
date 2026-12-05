@@ -20,6 +20,7 @@ type ResolvedLocation = {
   country?: string;
   latitude: number;
   longitude: number;
+  label?: string;
 };
 
 export function ProfileLocationPicker({
@@ -39,6 +40,7 @@ export function ProfileLocationPicker({
   );
   const [coordinates, setCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
   const [source, setSource] = useState<LocationSource | null>(initialSource);
+  const [suggestions, setSuggestions] = useState<ResolvedLocation[]>([]);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState(
     mode === "profile" && initialCity ? "Localização salva." : "Informe sua cidade e confirme a localização.",
@@ -50,7 +52,8 @@ export function ProfileLocationPicker({
     setCountryCode("");
     setCoordinates(null);
     setSource(null);
-    setStatus("Localização alterada. Use “Buscar local” para confirmar.");
+    setSuggestions([]);
+    setStatus("Pesquise e selecione uma localidade para confirmar.");
   }
 
   async function resolveLocation(payload: Record<string, unknown>, selectedSource: LocationSource) {
@@ -101,24 +104,68 @@ export function ProfileLocationPicker({
     }
   }
 
-  function searchManualLocation() {
-    const parts = locationQuery.split(",").map((part) => part.trim()).filter(Boolean);
-    if (parts.length < 2) {
-      setStatus("Informe cidade e estado/região. Para locais fora do país configurado, inclua também o país.");
+  async function searchManualLocation() {
+    const query = locationQuery.trim();
+    if (query.length < 2) {
+      setStatus("Digite pelo menos duas letras para pesquisar uma localidade.");
       return;
     }
-    const [searchCityName, searchState, ...countryParts] = parts;
-    const searchCountry = countryParts.join(", ") || countryName;
-    if (searchCityName.length < 2 || searchState.length < 2 || searchCountry.length < 2) {
-      setStatus("Confira cidade, estado/região e país.");
-      return;
+    setBusy(true);
+    setSuggestions([]);
+    setStatus("Buscando localidades...");
+    try {
+      const response = await fetch("/api/profile-location/geocode", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "search", query }),
+      });
+      const result = await response.json() as ResolvedLocation[] | { error?: string };
+      if (!response.ok || !Array.isArray(result)) {
+        throw new Error(!Array.isArray(result) ? result.error || "Não foi possível buscar essa localidade." : "Resposta inválida.");
+      }
+      setSuggestions(result);
+      setStatus(result.length ? "Selecione uma das localidades encontradas." : "Nenhuma localidade encontrada. Tente outro termo.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Não foi possível buscar localidades.");
+    } finally {
+      setBusy(false);
     }
-    void resolveLocation({
-      mode: "search",
-      city: searchCityName,
-      state: searchState,
-      country: searchCountry,
-    }, "manual");
+  }
+
+  async function selectLocation(result: ResolvedLocation) {
+    setBusy(true);
+    setSuggestions([]);
+    setStatus("Salvando localização...");
+    try {
+      const resolvedCountry = result.country || countryName;
+      if (mode === "profile") {
+        const supabase = createClient();
+        const { error } = await supabase.rpc("save_my_profile_location", {
+          p_latitude: result.latitude,
+          p_longitude: result.longitude,
+          p_city: result.city,
+          p_state: result.state,
+          p_country_code: result.country_code.toUpperCase(),
+          p_source: "manual",
+        });
+        if (error) throw error;
+        window.dispatchEvent(new CustomEvent("incluna:profile-location-updated", { detail: { city: result.city + ", " + result.state } }));
+      }
+      setCity(result.city);
+      setState(result.state);
+      setCountryCode(result.country_code.toUpperCase());
+      setCountryName(resolvedCountry);
+      setLocationQuery([result.city, result.state, resolvedCountry].filter(Boolean).join(", "));
+      setCoordinates({ latitude: result.latitude, longitude: result.longitude });
+      setSource("manual");
+      setStatus(mode === "profile" ? "Localização salva. A distância exibida será aproximada." : "Localização confirmada. Ela será salva ao criar seu perfil.");
+    } catch (error) {
+      setCoordinates(null);
+      setSource(null);
+      setStatus(error instanceof Error ? error.message : "Não foi possível salvar essa localização.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   function searchCurrentLocation() {
@@ -150,7 +197,7 @@ export function ProfileLocationPicker({
       <div className="profile-location-heading">
         <span className="eyebrow">LOCALIZAÇÃO</span>
         <h2 id={mode + "-location-title"}>{mode === "onboarding" ? "Onde você está?" : "Minha localização"}</h2>
-        <p>A localização ajuda a encontrar pessoas próximas. Você pode informar qualquer cidade, estado/região e país, ou usar o GPS para localizar onde está. Seu endereço e suas coordenadas exatas nunca serão exibidos.</p>
+        <p>A localização ajuda a encontrar pessoas próximas. Digite uma cidade, região ou país e escolha um dos resultados, ou use o ícone de localização para identificar onde está. Seu endereço e suas coordenadas exatas nunca serão exibidos.</p>
       </div>
       <div className="profile-location-search-row">
         <label htmlFor={mode + "-location-query"}>Localização</label>
@@ -159,18 +206,29 @@ export function ProfileLocationPicker({
             id={mode + "-location-query"}
             value={locationQuery}
             onChange={(event) => { setLocationQuery(event.target.value); invalidateLocation(); }}
-            maxLength={220}
-            placeholder="Cidade, estado/região, país"
+            onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void searchManualLocation(); } }}
+            maxLength={160}
+            placeholder="Digite cidade, região ou país"
             autoComplete="off"
             disabled={busy}
           />
           <button type="button" className="profile-location-search-button" onClick={searchManualLocation} disabled={busy}>
             {busy ? "Buscando..." : "Buscar local"}
           </button>
-          <button type="button" className="profile-location-search-button" onClick={searchCurrentLocation} disabled={busy}>
-            Usar GPS
+          <button type="button" className="profile-location-gps-icon" onClick={searchCurrentLocation} disabled={busy} aria-label="Usar minha localização atual" title="Usar minha localização atual">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>
           </button>
         </div>
+        {suggestions.length > 0 && (
+          <div className="profile-location-suggestions" role="listbox" aria-label="Localidades encontradas">
+            {suggestions.map((item, index) => (
+              <button type="button" role="option" aria-selected="false" key={item.country_code + "-" + item.city + "-" + item.state + "-" + index} onClick={() => void selectLocation(item)} disabled={busy}>
+                <strong>{item.city}</strong>
+                <span>{[item.state, item.country].filter(Boolean).join(", ")}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
       {mode === "onboarding" && (
         <>
