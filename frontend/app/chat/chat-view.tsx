@@ -34,6 +34,16 @@ function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toLocaleUpperCase("pt-BR") ?? "").join("") || "I";
 }
 
+function ChatAvatar({ profileId, name }: { profileId: number; name: string }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <span className="chat-avatar chat-avatar-photo">
+      {!failed && <img src={"/api/chat-photos/" + profileId} alt="" onError={() => setFailed(true)} />}
+      <span aria-hidden="true">{initials(name)}</span>
+    </span>
+  );
+}
+
 function formatTime(value: string | null | undefined) {
   if (!value) return "";
   const date = new Date(value);
@@ -249,7 +259,7 @@ export function ChatView() {
     async function initialize() {
       try {
         const requestedProfileId = Number(new URLSearchParams(window.location.search).get("profileId"));
-        requestedProfileIdRef.current = Number.isSafeInteger(requestedProfileId) && requestedProfileId > 0 ? requestedProfileId : null;
+        requestedProfileIdRef.current = !window.matchMedia("(max-width: 760px)").matches && Number.isSafeInteger(requestedProfileId) && requestedProfileId > 0 ? requestedProfileId : null;
         const { data: authData, error: authError } = await supabase.auth.getUser();
         if (authError || !authData.user) {
           window.location.assign("/login?next=/chat");
@@ -658,9 +668,26 @@ export function ChatView() {
   }, [messages.length, selectedId, loadingMessages]);
 
   function selectConversation(conversationId: string) {
+    setMessages([]);
+    messagesConversationIdRef.current = null;
+    shouldAutoScrollRef.current = true;
+    isNearBottomRef.current = true;
+    setHasNewMessages(false);
     setSelectedId(conversationId);
     setMobileConversationOpen(true);
+    setActiveMessageMenu(null);
     setDraft("");
+  }
+
+  function backToMatches() {
+    setMobileConversationOpen(false);
+    setSelectedId(null);
+    selectedIdRef.current = null;
+    messagesConversationIdRef.current = null;
+    setMessages([]);
+    setDraft("");
+    setActiveMessageMenu(null);
+    setHasNewMessages(false);
   }
 
   async function loadOlderMessages() {
@@ -858,7 +885,7 @@ export function ChatView() {
                     onClick={() => selectConversation(conversation.conversation_id)}
                     aria-pressed={selectedId === conversation.conversation_id}
                   >
-                    <span className="chat-avatar">{initials(name)}</span>
+                    <ChatAvatar profileId={conversation.other_profile_id} name={name} />
                     <span className="chat-match-copy">
                       <span className="chat-match-line"><strong>{name}</strong><time>{formatTime(conversation.last_message_at)}</time></span>
                       <span className="chat-match-preview">{conversation.last_message_text || "You matched! Send a message."}</span>
@@ -880,12 +907,11 @@ export function ChatView() {
           ) : (
             <>
               <header className="chat-conversation-header">
-                <button type="button" className="chat-mobile-back" onClick={() => { setMobileConversationOpen(false); setActiveMessageMenu(null); }} aria-label="Back to Matches">←</button>
+                <button type="button" className="chat-mobile-back" onClick={backToMatches} aria-label="Back to Matches">←</button>
                 <div className="chat-contact-identity">
-                  <span className="chat-avatar">{initials(displayName(selectedConversation))}</span>
+                  <ChatAvatar profileId={selectedConversation.other_profile_id} name={displayName(selectedConversation)} />
                   <div className="chat-contact-info">
                     <strong>{displayName(selectedConversation)}</strong>
-                    <span>{typeof selectedConversation.other_public_data?.Age === "string" || typeof selectedConversation.other_public_data?.Age === "number" ? String(selectedConversation.other_public_data.Age) + " years old" : "Incluna Match"}</span>
                   </div>
                 </div>
                 <ProfileActionMenu targetProfileId={selectedConversation.other_profile_id} ownProfileId={profileId} context="chat" onComplete={(action) => { if (action === "unmatch" || action === "block") { setConversations((current) => current.filter((item) => item.conversation_id !== selectedConversation.conversation_id)); setSelectedId(null); setMessages([]); setMobileConversationOpen(false); } }} />
