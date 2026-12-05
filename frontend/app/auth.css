@@ -1510,3 +1510,20 @@ button:focus-visible,a:focus-visible,summary:focus-visible { outline-color: #00e
 .profile-photo-slot .profile-photo-controls {
   z-index: 2;
 }
+
+/* Primary headings must remain visible above decorative overlays on every auth screen. */
+.auth-page .auth-card,
+.auth-page .onboarding-card,
+.auth-page .profile-card {
+  position: relative;
+  isolation: isolate;
+}
+.auth-page .auth-card h1,
+.auth-page .onboarding-card h1,
+.auth-page .profile-card h1,
+.auth-page h1,
+.auth-page .auth-brand {
+  position: relative !important;
+  z-index: 9999 !important;
+  isolation: isolate;
+}
