@@ -162,7 +162,7 @@ function makeIndicator(
     label,
     detail,
     score,
-    coverage: score === 100 ? "Respostas idênticas ou estruturalmente iguais" : score === 0 ? "Nenhuma característica igual identificada" : "Semelhança parcial",
+    coverage: score === 100 ? "Identical or structurally equivalent answers" : score === 0 ? "No matching characteristics identified" : "Partial similarity",
   };
 }
 
@@ -178,10 +178,10 @@ export function calculateCompatibilityIndicators(viewer: Data | null, candidate:
   if (!viewer || !candidate) {
     return [{
       id: "no-data",
-      label: "Indicadores de semelhança",
-      detail: "As comparações aparecem quando existem respostas públicas dos dois perfis.",
+      label: "Similarity indicators",
+      detail: "Comparisons appear when both profiles have public answers.",
       score: null,
-      coverage: "Dados insuficientes",
+      coverage: "Insufficient data",
     }];
   }
 
@@ -195,37 +195,37 @@ export function calculateCompatibilityIndicators(viewer: Data | null, candidate:
   };
 
   // Goals: direct similarity of the selected answers.
-  addField("basics.looking_for", "Objetivos · igualdade das respostas", exactScore);
-  addField("basics.relationship_type", "Objetivos · igualdade das respostas", exactScore);
+  addField("basics.looking_for", "Goals · exact answer match", exactScore);
+  addField("basics.relationship_type", "Goals · exact answer match", exactScore);
 
   // Astrology is an optional, entertainment-oriented category, not scientific evidence.
-  addField("lifestyle.zodiac", "Signo ocidental · elemento (70%) e modalidade (30%) iguais", westernZodiacSimilarity);
-  addField("lifestyle.chinese_zodiac", "Signo chinês · mesmo animal (100%) ou mesma tríade tradicional (50%)", chineseZodiacSimilarity);
+  addField("lifestyle.zodiac", "Western zodiac · matching element (70%) and modality (30%)", westernZodiacSimilarity);
+  addField("lifestyle.chinese_zodiac", "Chinese zodiac · same animal (100%) or same traditional triad (50%)", chineseZodiacSimilarity);
 
   // Related personality systems are grouped later so they do not gain extra weight
   // merely because the profile contains more fields or overlapping questionnaires.
-  addField("personality.mbti", "MBTI · proporção de letras iguais", letterSimilarity);
-  addField("personality.big_five_sloan", "SLOAN · proporção de letras iguais; agrupado com Big Five", letterSimilarity);
-  addField("personality.big_five_extraversion", "Big Five · proximidade entre níveis", ordinalSimilarity);
-  addField("personality.big_five_neuroticism", "Big Five · proximidade entre níveis", ordinalSimilarity);
-  addField("personality.big_five_conscientiousness", "Big Five · proximidade entre níveis", ordinalSimilarity);
-  addField("personality.big_five_agreeableness", "Big Five · proximidade entre níveis", ordinalSimilarity);
-  addField("personality.big_five_openness", "Big Five · proximidade entre níveis", ordinalSimilarity);
-  addField("personality.enneagram", "Eneagrama · tipo central (70%) e asa (30%)", enneagramSimilarity);
-  addField("personality.socionics", "Socionics · proporção de letras iguais", letterSimilarity);
-  addField("personality.alignment", "Alinhamento · eixo de ordem (50%) e moral (50%)", alignmentSimilarity);
-  addField("personality.instinctual_variant", "Instintos · instintos compartilhados e ordem", instinctSimilarity);
-  addField("personality.tritype", "Tritype · proporção de números compartilhados", setOverlapSimilarity);
-  addField("personality.temperaments", "Temperamentos · igualdade da resposta", exactScore);
-  addField("personality.classic_jungian", "Jung clássico · função e família cognitiva", jungianSimilarity);
+  addField("personality.mbti", "MBTI · proportion of matching letters", letterSimilarity);
+  addField("personality.big_five_sloan", "SLOAN · proportion of matching letters; grouped with Big Five", letterSimilarity);
+  addField("personality.big_five_extraversion", "Big Five · proximity between levels", ordinalSimilarity);
+  addField("personality.big_five_neuroticism", "Big Five · proximity between levels", ordinalSimilarity);
+  addField("personality.big_five_conscientiousness", "Big Five · proximity between levels", ordinalSimilarity);
+  addField("personality.big_five_agreeableness", "Big Five · proximity between levels", ordinalSimilarity);
+  addField("personality.big_five_openness", "Big Five · proximity between levels", ordinalSimilarity);
+  addField("personality.enneagram", "Enneagram · core type (70%) and wing (30%)", enneagramSimilarity);
+  addField("personality.socionics", "Socionics · proportion of matching letters", letterSimilarity);
+  addField("personality.alignment", "Alignment · order axis (50%) and moral axis (50%)", alignmentSimilarity);
+  addField("personality.instinctual_variant", "Instincts · shared instincts and order", instinctSimilarity);
+  addField("personality.tritype", "Tritype · proportion of shared numbers", setOverlapSimilarity);
+  addField("personality.temperaments", "Temperaments · exact answer match", exactScore);
+  addField("personality.classic_jungian", "Classic Jungian · function and cognitive family", jungianSimilarity);
 
   if (indicators.length === 0) {
     return [{
       id: "no-data",
-      label: "Indicadores de semelhança",
-      detail: "Nenhuma resposta pública em comum para comparar.",
+      label: "Similarity indicators",
+      detail: "No shared public answers to compare.",
       score: null,
-      coverage: "Dados insuficientes",
+      coverage: "Insufficient data",
     }];
   }
   return indicators;
@@ -260,9 +260,9 @@ export function calculateSimilaritySummary(viewer: Data | null, candidate: Data 
   );
 
   const categories: SimilarityCategory[] = [
-    { id: "goals", label: "Objetivos", score: meanIndicatorScores(goals), indicatorCount: goals.length },
-    { id: "signs", label: "Signos", score: meanIndicatorScores(signs), indicatorCount: signs.length },
-    { id: "personality", label: "Personalidade", score: personalityScore, indicatorCount: personality.length },
+    { id: "goals", label: "Goals", score: meanIndicatorScores(goals), indicatorCount: goals.length },
+    { id: "signs", label: "Zodiac signs", score: meanIndicatorScores(signs), indicatorCount: signs.length },
+    { id: "personality", label: "Personality", score: personalityScore, indicatorCount: personality.length },
   ];
   const availableCategories = categories.filter((category) => category.score !== null);
   return {
