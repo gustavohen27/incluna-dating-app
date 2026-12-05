@@ -2568,3 +2568,25 @@ body{background:var(--paper)}
   margin-inline: 0 !important;
   text-align: left !important;
 }
+
+
+/* Location picker sizing and natural text wrapping in both account setup and profile editing. */
+.profile-location-picker--profile {
+  width: 100%;
+  max-width: 620px;
+  justify-self: start;
+}
+.profile-location-heading p {
+  width: 100%;
+  max-width: 540px;
+  margin: 0 !important;
+  text-align: left !important;
+  line-height: 1.65;
+  white-space: normal;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  text-wrap: pretty;
+}
+.profile-location-picker--onboarding .profile-location-heading p {
+  margin-inline: auto !important;
+}
