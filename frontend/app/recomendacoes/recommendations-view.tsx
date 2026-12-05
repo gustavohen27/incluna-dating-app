@@ -97,12 +97,12 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
           <Link className="nav-link" href="/pessoas-bloqueadas"><span>⊘</span> Pessoas bloqueadas</Link>
         </nav>
         <div className="filter-panel passed-sidebar-note"><div className="filter-heading"><div><span className="eyebrow">CURATION</span><h2>Recommendations</h2></div><span className="filter-icon">✧</span></div><p>Profiles organized by similarity between public answers, without predicting romantic compatibility.</p></div>
-        <div className="sidebar-bottom"><div className="prototype-label"><span /> Ambiente de desenvolvimento</div></div>
+        <div className="sidebar-bottom"><div className="prototype-label"><span /> Development environment</div></div>
       </aside>
       <div className="main-column">
         <header className="topbar"><div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Recommendations</div><div className="topbar-right"><DonationNavLink /><Link className="messages-link" href="/chat">Messages <span aria-hidden="true">✉</span></Link><Link className="profile-link" href="/perfil">Profile <span>↗</span></Link><Link className="settings-link" href="/configuracoes" aria-label="Settings" title="Settings">⚙</Link></div></header>
         <div className="content-area passed-content">
-          <section className="welcome-row"><div><span className="eyebrow">CURATION DE PERFIS</span><h2>Profiles with similar answers</h2></div><p>Recommendations prioritize similarities in goals, zodiac signs, and personality systems using available public data.</p></section>
+          <section className="welcome-row"><div><span className="eyebrow">PROFILE CURATION</span><h2>Profiles with similar answers</h2></div><p>Recommendations prioritize similarities in goals, zodiac signs, and personality systems using available public data.</p></section>
           <div className="passed-toolbar"><span>{ranked.length} {ranked.length === 1 ? "recommended profile" : "recommended profiles"}</span><button className="interaction-refresh-icon" type="button" onClick={() => void load(true)} disabled={loading} aria-label="Refresh recommendations" title="Refresh recommendations">⟳</button></div>
           {notice && <p className="passed-notice" role="status">{notice}</p>}
           {error && <p className="passed-error" role="alert">{error}</p>}
@@ -113,21 +113,21 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
                 const details = [profile.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
                 const path = photos[profile.profile_id];
                 const counts = [
-                  { id: "goals", label: "Objetivos", count: indicators.filter((item) => item.id.startsWith("basics.")).length },
-                  { id: "signs", label: "Signos", count: indicators.filter((item) => item.id === "lifestyle.zodiac" || item.id === "lifestyle.chinese_zodiac").length },
+                  { id: "goals", label: "Goals", count: indicators.filter((item) => item.id.startsWith("basics.")).length },
+                  { id: "signs", label: "Zodiac signs", count: indicators.filter((item) => item.id === "lifestyle.zodiac" || item.id === "lifestyle.chinese_zodiac").length },
                   { id: "personality", label: "Personality", count: indicators.filter((item) => item.id.startsWith("personality.")).length },
                 ].filter((item) => item.count > 0);
                 return <article className="passed-card" key={profile.profile_id}>
                   <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={ownProfileId} context="discovery" onComplete={(action) => handleAction(profile.profile_id, action)} />
                   <Link className="profile-card-click-overlay" href={"/perfil/" + profile.profile_id} aria-label={"View full profile of " + name} />
-                  <div className="passed-card-photo">{path ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(path)} alt="" loading="lazy" decoding="async" /> : <span className="photo-placeholder-mark">i</span>}{typeof profile.public_data.Distance === "string" && <span className="profile-distance-badge">{formatLocationDistance(profile.public_data.Distance)}</span>}<span className="passed-card-label">Recomendado</span></div>
+                  <div className="passed-card-photo">{path ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(path)} alt="" loading="lazy" decoding="async" /> : <span className="photo-placeholder-mark">i</span>}{typeof profile.public_data.Distance === "string" && <span className="profile-distance-badge">{formatLocationDistance(profile.public_data.Distance)}</span>}<span className="passed-card-label">Recommended</span></div>
                   <div className="passed-card-body">
                     <div>
                       <div className="passed-card-heading"><h3>{name}</h3><span>{details || "Limited public information"}</span></div>
                     </div>
                     <div className="recommendation-indicators">{counts.map((item) => <span key={item.id}>{item.label} <strong>{item.count}</strong></span>)}</div>
                     <span className="recommendation-similarity">{similarity.overallScore === null ? "Overall similarity unavailable" : "Overall similarity: " + similarity.overallScore + "%"}</span>
-                    <span className="recommendation-coverage">{comparableCategories} de 3 categorias · {comparableIndicators} {comparableIndicators === 1 ? "comparison" : "comparisons"}</span>
+                    <span className="recommendation-coverage">{comparableCategories} of 3 categories · {comparableIndicators} {comparableIndicators === 1 ? "comparison" : "comparisons"}</span>
                   </div>
                 </article>;
               })}
