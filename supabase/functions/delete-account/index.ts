@@ -200,7 +200,7 @@ Deno.serve(async (request: Request) => {
         // after account deletion. The FK will null reported_id on profile delete.
         const reportedResult = await admin
           .from("reports")
-          .update({ reported_name: "Conta excluída" })
+          .update({ reported_name: "Deleted account" })
           .eq("reported_id", profileId);
         if (reportedResult.error) throw reportedResult.error;
       },
