@@ -54,7 +54,7 @@ export default function PassedProfilesView() {
           ]);
       if (photoError) throw photoError;
       if (distanceError) throw distanceError;
-      const distanceByProfile = new Map(((distanceRows ?? []) as Array<{ profile_id: number; distance_km: number }>).map((row) => [row.profile_id, row.distance_km]));
+      const distanceByProfile = new Map(((distanceRows ?? []) as Array<{ profile_id: number; distance_km: string }>).map((row) => [row.profile_id, row.distance_km]));
       const profilesWithDistance = items.map((item) => ({
         ...item,
         public_data: {
@@ -232,7 +232,7 @@ export default function PassedProfilesView() {
                     <Link className="profile-card-click-overlay" href={"/perfil/" + profile.profile_id} aria-label={"Visualizar perfil de " + name} />
                     <div className="passed-card-photo">
                       {photoUrl ? <img src={photoUrl} alt={"Foto de " + name} /> : <span className="photo-placeholder-mark">i</span>}
-                      {typeof profile.public_data.Distance === "number" && <span className="profile-distance-badge">{formatLocationDistance(profile.public_data.Distance)}</span>}
+                      {typeof profile.public_data.Distance === "string" && <span className="profile-distance-badge">{formatLocationDistance(profile.public_data.Distance)}</span>}
                       <span className="passed-card-label">Perfil passado</span>
                     </div>
                     <div className="passed-card-body">
