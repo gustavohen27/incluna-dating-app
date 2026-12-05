@@ -43,7 +43,7 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
         });
         if (distanceError) throw distanceError;
         const distanceByProfile = new Map(
-          ((distanceRows ?? []) as Array<{ profile_id: number; distance_km: number }>).map((row) => [row.profile_id, row.distance_km]),
+          ((distanceRows ?? []) as Array<{ profile_id: number; distance_km: string }>).map((row) => [row.profile_id, row.distance_km]),
         );
         candidatesWithDistance = candidates.map((profile) => ({
           ...profile,
@@ -120,7 +120,7 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
                 return <article className="passed-card" key={profile.profile_id}>
                   <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={ownProfileId} context="discovery" onComplete={(action) => handleAction(profile.profile_id, action)} />
                   <Link className="profile-card-click-overlay" href={"/perfil/" + profile.profile_id} aria-label={"Ver perfil completo de " + name} />
-                  <div className="passed-card-photo">{path ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(path)} alt="" loading="lazy" decoding="async" /> : <span className="photo-placeholder-mark">i</span>}{typeof profile.public_data.Distance === "number" && <span className="profile-distance-badge">{formatLocationDistance(profile.public_data.Distance)}</span>}<span className="passed-card-label">Recomendado</span></div>
+                  <div className="passed-card-photo">{path ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(path)} alt="" loading="lazy" decoding="async" /> : <span className="photo-placeholder-mark">i</span>}{typeof profile.public_data.Distance === "string" && <span className="profile-distance-badge">{formatLocationDistance(profile.public_data.Distance)}</span>}<span className="passed-card-label">Recomendado</span></div>
                   <div className="passed-card-body">
                     <div>
                       <div className="passed-card-heading"><h3>{name}</h3><span>{details || "Informações públicas limitadas"}</span></div>
