@@ -56,7 +56,7 @@ export default async function OnboardingPage({
 
         {params.error === "validation" && (
           <p className="auth-error" role="alert">
-            Confira os campos. A idade deve ser entre 18 e 100 anos e todas as opções são obrigatórias. Para calcular distâncias, confirme sua cidade ou use o GPS.
+            Confira os campos. A idade deve ser entre 18 e 100 anos e preencha as opções obrigatórias. A localização é opcional.
           </p>
         )}
         {params.error === "generic" && (
@@ -66,8 +66,6 @@ export default async function OnboardingPage({
         )}
 
         <form action={saveOnboardingProfile} className="auth-form onboarding-form">
-          <ProfileLocationPicker mode="onboarding" />
-
           <label htmlFor="name">Como gostaria de ser chamado(a)?</label>
           <input id="name" name="name" type="text" minLength={2} maxLength={80} autoComplete="name" required />
 
@@ -85,6 +83,8 @@ export default async function OnboardingPage({
             <option value="" disabled>Selecione uma opção</option>
             {RELATIONSHIP_STATUS.map(([value, label]) => <option value={value} key={value}>{label}</option>)}
           </select>
+
+          <ProfileLocationPicker mode="onboarding" />
 
           <p className="onboarding-privacy">
             Seu perfil começa com as informações privadas. Nada será publicado automaticamente.
