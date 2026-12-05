@@ -871,14 +871,13 @@ export default function HomePage() {
             <div>
               <span className="eyebrow">UM ESPAÇO PARA CONEXÕES REAIS</span>
               <h2>Conhecer alguém vai além da primeira impressão.</h2>
+              <p>Personalidade, interesses, valores e estilo de vida ajudam a contar uma história mais completa.</p>
             </div>
-            <p>Personalidade, interesses, valores e estilo de vida ajudam a contar uma história mais completa.</p>
           </section>
 
           <section className="recommendations" id="recomendados">
             <div className="section-title">
-              <div><span className="eyebrow">CURADORIA</span><h3>Perfis com respostas parecidas</h3></div>
-              <span className="muted-label">Recomendações</span>
+              <div><span className="eyebrow">RECOMENDAÇÕES</span><h3>Perfis com respostas parecidas</h3></div>
             </div>
             {(() => {
               const ranked = rankRecommendationCandidates(viewerProfileData, profiles).slice(0, 3);
