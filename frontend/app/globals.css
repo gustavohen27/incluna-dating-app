@@ -2434,6 +2434,10 @@ body{background:var(--paper)}
 
 /* Keep distance labels compact on the smaller home recommendation photos. */
 .recommendation-card-photo .profile-distance-badge {
+  top: 10px !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: 10px !important;
   min-height: 19px;
   padding: 3px 5px;
   font-size: 8px;
