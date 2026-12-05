@@ -3247,3 +3247,132 @@ body{background:var(--paper)}
     padding: 12px 18px max(22px, env(safe-area-inset-bottom));
   }
 }
+
+
+/* Final mobile Discovery card sizing and photo overlays. Desktop rules remain unchanged. */
+@media (max-width: 720px) {
+  .app-shell .content-area {
+    padding: 0;
+    width: 100%;
+  }
+  .app-shell .switcher-section {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+  .app-shell .switcher-heading {
+    display: none;
+  }
+  .app-shell .switcher-count {
+    display: none;
+  }
+  .app-shell .profile-stage {
+    width: 100%;
+    height: calc(100dvh - 54px);
+    min-height: 0;
+    max-height: none;
+    margin: 0;
+    overflow: hidden;
+  }
+  .app-shell .main-profile-frame {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    min-height: 0;
+    padding: 7px;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+  }
+  .app-shell .main-photo {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    max-height: none;
+    border-radius: 13px;
+  }
+
+  /* Name, age and eyebrow stay together in the upper-left corner. */
+  .app-shell .photo-caption {
+    top: 17px;
+    right: auto;
+    bottom: auto;
+    left: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    max-width: calc(100% - 32px);
+    padding: 0;
+    background: none;
+    text-align: left;
+  }
+  .app-shell .photo-eyebrow {
+    font-size: 10px;
+    letter-spacing: .13em;
+    text-shadow: 0 1px 5px rgba(0,0,0,.8);
+  }
+  .app-shell .photo-caption strong {
+    font-size: clamp(21px, 6vw, 28px);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    text-shadow: 0 2px 8px rgba(0,0,0,.85);
+  }
+  .app-shell .photo-caption strong span {
+    display: inline-block;
+    font-size: clamp(15px, 4vw, 18px);
+  }
+
+  /* Empty-state instruction is larger and centered, away from the name and photo selectors. */
+  .app-shell .photo-status {
+    top: 50%;
+    right: 18px;
+    left: 18px;
+    width: auto;
+    max-width: none;
+    padding: 11px 14px;
+    border-radius: 13px;
+    font-size: 15px;
+    line-height: 1.4;
+    text-align: center;
+    white-space: normal;
+    transform: translateY(-50%);
+  }
+
+  /* Keep selectors inside the image area, above the action row. */
+  .app-shell .photo-thumbnails {
+    position: absolute;
+    z-index: 5;
+    right: 0;
+    bottom: 76px;
+    left: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 0 10px;
+    background: transparent !important;
+  }
+  .app-shell .profile-card-actions {
+    position: relative;
+    z-index: 6;
+    display: grid;
+    flex: 0 0 62px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    width: 100%;
+    height: 62px;
+    min-height: 62px;
+    padding: 5px 0 0;
+    box-sizing: border-box;
+  }
+  .app-shell .profile-card-actions > button {
+    width: 100%;
+    height: 57px;
+    min-height: 57px;
+    padding: 8px;
+    font-size: 17px;
+  }
+}
