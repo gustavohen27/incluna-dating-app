@@ -13,14 +13,14 @@ export default async function ConfirmationPage({ searchParams }: { searchParams:
           <span>Incluna</span>
         </Link>
         <span className="eyebrow">ALMOST THERE</span>
-        <h1>Confira Seu E-mail</h1>
+        <h1>Check Your Email</h1>
         <p className="auth-description">{pending === "1" ? "Your account has been created, but your email has not been confirmed yet. You do not need to create another account: request a new link below and confirm the same email address." : "We sent the account confirmation instructions to the email address below. If the message did not arrive, you can request another one."}</p>
         {email ? <p className="auth-confirm-email" aria-label="Email address used during sign-up">{email}</p> : <p className="auth-legal-note">The email address used during sign-up is not available in this browser. Return to sign-up to start again.</p>}
         {sent === "1" && <p className="profile-success" role="status">If the address can receive a confirmation, we will send a new message.</p>}
         <form action={resendSignupConfirmation} className="auth-form">
           <button type="submit" disabled={!email}>Resend confirmation</button>
         </form>
-        <Link className="auth-primary-link auth-confirm-login-link" href="/login">Ir para o login</Link>
+        <Link className="auth-primary-link auth-confirm-login-link" href="/login">Go to login</Link>
       </section>
     </main>
   );
