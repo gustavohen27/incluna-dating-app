@@ -51,24 +51,24 @@ function normalizeResult(result: NominatimResult): GeocodeResponse | null {
 export async function POST(request: Request) {
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
-  if (error || !user) return NextResponse.json({ error: "Sessão necessária." }, { status: 401 });
+  if (error || !user) return NextResponse.json({ error: "An active session is required." }, { status: 401 });
 
   const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
   const claims = claimsData?.claims;
   const sessionId = typeof claims?.session_id === "string" ? claims.session_id : null;
   if (claimsError || claims?.sub !== user.id || !sessionId) {
-    return NextResponse.json({ error: "Sessão inválida." }, { status: 401 });
+    return NextResponse.json({ error: "Invalid session." }, { status: 401 });
   }
 
   let body: Record<string, unknown>;
   try {
     const parsed: unknown = await request.json();
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return NextResponse.json({ error: "Solicitação inválida." }, { status: 400 });
+      return NextResponse.json({ error: "Invalid request." }, { status: 400 });
     }
     body = parsed as Record<string, unknown>;
   } catch {
-    return NextResponse.json({ error: "Solicitação inválida." }, { status: 400 });
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
 
   const mode = body.mode;
@@ -77,10 +77,10 @@ export async function POST(request: Request) {
   if (mode === "search") {
     const query = typeof body.query === "string" ? body.query.trim() : "";
     if (query.length < 2 || query.length > 160) {
-      return NextResponse.json({ error: "Digite pelo menos duas letras para buscar uma localidade." }, { status: 400 });
+      return NextResponse.json({ error: "Enter at least two characters to search for a location." }, { status: 400 });
     }
     if (isAddressLikeQuery(query)) {
-      return NextResponse.json({ error: "Para proteger sua privacidade, pesquise somente cidade, região ou país. Não informe rua, número, CEP ou endereço completo." }, { status: 400 });
+      return NextResponse.json({ error: "To protect your privacy, search only for a city, region, or country. Do not enter a street, building number, postal code, or full address." }, { status: 400 });
     }
     cacheKey = "search:" + query.toLocaleLowerCase("pt-BR");
     url = new URL("https://nominatim.openstreetmap.org/search");
@@ -89,7 +89,7 @@ export async function POST(request: Request) {
     const latitude = Number(body.latitude);
     const longitude = Number(body.longitude);
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
-      return NextResponse.json({ error: "Coordenadas inválidas." }, { status: 400 });
+      return NextResponse.json({ error: "Invalid coordinates." }, { status: 400 });
     }
     cacheKey = "reverse:" + (Math.round(latitude * 100) / 100) + "," + (Math.round(longitude * 100) / 100);
     url = new URL("https://nominatim.openstreetmap.org/reverse");
@@ -101,7 +101,7 @@ export async function POST(request: Request) {
       "accept-language": "pt-BR",
     }).toString();
   } else {
-    return NextResponse.json({ error: "Tipo de localização inválido." }, { status: 400 });
+    return NextResponse.json({ error: "Invalid location type." }, { status: 400 });
   }
 
   const cached = responseCache.get(cacheKey);
@@ -115,10 +115,10 @@ export async function POST(request: Request) {
     p_session_id: sessionId,
   });
   if (rateLimitError) {
-    return NextResponse.json({ error: "Não foi possível validar a solicitação de localização." }, { status: 503 });
+    return NextResponse.json({ error: "Could not validate the location request." }, { status: 503 });
   }
   if (canGeocode !== true) {
-    return NextResponse.json({ error: "Aguarde um instante antes de tentar novamente." }, { status: 429 });
+    return NextResponse.json({ error: "Please wait a moment before trying again." }, { status: 429 });
   }
 
   try {
@@ -146,10 +146,10 @@ export async function POST(request: Request) {
     }
     const result = Array.isArray(payload) ? payload[0] : payload;
     const data = result ? normalizeResult(result) : null;
-    if (!data) return NextResponse.json({ error: "Não encontramos cidade e região suficientes. Tente outra localidade." }, { status: 404 });
+    if (!data) return NextResponse.json({ error: "We could not find enough information to identify a city and region. Try another location." }, { status: 404 });
     cacheResponse(cacheKey, data, 24 * 60 * 60 * 1000);
     return NextResponse.json(data, { headers: { "Cache-Control": "private, max-age=3600" } });
   } catch {
-    return NextResponse.json({ error: "O serviço de localização está temporariamente indisponível. Tente novamente." }, { status: 503 });
+    return NextResponse.json({ error: "The location service is temporarily unavailable. Please try again." }, { status: 503 });
   }
 }
