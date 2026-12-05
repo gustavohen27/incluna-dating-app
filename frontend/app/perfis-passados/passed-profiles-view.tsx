@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { formatLocationDistance } from "@/lib/location-distance";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
 
 type PassedProfile = {
@@ -231,7 +232,7 @@ export default function PassedProfilesView() {
                     <Link className="profile-card-click-overlay" href={"/perfil/" + profile.profile_id} aria-label={"Visualizar perfil de " + name} />
                     <div className="passed-card-photo">
                       {photoUrl ? <img src={photoUrl} alt={"Foto de " + name} /> : <span className="photo-placeholder-mark">i</span>}
-                      {typeof profile.public_data.Distance === "number" && <span className="profile-distance-badge">{profile.public_data.Distance < 1 ? "<1 km" : Math.round(profile.public_data.Distance) + " km"}</span>}
+                      {typeof profile.public_data.Distance === "number" && <span className="profile-distance-badge">{formatLocationDistance(profile.public_data.Distance)}</span>}
                       <span className="passed-card-label">Perfil passado</span>
                     </div>
                     <div className="passed-card-body">
