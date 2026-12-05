@@ -20,7 +20,8 @@ function safeErrorCode(message: string, code?: string): string {
 function siteUrl() {
   const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (configuredUrl) {
-    const parsedUrl = new URL(configuredUrl);
+    const normalizedUrl = /^[a-z][a-z\d+.-]*:\/\//i.test(configuredUrl) ? configuredUrl : `https://${configuredUrl}`;
+    const parsedUrl = new URL(normalizedUrl);
     if (parsedUrl.protocol === "https:" || (process.env.NODE_ENV !== "production" && parsedUrl.protocol === "http:")) {
       return parsedUrl.origin;
     }
@@ -57,11 +58,10 @@ export async function signIn(formData: FormData) {
 export async function signUp(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
-  const inviteCode = String(formData.get("invite_code") ?? "");
   const adult = formData.get("adult_declaration") === "on";
   const terms = formData.get("terms_accepted") === "on";
   const privacy = formData.get("privacy_accepted") === "on";
-  if (!email || !isPasswordValid(password) || !inviteCode || !adult || !terms || !privacy) {
+  if (!email || !isPasswordValid(password) || !adult || !terms || !privacy) {
     redirect("/cadastro?error=validation");
   }
   const supabase = await createClient();
@@ -69,7 +69,7 @@ export async function signUp(formData: FormData) {
     email, password,
     options: {
       emailRedirectTo: new URL("/auth/callback?next=/", siteUrl()).toString(),
-      data: { adult_declaration: true, terms_accepted: true, privacy_accepted: true, terms_version: TERMS_VERSION, privacy_version: PRIVACY_VERSION, invite_code: inviteCode },
+      data: { adult_declaration: true, terms_accepted: true, privacy_accepted: true, terms_version: TERMS_VERSION, privacy_version: PRIVACY_VERSION },
     },
   });
   if (error) redirect(`/cadastro?error=${safeErrorCode(error.message)}`);
