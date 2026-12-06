@@ -39,7 +39,7 @@ function ChatAvatar({ profileId, name }: { profileId: number; name: string }) {
   return (
     <span className="chat-avatar chat-avatar-photo">
       {!failed && <img src={"/api/chat-photos/" + profileId} alt="" onError={() => setFailed(true)} />}
-      <span aria-hidden="true">{initials(name)}</span>
+      {failed && <span aria-hidden="true">{initials(name)}</span>}
     </span>
   );
 }
@@ -821,7 +821,7 @@ export function ChatView() {
       <div className={"mobile-discovery-controls" + (mobilePanel ? " mobile-panel-open mobile-panel-" + mobilePanel : "")}>
         {mobilePanel === null ? (
           <>
-            <button type="button" aria-label="Open pages" onClick={() => setMobilePanel("pages")}>▦</button>
+            <button type="button" aria-label="Open pages" onClick={() => setMobilePanel("pages")}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.7" /></svg></button>
             <span className="mobile-incluna-mark"><span className="brand-mark"><img src="/incluna-logo.svg" alt="" /></span></span>
             <button type="button" aria-label="Open menu" onClick={() => setMobilePanel("settings")}>☰</button>
           </>
