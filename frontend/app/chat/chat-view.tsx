@@ -1013,6 +1013,16 @@ export function ChatView() {
                         )}
                         <div
                           className={"chat-message-bubble" + (deleted ? " deleted" : "")}
+                          onClick={(event) => {
+                            if (!isMobile || deleted) return;
+                            event.stopPropagation();
+                            if (suppressMessageClickRef.current) {
+                              suppressMessageClickRef.current = false;
+                              return;
+                            }
+                            setActiveMessageMenu((current) => current === message.id ? null : message.id);
+                            setConfirmDeleteMessageId(null);
+                          }}
                           onPointerDown={(event) => {
                             if (deleted || event.pointerType === "touch" || event.button !== 0) return;
                             if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current);
