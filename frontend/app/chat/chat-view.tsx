@@ -1014,7 +1014,7 @@ export function ChatView() {
                         <div
                           className={"chat-message-bubble" + (deleted ? " deleted" : "")}
                           onPointerDown={(event) => {
-                            if (deleted || event.pointerType === "mouse" && event.button !== 0) return;
+                            if (deleted || event.pointerType === "touch" || event.button !== 0) return;
                             if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current);
                             messageHoldTimerRef.current = setTimeout(() => {
                               suppressMessageClickRef.current = true;
@@ -1031,6 +1031,27 @@ export function ChatView() {
                             messageHoldTimerRef.current = null;
                           }}
                           onPointerCancel={() => {
+                            if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current);
+                            messageHoldTimerRef.current = null;
+                          }}
+                          onTouchStart={() => {
+                            if (deleted) return;
+                            if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current);
+                            messageHoldTimerRef.current = setTimeout(() => {
+                              suppressMessageClickRef.current = true;
+                              setActiveMessageMenu(message.id);
+                              setConfirmDeleteMessageId(null);
+                            }, 520);
+                          }}
+                          onTouchEnd={() => {
+                            if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current);
+                            messageHoldTimerRef.current = null;
+                          }}
+                          onTouchMove={() => {
+                            if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current);
+                            messageHoldTimerRef.current = null;
+                          }}
+                          onTouchCancel={() => {
                             if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current);
                             messageHoldTimerRef.current = null;
                           }}
