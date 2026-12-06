@@ -1018,6 +1018,19 @@ export function ChatView() {
                           messageHoldTimerRef.current = null;
                         }}
                       >
+                        {own && !deleted && (
+                          <button
+                            type="button"
+                            className="chat-message-own-menu-trigger"
+                            aria-label="Message options"
+                            aria-expanded={activeMessageMenu === message.id}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              setActiveMessageMenu((current) => current === message.id ? null : message.id);
+                              setConfirmDeleteMessageId(null);
+                            }}
+                          >⋮</button>
+                        )}
                         <div className={"chat-message-bubble" + (deleted ? " deleted" : "")}>
                           <p className={deleted ? "chat-message-deleted" : undefined}>
                             {deleted ? "This message was deleted." : renderMessageBody(message.body)}
@@ -1025,7 +1038,7 @@ export function ChatView() {
                           <time>{messageTime(message.created_at)}</time>
                         </div>
                         {activeMessageMenu === message.id && (
-                          <div className="chat-message-context-menu" role="menu" onClick={(event) => event.stopPropagation()}>
+                          <div className={"chat-message-context-menu" + (own ? " own-message-context-menu" : "")} role="menu" onClick={(event) => event.stopPropagation()}>
                             {!deleted && <button type="button" role="menuitem" onClick={() => {
                               void navigator.clipboard.writeText(message.body).then(() => setActiveMessageMenu(null)).catch(() => setError("Could not copy this message."));
                             }}>Copy message</button>}
