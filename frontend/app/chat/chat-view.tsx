@@ -23,6 +23,8 @@ type ChatMessage = {
   sender_profile_id: number;
   body: string;
   created_at: string;
+  is_deleted?: boolean;
+  deleted_at?: string | null;
 };
 
 function displayName(conversation: ChatConversation) {
@@ -95,7 +97,25 @@ function readBroadcastMessage(value: unknown): ChatMessage | null {
     sender_profile_id: message.sender_profile_id,
     body,
     created_at: createdAt,
+    is_deleted: false,
+    deleted_at: null,
   };
+}
+
+function readBroadcastMessageDeleted(value: unknown): { id: number; conversation_id: string; deleted_at: string } | null {
+  if (!value || typeof value !== "object") return null;
+  const event = value as { payload?: { record?: unknown }; record?: unknown };
+  const candidate = event.payload?.record ?? event.record;
+  if (!candidate || typeof candidate !== "object") return null;
+  const record = candidate as { id?: unknown; conversation_id?: unknown; deleted_at?: unknown };
+  const id = typeof record.id === "string" || typeof record.id === "number" ? Number(record.id) : Number.NaN;
+  if (
+    !Number.isSafeInteger(id) || id <= 0 ||
+    typeof record.conversation_id !== "string" ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(record.conversation_id) ||
+    typeof record.deleted_at !== "string" || !Number.isFinite(Date.parse(record.deleted_at))
+  ) return null;
+  return { id, conversation_id: record.conversation_id, deleted_at: record.deleted_at };
 }
 
 function renderMessageBody(body: string) {
@@ -181,6 +201,8 @@ export function ChatView() {
   const [isMobile, setIsMobile] = useState(false);
   const [mobilePanel, setMobilePanel] = useState<"pages" | "settings" | null>(null);
   const [activeMessageMenu, setActiveMessageMenu] = useState<number | null>(null);
+  const [confirmDeleteMessageId, setConfirmDeleteMessageId] = useState<number | null>(null);
+  const [deletingMessageId, setDeletingMessageId] = useState<number | null>(null);
   const chatPageRef = useRef<HTMLElement | null>(null);
   const messageHoldTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const suppressMessageClickRef = useRef(false);
@@ -390,6 +412,19 @@ export function ChatView() {
         void loadConversations();
         return;
       }
+      if (eventName === "message_deleted") {
+        const deleted = readBroadcastMessageDeleted(payload);
+        if (!deleted) return;
+        if (deleted.conversation_id === selectedIdRef.current && (!isMobile || mobileConversationOpen)) {
+          setMessages((current) => current.map((message) => message.id === deleted.id
+            ? { ...message, body: "", is_deleted: true, deleted_at: deleted.deleted_at }
+            : message));
+          setActiveMessageMenu(null);
+          setConfirmDeleteMessageId(null);
+        }
+        void loadConversations();
+        return;
+      }
       if (eventName !== "message") return;
       const incoming = readBroadcastMessage(payload);
       if (!incoming) return;
@@ -438,6 +473,7 @@ export function ChatView() {
         channel = supabase
           .channel("inbox:" + profileId, { config: { private: true } })
           .on("broadcast", { event: "message" }, handleInboxEvent)
+          .on("broadcast", { event: "message_deleted" }, handleInboxEvent)
           .on("broadcast", { event: "conversation_started" }, handleInboxEvent)
           .on("broadcast", { event: "conversation_ended" }, handleInboxEvent)
           .subscribe((status, channelError) => {
@@ -740,6 +776,37 @@ export function ChatView() {
     }
   }
 
+  async function deleteMessage(messageId: number) {
+    if (!selectedId || deletingMessageId !== null) return;
+    setDeletingMessageId(messageId);
+    setError("");
+    try {
+      const { data, error: deleteError } = await supabase.rpc("delete_chat_message", {
+        p_message_id: messageId,
+      });
+      if (deleteError) throw deleteError;
+      const deletedAt = typeof data === "string" && Number.isFinite(Date.parse(data))
+        ? data
+        : new Date().toISOString();
+      setMessages((current) => current.map((message) => message.id === messageId
+        ? { ...message, body: "", is_deleted: true, deleted_at: deletedAt }
+        : message));
+      setActiveMessageMenu(null);
+      setConfirmDeleteMessageId(null);
+      await loadConversations();
+    } catch (cause) {
+      setError(cause instanceof Error && cause.message.includes("message_not_owned")
+        ? "You can only delete messages you sent."
+        : cause instanceof Error && cause.message.includes("conversation_not_available")
+          ? "This conversation is no longer available."
+          : cause instanceof Error
+            ? cause.message
+            : "Could not delete this message.");
+    } finally {
+      setDeletingMessageId(null);
+    }
+  }
+
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const body = draft.trim();
@@ -922,6 +989,7 @@ export function ChatView() {
                   messages.length === 0 ? <div className="chat-first-message"><span>✳</span><strong>You matched!</strong><p>How about starting with a hello?</p></div> :
                   messages.map((message) => {
                     const own = message.sender_profile_id === profileId;
+                    const deleted = Boolean(message.is_deleted);
                     return (
                       <article
                         key={message.id}
@@ -949,17 +1017,30 @@ export function ChatView() {
                           messageHoldTimerRef.current = null;
                         }}
                       >
-                        <div className="chat-message-bubble">
-                          <p>{renderMessageBody(message.body)}</p>
+                        <div className={"chat-message-bubble" + (deleted ? " deleted" : "")}>
+                          <p className={deleted ? "chat-message-deleted" : undefined}>
+                            {deleted ? "This message was deleted." : renderMessageBody(message.body)}
+                          </p>
                           <time>{messageTime(message.created_at)}</time>
                         </div>
                         {activeMessageMenu === message.id && (
                           <div className="chat-message-context-menu" role="menu" onClick={(event) => event.stopPropagation()}>
-                            <button type="button" role="menuitem" onClick={() => {
+                            {!deleted && <button type="button" role="menuitem" onClick={() => {
                               void navigator.clipboard.writeText(message.body).then(() => setActiveMessageMenu(null)).catch(() => setError("Could not copy this message."));
-                            }}>Copy message</button>
-                            {!own && <MessageReportButton messageId={message.id} />}
-                            <button type="button" role="menuitem" onClick={() => setActiveMessageMenu(null)}>Close</button>
+                            }}>Copy message</button>}
+                            {!own && !deleted && <MessageReportButton messageId={message.id} />}
+                            {own && !deleted && (confirmDeleteMessageId === message.id ? (
+                              <div className="chat-message-delete-confirm">
+                                <span>Delete this message for both people?</span>
+                                <button type="button" role="menuitem" disabled={deletingMessageId === message.id} onClick={() => void deleteMessage(message.id)}>
+                                  {deletingMessageId === message.id ? "Deleting…" : "Confirm delete"}
+                                </button>
+                                <button type="button" role="menuitem" disabled={deletingMessageId === message.id} onClick={() => setConfirmDeleteMessageId(null)}>Cancel</button>
+                              </div>
+                            ) : (
+                              <button type="button" role="menuitem" onClick={() => setConfirmDeleteMessageId(message.id)}>Delete message</button>
+                            ))}
+                            <button type="button" role="menuitem" onClick={() => { setConfirmDeleteMessageId(null); setActiveMessageMenu(null); }}>Close</button>
                           </div>
                         )}
                       </article>
