@@ -4228,3 +4228,16 @@ body{background:var(--paper)}
     min-height: 0;
   }
 }
+
+
+/* Keep desktop photo thumbnails above the bottom caption instead of covering it. */
+@media (min-width: 721px) {
+  .discovery-app-shell .main-photo > .photo-thumbnails {
+    bottom: 88px !important;
+    z-index: 5 !important;
+  }
+  .discovery-app-shell .main-photo > .photo-caption {
+    z-index: 6 !important;
+    bottom: 0;
+  }
+}
