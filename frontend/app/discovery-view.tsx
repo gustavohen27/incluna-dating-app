@@ -817,7 +817,7 @@ export default function HomePage() {
   }
 
   return (
-    <main className="app-shell">
+    <main className="app-shell discovery-app-shell">
       <aside
         className={"sidebar " + (filtersOpen || mobilePanel === "filters" ? "" : "is-collapsed") + (sidebarScrolling ? " is-scrolling" : "") + (mobilePanel === "filters" ? " mobile-filter-open" : "")}
         onScroll={handleSidebarScroll}
