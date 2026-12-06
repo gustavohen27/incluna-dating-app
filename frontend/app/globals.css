@@ -1228,6 +1228,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .profile-view-like-area p { margin:0; color:#cfc5da; font-size:12px; text-align:center; }
 .profile-view-like-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:min(100%,260px); min-height:48px; padding:12px 22px; border:0; border-radius:12px; background:linear-gradient(115deg,#00e5ff 0%,#a855f7 52%,#ff2d95 100%); color:#090914; font-size:14px; font-weight:800; cursor:pointer; box-shadow:0 0 18px rgba(168,85,247,.25); }
 .profile-view-like-button:disabled { opacity:.65; cursor:default; }
+.discovery-app-shell .discovery-main-photo-image,
+.app-shell .passed-content .passed-card-photo > img { object-position:center center; }
 @media (max-width:720px) {
   .discovery-app-shell .main-photo { display:grid !important; place-items:center !important; }
   .discovery-app-shell .photo-placeholder-mark { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); }
