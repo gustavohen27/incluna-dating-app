@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { formatLocationDistance } from "@/lib/location-distance";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
+import MobileCardNavigation from "@/app/components/mobile-card-navigation";
 
 type PassedProfile = {
   profile_id: number;
@@ -155,6 +156,7 @@ export default function PassedProfilesView() {
 
   return (
     <main className="app-shell">
+      <MobileCardNavigation />
       <aside className={"sidebar " + (sidebarOpen ? "" : "is-collapsed") + (sidebarScrolling ? " is-scrolling" : "")} onScroll={handleSidebarScroll}>
         <Link className="brand" href="/" aria-label="Incluna home">
           <span className="brand-mark" aria-hidden="true"><img src="/incluna-logo.svg" alt="" /></span>
