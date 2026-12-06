@@ -4513,3 +4513,43 @@ body{background:var(--paper)}
   cursor: wait;
   opacity: .55;
 }
+
+
+/* Chat message menus are rendered in document.body so no page/card/scroll
+   stacking context can place them behind another interface. */
+.chat-message-context-menu-portal {
+  position: fixed !important;
+  z-index: 2147483647 !important;
+  max-height: min(70vh, 520px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  isolation: isolate;
+}
+.chat-message-context-menu-portal > button,
+.chat-message-context-menu-portal .chat-message-report-trigger {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  height: auto;
+  margin: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #eee8fa;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: left;
+  opacity: 1;
+  cursor: pointer;
+}
+.chat-message-context-menu-portal > button:hover:not(:disabled),
+.chat-message-context-menu-portal .chat-message-report-trigger:hover {
+  background: rgba(168,85,247,.18);
+  color: #fff;
+}
+.chat-message-context-menu-portal > button:disabled {
+  cursor: wait;
+  opacity: .55;
+}
