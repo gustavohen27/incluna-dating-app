@@ -3991,14 +3991,17 @@ body{background:var(--paper)}
   }
 }
 
-/* Mobile Discovery: make the profile card the full-screen focus and extend it to the bottom edge. */
+/* Mobile Discovery: full-height card below the menu, with profile information preserved underneath. */
 @media (max-width: 720px) {
   .discovery-app-shell {
     min-height: 100dvh;
-    height: 100dvh;
-    overflow: hidden;
+    height: auto;
+    overflow: visible;
   }
   .discovery-app-shell > .mobile-discovery-controls {
+    position: sticky;
+    top: 0;
+    z-index: 210;
     flex: 0 0 auto;
   }
   .discovery-app-shell .topbar,
@@ -4006,12 +4009,23 @@ body{background:var(--paper)}
   .discovery-app-shell .recommendations,
   .discovery-app-shell .switcher-heading,
   .discovery-app-shell .switcher-hint,
-  .discovery-app-shell .profile-information,
   .discovery-app-shell .lower-sections,
   .discovery-app-shell .page-footer {
     display: none !important;
   }
-  .discovery-app-shell .main-column,
+  .discovery-app-shell .profile-information {
+    display: block !important;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 16px 13px;
+    border-radius: 0;
+  }
+  .discovery-app-shell .main-column {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
   .discovery-app-shell .content-area,
   .discovery-app-shell .switcher-section {
     width: 100%;
@@ -4020,16 +4034,12 @@ body{background:var(--paper)}
     margin: 0;
     padding: 0;
   }
-  .discovery-app-shell .main-column {
-    height: calc(100dvh - 54px - env(safe-area-inset-top, 0px));
-    overflow: hidden;
-  }
   .discovery-app-shell .profile-stage {
     display: flex;
     align-items: stretch;
     justify-content: center;
     width: 100%;
-    height: calc(100dvh - 54px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    height: calc(100dvh - 54px - env(safe-area-inset-top, 0px));
     min-height: 0;
     max-height: none;
     margin: 0;
@@ -4037,6 +4047,7 @@ body{background:var(--paper)}
   }
   .discovery-app-shell .main-profile-frame {
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     box-sizing: border-box;
     width: 100%;
@@ -4046,12 +4057,35 @@ body{background:var(--paper)}
     margin: 0;
     padding: 7px 7px max(7px, env(safe-area-inset-bottom, 0px));
     border-radius: 0;
+    border-left: 0;
+    border-right: 0;
     border-bottom: 0;
+    overflow: hidden;
   }
   .discovery-app-shell .main-photo {
-    flex: 1 1 auto;
+    flex: 1 1 0;
+    min-width: 0;
     min-height: 0;
     height: auto;
     max-height: none;
+  }
+  .discovery-app-shell .photo-thumbnails {
+    flex: 0 0 auto;
+  }
+  .discovery-app-shell .profile-card-actions {
+    position: relative;
+    flex: 0 0 62px;
+    width: 100%;
+    height: 62px;
+    min-height: 62px;
+    box-sizing: border-box;
+    padding: 5px 0 0;
+  }
+  .discovery-app-shell .profile-card-actions > button {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 57px;
+    min-height: 57px;
+    box-sizing: border-box;
   }
 }
