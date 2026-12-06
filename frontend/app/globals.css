@@ -4350,7 +4350,16 @@ body{background:var(--paper)}
     justify-content: center;
     gap: 16px;
     width: 100%;
+    height: 55px;
+    min-height: 55px;
+    padding-top: 0;
+    padding-bottom: 0;
     box-sizing: border-box;
+  }
+  .discovery-app-shell .profile-card-actions > button {
+    align-self: center;
+    margin-top: 0;
+    margin-bottom: 0;
   }
   .discovery-app-shell .profile-card-actions > button {
     flex: 0 0 42%;
@@ -4443,7 +4452,9 @@ body{background:var(--paper)}
 .chat-page .chat-message-row .chat-message-context-menu {
   position: absolute;
   z-index: 200;
-  bottom: calc(100% + 8px);
+  top: calc(100% + 8px);
+  right: 8px;
+  bottom: auto;
   display: flex;
   visibility: visible;
   opacity: 1;
@@ -4463,8 +4474,21 @@ body{background:var(--paper)}
     visibility: hidden !important;
     pointer-events: none !important;
   }
+  .chat-page .chat-messages-area {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+  .chat-page .chat-message-row {
+    margin-right: 4px;
+    margin-left: 4px;
+  }
   .chat-page .chat-message-row .chat-message-context-menu {
+    top: calc(100% + 6px);
+    right: 0;
+    bottom: auto;
+    left: auto;
     z-index: 300;
-    max-width: min(220px, calc(100vw - 36px));
+    width: max-content;
+    max-width: min(240px, calc(100vw - 48px));
   }
 }
