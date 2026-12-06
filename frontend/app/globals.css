@@ -4305,3 +4305,54 @@ body{background:var(--paper)}
   cursor: wait;
   opacity: .55;
 }
+
+
+/* Own-message options: mirror the received-message three-dot control on the opposite side. */
+.chat-page .chat-message-own-menu-trigger {
+  align-self: center;
+  flex: 0 0 26px;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 28px;
+  margin-right: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #aaa3b8;
+  font-size: 17px;
+  line-height: 1;
+  opacity: 0;
+  cursor: pointer;
+  transition: color .15s ease, opacity .15s ease;
+}
+.chat-page .chat-message-row.own:hover .chat-message-own-menu-trigger,
+.chat-page .chat-message-own-menu-trigger:focus-visible,
+.chat-page .chat-message-row.own.has-context-menu .chat-message-own-menu-trigger {
+  color: #f3f0fa;
+  opacity: 1;
+}
+.chat-page .chat-message-row.own:has(.own-message-context-menu) { z-index: 40; }
+.chat-page .own-message-context-menu {
+  right: auto;
+  left: 8px;
+}
+@media (hover: none) {
+  .chat-page .chat-message-own-menu-trigger { opacity: 1; }
+}
+
+/* Desktop Discovery: distribute the two existing actions to opposite card edges. */
+@media (min-width: 721px) {
+  .discovery-app-shell .profile-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .discovery-app-shell .profile-card-actions > button {
+    flex: 0 0 auto;
+    margin: 0;
+  }
+}
