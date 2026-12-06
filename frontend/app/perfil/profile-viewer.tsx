@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { PROFILE_GROUPS, type ProfileFieldDefinition } from "@/lib/profile-fields";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
+import { createClient } from "@/lib/supabase/client";
 
 type ProfilePhoto = { src: string; label: string };
 type ProfileViewerProps = {
@@ -21,6 +22,28 @@ type ProfileViewerProps = {
 
 export function ProfileViewer({ name, age, distanceKm, fields, photos, ownProfile, profileId, ownProfileId }: ProfileViewerProps) {
   const [activePhoto, setActivePhoto] = useState(0);
+  const [likeBusy, setLikeBusy] = useState(false);
+  const [likeSent, setLikeSent] = useState(false);
+  const [likeMessage, setLikeMessage] = useState("");
+
+  async function sendLike() {
+    if (ownProfile || profileId === undefined || ownProfileId === undefined || likeBusy || likeSent) return;
+    setLikeBusy(true);
+    setLikeMessage("");
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.from("likes").insert({ from_id: ownProfileId, to_id: profileId });
+      if (error && error.code !== "23505") throw error;
+      setLikeSent(true);
+      setLikeMessage(error?.code === "23505" ? "You already liked this profile." : "Like sent.");
+      window.dispatchEvent(new Event("incluna:interactions-changed"));
+    } catch (error) {
+      console.error("Could not like profile", error);
+      setLikeMessage("Could not send the like. Please try again.");
+    } finally {
+      setLikeBusy(false);
+    }
+  }
   const grouped = PROFILE_GROUPS.map((group) => {
     const all = "subgroups" in group ? group.subgroups.flatMap((item) => item.fields) : group.fields;
     return { title: group.title, fields: all.flatMap((field) => {
@@ -73,6 +96,14 @@ export function ProfileViewer({ name, age, distanceKm, fields, photos, ownProfil
             </div>
           </details>)}
         </div>
+        {!ownProfile && profileId !== undefined && ownProfileId !== undefined && (
+          <div className="profile-view-like-area">
+            {likeMessage && <p role="status" aria-live="polite">{likeMessage}</p>}
+            <button type="button" className="profile-view-like-button" onClick={() => void sendLike()} disabled={likeBusy || likeSent}>
+              {likeBusy ? "Sending…" : likeSent ? "♡ Like sent" : "♡ Like"}
+            </button>
+          </div>
+        )}
       </section>
     </main>
   );
