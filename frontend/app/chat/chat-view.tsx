@@ -201,7 +201,6 @@ export function ChatView() {
   const [isMobile, setIsMobile] = useState(false);
   const [mobilePanel, setMobilePanel] = useState<"pages" | "settings" | null>(null);
   const [activeMessageMenu, setActiveMessageMenu] = useState<number | null>(null);
-  const [messageMenuPosition, setMessageMenuPosition] = useState({ top: 0, left: 0 });
   const [confirmDeleteMessageId, setConfirmDeleteMessageId] = useState<number | null>(null);
   const [deletingMessageId, setDeletingMessageId] = useState<number | null>(null);
   const chatPageRef = useRef<HTMLElement | null>(null);
@@ -228,20 +227,6 @@ export function ChatView() {
   const selectedConversation = conversations.find((item) => item.conversation_id === selectedId) ?? null;
 
   function openMessageMenu(messageId: number) {
-    const row = document.querySelector<HTMLElement>(`[data-message-id="${messageId}"]`);
-    if (row) {
-      const rect = row.getBoundingClientRect();
-      const menuWidth = Math.min(190, window.innerWidth - 24);
-      const estimatedHeight = confirmDeleteMessageId === messageId ? 230 : 170;
-      const left = row.classList.contains("own")
-        ? Math.max(12, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 12))
-        : Math.max(12, Math.min(rect.left, window.innerWidth - menuWidth - 12));
-      const below = rect.bottom + 8;
-      const top = below + estimatedHeight <= window.innerHeight - 12
-        ? below
-        : Math.max(12, rect.top - estimatedHeight - 8);
-      setMessageMenuPosition({ top, left });
-    }
     setConfirmDeleteMessageId(null);
     setActiveMessageMenu(messageId);
   }
