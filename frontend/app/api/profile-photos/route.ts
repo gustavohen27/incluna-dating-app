@@ -53,8 +53,17 @@ function jsonError(message: string, status: number) {
 
 export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
+  const requestHost = request.headers.get("host");
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const requestProtocol = forwardedProto ? `${forwardedProto}:` : request.nextUrl.protocol;
   try {
-    if (!origin || new URL(origin).origin !== request.nextUrl.origin) {
+    const originUrl = origin ? new URL(origin) : null;
+    if (
+      !originUrl ||
+      !requestHost ||
+      originUrl.host.toLowerCase() !== requestHost.toLowerCase() ||
+      originUrl.protocol !== requestProtocol
+    ) {
       return jsonError("Request origin is not authorized.", 403);
     }
   } catch {
