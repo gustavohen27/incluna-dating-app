@@ -1224,6 +1224,16 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .profile-view-field small { flex:0 0 auto; font-size:9px; font-weight:700; }
 .profile-view-field .is-public { color:#8eb6a5; }
 .profile-view-field .is-private { color:#c58da5; }
+.profile-view-like-area { display:flex; flex-direction:column; align-items:center; gap:9px; margin:26px auto 4px; }
+.profile-view-like-area p { margin:0; color:#cfc5da; font-size:12px; text-align:center; }
+.profile-view-like-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:min(100%,260px); min-height:48px; padding:12px 22px; border:0; border-radius:12px; background:linear-gradient(115deg,#00e5ff 0%,#a855f7 52%,#ff2d95 100%); color:#090914; font-size:14px; font-weight:800; cursor:pointer; box-shadow:0 0 18px rgba(168,85,247,.25); }
+.profile-view-like-button:disabled { opacity:.65; cursor:default; }
+@media (max-width:720px) {
+  .discovery-app-shell .main-photo { display:grid !important; place-items:center !important; }
+  .discovery-app-shell .photo-placeholder-mark { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); }
+  .app-shell .passed-content .passed-card-photo { display:grid !important; place-items:center !important; }
+  .app-shell .passed-content .passed-card-photo > .photo-placeholder-mark { display:grid; place-items:center; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); margin:0; }
+}
 @media (max-width:560px) {
   .profile-view-page { padding:18px 12px 40px; }
   .profile-view-card { padding:16px 12px; }
