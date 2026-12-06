@@ -9,6 +9,7 @@ import { formatLocationDistance } from "@/lib/location-distance";
 import { rankRecommendationCandidates } from "@/lib/compatibility";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
 import { DonationNavLink } from "@/app/components/donation-nav-link";
+import MobileCardNavigation from "@/app/components/mobile-card-navigation";
 
 type Profile = { profile_id: number; public_data: Record<string, unknown> };
 type Photo = { profile_id: number; photo_path: string; photo_position: number };
@@ -108,6 +109,7 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
 
   return (
     <main className="app-shell">
+      <MobileCardNavigation />
       <aside className={"sidebar " + (sidebarOpen ? "" : "is-collapsed")}>
         <Link className="brand" href="/" aria-label="Incluna home"><span className="brand-mark" aria-hidden="true"><img src="/incluna-logo.svg" alt="" /></span><span>Incluna</span></Link>
         <button className="sidebar-toggle" type="button" onClick={() => setSidebarOpen((open) => !open)} aria-label={sidebarOpen ? "Collapse navigation" : "Expand navigation"} aria-expanded={sidebarOpen}><span aria-hidden="true">{sidebarOpen ? "←" : "→"}</span></button>
