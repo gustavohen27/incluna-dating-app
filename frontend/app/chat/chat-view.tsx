@@ -883,6 +883,7 @@ export function ChatView() {
       if (activeMessageMenu !== null && !(event.target as HTMLElement).closest(".chat-message-context-menu")) {
         if (suppressMessageClickRef.current) { suppressMessageClickRef.current = false; return; }
         setActiveMessageMenu(null);
+        setConfirmDeleteMessageId(null);
       }
     }}>
       <div className={"mobile-discovery-controls" + (mobilePanel ? " mobile-panel-open mobile-panel-" + mobilePanel : "")}>
