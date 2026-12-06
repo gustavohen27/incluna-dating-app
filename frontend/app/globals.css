@@ -3838,3 +3838,74 @@ body{background:var(--paper)}
     -webkit-overflow-scrolling: touch;
   }
 }
+
+
+/* Keep chat contact photos constrained to their avatar frames on every viewport. */
+.chat-page .chat-avatar-photo {
+  position: relative !important;
+  display: grid !important;
+  flex: 0 0 43px !important;
+  width: 43px !important;
+  min-width: 43px !important;
+  max-width: 43px !important;
+  height: 43px !important;
+  min-height: 43px !important;
+  max-height: 43px !important;
+  aspect-ratio: 1 / 1;
+  overflow: hidden !important;
+  border-radius: 50% !important;
+  isolation: isolate;
+}
+.chat-page .chat-avatar-photo img {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
+.chat-page .chat-avatar-photo > span {
+  position: relative;
+  z-index: 0;
+}
+.chat-page .chat-contact-identity {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  min-width: 0;
+}
+.chat-page .chat-contact-info {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  min-width: 0;
+  text-align: left !important;
+}
+.chat-page .chat-contact-info strong {
+  display: block;
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .chat-page .chat-avatar-photo {
+    flex-basis: 43px !important;
+    width: 43px !important;
+    min-width: 43px !important;
+    max-width: 43px !important;
+    height: 43px !important;
+    min-height: 43px !important;
+    max-height: 43px !important;
+  }
+  .chat-page .chat-contact-identity {
+    justify-content: center !important;
+    max-width: calc(100% - 72px) !important;
+  }
+}
