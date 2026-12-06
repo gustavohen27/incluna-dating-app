@@ -102,8 +102,22 @@ export async function DELETE(
   { params }: { params: Promise<{ photoId: string }> }
 ) {
   const origin = request.headers.get("origin");
+  const requestHost = request.headers.get("host");
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const requestProtocol = forwardedProto
+    ? `${forwardedProto}:`
+    : request.nextUrl.protocol;
+
+  // Compare against the public host/protocol supplied by the incoming request.
+  // request.nextUrl.origin may reflect an internal proxy URL on hosted platforms.
   try {
-    if (!origin || new URL(origin).origin !== request.nextUrl.origin) {
+    const originUrl = origin ? new URL(origin) : null;
+    if (
+      !originUrl ||
+      !requestHost ||
+      originUrl.host.toLowerCase() !== requestHost.toLowerCase() ||
+      originUrl.protocol !== requestProtocol
+    ) {
       return new NextResponse(null, { status: 403, headers: { "Cache-Control": "no-store" } });
     }
   } catch {
