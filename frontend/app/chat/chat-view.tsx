@@ -996,32 +996,12 @@ export function ChatView() {
                         key={message.id}
                         data-message-id={message.id}
                         className={"chat-message-row" + (own ? " own" : " received") + (activeMessageMenu === message.id ? " has-context-menu" : "")}
-                        onContextMenu={(event) => { event.preventDefault(); setActiveMessageMenu(message.id); }}
-                        onPointerDown={(event) => {
-                          if (event.pointerType === "mouse" && event.button !== 0) return;
-                          if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current);
-                          messageHoldTimerRef.current = setTimeout(() => {
-                            suppressMessageClickRef.current = true;
-                            setActiveMessageMenu(message.id);
-                          }, 520);
-                        }}
-                        onPointerUp={() => {
-                          if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current);
-                          messageHoldTimerRef.current = null;
-                        }}
-                        onPointerLeave={() => {
-                          if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current);
-                          messageHoldTimerRef.current = null;
-                        }}
-                        onPointerCancel={() => {
-                          if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current);
-                          messageHoldTimerRef.current = null;
-                        }}
+                        onContextMenu={(event) => { event.preventDefault(); setActiveMessageMenu(message.id); setConfirmDeleteMessageId(null); }}
                       >
-                        {own && !deleted && (
+                        {!deleted && (
                           <button
                             type="button"
-                            className="chat-message-own-menu-trigger"
+                            className="chat-message-menu-trigger"
                             aria-label="Message options"
                             aria-expanded={activeMessageMenu === message.id}
                             onClick={(event) => {
@@ -1031,7 +1011,30 @@ export function ChatView() {
                             }}
                           >⋮</button>
                         )}
-                        <div className={"chat-message-bubble" + (deleted ? " deleted" : "")}>
+                        <div
+                          className={"chat-message-bubble" + (deleted ? " deleted" : "")}
+                          onPointerDown={(event) => {
+                            if (deleted || event.pointerType === "mouse" && event.button !== 0) return;
+                            if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current);
+                            messageHoldTimerRef.current = setTimeout(() => {
+                              suppressMessageClickRef.current = true;
+                              setActiveMessageMenu(message.id);
+                              setConfirmDeleteMessageId(null);
+                            }, 520);
+                          }}
+                          onPointerUp={() => {
+                            if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current);
+                            messageHoldTimerRef.current = null;
+                          }}
+                          onPointerLeave={() => {
+                            if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current);
+                            messageHoldTimerRef.current = null;
+                          }}
+                          onPointerCancel={() => {
+                            if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current);
+                            messageHoldTimerRef.current = null;
+                          }}
+                        >
                           <p className={deleted ? "chat-message-deleted" : undefined}>
                             {deleted ? "This message was deleted." : renderMessageBody(message.body)}
                           </p>
