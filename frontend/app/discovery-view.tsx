@@ -191,24 +191,25 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
               <strong>{profile ? publicName : hasSearched ? "No profiles available" : "Waiting for search"} <span>{profileDetails}</span></strong>
             </div>
             <span className="photo-status">{profile ? "Public profile information" : hasSearched ? "No profiles found with these filters" : "Apply filters to start searching"}</span>
-            <div className="photo-thumbnails" aria-label="Other profile photos">
-              {Array.from({ length: 5 }, (_, index) => {
-                const path = photoPaths[index];
-                return (
-                  <button
-                    className={`thumbnail-slot ${activePhoto === index ? "selected" : ""} ${path ? "" : "is-empty"}`}
-                    key={index}
-                    type="button"
-                    onClick={() => path && onChangePhoto(index)}
-                    disabled={!path}
-                    aria-label={path ? `Show photo ${index + 1}` : `Photo ${index + 1} unavailable`}
-                    aria-pressed={activePhoto === index}
-                  >
-                    {path ? <img src={photoUrl(path)} alt="" loading="lazy" decoding="async" /> : <span aria-hidden="true" />}
-                  </button>
-                );
-              })}
-            </div>
+
+          </div>
+          <div className="photo-thumbnails" aria-label="Other profile photos">
+            {Array.from({ length: 5 }, (_, index) => {
+              const path = photoPaths[index];
+              return (
+                <button
+                  className={`thumbnail-slot ${activePhoto === index ? "selected" : ""} ${path ? "" : "is-empty"}`}
+                  key={index}
+                  type="button"
+                  onClick={() => path && onChangePhoto(index)}
+                  disabled={!path}
+                  aria-label={path ? `Show photo ${index + 1}` : `Photo ${index + 1} unavailable`}
+                  aria-pressed={activePhoto === index}
+                >
+                  {path ? <img src={photoUrl(path)} alt="" loading="lazy" decoding="async" /> : <span aria-hidden="true" />}
+                </button>
+              );
+            })}
           </div>
           <div className="profile-card-actions" aria-label="Profile actions">
             <button className="profile-action-pass" type="button" onClick={onPass} disabled={!profile || isActing} aria-label="Pass on this profile">
