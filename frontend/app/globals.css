@@ -4342,17 +4342,18 @@ body{background:var(--paper)}
   .chat-page .chat-message-own-menu-trigger { opacity: 1; }
 }
 
-/* Desktop Discovery: distribute the two existing actions to opposite card edges. */
+/* Desktop Discovery: keep both existing actions together and centered. */
 @media (min-width: 721px) {
   .discovery-app-shell .profile-card-actions {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
+    gap: 16px;
     width: 100%;
     box-sizing: border-box;
   }
   .discovery-app-shell .profile-card-actions > button {
-    flex: 0 0 auto;
+    flex: 0 0 42%;
     margin: 0;
   }
 }
@@ -4424,4 +4425,42 @@ body{background:var(--paper)}
 .chat-page .chat-message-context-menu .chat-message-report-trigger:hover {
   background: rgba(168,85,247,.18);
   color: #fff;
+}
+
+
+/* Keep message menus anchored to each message row and above the scroll surface. */
+.chat-page .chat-message-row {
+  position: relative;
+  overflow: visible;
+}
+.chat-page .chat-message-row.has-context-menu {
+  z-index: 150;
+}
+.chat-page .chat-message-row .chat-message-context-menu {
+  position: absolute;
+  z-index: 200;
+  bottom: calc(100% + 8px);
+  display: flex;
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+.chat-page .chat-message-row.own .chat-message-context-menu {
+  right: 8px;
+  left: auto;
+}
+.chat-page .chat-message-row.received .chat-message-context-menu {
+  right: auto;
+  left: 8px;
+}
+@media (max-width: 760px), (hover: none) {
+  .chat-page .chat-message-row .chat-message-menu-trigger {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  .chat-page .chat-message-row .chat-message-context-menu {
+    z-index: 300;
+    max-width: min(220px, calc(100vw - 36px));
+  }
 }
