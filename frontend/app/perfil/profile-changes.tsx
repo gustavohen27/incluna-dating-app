@@ -64,6 +64,14 @@ export function ProfileChangesProvider({
   const [isSaving, setIsSaving] = useState(false);
   const [status, setStatus] = useState("");
 
+  // router.refresh() can update the server-rendered gallery without remounting
+  // this provider. Reconcile the authoritative photo records so newly uploaded
+  // photos can be changed immediately, without requiring a full page reload.
+  useEffect(() => {
+    setPhotoSettings(initialPhotoSettings);
+    setSavedPhotoSettings(initialPhotoSettings);
+  }, [initialPhotoSettings]);
+
   useEffect(() => {
     function handleLocationUpdated(event: Event) {
       const detail = (event as CustomEvent<{ city?: string }>).detail;
