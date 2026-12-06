@@ -949,7 +949,7 @@ export default function HomePage() {
           )}
           {mobilePanel === "settings" && (
             <nav className="mobile-card-menu" aria-label="Menu" onClick={(event) => { if (event.target === event.currentTarget) setMobilePanel(null); }}>
-              <button type="button" onClick={() => setMobilePanel("filters")}>⌘ Filters</button>
+              <button type="button" className="mobile-filter-shortcut" onClick={() => setMobilePanel("filters")}>⌘ Filters</button>
               <Link href="/chat">✉ Messages</Link>
               <Link href="/perfil">↗ Profile</Link>
               <Link href="/configuracoes">⚙ Account settings</Link>
