@@ -1049,7 +1049,7 @@ export function ChatView() {
                             if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current);
                             messageHoldTimerRef.current = setTimeout(() => {
                               suppressMessageClickRef.current = true;
-                              setActiveMessageMenu(message.id);
+                              openMessageMenu(message.id);
                               setConfirmDeleteMessageId(null);
                             }, 520);
                           }}
