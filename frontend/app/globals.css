@@ -4241,3 +4241,35 @@ body{background:var(--paper)}
     bottom: 0;
   }
 }
+
+
+/* Desktop discovery: keep the gradient and photo selector at the bottom,
+   with the profile name and age immediately above the selector. */
+@media (min-width: 721px) {
+  .discovery-app-shell .main-photo::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 158px;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent 0%, rgba(12, 10, 16, .58) 42%, rgba(12, 10, 16, .96) 100%);
+  }
+  .discovery-app-shell .main-photo > .photo-caption {
+    z-index: 6 !important;
+    right: 0;
+    bottom: 61px !important;
+    left: 0;
+    padding: 12px 17px 8px;
+    background: none !important;
+  }
+  .discovery-app-shell .main-photo > .photo-thumbnails {
+    z-index: 7 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    padding: 10px 12px 12px;
+  }
+}
