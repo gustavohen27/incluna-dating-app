@@ -51,7 +51,7 @@ export const PROFILE_GROUPS: readonly ProfileGroupDefinition[] = [
       { id: "basics.age", key: "Age", label: "Age", type: "number", required: true, min: 18, max: 100 },
       { id: "basics.city", key: "City", label: "City", type: "text", required: true, min: 2, max: 100 },
       { id: "basics.looking_for", key: "Looking for", label: "Looking for", type: "select", required: true, options: ["life partner", "marriage", "dating", "friendship", "mutual connection"] },
-      { id: "basics.relationship_status", key: "Relationship status", label: "Relationship status", type: "select", required: true, options: ["single", "widowed", "married", "dating someone", "divorced"] },
+      { id: "basics.relationship_status", key: "Relationship status", label: "Relationship status", type: "select", required: true, options: ["single", "never been in a relationship", "widowed", "married", "dating someone", "divorced"] },
       { id: "basics.relationship_type", key: "Relationship type", label: "Relationship type", type: "select", options: ["monogamous", "open-relationship", "polygamous"] },
     ],
   },
