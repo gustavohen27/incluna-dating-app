@@ -80,10 +80,10 @@ export function MessageReportButton({ messageId }: Props) {
         type="button"
         ref={triggerRef}
         className="chat-message-report-trigger"
-        aria-label="Report message"
+        aria-label="Open report form"
         aria-expanded={open}
         onClick={() => { togglePanel(); setStatus(""); }}
-      >⋮</button>
+      >Report message</button>
       {open && typeof document !== "undefined" && createPortal(
         <form className="chat-message-report-panel" style={{ top: panelPosition.top, left: panelPosition.left }} onSubmit={(event) => void submit(event)}>
           <strong>Report message</strong>
