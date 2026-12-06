@@ -191,8 +191,6 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
               <strong>{profile ? publicName : hasSearched ? "No profiles available" : "Waiting for search"} <span>{profileDetails}</span></strong>
             </div>
             <span className="photo-status">{profile ? "Public profile information" : hasSearched ? "No profiles found with these filters" : "Apply filters to start searching"}</span>
-
-          </div>
           <div className="photo-thumbnails" aria-label="Other profile photos">
             {Array.from({ length: 5 }, (_, index) => {
               const path = photoPaths[index];
@@ -211,6 +209,9 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
               );
             })}
           </div>
+
+          </div>
+
           <div className="profile-card-actions" aria-label="Profile actions">
             <button className="profile-action-pass" type="button" onClick={onPass} disabled={!profile || isActing} aria-label="Pass on this profile">
               <span aria-hidden="true">×</span> Pass
