@@ -4089,3 +4089,45 @@ body{background:var(--paper)}
     box-sizing: border-box;
   }
 }
+
+
+/* Final mobile discovery alignment and larger Like/Pass controls. */
+@media (max-width: 720px) {
+  .discovery-app-shell .main-photo {
+    display: grid;
+    place-items: center;
+  }
+  .discovery-app-shell .discovery-main-photo-image {
+    object-fit: cover;
+    object-position: center center;
+  }
+  .discovery-app-shell .photo-placeholder-mark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 2;
+    transform: translate(-50%, -50%);
+  }
+  .discovery-app-shell .photo-thumbnails {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    width: 100%;
+    margin: 0 auto;
+    padding: 10px 2px 2px;
+  }
+  .discovery-app-shell .profile-card-actions {
+    flex: 0 0 91px;
+    height: 91px;
+    min-height: 91px;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 5px 0 0;
+  }
+  .discovery-app-shell .profile-card-actions > button {
+    height: 86px;
+    min-height: 86px;
+  }
+}
