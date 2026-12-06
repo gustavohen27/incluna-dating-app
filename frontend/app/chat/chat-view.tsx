@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { createPortal } from "react-dom";
 import { signOut } from "@/app/auth/actions";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactElement } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -201,6 +202,7 @@ export function ChatView() {
   const [isMobile, setIsMobile] = useState(false);
   const [mobilePanel, setMobilePanel] = useState<"pages" | "settings" | null>(null);
   const [activeMessageMenu, setActiveMessageMenu] = useState<number | null>(null);
+  const [messageMenuPosition, setMessageMenuPosition] = useState({ top: 0, left: 0 });
   const [confirmDeleteMessageId, setConfirmDeleteMessageId] = useState<number | null>(null);
   const [deletingMessageId, setDeletingMessageId] = useState<number | null>(null);
   const chatPageRef = useRef<HTMLElement | null>(null);
@@ -225,6 +227,25 @@ export function ChatView() {
   selectedIdRef.current = selectedId;
 
   const selectedConversation = conversations.find((item) => item.conversation_id === selectedId) ?? null;
+
+  function openMessageMenu(messageId: number) {
+    const row = document.querySelector<HTMLElement>(`[data-message-id="${messageId}"]`);
+    if (row) {
+      const rect = row.getBoundingClientRect();
+      const menuWidth = Math.min(190, window.innerWidth - 24);
+      const estimatedHeight = confirmDeleteMessageId === messageId ? 230 : 170;
+      const left = row.classList.contains("own")
+        ? Math.max(12, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 12))
+        : Math.max(12, Math.min(rect.left, window.innerWidth - menuWidth - 12));
+      const below = rect.bottom + 8;
+      const top = below + estimatedHeight <= window.innerHeight - 12
+        ? below
+        : Math.max(12, rect.top - estimatedHeight - 8);
+      setMessageMenuPosition({ top, left });
+    }
+    setConfirmDeleteMessageId(null);
+    setActiveMessageMenu(messageId);
+  }
 
   const loadConversations = useCallback(async () => {
     const { data, error: queryError } = await supabase.rpc("list_my_conversations");
@@ -996,7 +1017,7 @@ export function ChatView() {
                         key={message.id}
                         data-message-id={message.id}
                         className={"chat-message-row" + (own ? " own" : " received") + (activeMessageMenu === message.id ? " has-context-menu" : "")}
-                        onContextMenu={(event) => { event.preventDefault(); setActiveMessageMenu(message.id); setConfirmDeleteMessageId(null); }}
+                        onContextMenu={(event) => { event.preventDefault(); openMessageMenu(message.id); }}
                       >
                         {!deleted && (
                           <button
@@ -1006,8 +1027,8 @@ export function ChatView() {
                             aria-expanded={activeMessageMenu === message.id}
                             onClick={(event) => {
                               event.stopPropagation();
-                              setActiveMessageMenu((current) => current === message.id ? null : message.id);
-                              setConfirmDeleteMessageId(null);
+                              if (activeMessageMenu === message.id) setActiveMessageMenu(null);
+                              else openMessageMenu(message.id);
                             }}
                           >⋮</button>
                         )}
@@ -1020,8 +1041,8 @@ export function ChatView() {
                               suppressMessageClickRef.current = false;
                               return;
                             }
-                            setActiveMessageMenu((current) => current === message.id ? null : message.id);
-                            setConfirmDeleteMessageId(null);
+                            if (activeMessageMenu === message.id) setActiveMessageMenu(null);
+                            else openMessageMenu(message.id);
                           }}
                           onPointerDown={(event) => {
                             if (deleted || event.pointerType === "touch" || event.button !== 0) return;
@@ -1071,8 +1092,13 @@ export function ChatView() {
                           </p>
                           <time>{messageTime(message.created_at)}</time>
                         </div>
-                        {activeMessageMenu === message.id && (
-                          <div className={"chat-message-context-menu" + (own ? " own-message-context-menu" : "")} role="menu" onClick={(event) => event.stopPropagation()}>
+                        {activeMessageMenu === message.id && typeof document !== "undefined" && createPortal(
+                          <div
+                            className={"chat-message-context-menu chat-message-context-menu-portal" + (own ? " own-message-context-menu" : "")}
+                            style={{ top: messageMenuPosition.top, left: messageMenuPosition.left }}
+                            role="menu"
+                            onClick={(event) => event.stopPropagation()}
+                          >
                             {!deleted && <button type="button" role="menuitem" onClick={() => {
                               void navigator.clipboard.writeText(message.body).then(() => setActiveMessageMenu(null)).catch(() => setError("Could not copy this message."));
                             }}>Copy message</button>}
@@ -1089,7 +1115,9 @@ export function ChatView() {
                               <button type="button" role="menuitem" onClick={() => setConfirmDeleteMessageId(message.id)}>Delete message</button>
                             ))}
                             <button type="button" role="menuitem" onClick={() => { setConfirmDeleteMessageId(null); setActiveMessageMenu(null); }}>Close</button>
-                          </div>
+                          </div>,
+                          document.body,
+                          `message-menu-${message.id}`,
                         )}
                       </article>
                     );
