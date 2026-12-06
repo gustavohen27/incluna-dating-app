@@ -9,7 +9,6 @@ import { formatLocationDistance } from "@/lib/location-distance";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
 import MobileCardNavigation from "@/app/components/mobile-card-navigation";
 import { DonationNavLink } from "@/app/components/donation-nav-link";
-import MobileCardNavigation from "@/app/components/mobile-card-navigation";
 
 type Kind = "matches" | "incoming" | "sent" | "blocked";
 type Profile = { profile_id: number; public_data: Record<string, unknown>; blocked_at?: string };
