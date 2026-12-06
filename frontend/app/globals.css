@@ -4354,6 +4354,7 @@ body{background:var(--paper)}
   }
   .discovery-app-shell .profile-card-actions > button {
     flex: 0 0 42%;
+    align-self: center;
     margin: 0;
   }
 }
@@ -4435,6 +4436,9 @@ body{background:var(--paper)}
 }
 .chat-page .chat-message-row.has-context-menu {
   z-index: 150;
+  /* content-visibility:auto applies paint containment and clips the popup to the row */
+  content-visibility: visible !important;
+  contain: none !important;
 }
 .chat-page .chat-message-row .chat-message-context-menu {
   position: absolute;
