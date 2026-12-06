@@ -7,7 +7,9 @@ import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { formatLocationDistance } from "@/lib/location-distance";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
+import MobileCardNavigation from "@/app/components/mobile-card-navigation";
 import { DonationNavLink } from "@/app/components/donation-nav-link";
+import MobileCardNavigation from "@/app/components/mobile-card-navigation";
 
 type Kind = "matches" | "incoming" | "sent" | "blocked";
 type Profile = { profile_id: number; public_data: Record<string, unknown>; blocked_at?: string };
@@ -154,6 +156,7 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
 
   return (
     <main className="app-shell">
+      <MobileCardNavigation />
       <aside className={"sidebar " + (sidebarOpen ? "" : "is-collapsed")}>
         <Link className="brand" href="/" aria-label="Incluna home"><span className="brand-mark" aria-hidden="true"><img src="/incluna-logo.svg" alt="" /></span><span>incluna</span></Link>
         <button className="sidebar-toggle" type="button" onClick={() => setSidebarOpen((open) => !open)} aria-label={sidebarOpen ? "Collapse navigation" : "Expand navigation"} aria-expanded={sidebarOpen}><span aria-hidden="true">{sidebarOpen ? "←" : "→"}</span></button>
