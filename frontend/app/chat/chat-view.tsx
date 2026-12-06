@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { createPortal } from "react-dom";
 import { signOut } from "@/app/auth/actions";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactElement } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -1092,10 +1091,9 @@ export function ChatView() {
                           </p>
                           <time>{messageTime(message.created_at)}</time>
                         </div>
-                        {activeMessageMenu === message.id && typeof document !== "undefined" && createPortal(
+                        {activeMessageMenu === message.id && (
                           <div
-                            className={"chat-message-context-menu chat-message-context-menu-portal" + (own ? " own-message-context-menu" : "")}
-                            style={{ top: messageMenuPosition.top, left: messageMenuPosition.left }}
+                            className="chat-message-context-menu"
                             role="menu"
                             onClick={(event) => event.stopPropagation()}
                           >
@@ -1115,9 +1113,7 @@ export function ChatView() {
                               <button type="button" role="menuitem" onClick={() => setConfirmDeleteMessageId(message.id)}>Delete message</button>
                             ))}
                             <button type="button" role="menuitem" onClick={() => { setConfirmDeleteMessageId(null); setActiveMessageMenu(null); }}>Close</button>
-                          </div>,
-                          document.body,
-                          `message-menu-${message.id}`,
+                          </div>
                         )}
                       </article>
                     );
