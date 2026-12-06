@@ -926,7 +926,7 @@ export default function HomePage() {
         <div className={"mobile-discovery-controls" + (mobilePanel ? " mobile-panel-open mobile-panel-" + mobilePanel : "")}>
           {mobilePanel === null ? (
             <>
-              <button type="button" aria-label="Open pages" onClick={() => setMobilePanel("pages")}>▦</button>
+              <button type="button" aria-label="Open pages" onClick={() => setMobilePanel("pages")}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.7" /></svg></button>
               <span className="mobile-incluna-mark"><BrandMark /></span>
               <button type="button" aria-label="Open menu" onClick={() => setMobilePanel("settings")}>☰</button>
             </>
