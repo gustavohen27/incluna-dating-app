@@ -4350,16 +4350,6 @@ body{background:var(--paper)}
     justify-content: center;
     gap: 16px;
     width: 100%;
-    height: 55px;
-    min-height: 55px;
-    padding-top: 0;
-    padding-bottom: 0;
-    box-sizing: border-box;
-  }
-  .discovery-app-shell .profile-card-actions > button {
-    align-self: center;
-    margin-top: 0;
-    margin-bottom: 0;
   }
   .discovery-app-shell .profile-card-actions > button {
     flex: 0 0 42%;
@@ -4444,14 +4434,14 @@ body{background:var(--paper)}
   overflow: visible;
 }
 .chat-page .chat-message-row.has-context-menu {
-  z-index: 150;
+  z-index: 99999;
   /* content-visibility:auto applies paint containment and clips the popup to the row */
   content-visibility: visible !important;
   contain: none !important;
 }
 .chat-page .chat-message-row .chat-message-context-menu {
   position: absolute;
-  z-index: 200;
+  z-index: 100000;
   top: calc(100% + 8px);
   right: 8px;
   bottom: auto;
@@ -4487,7 +4477,7 @@ body{background:var(--paper)}
     right: 0;
     bottom: auto;
     left: auto;
-    z-index: 300;
+    z-index: 100000;
     width: max-content;
     max-width: min(240px, calc(100vw - 48px));
   }
