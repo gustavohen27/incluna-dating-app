@@ -928,16 +928,26 @@ export function ChatView() {
                         data-message-id={message.id}
                         className={"chat-message-row" + (own ? " own" : " received") + (activeMessageMenu === message.id ? " has-context-menu" : "")}
                         onContextMenu={(event) => { event.preventDefault(); setActiveMessageMenu(message.id); }}
-                        onTouchStart={() => {
+                        onPointerDown={(event) => {
+                          if (event.pointerType === "mouse" && event.button !== 0) return;
                           if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current);
                           messageHoldTimerRef.current = setTimeout(() => {
                             suppressMessageClickRef.current = true;
                             setActiveMessageMenu(message.id);
                           }, 520);
                         }}
-                        onTouchMove={() => { if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current); }}
-                        onTouchEnd={() => { if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current); messageHoldTimerRef.current = null; }}
-                        onTouchCancel={() => { if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current); messageHoldTimerRef.current = null; }}
+                        onPointerUp={() => {
+                          if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current);
+                          messageHoldTimerRef.current = null;
+                        }}
+                        onPointerLeave={() => {
+                          if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current);
+                          messageHoldTimerRef.current = null;
+                        }}
+                        onPointerCancel={() => {
+                          if (messageHoldTimerRef.current) clearTimeout(messageHoldTimerRef.current);
+                          messageHoldTimerRef.current = null;
+                        }}
                       >
                         <div className="chat-message-bubble">
                           <p>{renderMessageBody(message.body)}</p>
