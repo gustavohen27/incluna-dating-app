@@ -184,13 +184,13 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
           <div className="main-photo">
             {profile && <Link className="main-photo-profile-link" href={"/perfil/" + profile.profile_id} aria-label={"View profile of " + publicName} />}
             {activePhotoPath ? <img className="discovery-main-photo-image" src={photoUrl(activePhotoPath)} alt={"Photo " + (activePhoto + 1) + " of " + publicName} fetchPriority="high" decoding="async" /> : <div className="photo-placeholder-mark">i</div>}
-            {likedYou && <span className="discovery-liked-you-tag">♡ This person liked you</span>}
+            
             {distanceLabel && <span className="profile-distance-badge">{distanceLabel}</span>}
             <div className="photo-caption">
               <span className="photo-eyebrow">YOUR NEXT CONNECTION</span>
-              <strong>{profile ? publicName : hasSearched ? "No profiles available" : "Waiting for search"} <span>{profileDetails}</span></strong>
+              <strong>{profile ? publicName : hasSearched ? "No profiles available" : "Waiting for search"} <span>{profileDetails}</span></strong>{likedYou && <span className="discovery-liked-you-tag">♡ This person liked you</span>}
             </div>
-            <span className="photo-status">{profile ? "Public profile information" : hasSearched ? "No profiles found with these filters" : "Apply filters to start searching"}</span>
+            {!profile && <span className="photo-status">{hasSearched ? "No profiles found with these filters" : "Apply filters to start searching"}</span>}
           <div className="photo-thumbnails" aria-label="Other profile photos">
             {Array.from({ length: 5 }, (_, index) => {
               const path = photoPaths[index];
