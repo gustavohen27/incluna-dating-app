@@ -126,31 +126,39 @@ export function ProfileActionMenu({ targetProfileId, ownProfileId, context, onCo
         }}
       >⋮</button>
       {open && typeof document !== "undefined" && createPortal(
-        <div
-          ref={panelRef}
-          className="profile-action-menu-panel profile-action-menu-portal"
-          role="menu"
-          style={panelPosition ? { top: panelPosition.top, right: panelPosition.right } : { top: 80, right: 12 }}
-        >
-          {canUnmatch && <button type="button" role="menuitem" disabled={busy} onClick={() => { if (window.confirm("Remove this Match? The conversation will end for both people, but the history will be preserved on the server.")) void run("unmatch"); }}>Remove Match</button>}
-          {canCancelLike && <button type="button" role="menuitem" disabled={busy} onClick={() => { if (window.confirm("Cancel your like for this profile? If there is a Match, it will also end.")) void run("cancel-like"); }}>Cancel like</button>}
-          <button type="button" role="menuitem" disabled={busy} onClick={() => { if (window.confirm("Block this profile? The connection and conversation will end for both people.")) void run("block"); }}>Block</button>
-          <button type="button" role="menuitem" disabled={busy} onClick={() => setReportOpen((value) => !value)}>Report</button>
-          {reportOpen && (
-            <form className="profile-action-report-form" onSubmit={(event) => { event.preventDefault(); void run("report"); }}>
-              <label>Reason
-                <select value={reason} onChange={(event) => setReason(event.target.value)}>
-                  {reportReasons.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                </select>
-              </label>
-              <label>Details (optional)
-                <textarea value={details} maxLength={2000} rows={3} onChange={(event) => setDetails(event.target.value)} placeholder="Tell us what happened..." />
-              </label>
-              <button type="submit" disabled={busy}>{busy ? "Sending..." : "Submit report"}</button>
-            </form>
-          )}
-          {message && <p role="status">{message}</p>}
-        </div>,
+        <>
+          <button
+            type="button"
+            className="profile-action-menu-backdrop"
+            aria-label="Close actions"
+            onClick={() => { setOpen(false); setReportOpen(false); }}
+          />
+          <div
+            ref={panelRef}
+            className="profile-action-menu-panel profile-action-menu-portal"
+            role="menu"
+            style={panelPosition ? { top: panelPosition.top, right: panelPosition.right } : { top: 80, right: 12 }}
+          >
+            {canUnmatch && <button type="button" role="menuitem" disabled={busy} onClick={() => { if (window.confirm("Remove this Match? The conversation will end for both people, but the history will be preserved on the server.")) void run("unmatch"); }}>Remove Match</button>}
+            {canCancelLike && <button type="button" role="menuitem" disabled={busy} onClick={() => { if (window.confirm("Cancel your like for this profile? If there is a Match, it will also end.")) void run("cancel-like"); }}>Cancel like</button>}
+            <button type="button" role="menuitem" disabled={busy} onClick={() => { if (window.confirm("Block this profile? The connection and conversation will end for both people.")) void run("block"); }}>Block</button>
+            <button type="button" role="menuitem" disabled={busy} onClick={() => setReportOpen((value) => !value)}>Report</button>
+            {reportOpen && (
+              <form className="profile-action-report-form" onSubmit={(event) => { event.preventDefault(); void run("report"); }}>
+                <label>Reason
+                  <select value={reason} onChange={(event) => setReason(event.target.value)}>
+                    {reportReasons.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                </label>
+                <label>Details (optional)
+                  <textarea value={details} maxLength={2000} rows={3} onChange={(event) => setDetails(event.target.value)} placeholder="Tell us what happened..." />
+                </label>
+                <button type="submit" disabled={busy}>{busy ? "Sending..." : "Submit report"}</button>
+              </form>
+            )}
+            {message && <p role="status">{message}</p>}
+          </div>
+        </>,
         document.body
       )}
       {message && !open && <span className="profile-action-menu-status" role="status">{message}</span>}
