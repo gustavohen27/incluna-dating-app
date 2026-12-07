@@ -4547,3 +4547,17 @@ body{background:var(--paper)}
     box-sizing: border-box !important;
   }
 }
+
+
+/* Mobile Discovery: show the "liked you" notice directly beneath the name and age. */
+@media (max-width: 720px) {
+  .discovery-app-shell .photo-caption .discovery-liked-you-tag {
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    display: inline-flex !important;
+    width: fit-content;
+    margin-top: 5px;
+    padding: 5px 9px;
+  }
+}
