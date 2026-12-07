@@ -4515,3 +4515,35 @@ body{background:var(--paper)}
 }
 
 
+
+
+/* Mobile profile action menus: centered modal with a full-screen dismiss layer. */
+@media (max-width: 760px) {
+  .profile-action-menu-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483000 !important;
+    display: block !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: rgba(4, 4, 12, .72) !important;
+    backdrop-filter: blur(5px);
+  }
+  .profile-action-menu-portal {
+    position: fixed !important;
+    top: 50% !important;
+    right: auto !important;
+    left: 50% !important;
+    z-index: 2147483001 !important;
+    width: min( min(360px, calc(100vw - 36px)), 92vw) !important;
+    max-width: calc(100vw - 36px) !important;
+    max-height: min(78dvh, 620px) !important;
+    overflow-y: auto !important;
+    transform: translate(-50%, -50%) !important;
+    box-sizing: border-box !important;
+  }
+}
