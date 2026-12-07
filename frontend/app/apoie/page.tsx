@@ -15,12 +15,7 @@ export default function SupportPage() {
           <Link className="auth-brand" href="/"><img src="/incluna-logo.svg" alt="" /><span>Incluna</span></Link>
           <Link className="profile-back" href="/" aria-label="Back to Discover">←</Link>
         </header>
-        <DonationPixPanel
-          pixKey="d3fc9d4e-3c14-4d4d-98d8-3194aae0ca50"
-          receiverName={process.env.PIX_RECEIVER_NAME?.trim() ?? ""}
-          city={process.env.PIX_RECEIVER_CITY?.trim() ?? ""}
-          wisePaymentUrl="https://wise.com/pay/me/gustavoh3495"
-        />
+        <DonationPixPanel />
       </section>
     </main>
   );
