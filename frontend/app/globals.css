@@ -4561,3 +4561,47 @@ body{background:var(--paper)}
     padding: 5px 9px;
   }
 }
+
+
+/* PWA installation prompt */
+.install-app-prompt {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: max(16px, env(safe-area-inset-left));
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(520px, calc(100% - 32px));
+  margin-inline: auto;
+  padding: 14px 16px;
+  border: 1px solid #554766;
+  border-radius: 14px;
+  background: rgba(25, 22, 32, .97);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .42);
+  backdrop-filter: blur(16px);
+}
+.install-app-copy { display: grid; gap: 4px; min-width: 0; }
+.install-app-copy strong { color: #f5f5ff; font-size: 13px; }
+.install-app-copy span { color: #aaa9c4; font-size: 11px; line-height: 1.45; }
+.install-app-copy .install-app-help { margin-top: 5px; color: #e1d4f1; }
+.install-app-prompt button {
+  flex: 0 0 auto;
+  padding: 9px 13px;
+  border: 0;
+  border-radius: 9px;
+  background: linear-gradient(115deg, #00e5ff, #a855f7 52%, #ff2d95);
+  color: #17131e;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.install-app-prompt button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (max-width: 480px) {
+  .install-app-prompt { gap: 10px; padding: 12px; }
+  .install-app-copy strong { font-size: 12px; }
+  .install-app-copy span { font-size: 10px; }
+  .install-app-prompt button { padding: 9px 10px; font-size: 10px; }
+}
