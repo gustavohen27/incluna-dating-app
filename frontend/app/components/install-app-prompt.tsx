@@ -52,9 +52,11 @@ export function InstallAppPrompt() {
 
   async function installApp() {
     if (installEvent) {
-      await installEvent.prompt();
-      const choice = await installEvent.userChoice;
-      if (choice.outcome === "accepted") {
+      try {
+        await installEvent.prompt();
+        await installEvent.userChoice;
+      } finally {
+        // The browser prompt event can only be used once, even when dismissed.
         setInstallEvent(null);
       }
       return;
