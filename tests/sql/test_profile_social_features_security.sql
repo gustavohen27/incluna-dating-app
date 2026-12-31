@@ -49,14 +49,26 @@ begin
 
   select pg_get_functiondef('private.can_access_conversation_impl(uuid)'::regprocedure)
     into v_definition;
-  if position('message_requests' in v_definition) = 0 then
+  if position('message_requests' in v_definition) = 0
+     or position('r.status = ''accepted''' in v_definition) = 0 then
     raise exception 'Accepted message requests are not authorized for conversation access';
   end if;
 
   select pg_get_functiondef('private.send_message_impl(uuid,text,uuid)'::regprocedure)
     into v_definition;
-  if position('message_requests' in v_definition) = 0 then
+  if position('message_requests' in v_definition) = 0
+     or position('r.status = ''accepted''' in v_definition) = 0 then
     raise exception 'Accepted message requests cannot send messages';
+  end if;
+
+  if not exists (
+    select 1 from pg_indexes
+    where schemaname = 'public'
+      and indexname = 'conversations_one_active_pair_idx'
+      and indexdef ilike '%unique%'
+      and indexdef ilike '%where (status = ''active''::text)%'
+  ) then
+    raise exception 'Active conversations must be unique per participant pair';
   end if;
 
   for v_function in
@@ -167,7 +179,9 @@ begin
   end if;
 
   if position('values (v_sender, 3, ''welcome'', ''welcome:v1'')' in v_definition) = 0
-     or position('returning profile_id into v_created_wallet' in v_definition) = 0 then
+     or position('returning profile_id into v_created_wallet' in v_definition) = 0
+     or position('if v_created_wallet is not null' in v_definition) = 0
+     or position('on conflict (profile_id, external_reference)' in v_definition) = 0 then
     raise exception 'New wallets must receive exactly three welcome Super Likes with an idempotent ledger entry';
   end if;
 
