@@ -455,27 +455,19 @@ $migration$;
 do $send_message$
 declare v_definition text;
 begin
-  select pg_get_functiondef('private.send_message_impl(uuid,text)'::regprocedure)
+  select pg_get_functiondef('private.send_message_impl(uuid,text,uuid)'::regprocedure)
     into v_definition;
   v_definition := replace(
     v_definition,
-    $old$     OR NOT EXISTS (
-       SELECT 1
-       FROM public.likes AS l
-       WHERE l.from_id = v_one AND l.to_id = v_two
-     )
-     OR NOT EXISTS (
-       SELECT 1
-       FROM public.likes AS l
-       WHERE l.from_id = v_two AND l.to_id = v_one
-     )$old$,
-    $new$     OR NOT (
-       (EXISTS (SELECT 1 FROM public.likes AS l WHERE l.from_id = v_one AND l.to_id = v_two)
-        AND EXISTS (SELECT 1 FROM public.likes AS l WHERE l.from_id = v_two AND l.to_id = v_one))
-       OR EXISTS (SELECT 1 FROM public.message_requests AS r
-         WHERE r.status = 'accepted'
-           AND ((r.sender_profile_id = v_one AND r.recipient_profile_id = v_two)
-             OR (r.sender_profile_id = v_two AND r.recipient_profile_id = v_one)))
+    $old$     or not exists (select 1 from public.likes as l where l.from_id = v_one and l.to_id = v_two)
+     or not exists (select 1 from public.likes as l where l.from_id = v_two and l.to_id = v_one)$old$,
+    $new$     or not (
+       (exists (select 1 from public.likes as l where l.from_id = v_one and l.to_id = v_two)
+        and exists (select 1 from public.likes as l where l.from_id = v_two and l.to_id = v_one))
+       or exists (select 1 from public.message_requests as r
+         where r.status = 'accepted'
+           and ((r.sender_profile_id = v_one and r.recipient_profile_id = v_two)
+             or (r.sender_profile_id = v_two and r.recipient_profile_id = v_one)))
      )$new$
   );
   if position('message_requests' in v_definition) = 0 then
