@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - security/profile-photo-integration
+      - feature/incluna-profile-social-updates
   pull_request:
     branches:
       - security/profile-photo-integration
