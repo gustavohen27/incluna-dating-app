@@ -168,7 +168,7 @@ export default async function ProfilePage({
         </div>
 
         <p className="profile-privacy-note">
-          Gender, Interested in, and Religion will remain in a separate step because they require individual consent. Making a field public does not guarantee it will appear in Discover: the backend must also authorize it.
+          Some sensitive profile fields require explicit authorization before they can be stored or displayed. Making a field public does not guarantee it will appear in Discover: the backend must also authorize it.
         </p>
         <div className="profile-account-actions">
           <form action={signOut} className="onboarding-signout">
