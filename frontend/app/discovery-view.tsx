@@ -364,6 +364,8 @@ function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId,
   onActionComplete: (profile: InteractionProfile, action: "unmatch" | "cancel-like" | "block" | "report") => void;
   onLikeBack: (profile: InteractionProfile) => void;
   onPass: (profile: InteractionProfile) => void;
+  onSuperLike: (profile: InteractionProfile) => void;
+  onMessage: (profile: InteractionProfile) => void;
 }) {
   const [page, setPage] = useState(0);
   const pageSize = 3;
