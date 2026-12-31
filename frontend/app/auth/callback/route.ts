@@ -22,7 +22,6 @@ export async function GET(request: Request) {
   const tokenHash = requestUrl.searchParams.get("token_hash");
   const otpType = requestUrl.searchParams.get("type");
   const flowId = getAuthFlowId(requestUrl.searchParams.get("sb_flow_id"));
-  const message = requestUrl.searchParams.get("message") ?? "";
   const next = safeNextPath(requestUrl.searchParams.get("next"));
   const isRecovery = next === "/redefinir-senha";
   const callbackErrors = [
@@ -32,7 +31,6 @@ export async function GET(request: Request) {
     requestUrl.searchParams.get("error_message"),
   ];
 
-  // Supabase can return an error directly in the callback query string.
   if (callbackErrors.some(Boolean)) {
     return errorDestination(
       requestUrl.origin,
@@ -41,33 +39,38 @@ export async function GET(request: Request) {
     );
   }
 
-  if (code || (tokenHash && otpType)) {
-    try {
-      const supabase = await createClient();
-      const result = code
-        ? await supabase.auth.exchangeCodeForSession(code, flowId ? { flowId } : undefined)
-        : await supabase.auth.verifyOtp({
-            token_hash: tokenHash as string,
-            type: otpType as "signup" | "email" | "email_change" | "recovery",
-          });
-      if (!result.error) {
-        const response = NextResponse.redirect(new URL(next, requestUrl.origin));
-        response.cookies.delete("incluna_signup_email");
-        return response;
-      }
+  if (!code && !(tokenHash && otpType)) {
+    return errorDestination(requestUrl.origin, "generic", isRecovery);
+  }
+
+  try {
+    const supabase = await createClient();
+    const result = code
+      ? await supabase.auth.exchangeCodeForSession(code, flowId ? { flowId } : undefined)
+      : await supabase.auth.verifyOtp({
+          token_hash: tokenHash as string,
+          type: otpType as "signup" | "email" | "email_change" | "recovery",
+        });
+
+    if (result.error) {
       return errorDestination(
         requestUrl.origin,
         classifyAuthCallbackError([result.error.code, result.error.message]),
         isRecovery,
       );
-    } catch {
+    }
+
+    // The RPC verifies email_confirmed_at against auth.users server-side.
+    // It is safe to call before profile creation; onboarding syncs it again.
+    const { error: verificationError } = await supabase.rpc("sync_my_profile_email_verification");
+    if (verificationError) {
       return errorDestination(requestUrl.origin, "generic", isRecovery);
     }
-  }
 
-  return errorDestination(requestUrl.origin, "generic", isRecovery);
-    }
+    const response = NextResponse.redirect(new URL(next, requestUrl.origin));
+    response.cookies.delete("incluna_signup_email");
+    return response;
+  } catch {
+    return errorDestination(requestUrl.origin, "generic", isRecovery);
   }
-
-  return errorDestination(requestUrl.origin, "generic", isRecovery);
 }
