@@ -25,7 +25,7 @@ export default async function ProfilePage({
 
   const { data: profile, error } = await supabase
     .from("people")
-    .select("id, data, visibility, is_discoverable")
+    .select("id, data, visibility, is_discoverable, is_verified")
     .eq("user_id", user.id)
     .maybeSingle();
 
@@ -64,7 +64,7 @@ export default async function ProfilePage({
           <Link className="profile-back" href="/" aria-label="Back to Discover" title="Back to Discover"><span aria-hidden="true">←</span></Link>
         </div>
         <span className="eyebrow">YOUR SPACE, YOUR CHOICES</span>
-        <h1>My Profile</h1>
+        <h1>My Profile {profile.is_verified === true && <span className="profile-verified-badge" title="Email verified">✓ Verified</span>}</h1>
         <div className="profile-preview-actions"><Link className="profile-preview-link" href="/perfil/visualizar">View my profile ↗</Link></div>
         <p className="auth-description">
           Organize your information by category and choose what can be shared with others. Everything starts private.
