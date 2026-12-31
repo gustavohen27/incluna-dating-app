@@ -166,6 +166,11 @@ begin
     raise exception 'Super Like spending is not serialized or ledgered';
   end if;
 
+  if position('values (v_sender, 3, ''welcome'', ''welcome:v1'')' in v_definition) = 0
+     or position('returning profile_id into v_locked_sender' in v_definition) = 0 then
+    raise exception 'New wallets must receive exactly three welcome Super Likes with an idempotent ledger entry';
+  end if;
+
   select pg_get_functiondef('private.create_message_request_impl(bigint,text)'::regprocedure)
     into v_definition;
   if position('pg_advisory_xact_lock' in v_definition) = 0
