@@ -495,7 +495,9 @@ begin
               or (r.sender_profile_id = c.participant_two_id and r.recipient_profile_id = c.participant_one_id)))
         )'
   );
-  if position('message_requests' in v_definition) = 0 then
+  if v_definition = pg_get_functiondef('private.can_access_conversation_impl(uuid)'::regprocedure)
+     or position('message_requests' in v_definition) = 0
+     or position('r.status = ''accepted''' in v_definition) = 0 then
     raise exception 'Could not extend conversation access for accepted message requests';
   end if;
   execute v_definition;
@@ -522,7 +524,9 @@ begin
              or (r.sender_profile_id = v_two and r.recipient_profile_id = v_one)))
      )$new$
   );
-  if position('message_requests' in v_definition) = 0 then
+  if v_definition = pg_get_functiondef('private.send_message_impl(uuid,text,uuid)'::regprocedure)
+     or position('message_requests' in v_definition) = 0
+     or position('r.status = ''accepted''' in v_definition) = 0 then
     raise exception 'Could not extend message authorization for accepted requests';
   end if;
   execute v_definition;
