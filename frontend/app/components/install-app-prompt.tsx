@@ -67,7 +67,8 @@ export function InstallAppPrompt() {
   }
 
   return (
-    <aside className="install-app-prompt" aria-label="Install Incluna">\n      <button type="button" className="install-app-dismiss" onClick={() => setDismissed(true)} aria-label="Dismiss install prompt">×</button>
+    <aside className="install-app-prompt" aria-label="Install Incluna">
+      <button type="button" className="install-app-dismiss" onClick={() => setDismissed(true)} aria-label="Dismiss install prompt">×</button>
       <div className="install-app-copy">
         <strong>Tenha o Incluna no seu celular</strong>
         <span>Adicione à tela inicial para abrir como um aplicativo.</span>
