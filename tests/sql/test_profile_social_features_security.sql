@@ -138,6 +138,41 @@ begin
     end if;
   end loop;
 
+  select pg_get_functiondef('private.update_my_profile_bio_impl(text,boolean)'::regprocedure)
+    into v_definition;
+  if position('profile.bio' in v_definition) = 0
+     or position('500' in v_definition) = 0 then
+    raise exception 'Bio storage/visibility validation is missing';
+  end if;
+
+  select pg_get_functiondef('private.remove_my_profile_location_impl()'::regprocedure)
+    into v_definition;
+  if position('for update' in lower(v_definition)) = 0
+     or position('delete from private.profile_locations' in lower(v_definition)) = 0 then
+    raise exception 'Location removal is not serialized with location saves';
+  end if;
+
+  select pg_get_functiondef('private.sync_my_profile_email_verification_impl()'::regprocedure)
+    into v_definition;
+  if position('email_confirmed_at' in v_definition) = 0
+     or position('auth.users' in v_definition) = 0 then
+    raise exception 'Verified status is not derived from Supabase Auth';
+  end if;
+
+  select pg_get_functiondef('private.send_super_like_impl(bigint)'::regprocedure)
+    into v_definition;
+  if position('pg_advisory_xact_lock' in v_definition) = 0
+     or position('super_like_transactions' in v_definition) = 0 then
+    raise exception 'Super Like spending is not serialized or ledgered';
+  end if;
+
+  select pg_get_functiondef('private.create_message_request_impl(bigint,text)'::regprocedure)
+    into v_definition;
+  if position('pg_advisory_xact_lock' in v_definition) = 0
+     or position('message request daily limit' in lower(v_definition)) = 0 then
+    raise exception 'Message requests lack pair serialization or rate limiting';
+  end if;
+
   raise notice 'PASS: profile/social RPC privileges, consent, message authorization and private-table RLS';
 end;
 $test$;
