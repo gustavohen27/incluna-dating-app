@@ -58,8 +58,13 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
     setError("");
     try {
       const supabase = createClient();
-      const { data, error: listError } = await supabase.rpc(meta.rpc);
+      const [{ data, error: listError }, balanceResult] = await Promise.all([
+        supabase.rpc(meta.rpc),
+        kind === "super" ? supabase.rpc("get_my_super_like_balance") : Promise.resolve({ data: null, error: null }),
+      ]);
       if (listError) throw listError;
+      if (balanceResult.error) throw balanceResult.error;
+      if (kind === "super") setSuperLikeBalance(Number(balanceResult.data ?? 0));
       const items = (data ?? []) as Profile[];
       const [{ data: photoData, error: photoError }, { data: distanceRows, error: distanceError }] = items.length === 0
         ? [{ data: [], error: null }, { data: [], error: null }]
