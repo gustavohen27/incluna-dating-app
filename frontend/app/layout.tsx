@@ -22,8 +22,8 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/incluna-icon-192.svg", type: "image/svg+xml", sizes: "192x192" },
-      { url: "/incluna-icon-512.svg", type: "image/svg+xml", sizes: "512x512" },
+      { url: "/incluna-icon-192.svg?v=20261231", type: "image/svg+xml", sizes: "192x192" },
+      { url: "/incluna-icon-512.svg?v=20261231", type: "image/svg+xml", sizes: "512x512" },
     ],
   },
 };
