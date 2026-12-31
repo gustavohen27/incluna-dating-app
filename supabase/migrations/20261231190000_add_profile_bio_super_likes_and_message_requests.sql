@@ -49,7 +49,7 @@ alter table private.consent_events
   add constraint consent_events_consent_type_check check (
     consent_type in (
       'adult_declaration', 'terms', 'privacy',
-      'gender', 'interested_in', 'religion', 'sexuality'
+      'gender', 'interested_in', 'religion', 'photos', 'sexuality'
     )
   );
 
