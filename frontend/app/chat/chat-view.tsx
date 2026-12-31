@@ -748,6 +748,7 @@ export function ChatView() {
   }, [messages.length, selectedId, loadingMessages]);
 
   function selectConversation(conversationId: string) {
+    setConnectionTab("matches");
     setMessages([]);
     messagesConversationIdRef.current = null;
     shouldAutoScrollRef.current = true;
@@ -760,6 +761,7 @@ export function ChatView() {
   }
 
   function backToMatches() {
+    setConnectionTab("matches");
     setMobileConversationOpen(false);
     setSelectedId(null);
     selectedIdRef.current = null;
@@ -1000,7 +1002,8 @@ export function ChatView() {
             <Link href="/perfis-passados">↶ Passed profiles</Link>
             <Link href="/matches">♡ Matches</Link>
             <Link href="/curtidas-recebidas">↙ People Who Like You</Link>
-            <Link href="/curtidas-enviadas">↗ Likes sent</Link>\n            <Link href="/super-likes">★ Super Likes</Link>
+            <Link href="/curtidas-enviadas">↗ Likes sent</Link>
+            <Link href="/super-likes">★ Super Likes</Link>
             <Link href="/pessoas-bloqueadas">⊘ Blocked people</Link>
           </nav>
         )}
