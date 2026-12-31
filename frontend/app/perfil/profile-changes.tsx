@@ -141,7 +141,7 @@ export function ProfileChangesProvider({
 
     const pendingValues: Record<string, string | number | null> = {};
     for (const field of PROFILE_FIELDS) {
-      if (values[field.id] === savedValues[field.id]) continue;
+      if (field.id === "basics.sexuality" || values[field.id] === savedValues[field.id]) continue;
       const raw = values[field.id] ?? "";
       pendingValues[field.id] = raw.trim() === ""
         ? null
