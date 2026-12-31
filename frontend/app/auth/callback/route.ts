@@ -19,6 +19,8 @@ function errorDestination(origin: string, reason: string, isRecovery: boolean) {
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get("code");
+  const tokenHash = requestUrl.searchParams.get("token_hash");
+  const otpType = requestUrl.searchParams.get("type");
   const flowId = getAuthFlowId(requestUrl.searchParams.get("sb_flow_id"));
   const message = requestUrl.searchParams.get("message") ?? "";
   const next = safeNextPath(requestUrl.searchParams.get("next"));
@@ -30,13 +32,6 @@ export async function GET(request: Request) {
     requestUrl.searchParams.get("error_message"),
   ];
 
-  // Secure Email Change may confirm the first address without returning an auth code.
-  if (!code && message.toLowerCase().includes("confirmation link accepted")) {
-    const destination = new URL(next, requestUrl.origin);
-    destination.searchParams.set("email_step", "1");
-    return NextResponse.redirect(destination);
-  }
-
   // Supabase can return an error directly in the callback query string.
   if (callbackErrors.some(Boolean)) {
     return errorDestination(
@@ -46,23 +41,31 @@ export async function GET(request: Request) {
     );
   }
 
-  if (code) {
+  if (code || (tokenHash && otpType)) {
     try {
       const supabase = await createClient();
-      const { error } = await supabase.auth.exchangeCodeForSession(code, flowId ? { flowId } : undefined);
-      if (!error) {
+      const result = code
+        ? await supabase.auth.exchangeCodeForSession(code, flowId ? { flowId } : undefined)
+        : await supabase.auth.verifyOtp({
+            token_hash: tokenHash as string,
+            type: otpType as "signup" | "email" | "email_change" | "recovery",
+          });
+      if (!result.error) {
         const response = NextResponse.redirect(new URL(next, requestUrl.origin));
         response.cookies.delete("incluna_signup_email");
         return response;
       }
-
       return errorDestination(
         requestUrl.origin,
-        classifyAuthCallbackError([error.code, error.message]),
+        classifyAuthCallbackError([result.error.code, result.error.message]),
         isRecovery,
       );
     } catch {
       return errorDestination(requestUrl.origin, "generic", isRecovery);
+    }
+  }
+
+  return errorDestination(requestUrl.origin, "generic", isRecovery);
     }
   }
 
