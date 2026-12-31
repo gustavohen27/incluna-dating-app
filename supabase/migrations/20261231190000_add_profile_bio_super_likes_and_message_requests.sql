@@ -24,6 +24,31 @@ begin
 end;
 $migration$;
 
+-- Extend all explicit public profile projections with the newly approved fields.
+do $projection$
+declare r record; v_definition text; v_updated text;
+begin
+  for r in
+    select p.oid
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'private'
+      and p.prosrc like '%jsonb_object_agg%'
+      and p.prosrc like '%basics.display_name%'
+      and p.prosrc like '%basics.age%'
+  loop
+    v_definition := pg_get_functiondef(r.oid);
+    v_updated := regexp_replace(
+      v_definition,
+      $pattern$('Age'\s*,\s*'basics\.age')$pattern$,
+      $replacement$\1, ('Sexuality', 'basics.sexuality'), ('Bio', 'profile.bio')$replacement$,
+      'g'
+    );
+    if v_updated <> v_definition then execute v_updated; end if;
+  end loop;
+end;
+$projection$;
+
 -- Bio is stored in the existing people.data JSON document and is private by default.
 create or replace function private.update_my_profile_bio_impl(p_bio text, p_is_public boolean)
 returns void
