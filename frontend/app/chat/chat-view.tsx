@@ -749,6 +749,7 @@ export function ChatView() {
 
   function selectConversation(conversationId: string) {
     setConnectionTab("matches");
+    requestedProfileIdRef.current = null;
     setSelectedRequestProfile(null);
     setMessages([]);
     messagesConversationIdRef.current = null;
@@ -763,6 +764,8 @@ export function ChatView() {
 
   function backToMatches() {
     setConnectionTab("matches");
+    requestedProfileIdRef.current = null;
+    window.history.replaceState({}, "", "/chat");
     setSelectedRequestProfile(null);
     setMobileConversationOpen(false);
     setSelectedId(null);
@@ -1040,8 +1043,8 @@ export function ChatView() {
             <span className="chat-count">{connectionTab === "matches" ? conversations.length : messageRequests.filter((item) => item.direction === "incoming").length}</span>
           </div>
           <div className="chat-connection-tabs" role="tablist" aria-label="Your connections">
-            <button type="button" role="tab" aria-selected={connectionTab === "matches"} className={connectionTab === "matches" ? "active" : ""} onClick={() => { setConnectionTab("matches"); setSelectedRequestProfile(null); setSelectedId(null); setMessages([]); setMobileConversationOpen(false); }}>Matches</button>
-            <button type="button" role="tab" aria-selected={connectionTab === "requests"} className={connectionTab === "requests" ? "active" : ""} onClick={() => { setConnectionTab("requests"); setSelectedRequestProfile(null); setSelectedId(null); setMessages([]); setMobileConversationOpen(false); }}>Requests {messageRequests.filter((item) => item.direction === "incoming").length > 0 && <span>{messageRequests.filter((item) => item.direction === "incoming").length}</span>}</button>
+            <button type="button" role="tab" aria-selected={connectionTab === "matches"} className={connectionTab === "matches" ? "active" : ""} onClick={() => { requestedProfileIdRef.current = null; window.history.replaceState({}, "", "/chat"); setConnectionTab("matches"); setSelectedRequestProfile(null); setSelectedId(null); setMessages([]); setMobileConversationOpen(false); }}>Matches</button>
+            <button type="button" role="tab" aria-selected={connectionTab === "requests"} className={connectionTab === "requests" ? "active" : ""} onClick={() => { requestedProfileIdRef.current = null; window.history.replaceState({}, "", "/chat"); setConnectionTab("requests"); setSelectedRequestProfile(null); setSelectedId(null); setMessages([]); setMobileConversationOpen(false); }}>Requests {messageRequests.filter((item) => item.direction === "incoming").length > 0 && <span>{messageRequests.filter((item) => item.direction === "incoming").length}</span>}</button>
           </div>
           <div className="chat-matches-list">
             {loading ? <div className="chat-empty-state">Loading…</div> : connectionTab === "matches" ? (
