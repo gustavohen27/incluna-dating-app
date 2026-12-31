@@ -63,13 +63,13 @@ begin
 
     insert into public.people (data, user_id, visibility)
     values (
-        '{"Name":"Consent Test","Age":25,"Gender":"woman","Interested in":"all","Religion":"Agnostic"}'::jsonb,
+        '{"Name":"Consent Test","Age":25,"Gender":"woman","Interested in":"all","Religion":"Agnostic","Sexuality":"bisexual"}'::jsonb,
         test_user,
-        '{"basics.gender":"public","basics.interested_in":"public","lifestyle.religion":"public"}'::jsonb
+        '{"basics.gender":"public","basics.interested_in":"public","lifestyle.religion":"public","basics.sexuality":"private"}'::jsonb
     );
 
     -- Grant and revoke each optional sensitive-data consent independently.
-    foreach v_consent_type in array array['gender', 'interested_in', 'religion']
+    foreach v_consent_type in array array['gender', 'interested_in', 'religion', 'sexuality']
     loop
         if v_consent_type = 'gender' then
             field_name := 'Gender';
@@ -77,6 +77,9 @@ begin
         elsif v_consent_type = 'interested_in' then
             field_name := 'Interested in';
             field_id := 'basics.interested_in';
+        elsif v_consent_type = 'sexuality' then
+            field_name := 'Sexuality';
+            field_id := 'basics.sexuality';
         else
             field_name := 'Religion';
             field_id := 'lifestyle.religion';
