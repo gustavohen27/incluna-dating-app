@@ -219,6 +219,7 @@ as $function$
     then target.data ->> 'Bio' else null end
   from public.people viewer
   join public.people target on target.id = p_profile_id
+  join public.account_deletion_state target_state on target_state.user_id = target.user_id and target_state.status = 'active'
   where viewer.user_id = auth.uid()
     and p_profile_id <> viewer.id
     and private.session_is_active_impl()
@@ -254,15 +255,15 @@ language plpgsql
 security definer
 set search_path = ''
 as $function$
-declare v_user_id uuid := auth.uid();
+declare v_user_id uuid := auth.uid(); v_profile_id bigint;
 begin
   if v_user_id is null or not public.account_can_write()
      or not private.session_is_active_impl() then
     raise exception 'Active authenticated account required' using errcode = '42501';
   end if;
-  delete from private.profile_locations location
-  using public.people person
-  where person.user_id = v_user_id and location.profile_id = person.id;
+  select id into v_profile_id from public.people where user_id = v_user_id for update;
+  if v_profile_id is null then raise exception 'Profile not found' using errcode = 'P0002'; end if;
+  delete from private.profile_locations location where location.profile_id = v_profile_id;
   update public.people
   set data = coalesce(data, '{}'::jsonb) - 'City',
       visibility = coalesce(visibility, '{}'::jsonb) - 'basics.city'
@@ -618,6 +619,7 @@ as $function$
     ))
   from public.people viewer
   join public.people target on target.id = p_profile_id
+  join public.account_deletion_state target_state on target_state.user_id = target.user_id and target_state.status = 'active'
   where viewer.user_id = auth.uid()
     and target.id <> viewer.id
     and private.session_is_active_impl()
@@ -836,6 +838,7 @@ as $function$
     then target.data ->> 'Bio' else null end
   from public.people viewer
   join public.people target on target.id = p_profile_id
+  join public.account_deletion_state target_state on target_state.user_id = target.user_id and target_state.status = 'active'
   where viewer.user_id = auth.uid()
     and p_profile_id <> viewer.id
     and private.session_is_active_impl()
@@ -1298,6 +1301,7 @@ as $function$
   select target.is_verified
   from public.people viewer
   join public.people target on target.id = p_profile_id
+  join public.account_deletion_state target_state on target_state.user_id = target.user_id and target_state.status = 'active'
   where viewer.user_id = auth.uid()
     and p_profile_id <> viewer.id
     and private.session_is_active_impl()
@@ -1597,6 +1601,7 @@ as $function$
     then target.data ->> 'Bio' else null end
   from public.people viewer
   join public.people target on target.id = p_profile_id
+  join public.account_deletion_state target_state on target_state.user_id = target.user_id and target_state.status = 'active'
   where viewer.user_id = auth.uid()
     and p_profile_id <> viewer.id
     and private.session_is_active_impl()
