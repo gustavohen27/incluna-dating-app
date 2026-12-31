@@ -877,6 +877,7 @@ export default function HomePage() {
           <Link className="nav-link" href="/matches"><span>♡</span> Matches</Link>
           <Link className="nav-link" href="/curtidas-recebidas"><span>↙</span> People Who Like You</Link>
           <Link className="nav-link" href="/curtidas-enviadas"><span>↗</span> Likes sent</Link>
+          <Link className="nav-link" href="/super-likes"><span>★</span> Super Likes</Link>
           <Link className="nav-link" href="/pessoas-bloqueadas"><span>⊘</span> Blocked people</Link>
         </nav>
 
