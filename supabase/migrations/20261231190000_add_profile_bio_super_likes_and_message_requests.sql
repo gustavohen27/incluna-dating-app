@@ -460,11 +460,13 @@ begin
   v_definition := replace(
     v_definition,
     $old$     OR NOT EXISTS (
-       SELECT 1 FROM public.likes AS l
+       SELECT 1
+       FROM public.likes AS l
        WHERE l.from_id = v_one AND l.to_id = v_two
      )
      OR NOT EXISTS (
-       SELECT 1 FROM public.likes AS l
+       SELECT 1
+       FROM public.likes AS l
        WHERE l.from_id = v_two AND l.to_id = v_one
      )$old$,
     $new$     OR NOT (
