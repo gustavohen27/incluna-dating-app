@@ -20,7 +20,7 @@ type ProfileViewerProps = {
   ownProfileId?: number;
 };
 
-export function ProfileViewer({ name, age, distanceKm, fields, photos, ownProfile, profileId, ownProfileId }: ProfileViewerProps) {
+export function ProfileViewer({ name, age, distanceKm, fields, photos, ownProfile, profileId, ownProfileId, bio }: ProfileViewerProps) {
   const [activePhoto, setActivePhoto] = useState(0);
   const [likeBusy, setLikeBusy] = useState(false);
   const [likeSent, setLikeSent] = useState(false);
@@ -85,7 +85,7 @@ export function ProfileViewer({ name, age, distanceKm, fields, photos, ownProfil
             </div>
           </div>
         ) : <p className="profile-view-empty">No photos available to display.</p>}
-        <div className="profile-view-groups">
+        {bio && bio.trim() && <section className="profile-view-bio" aria-labelledby="profile-view-bio-title"><span className="eyebrow">ABOUT</span><h2 id="profile-view-bio-title">Bio</h2><p>{bio}</p></section>}\n        <div className="profile-view-groups">
           {grouped.map((group) => <details className="profile-view-group" key={group.title} open={false}>
             <summary><h2>{group.title}</h2><span>{group.fields.length} {group.fields.length === 1 ? "type" : "types"}</span><i aria-hidden="true" /></summary>
             <div className="profile-view-fields">
