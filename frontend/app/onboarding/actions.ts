@@ -73,7 +73,11 @@ export async function saveOnboardingProfile(formData: FormData) {
       .eq("user_id", user.id)
       .maybeSingle();
 
-    if (profileAfterInsert) {\n      const { error: syncError } = await supabase.rpc("sync_my_profile_email_verification");\n      if (syncError) redirect("/onboarding?error=generic");\n      redirect("/");\n    }
+    if (profileAfterInsert) {
+      const { error: syncError } = await supabase.rpc("sync_my_profile_email_verification");
+      if (syncError) redirect("/onboarding?error=generic");
+      redirect("/");
+    }
     redirect("/onboarding?error=generic");
   }
 
