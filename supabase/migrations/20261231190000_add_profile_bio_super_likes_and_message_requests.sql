@@ -1139,3 +1139,46 @@ grant execute on function private.sync_my_profile_email_verification_impl() to a
 grant execute on function private.get_public_profile_verification_impl(bigint) to authenticated;
 
 grant execute on function private.set_my_profile_sexuality_impl(text, boolean, text) to authenticated;
+
+
+-- A wallet-opening grant is recorded in the same immutable ledger as later purchases.
+create or replace function private.record_super_like_wallet_opening_grant()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  insert into public.super_like_transactions(profile_id, amount, kind)
+  values (new.profile_id, new.balance, 'welcome');
+  return new;
+end;
+$function$;
+revoke all on function private.record_super_like_wallet_opening_grant() from public, anon, authenticated;
+drop trigger if exists record_super_like_wallet_opening_grant on public.super_like_wallets;
+create trigger record_super_like_wallet_opening_grant
+after insert on public.super_like_wallets
+for each row execute function private.record_super_like_wallet_opening_grant();
+
+-- Purchase orders are a provider-neutral foundation; no payment provider is
+-- enabled until pricing, provider and webhook verification are explicitly added.
+create table if not exists public.super_like_purchase_orders (
+  id uuid primary key default gen_random_uuid(),
+  profile_id bigint not null references public.people(id) on delete cascade,
+  package_code text not null,
+  credits integer not null check (credits > 0 and credits <= 1000),
+  amount_minor integer not null check (amount_minor > 0),
+  currency_code text not null check (currency_code ~ '^[A-Z]{3}$'),
+  status text not null default 'pending' check (status in ('pending','paid','failed','cancelled','refunded')),
+  payment_provider text,
+  provider_reference text,
+  created_at timestamptz not null default clock_timestamp(),
+  updated_at timestamptz not null default clock_timestamp()
+);
+create unique index if not exists super_like_purchase_provider_reference_uidx
+  on public.super_like_purchase_orders(payment_provider, provider_reference)
+  where provider_reference is not null;
+create index if not exists super_like_purchase_profile_recent_idx
+  on public.super_like_purchase_orders(profile_id, created_at desc);
+alter table public.super_like_purchase_orders enable row level security;
+revoke all on public.super_like_purchase_orders from public, anon, authenticated;
