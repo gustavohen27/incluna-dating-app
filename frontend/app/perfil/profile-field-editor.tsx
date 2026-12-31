@@ -29,7 +29,7 @@ export function ProfileFieldEditor({
                 <option value="" disabled>Select an option</option>
                 {field.options?.map((option) => <option value={option} key={option}>{field.optionLabels?.[option] ?? option}</option>)}
               </select>
-              <label className="profile-sexuality-consent">
+              <label className="profile-sexuality-consent profile-consent-checkbox">
                 <input type="checkbox" name="consent" defaultChecked={Boolean(value)} required />
                 <span>I explicitly consent to providing and processing this sensitive profile information. It remains private unless I choose to make it public.</span>
               </label>
