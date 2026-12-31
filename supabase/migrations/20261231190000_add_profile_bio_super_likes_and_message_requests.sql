@@ -332,7 +332,12 @@ begin
   if v_sender is null or v_sender = p_target_profile_id then
     raise exception 'Invalid target profile' using errcode = '22023';
   end if;
-  if not private.profile_is_discoverable_impl(p_target_profile_id)
+  if (
+       not private.profile_is_discoverable_impl(p_target_profile_id)
+       and not exists (select 1 from public.likes l where
+         (l.from_id = v_sender and l.to_id = p_target_profile_id)
+         or (l.from_id = p_target_profile_id and l.to_id = v_sender))
+     )
      or exists (select 1 from public.blocks b where
        (b.blocker_id = v_sender and b.blocked_id = p_target_profile_id)
        or (b.blocker_id = p_target_profile_id and b.blocked_id = v_sender)) then
@@ -531,6 +536,51 @@ as $function$
 $function$;
 revoke all on function public.create_message_request(bigint,text) from public, anon;
 grant execute on function public.create_message_request(bigint,text) to authenticated;
+
+create or replace function private.get_profile_for_message_request_impl(p_profile_id bigint)
+returns table(profile_id bigint, public_data jsonb)
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select target.id,
+    jsonb_strip_nulls(jsonb_build_object(
+      'Name', case when target.visibility ->> 'basics.display_name' = 'public' then target.data -> 'Name' end,
+      'Age', case when target.visibility ->> 'basics.age' = 'public' then target.data -> 'Age' end,
+      'Bio', case when target.visibility ->> 'profile.bio' = 'public' then target.data -> 'Bio' end,
+      'Sexuality', case when target.visibility ->> 'basics.sexuality' = 'public' then target.data -> 'Sexuality' end,
+      'Verified', case when target.visibility ->> 'profile.verified' = 'public' then target.data -> 'Verified' end
+    ))
+  from public.people viewer
+  join public.people target on target.id = p_profile_id
+  where viewer.user_id = auth.uid()
+    and target.id <> viewer.id
+    and private.session_is_active_impl()
+    and public.account_can_write()
+    and (
+      private.profile_is_discoverable_impl(target.id)
+      or exists (select 1 from public.likes l where
+        (l.from_id = viewer.id and l.to_id = target.id)
+        or (l.from_id = target.id and l.to_id = viewer.id))
+    )
+    and not exists (select 1 from public.blocks b where
+      (b.blocker_id = viewer.id and b.blocked_id = target.id)
+      or (b.blocker_id = target.id and b.blocked_id = viewer.id));
+$function$;
+revoke all on function private.get_profile_for_message_request_impl(bigint) from public, anon, authenticated;
+
+create or replace function public.get_profile_for_message_request(p_profile_id bigint)
+returns table(profile_id bigint, public_data jsonb)
+language sql
+stable
+security invoker
+set search_path = ''
+as $function$
+  select * from private.get_profile_for_message_request_impl(p_profile_id);
+$function$;
+revoke all on function public.get_profile_for_message_request(bigint) from public, anon;
+grant execute on function public.get_profile_for_message_request(bigint) to authenticated;
 
 create or replace function private.list_my_message_requests_impl()
 returns table(request_id uuid, other_profile_id bigint, other_public_data jsonb, initial_message text, created_at timestamptz, direction text)
@@ -2007,3 +2057,5 @@ create index if not exists super_like_purchase_profile_recent_idx
   on public.super_like_purchase_orders(profile_id, created_at desc);
 alter table public.super_like_purchase_orders enable row level security;
 revoke all on public.super_like_purchase_orders from public, anon, authenticated;
+
+grant execute on function private.get_profile_for_message_request_impl(bigint) to authenticated;
