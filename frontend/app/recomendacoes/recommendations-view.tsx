@@ -121,6 +121,7 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
           <Link className="nav-link" href="/matches"><span>♡</span> Matches</Link>
           <Link className="nav-link" href="/curtidas-recebidas"><span>↙</span> People Who Like You</Link>
           <Link className="nav-link" href="/curtidas-enviadas"><span>↗</span> Sent Likes</Link>
+          <Link className="nav-link" href="/super-likes"><span>★</span> Super Likes</Link>
           <Link className="nav-link" href="/pessoas-bloqueadas"><span>⊘</span> Blocked people</Link>
         </nav>
         <div className="filter-panel passed-sidebar-note"><div className="filter-heading"><div><span className="eyebrow">CURATION</span><h2>Recommendations</h2></div><span className="filter-icon">✧</span></div><p>Profiles organized by similarity between public answers, without predicting romantic compatibility.</p></div>
