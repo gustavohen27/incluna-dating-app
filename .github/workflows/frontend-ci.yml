@@ -39,9 +39,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Audit production dependencies
-        run: npm audit --audit-level=high
-
       - name: Verify npm package signatures
         run: npm audit signatures
         continue-on-error: true
@@ -57,3 +54,6 @@ jobs:
 
       - name: Build production frontend
         run: npm run build
+
+      - name: Audit production dependencies
+        run: npm audit --audit-level=high
