@@ -79,6 +79,40 @@ begin
 end;
 $consent$;
 
+-- The public/private visibility RPC also enforces the sexuality consent ledger.
+do $visibility$
+declare v_definition text;
+begin
+  select pg_get_functiondef('private.update_my_visibility(jsonb)'::regprocedure)
+    into v_definition;
+  v_definition := replace(
+    v_definition,
+    $old$            'basics.interested_in',$old$,
+    $new$            'basics.interested_in',
+            'basics.sexuality',$new$
+  );
+  v_definition := replace(
+    v_definition,
+    $old$            when 'basics.interested_in' then 'interested_in'
+            else null$new$,
+    $new$            when 'basics.interested_in' then 'interested_in'
+            when 'basics.sexuality' then 'sexuality'
+            else null$new$
+  );
+  v_definition := replace(
+    v_definition,
+    $old$                when 'religion' then profile_data ->> 'Religion'$old$,
+    $new$                when 'religion' then profile_data ->> 'Religion'
+                when 'sexuality' then profile_data ->> 'Sexuality'$new$
+  );
+  if position('basics.sexuality' in v_definition) = 0
+     or position('when ''sexuality'' then profile_data' in v_definition) = 0 then
+    raise exception 'Could not extend profile visibility validation for sexuality';
+  end if;
+  execute v_definition;
+end;
+$visibility$;
+
 create or replace function private.set_my_profile_sexuality_impl(
   p_value text,
   p_granted boolean,
