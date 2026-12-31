@@ -1248,7 +1248,8 @@ export function ChatView() {
           )}
         </section>
       </section>
-      {requestNotice && <p className="chat-page-notice" role="status">{requestNotice}</p>}\n      {!selectedConversation && !selectedRequestProfile && error && <p className="chat-page-error" role="alert">{error}</p>}
+      {requestNotice && <p className="chat-page-notice" role="status">{requestNotice}</p>}
+      {!selectedConversation && !selectedRequestProfile && error && <p className="chat-page-error" role="alert">{error}</p>}
     </main>
   );
 }
