@@ -43,6 +43,9 @@ export async function saveOnboardingProfile(formData: FormData) {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) redirect("/login");
 
+  const { error: verificationError } = await supabase.rpc("sync_my_profile_email_verification");
+  if (verificationError) redirect("/onboarding?error=generic");
+
   const { data: existingProfile, error: lookupError } = await supabase
     .from("people")
     .select("id")
@@ -85,7 +88,5 @@ export async function saveOnboardingProfile(formData: FormData) {
     });
     if (locationError) redirect("/perfil?location_error=save");
   }
-  const { error: verificationError } = await supabase.rpc("sync_my_profile_email_verification");
-  if (verificationError) redirect("/onboarding?error=generic");
   redirect("/");
 }
