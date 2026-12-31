@@ -13,7 +13,7 @@ export default function PrivacyPage() {
         <ul>
           <li><strong>Account:</strong> email address, identifiers, and information required for authentication. Passwords are managed by the authentication service; Incluna does not store them in plain text.</li>
           <li><strong>Profile and location:</strong> name, age, city, connection goal, relationship status, and optional personality, appearance, and lifestyle information that you provide. When you choose a location or authorize GPS, Incluna processes approximate coordinates to associate your profile with a region and calculate distances; you do not need to provide your home address.</li>
-          <li><strong>Potentially sensitive data:</strong> information about religion, gender, or romantic/sexual interests, depending on the fields offered and completed. Processing this data requires enhanced protection and a valid legal basis under the LGPD.</li>
+          <li><strong>Potentially sensitive data:</strong> information about religion, gender, sexuality, or romantic/sexual interests, depending on the fields offered and completed. Processing this data requires enhanced protection and a valid legal basis under the LGPD.</li>
           <li><strong>Photos:</strong> images you submit. Current processing re-encodes images and removes embedded metadata, such as EXIF data, when present.</li>
           <li><strong>Security and usage:</strong> consents, preferences, likes, blocks, reports, and technical records necessary to protect the account and service, depending on the features actually enabled.</li>
           <li><strong>Age requirement:</strong> a declaration that you are at least 18 years old. The prototype currently does not perform document or biometric age verification.</li>
