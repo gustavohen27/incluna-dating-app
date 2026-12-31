@@ -421,6 +421,7 @@ as $function$
   from public.people viewer
   join public.super_likes sent on sent.from_profile_id = viewer.id
   join public.people target on target.id = sent.to_profile_id
+  join public.account_deletion_state target_state on target_state.user_id = target.user_id and target_state.status = 'active'
   left join public.super_like_wallets wallet on wallet.profile_id = viewer.id
   where viewer.user_id = auth.uid()
     and private.session_is_active_impl()
@@ -665,6 +666,7 @@ as $function$
   from public.people viewer
   join public.message_requests r on viewer.id = r.recipient_profile_id or viewer.id = r.sender_profile_id
   join public.people other on other.id = case when viewer.id = r.recipient_profile_id then r.sender_profile_id else r.recipient_profile_id end
+  join public.account_deletion_state other_state on other_state.user_id = other.user_id and other_state.status = 'active'
   where viewer.user_id = auth.uid() and r.status = 'pending'
     and private.session_is_active_impl() and public.account_can_write()
     and not exists (select 1 from public.blocks b where
