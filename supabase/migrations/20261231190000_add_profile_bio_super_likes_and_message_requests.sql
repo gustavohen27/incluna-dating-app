@@ -1,7 +1,8 @@
 -- Incluna pre-launch profile and social interaction foundations.
 -- All client writes go through authenticated RPCs; direct table access remains revoked.
 
--- Extend the existing field validator rather than duplicating its allowlist.
+-- City is optional because location can be removed at any time. Sexuality is
+-- intentionally excluded from the generic field editor and uses the consent RPC below.
 do $migration$
 declare v_definition text;
 begin
@@ -9,24 +10,9 @@ begin
     into v_definition;
   v_definition := replace(
     v_definition,
-    $old$when 'basics.relationship_type' then 'Relationship type'$old$,
-    $new$when 'basics.relationship_type' then 'Relationship type'
-        when 'basics.sexuality' then 'Sexuality'$new$
-  );
-  v_definition := replace(
-    v_definition,
-    $old$when 'basics.relationship_type' then array['monogamous','open-relationship','polygamous']$old$,
-    $new$when 'basics.relationship_type' then array['monogamous','open-relationship','polygamous']
-            when 'basics.sexuality' then array['heterosexual','homosexual','bisexual','pansexual','asexual','other']$new$
-  );
-  v_definition := replace(
-    v_definition,
     $old$        'basics.city',$old$,
-    $new$new$
+    $new$$new$
   );
-  if position('basics.sexuality' in v_definition) = 0 then
-    raise exception 'Could not extend the existing profile field validator for sexuality';
-  end if;
   execute v_definition;
 end;
 $migration$;
@@ -55,6 +41,93 @@ begin
   end loop;
 end;
 $projection$;
+
+-- Sexuality is sensitive profile data and follows the existing explicit-consent ledger.
+alter table private.consent_events
+  drop constraint if exists consent_events_consent_type_check;
+alter table private.consent_events
+  add constraint consent_events_consent_type_check check (
+    consent_type in (
+      'adult_declaration', 'terms', 'privacy',
+      'gender', 'interested_in', 'religion', 'sexuality'
+    )
+  );
+
+do $consent$
+declare v_definition text;
+begin
+  select pg_get_functiondef('private.record_profile_consent(text,boolean,text)'::regprocedure)
+    into v_definition;
+  v_definition := replace(
+    v_definition,
+    $old$    elsif p_consent_type = 'religion' then
+        field_name := 'Religion';
+        field_id := 'lifestyle.religion';
+    else$old$,
+    $new$    elsif p_consent_type = 'religion' then
+        field_name := 'Religion';
+        field_id := 'lifestyle.religion';
+    elsif p_consent_type = 'sexuality' then
+        field_name := 'Sexuality';
+        field_id := 'basics.sexuality';
+    else$new$
+  );
+  if position('field_id := ''basics.sexuality''' in v_definition) = 0 then
+    raise exception 'Could not extend the profile consent RPC for sexuality';
+  end if;
+  execute v_definition;
+end;
+$consent$;
+
+create or replace function private.set_my_profile_sexuality_impl(
+  p_value text,
+  p_granted boolean,
+  p_version text default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare v_user_id uuid := auth.uid(); v_value text := btrim(coalesce(p_value, ''));
+begin
+  if v_user_id is null or not public.account_can_write()
+     or not private.session_is_active_impl() then
+    raise exception 'Active authenticated account required' using errcode = '42501';
+  end if;
+  if p_granted is null then raise exception 'Consent decision is required' using errcode = '22023'; end if;
+  if not p_granted then
+    perform private.record_profile_consent('sexuality', false, null);
+    return;
+  end if;
+  if v_value not in ('heterosexual','homosexual','bisexual','pansexual','asexual','other')
+     or nullif(btrim(coalesce(p_version, '')), '') is null then
+    raise exception 'Invalid sexuality or missing consent version' using errcode = '22023';
+  end if;
+  update public.people
+    set data = jsonb_set(coalesce(data, '{}'::jsonb), '{Sexuality}', to_jsonb(v_value), true),
+        visibility = coalesce(visibility, '{}'::jsonb) || jsonb_build_object('basics.sexuality', 'private')
+    where user_id = v_user_id;
+  if not found then raise exception 'Profile not found' using errcode = 'P0002'; end if;
+  perform private.record_profile_consent('sexuality', true, p_version);
+end;
+$function$;
+revoke all on function private.set_my_profile_sexuality_impl(text,boolean,text) from public, anon, authenticated;
+
+create or replace function public.set_my_profile_sexuality(
+  p_value text,
+  p_granted boolean,
+  p_version text default null
+)
+returns void
+language sql
+security invoker
+set search_path = ''
+as $function$
+  select private.set_my_profile_sexuality_impl(p_value, p_granted, p_version);
+$function$;
+revoke all on function public.set_my_profile_sexuality(text,boolean,text) from public, anon;
+grant execute on function public.set_my_profile_sexuality(text,boolean,text) to authenticated;
 
 -- Bio is stored in the existing people.data JSON document and is private by default.
 create or replace function private.update_my_profile_bio_impl(p_bio text, p_is_public boolean)
@@ -1064,3 +1137,5 @@ grant execute on function private.list_my_message_requests_impl() to authenticat
 grant execute on function private.respond_to_message_request_impl(uuid, boolean) to authenticated;
 grant execute on function private.sync_my_profile_email_verification_impl() to authenticated;
 grant execute on function private.get_public_profile_verification_impl(bigint) to authenticated;
+
+grant execute on function private.set_my_profile_sexuality_impl(text, boolean, text) to authenticated;
