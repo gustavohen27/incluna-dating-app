@@ -946,11 +946,11 @@ export function ChatView() {
       });
       if (sendError) throw sendError;
       const sent = (data as ChatMessage[] | null)?.[0];
-      if (sent && conversationIdRef.current === conversationId && messagesConversationIdRef.current === conversationId) {
+      if (sent && selectedIdRef.current === conversationId && messagesConversationIdRef.current === conversationId) {
         shouldAutoScrollRef.current = true;
         setHasNewMessages(false);
         setMessages((current) => {
-          if (conversationIdRef.current !== conversationId || messagesConversationIdRef.current !== conversationId) return current;
+          if (selectedIdRef.current !== conversationId || messagesConversationIdRef.current !== conversationId) return current;
           return current.some((item) => item.id === sent.id) ? current : [...current, sent];
         });
       }
@@ -960,13 +960,13 @@ export function ChatView() {
       } catch {
         // The successful send remains confirmed by the server response.
       }
-      if (conversationIdRef.current === conversationId) {
+      if (selectedIdRef.current === conversationId) {
         setDraft((current) => current === body ? "" : current);
       }
       await loadConversations();
       await supabase.rpc("mark_conversation_read", { p_conversation_id: conversationId });
     } catch (cause) {
-      if (conversationIdRef.current === conversationId) {
+      if (selectedIdRef.current === conversationId) {
         setError(cause instanceof Error && cause.message.includes("message_rate_limited") ? "You are sending messages too quickly. Wait one minute before trying again." : cause instanceof Error && cause.message.includes("too_many_message_links") ? "Send no more than three links per message." : cause instanceof Error && (cause.message.includes("unsupported_message_link") || cause.message.includes("invalid_message_link")) ? "One of the links is not allowed. Use valid HTTP or HTTPS addresses without login credentials." : cause instanceof Error && cause.message.includes("conversation_not_available") ? "This conversation is no longer available." : cause instanceof Error ? cause.message : "Could not send the message.");
       }
     } finally {
