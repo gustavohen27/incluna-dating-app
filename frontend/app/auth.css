@@ -1527,3 +1527,32 @@ button:focus-visible,a:focus-visible,summary:focus-visible { outline-color: #00e
   z-index: 9999 !important;
   isolation: isolate;
 }
+
+
+/* Mobile interaction and text rendering refinements. */
+@media (max-width: 760px) {
+  .profile-field-controls { align-items: center; }
+  .profile-field-privacy { width: 100%; display: flex; justify-content: center; align-items: center; }
+  .profile-field-privacy .visibility-switch { margin-inline: auto; }
+  .auth-form input:not([type="checkbox"]),
+  .auth-form input[type="email"],
+  .auth-form input[type="password"] { font-size: 16px !important; }
+  .mobile-incluna-mark .brand-mark { width: 38px !important; height: 38px !important; opacity: .7 !important; }
+}
+html, body, input, textarea, select, button {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.profile-bio-section { margin: 24px 0; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: rgba(17,17,34,.65); }
+.profile-bio-section h2 { margin: 5px 0 8px; color: #f5f5ff; font-size: 18px; }
+.profile-bio-section > p { margin: 0 0 13px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.profile-bio-form { display: grid; gap: 11px; }
+.profile-bio-form textarea { width: 100%; min-height: 112px; resize: vertical; box-sizing: border-box; padding: 12px; border: 1px solid #343250; border-radius: 9px; background: #0d0d1b; color: #f5f5ff; font: inherit; font-size: 14px; }
+.profile-bio-visibility { display: flex; align-items: center; gap: 9px; color: #c8c5dc; font-size: 12px; }
+.profile-bio-visibility input { accent-color: #a855f7; }
+.profile-bio-form > button { justify-self: start; min-height: 38px; padding: 8px 17px; border: 0; border-radius: 9px; background: var(--neon-gradient); color: #090914; font-weight: 700; cursor: pointer; }
+.profile-location-remove-button { margin-top: 8px; padding: 8px 12px; border: 1px solid rgba(255,45,149,.45); border-radius: 8px; background: transparent; color: #ff9bc7; font: inherit; font-size: 12px; cursor: pointer; }
+.profile-location-remove-button:disabled { opacity: .55; cursor: wait; }
+.profile-view-bio { margin: 18px 0 22px; padding: 16px 18px; border: 1px solid #343250; border-radius: 12px; background: #111122; }
+.profile-view-bio h2 { margin: 5px 0 8px; font-size: 17px; color: #f5f5ff; }
+.profile-view-bio p { margin: 0; color: #d8d4e6; font-size: 14px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
