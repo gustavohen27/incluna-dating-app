@@ -19,6 +19,11 @@ begin
     $new$when 'basics.relationship_type' then array['monogamous','open-relationship','polygamous']
             when 'basics.sexuality' then array['heterosexual','homosexual','bisexual','pansexual','asexual','other']$new$
   );
+  v_definition := replace(
+    v_definition,
+    $old$        'basics.city',$old$,
+    $new$new$
+  );
   if position('basics.sexuality' in v_definition) = 0 then
     raise exception 'Could not extend the existing profile field validator for sexuality';
   end if;
