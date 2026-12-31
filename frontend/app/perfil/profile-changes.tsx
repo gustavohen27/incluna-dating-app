@@ -75,7 +75,7 @@ export function ProfileChangesProvider({
   useEffect(() => {
     function handleLocationUpdated(event: Event) {
       const detail = (event as CustomEvent<{ city?: string }>).detail;
-      if (!detail?.city) return;
+      if (!detail || typeof detail.city !== "string") return;
       setValues((current) => ({ ...current, "basics.city": detail.city ?? "" }));
       setSavedValues((current) => ({ ...current, "basics.city": detail.city ?? "" }));
     }
