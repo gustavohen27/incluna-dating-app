@@ -64,6 +64,15 @@ export function ProfileChangesProvider({
   const [isSaving, setIsSaving] = useState(false);
   const [status, setStatus] = useState("");
 
+  useEffect(() => {
+    setValues(initialValues);
+    setSavedValues(initialValues);
+    setFieldVisibilityState(visibility);
+    setSavedVisibility(visibility);
+    setDiscoverableState(isDiscoverable);
+    setSavedDiscoverable(isDiscoverable);
+  }, [initialValues, visibility, isDiscoverable]);
+
   // router.refresh() can update the server-rendered gallery without remounting
   // this provider. Reconcile the authoritative photo records so newly uploaded
   // photos can be changed immediately, without requiring a full page reload.
@@ -165,7 +174,7 @@ export function ProfileChangesProvider({
       });
       if (error) {
         setStatus(error.message.includes("Name and age")
-          ? "To appear in Discover, your name, age, and city must be filled in and public."
+          ? "To appear in Discover, your name and age must be filled in and public."
           : "Could not save. No changes were applied.");
         return;
       }
@@ -217,7 +226,7 @@ export function ProfileChangesPanel() {
       <div className="profile-discovery-visibility-copy">
         <span className="eyebrow">PRIVACY CONTROLS</span>
         <h2 id="profile-discovery-visibility-title">Appear in Discover</h2>
-        <p>When enabled, your profile can be discovered. Your name, age, and city must each be filled in and public. All other fields and photos keep their own settings.</p>
+        <p>When enabled, your profile can be discovered. Your name and age must each be filled in and public. Location is optional. All other fields and photos keep their own settings.</p>
       </div>
       <button
         type="button"
