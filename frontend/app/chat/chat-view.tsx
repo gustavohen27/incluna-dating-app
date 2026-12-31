@@ -749,6 +749,7 @@ export function ChatView() {
 
   function selectConversation(conversationId: string) {
     setConnectionTab("matches");
+    setSelectedRequestProfile(null);
     setMessages([]);
     messagesConversationIdRef.current = null;
     shouldAutoScrollRef.current = true;
@@ -762,6 +763,7 @@ export function ChatView() {
 
   function backToMatches() {
     setConnectionTab("matches");
+    setSelectedRequestProfile(null);
     setMobileConversationOpen(false);
     setSelectedId(null);
     selectedIdRef.current = null;
