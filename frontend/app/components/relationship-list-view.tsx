@@ -41,7 +41,7 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
   const [busyId, setBusyId] = useState<number | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(true);\n  const [superLikeBalance, setSuperLikeBalance] = useState<number | null>(null);
   const meta = titles[kind];
   const cacheKey = String(ownProfileId) + ":" + kind;
 
@@ -90,7 +90,7 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
     } finally {
       setLoading(false);
     }
-  }, [meta.rpc, cacheKey]);
+  }, [meta.rpc, cacheKey, kind]);
 
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
@@ -172,7 +172,7 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
         <header className="topbar"><div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> {meta.title}</div><div className="topbar-right"><DonationNavLink /><Link className="messages-link" href="/chat">Messages <span aria-hidden="true">✉</span></Link><Link className="profile-link" href="/perfil">Profile <span>↗</span></Link><Link className="settings-link" href="/configuracoes" aria-label="Settings" title="Settings">⚙</Link></div></header>
         <div className="content-area passed-content">
           <section className="welcome-row"><div><span className="eyebrow">{meta.eyebrow}</span><h2>{meta.title}</h2></div><p>{meta.description}</p></section>
-          <div className="passed-toolbar"><span>{profiles.length} {profiles.length === 1 ? "profile" : "profiles"} in this list</span><button className="interaction-refresh-icon" type="button" onClick={() => void load(true)} disabled={loading || busyId !== null} aria-label="Refresh list" title="Refresh list"><span aria-hidden="true">⟳</span></button></div>
+          {kind === "super" && <section className="super-like-wallet"><div><span className="eyebrow">YOUR WALLET</span><strong>{superLikeBalance === null ? "—" : superLikeBalance} Super Likes available</strong><p>Purchase integration is not active yet. The secure wallet and transaction ledger are prepared for a future checkout.</p></div><span className="super-like-wallet-star">★</span></section>}\n          <div className="passed-toolbar"><span>{profiles.length} {profiles.length === 1 ? "profile" : "profiles"} in this list</span><button className="interaction-refresh-icon" type="button" onClick={() => void load(true)} disabled={loading || busyId !== null} aria-label="Refresh list" title="Refresh list"><span aria-hidden="true">⟳</span></button></div>
           {notice && <p className="passed-notice" role="status" aria-live="polite">{notice}</p>}
           {error && <p className="passed-error" role="alert">{error}</p>}
           {loading ? <div className="passed-empty"><span className="sparkle">✧</span><strong>Loading...</strong></div> : profiles.length ? (
