@@ -18,6 +18,7 @@ type ProfileViewerProps = {
   ownProfile: boolean;
   profileId?: number;
   ownProfileId?: number;
+  bio?: string | null;
 };
 
 export function ProfileViewer({ name, age, distanceKm, fields, photos, ownProfile, profileId, ownProfileId, bio }: ProfileViewerProps) {
