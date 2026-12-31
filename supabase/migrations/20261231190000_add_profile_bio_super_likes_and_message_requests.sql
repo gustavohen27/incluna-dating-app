@@ -11,8 +11,12 @@ begin
   v_definition := replace(
     v_definition,
     $old$        'basics.city',$old$,
-    $new$$new$
+    $new$new$
   );
+  if position($needle$        'basics.city',$needle$ in v_definition) > 0
+     or position('basics.sexuality' in v_definition) > 0 then
+    raise exception 'Profile field validator still requires City or bypasses sexuality consent';
+  end if;
   execute v_definition;
 end;
 $migration$;
