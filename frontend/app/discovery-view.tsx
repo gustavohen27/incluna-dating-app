@@ -578,7 +578,7 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
       </section>
       <section className="strip-section" id="curtidas-enviadas">
         <div className="strip-heading"><div><h3>Likes sent</h3><p>Profiles you liked that have not matched with you yet</p></div>{refreshButton}</div>
-        {loading ? <div className="empty-strip">Loading sent likes...</div> : sentLikes.length ? <InteractionCarousel items={sentLikes} kind="sent" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onPass={passIncoming} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">♡</span><span>Profiles you like will appear here until a Match occurs.</span></div>}
+        {loading ? <div className="empty-strip">Loading sent likes...</div> : sentLikes.length ? <InteractionCarousel items={sentLikes} kind="sent" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onPass={passIncoming} onSuperLike={superLikeIncoming} onMessage={messageIncoming} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">♡</span><span>Profiles you like will appear here until a Match occurs.</span></div>}
       </section>
       <section className="strip-section" id="curtidas">
         <div className="strip-heading"><div><h3>People Who Like You</h3><p>People who have shown interest</p></div>{refreshButton}</div>
