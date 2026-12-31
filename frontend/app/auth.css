@@ -1556,3 +1556,34 @@ html, body, input, textarea, select, button {
 .profile-view-bio { margin: 18px 0 22px; padding: 16px 18px; border: 1px solid #343250; border-radius: 12px; background: #111122; }
 .profile-view-bio h2 { margin: 5px 0 8px; font-size: 17px; color: #f5f5ff; }
 .profile-view-bio p { margin: 0; color: #d8d4e6; font-size: 14px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+
+/* Four compact circular discovery actions with a fine neon-gradient outline. */
+.profile-card-actions { display: flex; align-items: center; justify-content: center; gap: clamp(10px, 2.4vw, 18px); margin: 18px auto 4px; }
+.profile-card-actions .profile-action-circle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 54px;
+  width: 54px;
+  min-width: 54px;
+  height: 54px;
+  min-height: 54px;
+  padding: 0;
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+  background: linear-gradient(transparent, transparent) padding-box, var(--neon-gradient) border-box;
+  color: #fff;
+  cursor: pointer;
+  transition: transform .16s ease, filter .16s ease, opacity .16s ease;
+}
+.profile-card-actions .profile-action-circle svg { display: block; width: 24px; height: 24px; }
+.profile-card-actions .profile-action-circle:hover:not(:disabled) { transform: translateY(-2px) scale(1.04); filter: drop-shadow(0 0 8px rgba(168,85,247,.32)); }
+.profile-card-actions .profile-action-circle:disabled { opacity: .42; cursor: not-allowed; }
+.profile-card-actions .profile-action-circle:focus-visible { outline: 2px solid #00e5ff; outline-offset: 4px; }
+.profile-card-actions .profile-action-super-like { flex-basis: 58px; width: 58px; height: 58px; min-width: 58px; min-height: 58px; }
+.profile-card-actions .profile-action-super-like svg { width: 27px; height: 27px; }
+@media (max-width: 600px) {
+  .profile-card-actions { gap: clamp(9px, 3vw, 15px); margin-top: 14px; }
+  .profile-card-actions .profile-action-circle { flex-basis: 50px; width: 50px; min-width: 50px; height: 50px; min-height: 50px; }
+  .profile-card-actions .profile-action-super-like { flex-basis: 54px; width: 54px; min-width: 54px; height: 54px; min-height: 54px; }
+}
