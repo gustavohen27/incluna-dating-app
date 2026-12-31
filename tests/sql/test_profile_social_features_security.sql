@@ -1,0 +1,143 @@
+-- Catalog/security regression tests for profile bio, sexuality consent, Super Likes,
+-- email verification, location removal and first-contact message requests.
+-- Run after applying the Incluna profile/social migration.
+
+do $test$
+declare
+  v_definition text;
+  v_constraint text;
+  v_rls boolean;
+  v_function record;
+begin
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'people' and column_name = 'is_verified'
+  ) then
+    raise exception 'people.is_verified is missing';
+  end if;
+
+  select pg_get_constraintdef(c.oid)
+    into v_constraint
+    from pg_constraint c
+    join pg_class t on t.oid = c.conrelid
+    join pg_namespace n on n.oid = t.relnamespace
+   where n.nspname = 'private' and t.relname = 'consent_events'
+     and c.contype = 'c'
+     and pg_get_constraintdef(c.oid) ilike '%consent_type%';
+  if v_constraint is null or position('sexuality' in v_constraint) = 0 then
+    raise exception 'Sexuality is not included in the consent event allowlist';
+  end if;
+
+  select pg_get_functiondef('private.record_profile_consent(text,boolean,text)'::regprocedure)
+    into v_definition;
+  if position('basics.sexuality' in v_definition) = 0 then
+    raise exception 'Sexuality consent cannot be recorded and revoked through the existing consent ledger';
+  end if;
+
+  select pg_get_functiondef('private.update_my_visibility(jsonb)'::regprocedure)
+    into v_definition;
+  if position('basics.sexuality' in v_definition) = 0
+     or position('when ''sexuality'' then profile_data' in v_definition) = 0 then
+    raise exception 'Public visibility for sexuality does not require a current consent grant and a stored value';
+  end if;
+
+  select pg_get_functiondef('private.update_my_profile_field(text,jsonb)'::regprocedure)
+    into v_definition;
+  if position('basics.sexuality' in v_definition) > 0 then
+    raise exception 'Sexuality must not bypass the explicit-consent RPC through generic profile editing';
+  end if;
+
+  select pg_get_functiondef('private.can_access_conversation_impl(uuid)'::regprocedure)
+    into v_definition;
+  if position('message_requests' in v_definition) = 0 then
+    raise exception 'Accepted message requests are not authorized for conversation access';
+  end if;
+
+  select pg_get_functiondef('private.send_message_impl(uuid,text,uuid)'::regprocedure)
+    into v_definition;
+  if position('message_requests' in v_definition) = 0 then
+    raise exception 'Accepted message requests cannot send messages';
+  end if;
+
+  foreach v_function in
+    select *
+    from (values
+      ('public.update_my_profile_bio(text,boolean)'::regprocedure),
+      ('public.set_my_profile_sexuality(text,boolean,text)'::regprocedure),
+      ('public.remove_my_profile_location()'::regprocedure),
+      ('public.send_super_like(bigint)'::regprocedure),
+      ('public.list_my_super_likes()'::regprocedure),
+      ('public.get_my_super_like_balance()'::regprocedure),
+      ('public.create_message_request(bigint,text)'::regprocedure),
+      ('public.list_my_message_requests()'::regprocedure),
+      ('public.respond_to_message_request(uuid,boolean)'::regprocedure),
+      ('public.sync_my_profile_email_verification()'::regprocedure),
+      ('public.get_public_profile_verification(bigint)'::regprocedure),
+      ('public.get_profile_for_message_request(bigint)'::regprocedure)
+    ) as functions(oid)
+  loop
+    if not has_function_privilege('authenticated', v_function.oid, 'EXECUTE') then
+      raise exception 'authenticated cannot execute public RPC %', v_function.oid::regprocedure;
+    end if;
+    if has_function_privilege('anon', v_function.oid, 'EXECUTE') then
+      raise exception 'anon can execute public RPC %', v_function.oid::regprocedure;
+    end if;
+    select prosecdef into v_rls from pg_proc where oid = v_function.oid;
+    if v_rls then
+      raise exception 'Public RPC % must use SECURITY INVOKER', v_function.oid::regprocedure;
+    end if;
+  end loop;
+
+  foreach v_function in
+    select *
+    from (values
+      ('private.update_my_profile_bio_impl(text,boolean)'::regprocedure),
+      ('private.set_my_profile_sexuality_impl(text,boolean,text)'::regprocedure),
+      ('private.remove_my_profile_location_impl()'::regprocedure),
+      ('private.send_super_like_impl(bigint)'::regprocedure),
+      ('private.list_my_super_likes_impl()'::regprocedure),
+      ('private.get_my_super_like_balance_impl()'::regprocedure),
+      ('private.create_message_request_impl(bigint,text)'::regprocedure),
+      ('private.list_my_message_requests_impl()'::regprocedure),
+      ('private.respond_to_message_request_impl(uuid,boolean)'::regprocedure),
+      ('private.sync_my_profile_email_verification_impl()'::regprocedure),
+      ('private.get_public_profile_verification_impl(bigint)'::regprocedure),
+      ('private.get_profile_for_message_request_impl(bigint)'::regprocedure)
+    ) as functions(oid)
+  loop
+    if not has_function_privilege('authenticated', v_function.oid, 'EXECUTE') then
+      raise exception 'authenticated cannot invoke private RPC implementation % through its wrapper', v_function.oid::regprocedure;
+    end if;
+    if has_function_privilege('anon', v_function.oid, 'EXECUTE') then
+      raise exception 'anon can execute private RPC implementation %', v_function.oid::regprocedure;
+    end if;
+    select prosecdef into v_rls from pg_proc where oid = v_function.oid;
+    if not v_rls then
+      raise exception 'Private RPC implementation % must use SECURITY DEFINER', v_function.oid::regprocedure;
+    end if;
+  end loop;
+
+  foreach v_function in
+    select * from (values
+      ('public.super_likes'::regclass),
+      ('public.super_like_wallets'::regclass),
+      ('public.super_like_transactions'::regclass),
+      ('public.super_like_purchase_orders'::regclass),
+      ('public.message_requests'::regclass)
+    ) as tables(oid)
+  loop
+    select relrowsecurity into v_rls from pg_class where oid = v_function.oid;
+    if not v_rls then
+      raise exception 'RLS is not enabled on %', v_function.oid::regclass;
+    end if;
+    if has_table_privilege('authenticated', v_function.oid, 'SELECT')
+       or has_table_privilege('authenticated', v_function.oid, 'INSERT')
+       or has_table_privilege('authenticated', v_function.oid, 'UPDATE')
+       or has_table_privilege('authenticated', v_function.oid, 'DELETE') then
+      raise exception 'Authenticated has direct table access to %', v_function.oid::regclass;
+    end if;
+  end loop;
+
+  raise notice 'PASS: profile/social RPC privileges, consent, message authorization and private-table RLS';
+end;
+$test$;
