@@ -10,17 +10,17 @@ import { ProfileActionMenu } from "@/app/components/profile-action-menu";
 import MobileCardNavigation from "@/app/components/mobile-card-navigation";
 import { DonationNavLink } from "@/app/components/donation-nav-link";
 
-type Kind = "matches" | "incoming" | "sent" | "blocked";
-type Profile = { profile_id: number; public_data: Record<string, unknown>; blocked_at?: string };
+type Kind = "matches" | "incoming" | "sent" | "blocked" | "super";
+type Profile = { profile_id: number; public_data: Record<string, unknown>; blocked_at?: string; created_at?: string; remaining?: number };
 type Photo = { profile_id: number; photo_path: string; photo_position: number };
 type CacheEntry = { profiles: Profile[]; photos: Record<number, string>; expiresAt: number };
 const cache = new Map<string, CacheEntry>();
 if (typeof window !== "undefined") window.addEventListener("incluna:interactions-changed", () => cache.clear());
-const titles: Record<Kind, { title: string; eyebrow: string; description: string; empty: string; rpc: "list_my_matches" | "list_incoming_likes" | "list_my_sent_likes" | "list_my_blocked_profiles" }> = {
+const titles: Record<Kind, { title: string; eyebrow: string; description: string; empty: string; rpc: "list_my_matches" | "list_incoming_likes" | "list_my_sent_likes" | "list_my_blocked_profiles" | "list_my_super_likes" }> = {
   matches: { title: "Matches", eyebrow: "MUTUAL CONNECTIONS", description: "People you have shown interest in and who have shown interest in you.", empty: "Your matches will appear here when there is mutual interest.", rpc: "list_my_matches" },
   incoming: { title: "People Who Like You", eyebrow: "PEOPLE INTERESTED", description: "People who liked your profile and are waiting for your decision.", empty: "When someone likes you, their profile will appear here.", rpc: "list_incoming_likes" },
   sent: { title: "Sent Likes", eyebrow: "YOUR INTEREST", description: "People you liked who have not matched with you yet.", empty: "The likes you send will appear here.", rpc: "list_my_sent_likes" },
-  blocked: { title: "Blocked People", eyebrow: "YOUR CONTROL", description: "Profiles you have blocked. You can unblock them to restore the previous connection, if it is still valid.", empty: "You have not blocked anyone yet.", rpc: "list_my_blocked_profiles" },
+  blocked: { title: "Blocked People", eyebrow: "YOUR CONTROL", description: "Profiles you have blocked. You can unblock them to restore the previous connection, if it is still valid.", empty: "You have not blocked anyone yet.", rpc: "list_my_blocked_profiles" },\n  super: { title: "Super Likes", eyebrow: "EXTRA INTEREST", description: "People you have sent a Super Like to. Super Likes use credits; the wallet and transaction ledger are ready for future purchase integration.", empty: "The profiles you Super Like will appear here.", rpc: "list_my_super_likes" },
 };
 const nav = [
   ["◈", "Discover", "/"],
@@ -28,7 +28,7 @@ const nav = [
   ["↶", "Passed Profiles", "/perfis-passados"],
   ["♡", "Matches", "/matches"],
   ["↙", "People Who Like You", "/curtidas-recebidas"],
-  ["↗", "Sent Likes", "/curtidas-enviadas"],
+  ["↗", "Sent Likes", "/curtidas-enviadas"],\n  ["★", "Super Likes", "/super-likes"],
   ["⊘", "Blocked People", "/pessoas-bloqueadas"],
 ] as const;
 
@@ -161,7 +161,7 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
         <button className="sidebar-toggle" type="button" onClick={() => setSidebarOpen((open) => !open)} aria-label={sidebarOpen ? "Collapse navigation" : "Expand navigation"} aria-expanded={sidebarOpen}><span aria-hidden="true">{sidebarOpen ? "←" : "→"}</span></button>
         <div className="sidebar-intro"><span className="eyebrow">FIND YOUR CONNECTION</span><h1>Connections that make sense.</h1><p>More compatibility. Less judgment.</p></div>
         <nav className="main-nav" aria-label="Main navigation">
-          {nav.map(([icon, label, href]) => <Link key={href} className={"nav-link " + (href === (kind === "matches" ? "/matches" : kind === "incoming" ? "/curtidas-recebidas" : kind === "sent" ? "/curtidas-enviadas" : "/pessoas-bloqueadas") ? "active" : "")} href={href}><span>{icon}</span> {label}</Link>)}
+          {nav.map(([icon, label, href]) => <Link key={href} className={"nav-link " + (href === (kind === "matches" ? "/matches" : kind === "incoming" ? "/curtidas-recebidas" : kind === "sent" ? "/curtidas-enviadas" : kind === "super" ? "/super-likes" : "/pessoas-bloqueadas") ? "active" : "")} href={href}><span>{icon}</span> {label}</Link>)}
         </nav>
         <div className="filter-panel passed-sidebar-note"><div className="filter-heading"><div><span className="eyebrow">YOUR CONNECTIONS</span><h2>{meta.title}</h2></div><span className="filter-icon">♡</span></div><p>{meta.description}</p></div>
         <div className="sidebar-bottom"><div className="prototype-label"><span /> Development environment</div></div>
@@ -181,14 +181,14 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
                 const path = photos[profile.profile_id];
                 const photoUrl = path ? "/api/discovery-photos?path=" + encodeURIComponent(path) : null;
                 return <article className="passed-card" key={profile.profile_id}>
-                  {kind !== "blocked" && <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={ownProfileId} context={kind === "matches" ? "match" : kind === "sent" ? "sent-like" : "incoming"} disabled={busyId !== null} onComplete={(action) => actionComplete(profile, action)} />}
+                  {kind !== "blocked" && kind !== "super" && <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={ownProfileId} context={kind === "matches" ? "match" : kind === "sent" ? "sent-like" : "incoming"} disabled={busyId !== null} onComplete={(action) => actionComplete(profile, action)} />}
                   <Link className="profile-card-click-overlay" href={"/perfil/" + profile.profile_id} aria-label={"View profile of " + name} />
-                  <div className="passed-card-photo">{photoUrl ? <img src={photoUrl} alt={"Photo of " + name} loading="lazy" decoding="async" /> : <span className="photo-placeholder-mark">i</span>}{typeof profile.public_data.Distance === "string" && <span className="profile-distance-badge">{formatLocationDistance(profile.public_data.Distance)}</span>}<span className="passed-card-label">{kind === "matches" ? "Match" : kind === "incoming" ? "Liked you" : kind === "sent" ? "Like sent" : "Blocked"}</span></div>
+                  <div className="passed-card-photo">{photoUrl ? <img src={photoUrl} alt={"Photo of " + name} loading="lazy" decoding="async" /> : <span className="photo-placeholder-mark">i</span>}{typeof profile.public_data.Distance === "string" && <span className="profile-distance-badge">{formatLocationDistance(profile.public_data.Distance)}</span>}<span className="passed-card-label">{kind === "matches" ? "Match" : kind === "incoming" ? "Liked you" : kind === "sent" ? "Like sent" : kind === "super" ? "Super Like" : "Blocked"}</span></div>
                   <div className="passed-card-body"><div className="passed-card-heading"><h3>{name}</h3>{details && <span>{details}</span>}</div><div className="passed-card-actions">
                     {kind === "matches" && <Link className="passed-like-button" href={"/chat?profileId=" + profile.profile_id}>Open conversation</Link>}
                     {kind === "incoming" && <><button className="passed-like-button" type="button" disabled={busyId !== null} onClick={() => void incomingAction(profile, "like")}>♡ Like back</button><button className="passed-restore-button" type="button" disabled={busyId !== null} onClick={() => void incomingAction(profile, "pass")}>Pass</button></>}
                     {kind === "blocked" && <button className="passed-restore-button" type="button" disabled={busyId !== null} onClick={() => void unblock(profile)}>{busyId === profile.profile_id ? "Please wait..." : "Unblock"}</button>}
-                    {kind === "sent" && <span className="interaction-match-confirmed">You liked this profile</span>}
+                    {kind === "sent" && <span className="interaction-match-confirmed">You liked this profile</span>}\n                    {kind === "super" && <span className="interaction-match-confirmed">★ Super Like sent</span>}
                   </div></div>
                 </article>;
               })}
