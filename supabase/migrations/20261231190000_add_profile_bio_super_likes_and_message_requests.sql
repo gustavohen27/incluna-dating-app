@@ -138,14 +138,14 @@ set search_path = ''
 as $function$
 declare
   v_user_id uuid := auth.uid();
-  v_bio text := replace(replace(btrim(coalesce(p_bio, '')), E'\\r\\n', E'\\n'), E'\\r', E'\\n');
+  v_bio text := replace(replace(btrim(coalesce(p_bio, '')), E'\r\n', E'\n'), E'\r', E'\n');
 begin
   if v_user_id is null or not public.account_can_write()
      or not private.session_is_active_impl() then
     raise exception 'Active authenticated account required' using errcode = '42501';
   end if;
   if char_length(v_bio) > 500
-     or replace(replace(v_bio, E'\\n', ''), E'\\t', '') ~ '[[:cntrl:]]'
+     or replace(replace(v_bio, E'\n', ''), E'\t', '') ~ '[[:cntrl:]]'
      or p_is_public is null then
     raise exception 'Invalid profile bio' using errcode = '22023';
   end if;
