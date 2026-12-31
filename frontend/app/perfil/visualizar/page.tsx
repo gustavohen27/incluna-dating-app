@@ -34,7 +34,7 @@ export default async function OwnProfilePreviewPage() {
   });
   const name = typeof data.Name === "string" && data.Name.trim() ? data.Name : "Your profile";
   const age = typeof data.Age === "number" || typeof data.Age === "string" ? data.Age : null;
-  return <ProfileViewer name={name} age={age} ownProfile photos={(photos ?? []).map((photo) => ({
+  return <ProfileViewer name={name} age={age} bio={typeof data.Bio === "string" ? data.Bio : null} ownProfile photos={(photos ?? []).map((photo) => ({
     src: "/api/profile-photos/" + photo.id,
     label: "Your profile photo " + (photo.position + 1),
   }))} fields={fields} />;
