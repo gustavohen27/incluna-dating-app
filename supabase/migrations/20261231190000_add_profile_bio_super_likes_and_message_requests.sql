@@ -320,7 +320,13 @@ language plpgsql
 security definer
 set search_path = ''
 as $function$
-declare v_sender bigint; v_balance integer;
+declare
+  v_sender bigint;
+  v_locked_sender bigint;
+  v_target_user_id uuid;
+  v_one bigint;
+  v_two bigint;
+  v_balance integer;
 begin
   if auth.uid() is null or not public.account_can_write() or not private.session_is_active_impl() then
     raise exception 'Active authenticated account required' using errcode = '42501';
@@ -328,10 +334,35 @@ begin
   if p_target_profile_id is null or p_target_profile_id < 1 then
     raise exception 'Invalid profile' using errcode = '22023';
   end if;
-  select id into v_sender from public.people where user_id = auth.uid() for update;
-  if v_sender is null or v_sender = p_target_profile_id then
+
+  select id into v_sender from public.people where user_id = auth.uid();
+  select user_id into v_target_user_id from public.people where id = p_target_profile_id;
+  if v_sender is null or v_target_user_id is null or v_sender = p_target_profile_id then
     raise exception 'Invalid target profile' using errcode = '22023';
   end if;
+
+  v_one := least(v_sender, p_target_profile_id);
+  v_two := greatest(v_sender, p_target_profile_id);
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(v_one::text || ':' || v_two::text, 0)
+  );
+
+  select id into v_locked_sender
+  from public.people
+  where id = v_sender and user_id = auth.uid()
+  for update;
+  if v_locked_sender is null or not public.account_can_write() then
+    raise exception 'Active authenticated account required' using errcode = '42501';
+  end if;
+
+  if not exists (
+    select 1 from public.people target
+    join public.account_deletion_state state on state.user_id = target.user_id
+    where target.id = p_target_profile_id and state.status = 'active'
+  ) then
+    raise exception 'Profile unavailable' using errcode = '42501';
+  end if;
+
   if (
        not private.profile_is_discoverable_impl(p_target_profile_id)
        and not exists (select 1 from public.likes l where
@@ -343,6 +374,7 @@ begin
        or (b.blocker_id = p_target_profile_id and b.blocked_id = v_sender)) then
     raise exception 'Profile unavailable' using errcode = '42501';
   end if;
+
   insert into public.super_like_wallets(profile_id) values (v_sender)
     on conflict (profile_id) do nothing;
   select balance into v_balance from public.super_like_wallets where profile_id = v_sender for update;
@@ -488,7 +520,13 @@ language plpgsql
 security definer
 set search_path = ''
 as $function$
-declare v_sender bigint; v_body text; v_request_id uuid;
+declare
+  v_sender bigint;
+  v_target_user_id uuid;
+  v_one bigint;
+  v_two bigint;
+  v_body text;
+  v_request_id uuid;
 begin
   if auth.uid() is null or not public.account_can_write() or not private.session_is_active_impl() then
     raise exception 'Active authenticated account required' using errcode = '42501';
@@ -498,10 +536,28 @@ begin
      or translate(v_body, E'\t\n\r', '') ~ '[[:cntrl:]]' then
     raise exception 'Invalid message body' using errcode = '22023';
   end if;
+
   select id into v_sender from public.people where user_id = auth.uid();
-  if v_sender is null or p_target_profile_id is null or v_sender = p_target_profile_id then
+  select user_id into v_target_user_id from public.people where id = p_target_profile_id;
+  if v_sender is null or p_target_profile_id is null or v_target_user_id is null or v_sender = p_target_profile_id then
     raise exception 'Invalid target profile' using errcode = '22023';
   end if;
+
+  v_one := least(v_sender, p_target_profile_id);
+  v_two := greatest(v_sender, p_target_profile_id);
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(v_one::text || ':' || v_two::text, 0)
+  );
+
+  if not public.account_can_write() or not private.session_is_active_impl()
+     or not exists (
+       select 1 from public.people target
+       join public.account_deletion_state state on state.user_id = target.user_id
+       where target.id = p_target_profile_id and state.status = 'active'
+     ) then
+    raise exception 'Profile unavailable' using errcode = '42501';
+  end if;
+
   if (
        not private.profile_is_discoverable_impl(p_target_profile_id)
        and not exists (select 1 from public.likes l where
@@ -513,9 +569,10 @@ begin
        or (b.blocker_id = p_target_profile_id and b.blocked_id = v_sender)) then
     raise exception 'Profile unavailable' using errcode = '42501';
   end if;
+
   if exists (select 1 from public.conversations c where
-    c.status = 'active' and c.participant_one_id = least(v_sender,p_target_profile_id)
-    and c.participant_two_id = greatest(v_sender,p_target_profile_id)
+    c.status = 'active' and c.participant_one_id = v_one
+    and c.participant_two_id = v_two
     and private.can_access_conversation_impl(c.id)) then
     raise exception 'Already connected. Open the existing conversation.' using errcode = '23505';
   end if;
@@ -633,26 +690,49 @@ language plpgsql
 security definer
 set search_path = ''
 as $function$
-declare v_viewer bigint; v_request public.message_requests%rowtype; v_one bigint; v_two bigint; v_conversation uuid;
+declare
+  v_viewer bigint;
+  v_request public.message_requests%rowtype;
+  v_one bigint;
+  v_two bigint;
+  v_conversation uuid;
 begin
   if auth.uid() is null or not public.account_can_write() or not private.session_is_active_impl() then
     raise exception 'Active authenticated account required' using errcode = '42501';
   end if;
   select id into v_viewer from public.people where user_id = auth.uid();
-  select * into v_request from public.message_requests where id = p_request_id
-    and recipient_profile_id = v_viewer and status = 'pending' for update;
+  select * into v_request from public.message_requests
+  where id = p_request_id and recipient_profile_id = v_viewer and status = 'pending';
   if not found then raise exception 'Request unavailable' using errcode = '42501'; end if;
-  if exists (select 1 from public.blocks b where
-      (b.blocker_id = v_viewer and b.blocked_id = v_request.sender_profile_id)
-      or (b.blocker_id = v_request.sender_profile_id and b.blocked_id = v_viewer)) then
+
+  v_one := least(v_viewer, v_request.sender_profile_id);
+  v_two := greatest(v_viewer, v_request.sender_profile_id);
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(v_one::text || ':' || v_two::text, 0)
+  );
+
+  select * into v_request from public.message_requests
+  where id = p_request_id and recipient_profile_id = v_viewer and status = 'pending'
+  for update;
+  if not found then raise exception 'Request unavailable' using errcode = '42501'; end if;
+
+  if not public.account_can_write() or not private.session_is_active_impl()
+     or not exists (
+       select 1 from public.people sender
+       join public.account_deletion_state state on state.user_id = sender.user_id
+       where sender.id = v_request.sender_profile_id and state.status = 'active'
+     )
+     or exists (select 1 from public.blocks b where
+       (b.blocker_id = v_viewer and b.blocked_id = v_request.sender_profile_id)
+       or (b.blocker_id = v_request.sender_profile_id and b.blocked_id = v_viewer)) then
     raise exception 'Request unavailable' using errcode = '42501';
   end if;
+
   if not p_accept then
     update public.message_requests set status = 'declined', responded_at = clock_timestamp() where id = p_request_id;
     return null;
   end if;
-  v_one := least(v_viewer, v_request.sender_profile_id);
-  v_two := greatest(v_viewer, v_request.sender_profile_id);
+
   insert into public.conversations(participant_one_id, participant_two_id)
   values (v_one, v_two)
   on conflict (participant_one_id, participant_two_id) where status = 'active' do nothing;
