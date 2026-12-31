@@ -6,6 +6,26 @@ import { createClient } from "@/lib/supabase/server";
 import { PROFILE_FIELDS_BY_ID } from "@/lib/profile-fields";
 import { PHOTO_CONSENT_VERSION } from "@/lib/auth/constants";
 
+export async function updateProfileBio(formData: FormData) {
+  const bio = String(formData.get("bio") ?? "").trim();
+  const isPublic = formData.get("bio_public") === "on";
+  if (bio.length > 500 || /[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/.test(bio)) {
+    redirect("/perfil?bio_error=validation");
+  }
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) redirect("/login");
+  const { error } = await supabase.rpc("update_my_profile_bio", {
+    p_bio: bio,
+    p_is_public: isPublic,
+  });
+  if (error) redirect("/perfil?bio_error=save");
+  revalidatePath("/perfil");
+  revalidatePath("/perfil/visualizar");
+  revalidatePath("/");
+  redirect("/perfil?bio_saved=1");
+}
+
 export async function updateBasicFieldVisibility(formData: FormData) {
   const fieldId = String(formData.get("field_id") ?? "");
   const visibility = String(formData.get("visibility") ?? "");
