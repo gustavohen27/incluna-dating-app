@@ -336,7 +336,7 @@ export function ChatView() {
             if (!target) throw new Error("This profile is no longer available for a message request.");
             setSelectedRequestProfile(target);
             setSelectedId(null);
-            setConnectionTab("matches");
+            setConnectionTab("requests");
             setMobileConversationOpen(true);
           }
         }
