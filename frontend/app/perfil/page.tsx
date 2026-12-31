@@ -6,7 +6,7 @@ import { ProfileFieldEditor } from "./profile-field-editor";
 import { ProfileChangesPanel, ProfileChangesProvider } from "./profile-changes";
 import { ProfilePhotoGallery } from "./profile-photo-gallery";
 import { PROFILE_GROUPS } from "@/lib/profile-fields";
-import { setPhotoConsent } from "./actions";
+import { setPhotoConsent, updateProfileBio } from "./actions";
 import { ProfileLocationPicker } from "@/app/components/profile-location-picker";
 
 
@@ -15,7 +15,7 @@ import { ProfileLocationPicker } from "@/app/components/profile-location-picker"
 export default async function ProfilePage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; error?: string; photo_error?: string; photo_consent?: string; photo_deleted?: string; photo_primary?: string; location_error?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string; photo_error?: string; photo_consent?: string; photo_deleted?: string; photo_primary?: string; location_error?: string; bio_error?: string; bio_saved?: string }>;
 }) {
   const params = await searchParams;
   const supabase = await createClient();
@@ -104,6 +104,23 @@ export default async function ProfilePage({
               </form>
             </div>
           )}
+        </section>
+
+        <section className="profile-bio-section" aria-labelledby="profile-bio-title">
+          <span className="eyebrow">ABOUT YOU</span>
+          <h2 id="profile-bio-title">Bio</h2>
+          <p>Introduce yourself in your own words. You can use up to 500 characters and choose whether it appears on your public profile.</p>
+          {params.bio_error === "validation" && <p className="auth-error" role="alert">Your bio must be 500 characters or fewer and cannot contain control characters.</p>}
+          {params.bio_error === "save" && <p className="auth-error" role="alert">Could not save your bio. Please try again.</p>}
+          {params.bio_saved === "1" && <p className="profile-success" role="status">Bio saved.</p>}
+          <form action={updateProfileBio} className="profile-bio-form">
+            <textarea name="bio" defaultValue={typeof profileData.Bio === "string" ? profileData.Bio : ""} maxLength={500} rows={5} placeholder="Tell people a little about yourself..." aria-label="Profile bio" />
+            <label className="profile-bio-visibility">
+              <input type="checkbox" name="bio_public" defaultChecked={visibility["profile.bio"] === "public"} />
+              <span>Show my bio on my public profile</span>
+            </label>
+            <button type="submit">Save bio</button>
+          </form>
         </section>
 
         <ProfileLocationPicker mode="profile" />
