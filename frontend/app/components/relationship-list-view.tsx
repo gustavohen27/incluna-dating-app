@@ -20,7 +20,8 @@ const titles: Record<Kind, { title: string; eyebrow: string; description: string
   matches: { title: "Matches", eyebrow: "MUTUAL CONNECTIONS", description: "People you have shown interest in and who have shown interest in you.", empty: "Your matches will appear here when there is mutual interest.", rpc: "list_my_matches" },
   incoming: { title: "People Who Like You", eyebrow: "PEOPLE INTERESTED", description: "People who liked your profile and are waiting for your decision.", empty: "When someone likes you, their profile will appear here.", rpc: "list_incoming_likes" },
   sent: { title: "Sent Likes", eyebrow: "YOUR INTEREST", description: "People you liked who have not matched with you yet.", empty: "The likes you send will appear here.", rpc: "list_my_sent_likes" },
-  blocked: { title: "Blocked People", eyebrow: "YOUR CONTROL", description: "Profiles you have blocked. You can unblock them to restore the previous connection, if it is still valid.", empty: "You have not blocked anyone yet.", rpc: "list_my_blocked_profiles" },\n  super: { title: "Super Likes", eyebrow: "EXTRA INTEREST", description: "People you have sent a Super Like to. Super Likes use credits; the wallet and transaction ledger are ready for future purchase integration.", empty: "The profiles you Super Like will appear here.", rpc: "list_my_super_likes" },
+  blocked: { title: "Blocked People", eyebrow: "YOUR CONTROL", description: "Profiles you have blocked. You can unblock them to restore the previous connection, if it is still valid.", empty: "You have not blocked anyone yet.", rpc: "list_my_blocked_profiles" },
+  super: { title: "Super Likes", eyebrow: "EXTRA INTEREST", description: "People you have sent a Super Like to. Super Likes use credits; the wallet and transaction ledger are ready for future purchase integration.", empty: "The profiles you Super Like will appear here.", rpc: "list_my_super_likes" },
 };
 const nav = [
   ["◈", "Discover", "/"],
@@ -188,7 +189,8 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
                     {kind === "matches" && <Link className="passed-like-button" href={"/chat?profileId=" + profile.profile_id}>Open conversation</Link>}
                     {kind === "incoming" && <><button className="passed-like-button" type="button" disabled={busyId !== null} onClick={() => void incomingAction(profile, "like")}>♡ Like back</button><button className="passed-restore-button" type="button" disabled={busyId !== null} onClick={() => void incomingAction(profile, "pass")}>Pass</button></>}
                     {kind === "blocked" && <button className="passed-restore-button" type="button" disabled={busyId !== null} onClick={() => void unblock(profile)}>{busyId === profile.profile_id ? "Please wait..." : "Unblock"}</button>}
-                    {kind === "sent" && <span className="interaction-match-confirmed">You liked this profile</span>}\n                    {kind === "super" && <span className="interaction-match-confirmed">★ Super Like sent</span>}
+                    {kind === "sent" && <span className="interaction-match-confirmed">You liked this profile</span>}
+                    {kind === "super" && <span className="interaction-match-confirmed">★ Super Like sent</span>}
                   </div></div>
                 </article>;
               })}
