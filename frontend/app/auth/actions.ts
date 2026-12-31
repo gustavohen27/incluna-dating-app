@@ -52,6 +52,8 @@ export async function signIn(formData: FormData) {
     }
     redirect(`/login?error=${errorCode}`);
   }
+  const { error: verificationError } = await supabase.rpc("sync_my_profile_email_verification");
+  if (verificationError) redirect("/login?error=generic");
   redirect("/");
 }
 
