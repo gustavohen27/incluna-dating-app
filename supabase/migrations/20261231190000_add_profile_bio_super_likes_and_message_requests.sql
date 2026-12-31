@@ -328,6 +328,7 @@ as $function$
 declare
   v_sender bigint;
   v_locked_sender bigint;
+  v_created_wallet bigint;
   v_target_user_id uuid;
   v_one bigint;
   v_two bigint;
@@ -384,8 +385,8 @@ begin
   -- first created. The welcome ledger entry is committed atomically with the wallet.
   insert into public.super_like_wallets(profile_id) values (v_sender)
     on conflict (profile_id) do nothing
-    returning profile_id into v_locked_sender;
-  if v_locked_sender is not null then
+    returning profile_id into v_created_wallet;
+  if v_created_wallet is not null then
     insert into public.super_like_transactions(profile_id, amount, kind, external_reference)
     values (v_sender, 3, 'welcome', 'welcome:v1')
     on conflict (profile_id, external_reference) where external_reference is not null do nothing;
