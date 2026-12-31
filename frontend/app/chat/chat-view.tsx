@@ -17,7 +17,7 @@ type ChatConversation = {
   unread_count: number;
 };
 
-type ChatMessage = {
+type ChatMessageRequest = { request_id: string; other_profile_id: number; other_public_data: Record<string, unknown>; initial_message: string; created_at: string; direction: "incoming" | "outgoing" };\n\ntype ChatMessage = {
   id: number;
   conversation_id: string;
   sender_profile_id: number;
@@ -186,10 +186,10 @@ function mergeMessages(...groups: ChatMessage[][]): ChatMessage[] {
 export function ChatView() {
   const supabase = useMemo(() => createClient(), []);
   const [profileId, setProfileId] = useState<number | null>(null);
-  const [conversations, setConversations] = useState<ChatConversation[]>([]);
+  const [conversations, setConversations] = useState<ChatConversation[]>([]);\n  const [messageRequests, setMessageRequests] = useState<ChatMessageRequest[]>([]);\n  const [connectionTab, setConnectionTab] = useState<"matches" | "requests">("matches");\n  const [selectedRequestProfile, setSelectedRequestProfile] = useState<{ profile_id: number; public_data: Record<string, unknown> } | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState("");\n  const [requestNotice, setRequestNotice] = useState("");\n  const [busyRequestId, setBusyRequestId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
@@ -232,17 +232,29 @@ export function ChatView() {
   }
 
   const loadConversations = useCallback(async () => {
-    const { data, error: queryError } = await supabase.rpc("list_my_conversations");
+    const [{ data, error: queryError }, { data: requestData, error: requestError }] = await Promise.all([
+      supabase.rpc("list_my_conversations"),
+      supabase.rpc("list_my_message_requests"),
+    ]);
     if (queryError) throw queryError;
+    if (requestError) throw requestError;
     const rows = (data ?? []) as ChatConversation[];
     setConversations(rows);
+    setMessageRequests((requestData ?? []) as ChatMessageRequest[]);
     const requestedProfileId = requestedProfileIdRef.current;
     const requestedConversation = requestedProfileId === null ? null : rows.find((row) => row.other_profile_id === requestedProfileId);
-    if (requestedConversation) setMobileConversationOpen(true);
-    setSelectedId((current) => requestedConversation?.conversation_id ?? (current && rows.some((row) => row.conversation_id === current)
+    if (requestedConversation) {
+      setSelectedRequestProfile(null);
+      setMobileConversationOpen(true);
+    } else if (requestedProfileId !== null) {
+      setSelectedId(null);
+      setSelectedRequestProfile((current) => current?.profile_id === requestedProfileId ? current : null);
+      setMobileConversationOpen(true);
+    }
+    setSelectedId((current) => requestedConversation?.conversation_id ?? (requestedProfileId !== null && !requestedConversation ? null : current && rows.some((row) => row.conversation_id === current)
       ? current
       : rows[0]?.conversation_id ?? null));
-    if (!rows.length) {
+    if (!rows.length && requestedProfileId === null) {
       setMessages([]);
       setSelectedId(null);
       setMobileConversationOpen(false);
@@ -285,8 +297,11 @@ export function ChatView() {
     let active = true;
     async function initialize() {
       try {
-        const requestedProfileId = Number(new URLSearchParams(window.location.search).get("profileId"));
-        requestedProfileIdRef.current = !window.matchMedia("(max-width: 760px)").matches && Number.isSafeInteger(requestedProfileId) && requestedProfileId > 0 ? requestedProfileId : null;
+        const query = new URLSearchParams(window.location.search);
+        const requestProfileId = Number(query.get("requestProfileId"));
+        const requestedProfileId = Number(query.get("profileId"));
+        const validRequestProfileId = Number.isSafeInteger(requestProfileId) && requestProfileId > 0 ? requestProfileId : null;
+        requestedProfileIdRef.current = validRequestProfileId ?? (!window.matchMedia("(max-width: 760px)").matches && Number.isSafeInteger(requestedProfileId) && requestedProfileId > 0 ? requestedProfileId : null);
         const { data: authData, error: authError } = await supabase.auth.getUser();
         if (authError || !authData.user) {
           window.location.assign("/login?next=/chat");
@@ -300,7 +315,24 @@ export function ChatView() {
         if (profileError || !profile) throw new Error("Could not find your profile.");
         if (!active) return;
         setProfileId(Number(profile.id));
-        await loadConversations();
+        const loadedConversations = await loadConversations();
+        if (validRequestProfileId !== null) {
+          const existing = loadedConversations.find((row) => row.other_profile_id === validRequestProfileId);
+          if (existing) {
+            setSelectedRequestProfile(null);
+            setSelectedId(existing.conversation_id);
+            setMobileConversationOpen(true);
+          } else {
+            const { data: candidates, error: candidateError } = await supabase.rpc("discover_profiles_filtered", { p_filters: {} });
+            if (candidateError) throw candidateError;
+            const target = ((candidates ?? []) as Array<{ profile_id: number; public_data: Record<string, unknown> }>).find((item) => item.profile_id === validRequestProfileId);
+            if (!target) throw new Error("This profile is no longer available for a message request.");
+            setSelectedRequestProfile(target);
+            setSelectedId(null);
+            setConnectionTab("matches");
+            setMobileConversationOpen(true);
+          }
+        }
       } catch (cause) {
         if (active) setError(cause instanceof Error ? cause.message : "Could not load the chat.");
       } finally {
@@ -812,10 +844,61 @@ export function ChatView() {
     }
   }
 
+  async function respondToRequest(request: ChatMessageRequest, accept: boolean) {
+    if (busyRequestId !== null) return;
+    setBusyRequestId(request.request_id);
+    setError("");
+    setRequestNotice("");
+    try {
+      const { data: conversationId, error: responseError } = await supabase.rpc("respond_to_message_request", {
+        p_request_id: request.request_id,
+        p_accept: accept,
+      });
+      if (responseError) throw responseError;
+      await loadConversations();
+      if (accept && typeof conversationId === "string") {
+        setConnectionTab("matches");
+        selectConversation(conversationId);
+        setRequestNotice("Request accepted. Your conversation is ready.");
+      } else {
+        setRequestNotice("Message request declined.");
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not update this message request.");
+    } finally {
+      setBusyRequestId(null);
+    }
+  }
+
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const body = draft.trim();
-    if (!selectedId || !body || sending || body.length > 4000) return;
+    if ((!selectedId && !selectedRequestProfile) || !body || sending || body.length > 4000) return;
+    if (!selectedId && selectedRequestProfile) {
+      setSending(true);
+      setError("");
+      try {
+        const { error: requestError } = await supabase.rpc("create_message_request", {
+          p_target_profile_id: selectedRequestProfile.profile_id,
+          p_body: body,
+        });
+        if (requestError) throw requestError;
+        setDraft("");
+        setRequestNotice("Message request sent. They can accept it to start a conversation.");
+        setSelectedRequestProfile(null);
+        setRequestedProfileIdRef(null);
+        requestedProfileIdRef.current = null;
+        setConnectionTab("requests");
+        setMobileConversationOpen(false);
+        await loadConversations();
+        window.history.replaceState({}, "", "/chat");
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : "Could not send this message request.");
+      } finally {
+        setSending(false);
+      }
+      return;
+    }
     setSending(true);
     setError("");
     const pendingStorageKey = "incluna-chat-pending-send:" + selectedId;
