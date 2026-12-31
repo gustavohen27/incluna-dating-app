@@ -24,7 +24,7 @@ begin
    where n.nspname = 'private' and t.relname = 'consent_events'
      and c.contype = 'c'
      and pg_get_constraintdef(c.oid) ilike '%consent_type%';
-  if v_constraint is null or position('sexuality' in v_constraint) = 0 then
+  if v_constraint is null or position('sexuality' in v_constraint) = 0 or position('photos' in v_constraint) = 0 then
     raise exception 'Sexuality is not included in the consent event allowlist';
   end if;
 
