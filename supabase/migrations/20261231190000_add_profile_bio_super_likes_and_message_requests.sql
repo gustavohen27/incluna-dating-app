@@ -1177,7 +1177,7 @@ declare
   v_user_id uuid := auth.uid();
   v_is_verified boolean;
 begin
-  if v_user_id is null or not private.session_is_active_impl() then
+  if v_user_id is null or not public.account_can_write() or not private.session_is_active_impl() then
     raise exception 'Active authenticated session required' using errcode = '42501';
   end if;
   select email_confirmed_at is not null
