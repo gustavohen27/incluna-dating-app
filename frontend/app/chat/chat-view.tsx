@@ -17,7 +17,9 @@ type ChatConversation = {
   unread_count: number;
 };
 
-type ChatMessageRequest = { request_id: string; other_profile_id: number; other_public_data: Record<string, unknown>; initial_message: string; created_at: string; direction: "incoming" | "outgoing" };\n\ntype ChatMessage = {
+type ChatMessageRequest = { request_id: string; other_profile_id: number; other_public_data: Record<string, unknown>; initial_message: string; created_at: string; direction: "incoming" | "outgoing" };
+
+type ChatMessage = {
   id: number;
   conversation_id: string;
   sender_profile_id: number;
@@ -186,10 +188,15 @@ function mergeMessages(...groups: ChatMessage[][]): ChatMessage[] {
 export function ChatView() {
   const supabase = useMemo(() => createClient(), []);
   const [profileId, setProfileId] = useState<number | null>(null);
-  const [conversations, setConversations] = useState<ChatConversation[]>([]);\n  const [messageRequests, setMessageRequests] = useState<ChatMessageRequest[]>([]);\n  const [connectionTab, setConnectionTab] = useState<"matches" | "requests">("matches");\n  const [selectedRequestProfile, setSelectedRequestProfile] = useState<{ profile_id: number; public_data: Record<string, unknown> } | null>(null);
+  const [conversations, setConversations] = useState<ChatConversation[]>([]);
+  const [messageRequests, setMessageRequests] = useState<ChatMessageRequest[]>([]);
+  const [connectionTab, setConnectionTab] = useState<"matches" | "requests">("matches");
+  const [selectedRequestProfile, setSelectedRequestProfile] = useState<{ profile_id: number; public_data: Record<string, unknown> } | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [draft, setDraft] = useState("");\n  const [requestNotice, setRequestNotice] = useState("");\n  const [busyRequestId, setBusyRequestId] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
+  const [requestNotice, setRequestNotice] = useState("");
+  const [busyRequestId, setBusyRequestId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
@@ -886,7 +893,6 @@ export function ChatView() {
         setDraft("");
         setRequestNotice("Message request sent. They can accept it to start a conversation.");
         setSelectedRequestProfile(null);
-        setRequestedProfileIdRef(null);
         requestedProfileIdRef.current = null;
         setConnectionTab("requests");
         setMobileConversationOpen(false);
