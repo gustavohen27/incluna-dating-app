@@ -912,7 +912,7 @@ export function ChatView() {
       }
       return;
     }
-    const conversationId = conversationId;
+    const conversationId = selectedConversation?.conversation_id;
     if (!conversationId) return;
     setSending(true);
     setError("");
