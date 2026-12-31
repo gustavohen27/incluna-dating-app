@@ -3,23 +3,25 @@
 
 -- Extend the existing field validator rather than duplicating its allowlist.
 do $migration$
-declare
-  v_definition text;
+declare v_definition text;
 begin
   select pg_get_functiondef('private.update_my_profile_field(text,jsonb)'::regprocedure)
     into v_definition;
   v_definition := replace(
     v_definition,
-    "when 'basics.relationship_type' then 'Relationship type'",
-    "when 'basics.relationship_type' then 'Relationship type'
-        when 'basics.sexuality' then 'Sexuality'"
+    $old$when 'basics.relationship_type' then 'Relationship type'$old$,
+    $new$when 'basics.relationship_type' then 'Relationship type'
+        when 'basics.sexuality' then 'Sexuality'$new$
   );
   v_definition := replace(
     v_definition,
-    "when 'basics.relationship_type' then array['monogamous','open-relationship','polygamous']",
-    "when 'basics.relationship_type' then array['monogamous','open-relationship','polygamous']
-            when 'basics.sexuality' then array['heterosexual','homosexual','bisexual','pansexual','asexual','other']"
+    $old$when 'basics.relationship_type' then array['monogamous','open-relationship','polygamous']$old$,
+    $new$when 'basics.relationship_type' then array['monogamous','open-relationship','polygamous']
+            when 'basics.sexuality' then array['heterosexual','homosexual','bisexual','pansexual','asexual','other']$new$
   );
+  if position('basics.sexuality' in v_definition) = 0 then
+    raise exception 'Could not extend the existing profile field validator for sexuality';
+  end if;
   execute v_definition;
 end;
 $migration$;
