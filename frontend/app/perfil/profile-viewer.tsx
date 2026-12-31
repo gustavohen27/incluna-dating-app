@@ -19,9 +19,10 @@ type ProfileViewerProps = {
   profileId?: number;
   ownProfileId?: number;
   bio?: string | null;
+  verified?: boolean;
 };
 
-export function ProfileViewer({ name, age, distanceKm, fields, photos, ownProfile, profileId, ownProfileId, bio }: ProfileViewerProps) {
+export function ProfileViewer({ name, age, distanceKm, fields, photos, ownProfile, profileId, ownProfileId, bio, verified = false }: ProfileViewerProps) {
   const [activePhoto, setActivePhoto] = useState(0);
   const [likeBusy, setLikeBusy] = useState(false);
   const [likeSent, setLikeSent] = useState(false);
@@ -103,7 +104,7 @@ export function ProfileViewer({ name, age, distanceKm, fields, photos, ownProfil
       <section className="profile-view-card">
         <div className="profile-view-heading">
           <span className="eyebrow">{ownProfile ? "YOUR PROFILE PREVIEW" : "PROFILE"}</span>
-          <h1>{name}{age !== null && age !== undefined && age !== "" ? ", " + age : ""}</h1>
+          <h1>{name}{verified && <span className="profile-verified-badge" title="Email verified">✓ Verified</span>}{age !== null && age !== undefined && age !== "" ? ", " + age : ""}</h1>
           {!ownProfile && profileId !== undefined && ownProfileId !== undefined && <ProfileActionMenu targetProfileId={profileId} ownProfileId={ownProfileId} context="profile" />}
           {!ownProfile && distanceKm !== null && distanceKm !== undefined && <p>{distanceKm} km away</p>}
           {ownProfile && <p className="profile-view-note">This preview also includes private information, clearly identified individually.</p>}
