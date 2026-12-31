@@ -912,9 +912,11 @@ export function ChatView() {
       }
       return;
     }
+    const conversationId = conversationId;
+    if (!conversationId) return;
     setSending(true);
     setError("");
-    const pendingStorageKey = "incluna-chat-pending-send:" + selectedId;
+    const pendingStorageKey = "incluna-chat-pending-send:" + conversationId;
     let storedPending: { conversationId?: string; body?: string; requestId?: string } | null = null;
     try {
       const rawPending = window.sessionStorage.getItem(pendingStorageKey);
@@ -922,15 +924,15 @@ export function ChatView() {
     } catch {
       storedPending = null;
     }
-    const pending = pendingSendRef.current?.conversationId === selectedId
+    const pending = pendingSendRef.current?.conversationId === conversationId
       ? pendingSendRef.current
       : storedPending;
-    const requestId = pending?.conversationId === selectedId
+    const requestId = pending?.conversationId === conversationId
       && pending.body === body
       && typeof pending.requestId === "string"
       ? pending.requestId
       : window.crypto.randomUUID();
-    pendingSendRef.current = { conversationId: selectedId, body, requestId };
+    pendingSendRef.current = { conversationId: conversationId, body, requestId };
     try {
       window.sessionStorage.setItem(pendingStorageKey, JSON.stringify(pendingSendRef.current));
     } catch {
@@ -938,17 +940,17 @@ export function ChatView() {
     }
     try {
       const { data, error: sendError } = await supabase.rpc("send_message", {
-        p_conversation_id: selectedId,
+        p_conversation_id: conversationId,
         p_body: body,
         p_client_request_id: requestId,
       });
       if (sendError) throw sendError;
       const sent = (data as ChatMessage[] | null)?.[0];
-      if (sent && selectedIdRef.current === selectedId && messagesConversationIdRef.current === selectedId) {
+      if (sent && conversationIdRef.current === conversationId && messagesConversationIdRef.current === conversationId) {
         shouldAutoScrollRef.current = true;
         setHasNewMessages(false);
         setMessages((current) => {
-          if (selectedIdRef.current !== selectedId || messagesConversationIdRef.current !== selectedId) return current;
+          if (conversationIdRef.current !== conversationId || messagesConversationIdRef.current !== conversationId) return current;
           return current.some((item) => item.id === sent.id) ? current : [...current, sent];
         });
       }
@@ -958,13 +960,13 @@ export function ChatView() {
       } catch {
         // The successful send remains confirmed by the server response.
       }
-      if (selectedIdRef.current === selectedId) {
+      if (conversationIdRef.current === conversationId) {
         setDraft((current) => current === body ? "" : current);
       }
       await loadConversations();
-      await supabase.rpc("mark_conversation_read", { p_conversation_id: selectedId });
+      await supabase.rpc("mark_conversation_read", { p_conversation_id: conversationId });
     } catch (cause) {
-      if (selectedIdRef.current === selectedId) {
+      if (conversationIdRef.current === conversationId) {
         setError(cause instanceof Error && cause.message.includes("message_rate_limited") ? "You are sending messages too quickly. Wait one minute before trying again." : cause instanceof Error && cause.message.includes("too_many_message_links") ? "Send no more than three links per message." : cause instanceof Error && (cause.message.includes("unsupported_message_link") || cause.message.includes("invalid_message_link")) ? "One of the links is not allowed. Use valid HTTP or HTTPS addresses without login credentials." : cause instanceof Error && cause.message.includes("conversation_not_available") ? "This conversation is no longer available." : cause instanceof Error ? cause.message : "Could not send the message.");
       }
     } finally {
