@@ -169,8 +169,15 @@ begin
   select pg_get_functiondef('private.create_message_request_impl(bigint,text)'::regprocedure)
     into v_definition;
   if position('pg_advisory_xact_lock' in v_definition) = 0
+     or position('for update' in lower(v_definition)) = 0
      or position('message request daily limit' in lower(v_definition)) = 0 then
-    raise exception 'Message requests lack pair serialization or rate limiting';
+    raise exception 'Message requests lack pair/account serialization or rate limiting';
+  end if;
+
+  select pg_get_functiondef('private.respond_to_message_request_impl(uuid,boolean)'::regprocedure)
+    into v_definition;
+  if position('p_accept is null' in v_definition) = 0 then
+    raise exception 'Message request response must reject a null decision';
   end if;
 
   raise notice 'PASS: profile/social RPC privileges, consent, message authorization and private-table RLS';
