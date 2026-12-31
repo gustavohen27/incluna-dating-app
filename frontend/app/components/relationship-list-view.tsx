@@ -186,6 +186,7 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
             <div className="passed-grid relationship-list-grid">
               {profiles.map((profile) => {
                 const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Profile without a public name";
+                const isVerified = profile.public_data.Verified === true;
                 const details = [profile.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
                 const path = photos[profile.profile_id];
                 const photoUrl = path ? "/api/discovery-photos?path=" + encodeURIComponent(path) : null;
@@ -193,7 +194,7 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
                   {kind !== "blocked" && <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={ownProfileId} context={kind === "matches" ? "match" : kind === "sent" || kind === "super" ? "sent-like" : "incoming"} disabled={busyId !== null} onComplete={(action) => actionComplete(profile, action)} />}
                   <Link className="profile-card-click-overlay" href={"/perfil/" + profile.profile_id} aria-label={"View profile of " + name} />
                   <div className="passed-card-photo">{photoUrl ? <img src={photoUrl} alt={"Photo of " + name} loading="lazy" decoding="async" /> : <span className="photo-placeholder-mark">i</span>}{typeof profile.public_data.Distance === "string" && <span className="profile-distance-badge">{formatLocationDistance(profile.public_data.Distance)}</span>}<span className="passed-card-label">{kind === "matches" ? "Match" : kind === "incoming" ? "Liked you" : kind === "sent" ? "Like sent" : kind === "super" ? "Super Like" : "Blocked"}</span></div>
-                  <div className="passed-card-body"><div className="passed-card-heading"><h3>{name}</h3>{details && <span>{details}</span>}</div><div className="passed-card-actions">
+                  <div className="passed-card-body"><div className="passed-card-heading"><h3>{name}{isVerified && <span className="profile-verified-badge">✓ Verified</span>}</h3>{details && <span>{details}</span>}</div><div className="passed-card-actions">
                     {kind === "matches" && <Link className="passed-like-button" href={"/chat?profileId=" + profile.profile_id}>Open conversation</Link>}
                     {kind === "incoming" && <><button className="passed-like-button" type="button" disabled={busyId !== null} onClick={() => void incomingAction(profile, "like")}>♡ Like back</button><button className="passed-restore-button" type="button" disabled={busyId !== null} onClick={() => void incomingAction(profile, "pass")}>Pass</button></>}
                     {kind === "blocked" && <button className="passed-restore-button" type="button" disabled={busyId !== null} onClick={() => void unblock(profile)}>{busyId === profile.profile_id ? "Please wait..." : "Unblock"}</button>}
