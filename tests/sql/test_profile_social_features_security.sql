@@ -59,7 +59,7 @@ begin
     raise exception 'Accepted message requests cannot send messages';
   end if;
 
-  foreach v_function in
+  for v_function in
     select *
     from (values
       ('public.update_my_profile_bio(text,boolean)'::regprocedure),
@@ -88,7 +88,7 @@ begin
     end if;
   end loop;
 
-  foreach v_function in
+  for v_function in
     select *
     from (values
       ('private.update_my_profile_bio_impl(text,boolean)'::regprocedure),
@@ -117,7 +117,7 @@ begin
     end if;
   end loop;
 
-  foreach v_function in
+  for v_function in
     select * from (values
       ('public.super_likes'::regclass),
       ('public.super_like_wallets'::regclass),
