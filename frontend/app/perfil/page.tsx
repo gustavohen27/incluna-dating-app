@@ -15,7 +15,7 @@ import { ProfileLocationPicker } from "@/app/components/profile-location-picker"
 export default async function ProfilePage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; error?: string; photo_error?: string; photo_consent?: string; photo_deleted?: string; photo_primary?: string; location_error?: string; bio_error?: string; bio_saved?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string; photo_error?: string; photo_consent?: string; photo_deleted?: string; photo_primary?: string; location_error?: string; bio_error?: string; bio_saved?: string; sexuality_error?: string; sexuality_saved?: string; sexuality_revoked?: string }>;
 }) {
   const params = await searchParams;
   const supabase = await createClient();
@@ -112,7 +112,7 @@ export default async function ProfilePage({
           <p>Introduce yourself in your own words. You can use up to 500 characters and choose whether it appears on your public profile.</p>
           {params.bio_error === "validation" && <p className="auth-error" role="alert">Your bio must be 500 characters or fewer and cannot contain control characters.</p>}
           {params.bio_error === "save" && <p className="auth-error" role="alert">Could not save your bio. Please try again.</p>}
-          {params.bio_saved === "1" && <p className="profile-success" role="status">Bio saved.</p>}
+          {params.bio_saved === "1" && <p className="profile-success" role="status">Bio saved.</p>}\n        {params.sexuality_error === "consent" && <p className="auth-error" role="alert">Choose an option and explicitly confirm consent before saving.</p>}\n        {params.sexuality_error === "save" && <p className="auth-error" role="alert">Could not save the sexuality field or its consent record.</p>}\n        {params.sexuality_saved === "1" && <p className="profile-success" role="status">Sexuality saved. It remains private until you choose Public.</p>}\n        {params.sexuality_revoked === "1" && <p className="profile-success" role="status">Consent revoked and sexuality removed from your profile.</p>}
           <form action={updateProfileBio} className="profile-bio-form">
             <textarea name="bio" defaultValue={typeof profileData.Bio === "string" ? profileData.Bio : ""} maxLength={500} rows={5} placeholder="Tell people a little about yourself..." aria-label="Profile bio" />
             <label className="profile-bio-visibility">
