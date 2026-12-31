@@ -555,6 +555,16 @@ begin
     pg_catalog.hashtextextended(v_one::text || ':' || v_two::text, 0)
   );
 
+  -- Serialize requests from the same sender across different recipients so
+  -- concurrent calls cannot exceed the per-account rolling 24-hour limit.
+  select id into v_sender
+  from public.people
+  where id = v_sender and user_id = auth.uid()
+  for update;
+  if v_sender is null then
+    raise exception 'Active authenticated account required' using errcode = '42501';
+  end if;
+
   if not public.account_can_write() or not private.session_is_active_impl()
      or not exists (
        select 1 from public.people target
@@ -734,6 +744,10 @@ begin
        (b.blocker_id = v_viewer and b.blocked_id = v_request.sender_profile_id)
        or (b.blocker_id = v_request.sender_profile_id and b.blocked_id = v_viewer)) then
     raise exception 'Request unavailable' using errcode = '42501';
+  end if;
+
+  if p_accept is null then
+    raise exception 'A response decision is required' using errcode = '22023';
   end if;
 
   if not p_accept then
