@@ -145,6 +145,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
   const activePhotoPath = photoPaths[activePhoto] ?? null;
   const photoUrl = (path: string) => "/api/discovery-photos?path=" + encodeURIComponent(path);
   const publicName = typeof profile?.public_data.Name === "string" ? profile.public_data.Name : "Profile without a public name";
+  const isVerified = profile?.public_data.Verified === true;
   const distanceLabel = typeof profile?.public_data.Distance === "string"
     ? formatLocationDistance(profile.public_data.Distance)
     : null;
@@ -188,7 +189,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
             {distanceLabel && <span className="profile-distance-badge">{distanceLabel}</span>}
             <div className="photo-caption">
               <span className="photo-eyebrow">YOUR NEXT CONNECTION</span>
-              <strong>{profile ? publicName : hasSearched ? "No profiles available" : "Waiting for search"} <span>{profileDetails}</span></strong>{likedYou && <span className="discovery-liked-you-tag">♡ This person liked you</span>}
+              <strong>{profile ? publicName : hasSearched ? "No profiles available" : "Waiting for search"} {isVerified && <span className="profile-verified-badge">✓ Verified</span>} <span>{profileDetails}</span></strong>{likedYou && <span className="discovery-liked-you-tag">♡ This person liked you</span>}
             </div>
             {!profile && <span className="photo-status">{hasSearched ? "No profiles found with these filters" : "Apply filters to start searching"}</span>}
           <div className="photo-thumbnails" aria-label="Other profile photos">
