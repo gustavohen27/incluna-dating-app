@@ -378,6 +378,7 @@ function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId,
       <div className="interaction-profile-grid">
         {visible.map((item) => {
           const name = typeof item.public_data.Name === "string" ? item.public_data.Name : "Profile";
+          const isVerified = item.public_data.Verified === true;
           const details = [item.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
           const photoPath = photos[item.profile_id];
           return (
@@ -389,7 +390,7 @@ function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId,
                 <span className="interaction-profile-tag">{kind === "match" ? "Match" : kind === "sent" ? "Like sent" : "Liked you"}</span>
               </div>
               <div className="interaction-profile-body">
-                <div><strong>{name}</strong><span>{details || "Limited public information"}</span></div>
+                <div><strong>{name}{isVerified && <span className="profile-verified-badge">✓ Verified</span>}</strong><span>{details || "Limited public information"}</span></div>
                 {kind === "incoming" ? <div className="interaction-incoming-actions" aria-label="Profile actions">
                   <button className="profile-action-circle profile-action-pass" type="button" onClick={() => onPass(item)} disabled={busyProfileId !== null} aria-label="Pass on this profile" title="Pass">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id={"incoming-x-gradient-" + item.profile_id} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#00e5ff"/><stop offset=".52" stopColor="#a855f7"/><stop offset="1" stopColor="#ff2d95"/></linearGradient></defs><path d="m7 7 10 10M17 7 7 17" fill="none" stroke={"url(#incoming-x-gradient-" + item.profile_id + ")"} strokeWidth="2" strokeLinecap="round"/></svg>
