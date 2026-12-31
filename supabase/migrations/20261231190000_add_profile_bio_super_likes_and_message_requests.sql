@@ -443,9 +443,45 @@ begin
               or (r.sender_profile_id = c.participant_two_id and r.recipient_profile_id = c.participant_one_id)))
         )'
   );
+  if position('message_requests' in v_definition) = 0 then
+    raise exception 'Could not extend conversation access for accepted message requests';
+  end if;
   execute v_definition;
 end;
 $migration$;
+
+-- The message send RPC repeats the mutual-like authorization check. Extend that
+-- check too, otherwise accepted message requests would open an empty chat only.
+do $send_message$
+declare v_definition text;
+begin
+  select pg_get_functiondef('private.send_message_impl(uuid,text)'::regprocedure)
+    into v_definition;
+  v_definition := replace(
+    v_definition,
+    $old$     OR NOT EXISTS (
+       SELECT 1 FROM public.likes AS l
+       WHERE l.from_id = v_one AND l.to_id = v_two
+     )
+     OR NOT EXISTS (
+       SELECT 1 FROM public.likes AS l
+       WHERE l.from_id = v_two AND l.to_id = v_one
+     )$old$,
+    $new$     OR NOT (
+       (EXISTS (SELECT 1 FROM public.likes AS l WHERE l.from_id = v_one AND l.to_id = v_two)
+        AND EXISTS (SELECT 1 FROM public.likes AS l WHERE l.from_id = v_two AND l.to_id = v_one))
+       OR EXISTS (SELECT 1 FROM public.message_requests AS r
+         WHERE r.status = 'accepted'
+           AND ((r.sender_profile_id = v_one AND r.recipient_profile_id = v_two)
+             OR (r.sender_profile_id = v_two AND r.recipient_profile_id = v_one)))
+     )$new$
+  );
+  if position('message_requests' in v_definition) = 0 then
+    raise exception 'Could not extend message authorization for accepted requests';
+  end if;
+  execute v_definition;
+end;
+$send_message$;
 
 create or replace function private.create_message_request_impl(p_target_profile_id bigint, p_body text)
 returns uuid
