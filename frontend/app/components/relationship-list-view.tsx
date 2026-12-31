@@ -48,7 +48,7 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
 
   const load = useCallback(async (force = false) => {
     const cached = cache.get(cacheKey);
-    if (!force && cached && cached.expiresAt > Date.now()) {
+    if (kind !== "super" && !force && cached && cached.expiresAt > Date.now()) {
       setProfiles(cached.profiles);
       setPhotos(cached.photos);
       setLoading(false);
