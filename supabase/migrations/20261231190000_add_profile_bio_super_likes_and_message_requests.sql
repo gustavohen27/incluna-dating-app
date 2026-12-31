@@ -34,7 +34,7 @@ begin
     v_updated := regexp_replace(
       v_definition,
       $pattern$('Age'\s*,\s*'basics\.age')$pattern$,
-      $replacement$\1, ('Sexuality', 'basics.sexuality'), ('Bio', 'profile.bio')$replacement$,
+      $replacement$\1, ('Sexuality', 'basics.sexuality'), ('Bio', 'profile.bio'), ('Verified', 'profile.verified')$replacement$,
       'g'
     );
     if v_updated <> v_definition then execute v_updated; end if;
@@ -1101,7 +1101,9 @@ begin
     raise exception 'Authenticated user not found' using errcode = 'P0002';
   end if;
   update public.people
-    set is_verified = coalesce(v_is_verified, false)
+    set is_verified = coalesce(v_is_verified, false),
+        data = jsonb_set(coalesce(data, '{}'::jsonb), '{Verified}', to_jsonb(coalesce(v_is_verified, false)), true),
+        visibility = coalesce(visibility, '{}'::jsonb) || jsonb_build_object('profile.verified', 'public')
     where user_id = v_user_id;
   return coalesce(v_is_verified, false);
 end;
