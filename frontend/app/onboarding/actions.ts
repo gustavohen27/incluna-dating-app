@@ -81,6 +81,11 @@ export async function saveOnboardingProfile(formData: FormData) {
     redirect("/onboarding?error=generic");
   }
 
+  // The earlier sync runs before the profile exists. Sync again now so an
+  // already-confirmed email is reflected on the newly created profile.
+  const { error: postCreateVerificationError } = await supabase.rpc("sync_my_profile_email_verification");
+  if (postCreateVerificationError) redirect("/onboarding?error=generic");
+
   if (locationSource) {
     const { error: locationError } = await supabase.rpc("save_my_profile_location", {
       p_latitude: latitude,
