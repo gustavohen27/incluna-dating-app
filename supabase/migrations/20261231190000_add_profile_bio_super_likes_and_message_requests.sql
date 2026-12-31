@@ -961,3 +961,101 @@ as $function$
 $function$;
 revoke all on function public.get_my_super_like_balance() from public, anon;
 grant execute on function public.get_my_super_like_balance() to authenticated;
+
+
+-- Email verification is mirrored into a minimal profile flag. The only writer
+-- checks auth.users for the caller's own confirmed address; clients cannot set it.
+alter table public.people
+  add column if not exists is_verified boolean not null default false;
+
+create or replace function private.sync_my_profile_email_verification_impl()
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_user_id uuid := auth.uid();
+  v_is_verified boolean;
+begin
+  if v_user_id is null or not private.session_is_active_impl() then
+    raise exception 'Active authenticated session required' using errcode = '42501';
+  end if;
+  select email_confirmed_at is not null
+    into v_is_verified
+    from auth.users
+    where id = v_user_id;
+  if not found then
+    raise exception 'Authenticated user not found' using errcode = 'P0002';
+  end if;
+  update public.people
+    set is_verified = coalesce(v_is_verified, false)
+    where user_id = v_user_id;
+  return coalesce(v_is_verified, false);
+end;
+$function$;
+revoke all on function private.sync_my_profile_email_verification_impl() from public, anon, authenticated;
+
+create or replace function public.sync_my_profile_email_verification()
+returns boolean
+language sql
+security invoker
+set search_path = ''
+as $function$
+  select private.sync_my_profile_email_verification_impl();
+$function$;
+revoke all on function public.sync_my_profile_email_verification() from public, anon;
+grant execute on function public.sync_my_profile_email_verification() to authenticated;
+
+create or replace function private.get_public_profile_verification_impl(p_profile_id bigint)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select target.is_verified
+  from public.people viewer
+  join public.people target on target.id = p_profile_id
+  where viewer.user_id = auth.uid()
+    and p_profile_id <> viewer.id
+    and private.session_is_active_impl()
+    and public.account_can_write()
+    and (
+      private.profile_is_discoverable_impl(target.id)
+      or exists (select 1 from public.likes l where
+        (l.from_id = viewer.id and l.to_id = target.id)
+        or (l.from_id = target.id and l.to_id = viewer.id))
+    )
+    and not exists (select 1 from public.blocks b where
+      (b.blocker_id = viewer.id and b.blocked_id = target.id)
+      or (b.blocker_id = target.id and b.blocked_id = viewer.id));
+$function$;
+revoke all on function private.get_public_profile_verification_impl(bigint) from public, anon, authenticated;
+
+create or replace function public.get_public_profile_verification(p_profile_id bigint)
+returns boolean
+language sql
+stable
+security invoker
+set search_path = ''
+as $function$
+  select private.get_public_profile_verification_impl(p_profile_id);
+$function$;
+revoke all on function public.get_public_profile_verification(bigint) from public, anon;
+grant execute on function public.get_public_profile_verification(bigint) to authenticated;
+
+-- Public wrappers are invoker functions, so authenticated callers need EXECUTE
+-- on the private SECURITY DEFINER implementation they delegate to.
+grant usage on schema private to authenticated;
+grant execute on function private.update_my_profile_bio_impl(text, boolean) to authenticated;
+grant execute on function private.get_visible_profile_bio_impl(bigint) to authenticated;
+grant execute on function private.remove_my_profile_location_impl() to authenticated;
+grant execute on function private.send_super_like_impl(bigint) to authenticated;
+grant execute on function private.list_my_super_likes_impl() to authenticated;
+grant execute on function private.get_my_super_like_balance_impl() to authenticated;
+grant execute on function private.create_message_request_impl(bigint, text) to authenticated;
+grant execute on function private.list_my_message_requests_impl() to authenticated;
+grant execute on function private.respond_to_message_request_impl(uuid, boolean) to authenticated;
+grant execute on function private.sync_my_profile_email_verification_impl() to authenticated;
+grant execute on function private.get_public_profile_verification_impl(bigint) to authenticated;
