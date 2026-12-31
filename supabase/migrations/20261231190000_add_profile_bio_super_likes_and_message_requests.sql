@@ -928,3 +928,36 @@ as $function$
 $function$;
 revoke all on function public.respond_to_message_request(uuid,boolean) from public, anon;
 grant execute on function public.respond_to_message_request(uuid,boolean) to authenticated;
+
+
+create or replace function private.get_my_super_like_balance_impl()
+returns integer
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select coalesce(
+    (select wallet.balance
+     from public.super_like_wallets wallet
+     join public.people person on person.id = wallet.profile_id
+     where person.user_id = auth.uid()),
+    3
+  )
+  where auth.uid() is not null
+    and private.session_is_active_impl()
+    and public.account_can_write();
+$function$;
+revoke all on function private.get_my_super_like_balance_impl() from public, anon, authenticated;
+
+create or replace function public.get_my_super_like_balance()
+returns integer
+language sql
+stable
+security invoker
+set search_path = ''
+as $function$
+  select private.get_my_super_like_balance_impl();
+$function$;
+revoke all on function public.get_my_super_like_balance() from public, anon;
+grant execute on function public.get_my_super_like_balance() to authenticated;
