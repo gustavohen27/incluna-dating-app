@@ -500,7 +500,12 @@ begin
   if v_sender is null or p_target_profile_id is null or v_sender = p_target_profile_id then
     raise exception 'Invalid target profile' using errcode = '22023';
   end if;
-  if not private.profile_is_discoverable_impl(p_target_profile_id)
+  if (
+       not private.profile_is_discoverable_impl(p_target_profile_id)
+       and not exists (select 1 from public.likes l where
+         (l.from_id = v_sender and l.to_id = p_target_profile_id)
+         or (l.from_id = p_target_profile_id and l.to_id = v_sender))
+     )
      or exists (select 1 from public.blocks b where
        (b.blocker_id = v_sender and b.blocked_id = p_target_profile_id)
        or (b.blocker_id = p_target_profile_id and b.blocked_id = v_sender)) then
