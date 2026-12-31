@@ -52,8 +52,14 @@ jobs:
       - name: Run image tests
         run: npm run test:image
 
+      - name: Run password policy tests
+        run: npm run test:password
+
+      - name: Run auth callback tests
+        run: npm run test:auth-callback
+
       - name: Build production frontend
         run: npm run build
 
       - name: Audit production dependencies
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=moderate
