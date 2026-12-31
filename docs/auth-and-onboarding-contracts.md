@@ -69,7 +69,7 @@ A primeira etapa do onboarding Next.js coleta Name, Age, City, Looking for e Rel
 
 ## 5. Consentimentos opcionais de perfil
 
-Gender, Interested in e Religion exigem decisões de consentimento separadas quando a pessoa quiser fornecer e utilizar esses dados. Sem consentimento, o protótipo remove os valores do objeto enviado. As decisões são registradas por `record_profile_consent`; revogar remove o valor e sua configuração de visibilidade.
+Gender, Interested in, Religion e Sexuality exigem decisões de consentimento separadas quando a pessoa quiser fornecer e utilizar esses dados. Sem consentimento, o protótipo remove os valores do objeto enviado. As decisões são registradas por `record_profile_consent`; revogar remove o valor e sua configuração de visibilidade.
 
 A integração deve preservar a natureza opcional desses campos e não tratar a ausência como resposta negativa.
 
