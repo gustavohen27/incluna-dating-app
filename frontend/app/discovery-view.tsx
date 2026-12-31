@@ -355,7 +355,7 @@ type InteractionCacheEntry = { incoming: InteractionProfile[]; matches: Interact
 const interactionCache = new Map<number, InteractionCacheEntry>();
 if (typeof window !== "undefined") window.addEventListener("incluna:interactions-changed", () => interactionCache.clear());
 
-function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId, onLikeBack, onPass, onActionComplete }: {
+function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId, onLikeBack, onPass, onSuperLike, onMessage, onActionComplete }: {
   items: InteractionProfile[];
   kind: "incoming" | "match" | "sent";
   photos: Record<number, string>;
@@ -388,7 +388,20 @@ function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId,
               </div>
               <div className="interaction-profile-body">
                 <div><strong>{name}</strong><span>{details || "Limited public information"}</span></div>
-                {kind === "incoming" ? <div className="interaction-incoming-actions"><button type="button" onClick={() => onLikeBack(item)} disabled={busyProfileId !== null}>{busyProfileId === item.profile_id ? "Sending..." : "Like back"}</button><button type="button" onClick={() => onPass(item)} disabled={busyProfileId !== null}>Pass</button></div> : <span className="interaction-match-confirmed">{kind === "match" ? "Mutual interest" : "You liked this profile"}</span>}
+                {kind === "incoming" ? <div className="interaction-incoming-actions" aria-label="Profile actions">
+                  <button className="profile-action-circle profile-action-pass" type="button" onClick={() => onPass(item)} disabled={busyProfileId !== null} aria-label="Pass on this profile" title="Pass">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id={"incoming-x-gradient-" + item.profile_id} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#00e5ff"/><stop offset=".52" stopColor="#a855f7"/><stop offset="1" stopColor="#ff2d95"/></linearGradient></defs><path d="m7 7 10 10M17 7 7 17" fill="none" stroke={"url(#incoming-x-gradient-" + item.profile_id + ")"} strokeWidth="2" strokeLinecap="round"/></svg>
+                  </button>
+                  <button className="profile-action-circle profile-action-super-like" type="button" onClick={() => onSuperLike(item)} disabled={busyProfileId !== null} aria-label="Send a Super Like" title="Super Like">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id={"incoming-star-gradient-" + item.profile_id} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#00e5ff"/><stop offset=".52" stopColor="#a855f7"/><stop offset="1" stopColor="#ff2d95"/></linearGradient></defs><path d="m12 3 2.75 5.57 6.15.9-4.45 4.34 1.05 6.13L12 17.05l-5.5 2.89 1.05-6.13L3.1 9.47l6.15-.9L12 3Z" fill="none" stroke={"url(#incoming-star-gradient-" + item.profile_id + ")"} strokeWidth="1.8" strokeLinejoin="round"/></svg>
+                  </button>
+                  <button className="profile-action-circle profile-action-like" type="button" onClick={() => onLikeBack(item)} disabled={busyProfileId !== null} aria-label="Like this profile" title="Like">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id={"incoming-heart-gradient-" + item.profile_id} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#00e5ff"/><stop offset=".52" stopColor="#a855f7"/><stop offset="1" stopColor="#ff2d95"/></linearGradient></defs><path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 8.8 2.8Z" fill="none" stroke={"url(#incoming-heart-gradient-" + item.profile_id + ")"} strokeWidth="1.8" strokeLinejoin="round"/></svg>
+                  </button>
+                  <button className="profile-action-circle profile-action-message" type="button" onClick={() => onMessage(item)} disabled={busyProfileId !== null} aria-label="Send a direct message" title="Message">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id={"incoming-plane-gradient-" + item.profile_id} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#00e5ff"/><stop offset=".52" stopColor="#a855f7"/><stop offset="1" stopColor="#ff2d95"/></linearGradient></defs><path d="m3 11 18-8-7 18-3.5-7.5L3 11Z" fill="none" stroke={"url(#incoming-plane-gradient-" + item.profile_id + ")"} strokeWidth="1.8" strokeLinejoin="round"/><path d="m10.5 13.5 4-4" fill="none" stroke={"url(#incoming-plane-gradient-" + item.profile_id + ")"} strokeWidth="1.8" strokeLinecap="round"/></svg>
+                  </button>
+                </div> : <span className="interaction-match-confirmed">{kind === "match" ? "Mutual interest" : "You liked this profile"}</span>}
               </div>
             </article>
           );
@@ -523,12 +536,43 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
     }
   }
 
+  async function superLikeIncoming(profile: InteractionProfile) {
+    if (viewerProfileId === null || busyProfileId !== null || matchCelebration) return;
+    setBusyProfileId(profile.profile_id);
+    setLoadError("");
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.rpc("send_super_like", { p_target_profile_id: profile.profile_id });
+      if (error) throw error;
+      window.dispatchEvent(new Event("incluna:interactions-changed"));
+      setMatchCelebration(true);
+      if (celebrationTimer.current) clearTimeout(celebrationTimer.current);
+      celebrationTimer.current = setTimeout(() => {
+        setIncomingLikes((current) => current.filter((item) => item.profile_id !== profile.profile_id));
+        setMatches((current) => current.some((item) => item.profile_id === profile.profile_id) ? current : [profile, ...current]);
+        setMatchCelebration(false);
+        setBusyProfileId(null);
+        celebrationTimer.current = null;
+      }, 1450);
+    } catch (error) {
+      console.error("Could not send Super Like to incoming profile", error);
+      setLoadError(error instanceof Error && error.message.includes("No Super Likes available")
+        ? "You have no Super Likes remaining. Purchase options will be available soon."
+        : "Could not send your Super Like. Please try again.");
+      setBusyProfileId(null);
+    }
+  }
+
+  function messageIncoming(profile: InteractionProfile) {
+    window.location.assign("/chat?requestProfileId=" + encodeURIComponent(String(profile.profile_id)));
+  }
+
   const refreshButton = <button className="interaction-refresh-icon" type="button" onClick={() => void loadInteractions(true)} disabled={loading || busyProfileId !== null} aria-label="Refresh connections" title="Refresh connections"><span aria-hidden="true">⟳</span></button>;
   return (
     <div className="interaction-sections">
       <section className="strip-section" id="matches">
         <div className="strip-heading"><div><h3>Matches</h3><p>Connections with mutual interest</p></div>{refreshButton}</div>
-        {loading ? <div className="empty-strip">Loading your Matches...</div> : matches.length ? <InteractionCarousel items={matches} kind="match" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onPass={passIncoming} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">♡</span><span>Your Matches will appear here when there are mutual likes.</span></div>}
+        {loading ? <div className="empty-strip">Loading your Matches...</div> : matches.length ? <InteractionCarousel items={matches} kind="match" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onPass={passIncoming} onSuperLike={superLikeIncoming} onMessage={messageIncoming} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">♡</span><span>Your Matches will appear here when there are mutual likes.</span></div>}
       </section>
       <section className="strip-section" id="curtidas-enviadas">
         <div className="strip-heading"><div><h3>Likes sent</h3><p>Profiles you liked that have not matched with you yet</p></div>{refreshButton}</div>
