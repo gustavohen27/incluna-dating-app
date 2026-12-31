@@ -85,5 +85,7 @@ export async function saveOnboardingProfile(formData: FormData) {
     });
     if (locationError) redirect("/perfil?location_error=save");
   }
+  const { error: verificationError } = await supabase.rpc("sync_my_profile_email_verification");
+  if (verificationError) redirect("/onboarding?error=generic");
   redirect("/");
 }
