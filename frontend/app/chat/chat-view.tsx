@@ -330,9 +330,9 @@ export function ChatView() {
             setSelectedId(existing.conversation_id);
             setMobileConversationOpen(true);
           } else {
-            const { data: candidates, error: candidateError } = await supabase.rpc("discover_profiles_filtered", { p_filters: {} });
-            if (candidateError) throw candidateError;
-            const target = ((candidates ?? []) as Array<{ profile_id: number; public_data: Record<string, unknown> }>).find((item) => item.profile_id === validRequestProfileId);
+            const { data: targetRows, error: targetError } = await supabase.rpc("get_profile_for_message_request", { p_profile_id: validRequestProfileId });
+            if (targetError) throw targetError;
+            const target = ((targetRows ?? []) as Array<{ profile_id: number; public_data: Record<string, unknown> }>)[0];
             if (!target) throw new Error("This profile is no longer available for a message request.");
             setSelectedRequestProfile(target);
             setSelectedId(null);
