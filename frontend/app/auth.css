@@ -1632,3 +1632,10 @@ html, body, input, textarea, select, button {
 .profile-sexuality-form > button, .profile-sexuality-revoke-form > button { justify-self: start; min-height: 34px; padding: 7px 12px; border: 1px solid rgba(168,85,247,.5); border-radius: 8px; background: rgba(168,85,247,.1); color: #e7d5ff; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
 .profile-sexuality-revoke-form { margin-top: 8px; }
 .profile-sexuality-revoke-form > button { border-color: rgba(255,45,149,.4); background: transparent; color: #ff9bc7; }
+
+
+.interaction-incoming-actions { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap; }
+.interaction-incoming-actions .profile-action-circle { display: grid; place-items: center; flex: 0 0 36px; width: 36px; min-width: 36px; height: 36px; min-height: 36px; padding: 0; border: 1.2px solid transparent; border-radius: 50%; background: linear-gradient(transparent, transparent) padding-box, var(--neon-gradient) border-box; cursor: pointer; }
+.interaction-incoming-actions .profile-action-circle svg { display: block; width: 17px; height: 17px; }
+.interaction-incoming-actions .profile-action-circle:disabled { opacity: .42; cursor: wait; }
+.interaction-incoming-actions .profile-action-circle:focus-visible { outline: 2px solid #00e5ff; outline-offset: 3px; }
