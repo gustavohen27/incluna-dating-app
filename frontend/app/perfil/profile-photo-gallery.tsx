@@ -228,8 +228,8 @@ export function ProfilePhotoGallery({
         {!consentActive && (
           <div className="profile-photo-consent-form" aria-live="polite">
             <p>Before uploading photos, confirm both statements:</p>
-            <label><input type="checkbox" checked={ownershipConfirmed} onChange={(event) => setOwnershipConfirmed(event.target.checked)} disabled={busy} /> I confirm that the photos I upload belong to me and show only me.</label>
-            <label><input type="checkbox" checked={processingConsent} onChange={(event) => setProcessingConsent(event.target.checked)} disabled={busy} /> I authorize Incluna to store and process the photos I upload to operate the platform features.</label>
+            <label className="profile-consent-checkbox"><input type="checkbox" checked={ownershipConfirmed} onChange={(event) => setOwnershipConfirmed(event.target.checked)} disabled={busy} /> I confirm that the photos I upload belong to me and show only me.</label>
+            <label className="profile-consent-checkbox"><input type="checkbox" checked={processingConsent} onChange={(event) => setProcessingConsent(event.target.checked)} disabled={busy} /> I authorize Incluna to store and process the photos I upload to operate the platform features.</label>
             <button type="button" className="profile-photo-submit" onClick={acceptPhotoConsent} disabled={busy || !ownershipConfirmed || !processingConsent}>
               {busy ? "Recording…" : "Accept terms"}
             </button>
