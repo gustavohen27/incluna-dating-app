@@ -1031,22 +1031,20 @@ export function ChatView() {
       <section className={"chat-layout" + (mobileConversationOpen ? " mobile-conversation-open" : "")}>
         <aside className="chat-matches-panel">
           <div className="chat-panel-heading">
-            <div><span className="eyebrow">YOUR CONNECTIONS</span><h1>Matches</h1></div>
-            <span className="chat-count">{conversations.length}</span>
+            <div><span className="eyebrow">YOUR CONNECTIONS</span><h1>{connectionTab === "matches" ? "Matches" : "Message requests"}</h1></div>
+            <span className="chat-count">{connectionTab === "matches" ? conversations.length : messageRequests.filter((item) => item.direction === "incoming").length}</span>
+          </div>
+          <div className="chat-connection-tabs" role="tablist" aria-label="Your connections">
+            <button type="button" role="tab" aria-selected={connectionTab === "matches"} className={connectionTab === "matches" ? "active" : ""} onClick={() => { setConnectionTab("matches"); setSelectedRequestProfile(null); setSelectedId(null); setMessages([]); setMobileConversationOpen(false); }}>Matches</button>
+            <button type="button" role="tab" aria-selected={connectionTab === "requests"} className={connectionTab === "requests" ? "active" : ""} onClick={() => { setConnectionTab("requests"); setSelectedRequestProfile(null); setSelectedId(null); setMessages([]); setMobileConversationOpen(false); }}>Requests {messageRequests.filter((item) => item.direction === "incoming").length > 0 && <span>{messageRequests.filter((item) => item.direction === "incoming").length}</span>}</button>
           </div>
           <div className="chat-matches-list">
-            {loading ? <div className="chat-empty-state">Loading Matches…</div> :
+            {loading ? <div className="chat-empty-state">Loading…</div> : connectionTab === "matches" ? (
               conversations.length === 0 ? <div className="chat-empty-state"><span className="chat-empty-icon">✳</span><strong>Your Matches will appear here.</strong><span>When you have a mutual connection, you will be able to chat.</span></div> :
               conversations.map((conversation) => {
                 const name = displayName(conversation);
                 return (
-                  <button
-                    type="button"
-                    key={conversation.conversation_id}
-                    className={"chat-match-item" + (selectedId === conversation.conversation_id ? " selected" : "")}
-                    onClick={() => selectConversation(conversation.conversation_id)}
-                    aria-pressed={selectedId === conversation.conversation_id}
-                  >
+                  <button type="button" key={conversation.conversation_id} className={"chat-match-item" + (selectedId === conversation.conversation_id ? " selected" : "")} onClick={() => selectConversation(conversation.conversation_id)} aria-pressed={selectedId === conversation.conversation_id}>
                     <ChatAvatar profileId={conversation.other_profile_id} name={name} />
                     <span className="chat-match-copy">
                       <span className="chat-match-line"><strong>{name}</strong><time>{formatTime(conversation.last_message_at)}</time></span>
@@ -1055,16 +1053,48 @@ export function ChatView() {
                     {conversation.unread_count > 0 && <span className="chat-unread-count">{conversation.unread_count > 99 ? "99+" : conversation.unread_count}</span>}
                   </button>
                 );
-              })}
+              })
+            ) : messageRequests.length === 0 ? (
+              <div className="chat-empty-state"><span className="chat-empty-icon">✉</span><strong>No message requests yet.</strong><span>Messages from people you are not matched with will appear here.</span></div>
+            ) : messageRequests.map((request) => {
+              const name = typeof request.other_public_data?.Name === "string" ? request.other_public_data.Name : "Profile";
+              return (
+                <article className="chat-request-item" key={request.request_id}>
+                  <div className="chat-request-heading"><ChatAvatar profileId={request.other_profile_id} name={name} /><div><strong>{name}</strong><small>{request.direction === "incoming" ? "Wants to start a conversation" : "Awaiting their response"}</small></div><time>{formatTime(request.created_at)}</time></div>
+                  <p>{request.initial_message}</p>
+                  {request.direction === "incoming" ? <div className="chat-request-actions">
+                    <button type="button" disabled={busyRequestId !== null} onClick={() => void respondToRequest(request, true)}>{busyRequestId === request.request_id ? "Please wait…" : "Accept"}</button>
+                    <button type="button" className="secondary" disabled={busyRequestId !== null} onClick={() => void respondToRequest(request, false)}>Decline</button>
+                  </div> : <span className="chat-request-pending">Request pending</span>}
+                </article>
+              );
+            })}
           </div>
         </aside>
 
         <section className="chat-conversation-panel">
-          {!selectedConversation ? (
+          {selectedRequestProfile ? (
+            <>
+              <header className="chat-conversation-header">
+                <button type="button" className="chat-mobile-back" onClick={backToMatches} aria-label="Back to connections">←</button>
+                <div className="chat-contact-identity">
+                  <ChatAvatar profileId={selectedRequestProfile.profile_id} name={typeof selectedRequestProfile.public_data.Name === "string" ? selectedRequestProfile.public_data.Name : "Profile"} />
+                  <div className="chat-contact-info"><strong>{typeof selectedRequestProfile.public_data.Name === "string" ? selectedRequestProfile.public_data.Name : "Profile"}</strong><small>New message request</small></div>
+                </div>
+              </header>
+              <div className="chat-request-compose-intro"><span className="chat-empty-icon">✉</span><h2>Start a conversation.</h2><p>Your message will arrive as a request. They can accept it before a chat is created.</p></div>
+              {error && <p className="chat-error" role="alert">{error}</p>}
+              <form className="chat-composer" onSubmit={(event) => void sendMessage(event)}>
+                <textarea value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={handleComposerKeyDown} placeholder="Write your first message…" rows={1} maxLength={4000} aria-label="Write your first message" />
+                <button type="submit" disabled={!draft.trim() || sending || draft.trim().length > 4000} aria-label="Send message request">{sending ? "…" : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5 22 12 3 3.5l2.2 7.1L16 12l-10.8 1.4L3 20.5Z" fill="currentColor" /></svg>}</button>
+              </form>
+              <span className="chat-composer-hint">The recipient must accept your request before the conversation opens.</span>
+            </>
+          ) : !selectedConversation ? (
             <div className="chat-no-selection">
               <span className="chat-empty-icon">✳</span>
               <h2>A conversation starts here.</h2>
-              <p>Select a Match to start chatting.</p>
+              <p>{connectionTab === "matches" ? "Select a Match to start chatting." : "Select an incoming request or return to Matches."}</p>
             </div>
           ) : (
             <>
@@ -1218,7 +1248,7 @@ export function ChatView() {
           )}
         </section>
       </section>
-      {!selectedConversation && error && <p className="chat-page-error" role="alert">{error}</p>}
+      {requestNotice && <p className="chat-page-notice" role="status">{requestNotice}</p>}\n      {!selectedConversation && !selectedRequestProfile && error && <p className="chat-page-error" role="alert">{error}</p>}
     </main>
   );
 }
