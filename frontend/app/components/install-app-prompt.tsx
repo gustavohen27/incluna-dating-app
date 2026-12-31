@@ -19,6 +19,7 @@ export function InstallAppPrompt() {
   const [isIos, setIsIos] = useState(false);
   const [isStandalone, setIsStandalone] = useState(true);
   const [showIosHelp, setShowIosHelp] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
     const standalone =
@@ -48,7 +49,7 @@ export function InstallAppPrompt() {
     };
   }, []);
 
-  if (isStandalone || (!installEvent && !isIos)) return null;
+  if (isStandalone || dismissed || (!installEvent && !isIos)) return null;
 
   async function installApp() {
     if (installEvent) {
@@ -66,7 +67,7 @@ export function InstallAppPrompt() {
   }
 
   return (
-    <aside className="install-app-prompt" aria-label="Install Incluna">
+    <aside className="install-app-prompt" aria-label="Install Incluna">\n      <button type="button" className="install-app-dismiss" onClick={() => setDismissed(true)} aria-label="Dismiss install prompt">×</button>
       <div className="install-app-copy">
         <strong>Tenha o Incluna no seu celular</strong>
         <span>Adicione à tela inicial para abrir como um aplicativo.</span>
