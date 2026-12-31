@@ -53,6 +53,7 @@ export const PROFILE_GROUPS: readonly ProfileGroupDefinition[] = [
       { id: "basics.looking_for", key: "Looking for", label: "Looking for", type: "select", required: true, options: ["life partner", "marriage", "dating", "friendship", "mutual connection"] },
       { id: "basics.relationship_status", key: "Relationship status", label: "Relationship status", type: "select", required: true, options: ["single", "never been in a relationship", "widowed", "married", "dating someone", "divorced"] },
       { id: "basics.relationship_type", key: "Relationship type", label: "Relationship type", type: "select", options: ["monogamous", "open-relationship", "polygamous"] },
+      { id: "basics.sexuality", key: "Sexuality", label: "Sexuality", type: "select", options: ["heterosexual", "homosexual", "bisexual", "pansexual", "asexual", "other"] },
     ],
   },
   {
