@@ -493,7 +493,9 @@ begin
   if auth.uid() is null or not public.account_can_write() or not private.session_is_active_impl() then
     raise exception 'Active authenticated account required' using errcode = '42501';
   end if;
-  v_body := regexp_replace(coalesce(p_body, ''), '^[[:space:]]+|[[:space:]]+
+  v_body := regexp_replace(coalesce(p_body, ''), '^[[:space:]]+|[[:space:]]+$', '', 'g');
+  if char_length(v_body) < 1 or char_length(v_body) > 4000
+     or translate(v_body, E'\t\n\r', '') ~ '[[:cntrl:]]' then
     raise exception 'Invalid message body' using errcode = '22023';
   end if;
   select id into v_sender from public.people where user_id = auth.uid();
