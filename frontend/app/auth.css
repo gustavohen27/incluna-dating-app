@@ -1622,3 +1622,13 @@ html, body, input, textarea, select, button {
 .super-like-wallet strong { color: #f5f5ff; font-size: 15px; }
 .super-like-wallet p { margin: 0; color: #aaa9c4; font-size: 11px; line-height: 1.5; }
 .super-like-wallet-star { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border: 1px solid rgba(168,85,247,.65); border-radius: 50%; background: rgba(168,85,247,.08); color: #c99cff; font-size: 22px; }
+
+
+.profile-verified-badge { display: inline-flex; align-items: center; gap: 5px; margin-left: 9px; padding: 4px 8px; border: 1px solid rgba(0,229,255,.4); border-radius: 999px; background: rgba(0,229,255,.08); color: #80eaff; font-size: 10px; font-weight: 700; vertical-align: middle; white-space: nowrap; }
+.profile-sexuality-form { display: grid; gap: 10px; }
+.profile-sexuality-form select { width: 100%; min-height: 40px; padding: 8px 11px; border: 1px solid #343250; border-radius: 9px; background: #0d0d1b; color: #f5f5ff; font: inherit; font-size: 13px; }
+.profile-sexuality-consent { display: flex; align-items: flex-start; gap: 9px; color: #c8c5dc; font-size: 11px; line-height: 1.5; }
+.profile-sexuality-consent input { flex: 0 0 auto; margin-top: 2px; accent-color: #a855f7; }
+.profile-sexuality-form > button, .profile-sexuality-revoke-form > button { justify-self: start; min-height: 34px; padding: 7px 12px; border: 1px solid rgba(168,85,247,.5); border-radius: 8px; background: rgba(168,85,247,.1); color: #e7d5ff; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.profile-sexuality-revoke-form { margin-top: 8px; }
+.profile-sexuality-revoke-form > button { border-color: rgba(255,45,149,.4); background: transparent; color: #ff9bc7; }
