@@ -584,7 +584,7 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
       <section className="strip-section" id="curtidas">
         <div className="strip-heading"><div><h3>People Who Like You</h3><p>People who have shown interest</p></div>{refreshButton}</div>
         {loadError && <p className="interaction-error" role="alert">{loadError}</p>}
-        {loading ? <div className="empty-strip">Loading likes...</div> : incomingLikes.length ? <InteractionCarousel items={incomingLikes} kind="incoming" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onPass={passIncoming} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">✧</span><span>When someone likes your profile, they will appear here.</span></div>}
+        {loading ? <div className="empty-strip">Loading likes...</div> : incomingLikes.length ? <InteractionCarousel items={incomingLikes} kind="incoming" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onPass={passIncoming} onSuperLike={superLikeIncoming} onMessage={messageIncoming} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">✧</span><span>When someone likes your profile, they will appear here.</span></div>}
       </section>
       {matchCelebration && <div className="match-celebration" role="status" aria-live="assertive"><span>Match!</span></div>}
     </div>
