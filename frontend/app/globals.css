@@ -4613,6 +4613,6 @@ body{background:var(--paper)}
 .install-app-prompt .install-app-dismiss { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 25px; height: 25px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #aaa9c4; font-size: 20px; line-height: 1; cursor: pointer; }
 .install-app-prompt .install-app-copy { padding-right: 20px; }
 @media (max-width: 720px) {
-  .mobile-discovery-controls { position: relative; min-height: 54px; height: 54px; box-sizing: border-box; }
+  .mobile-discovery-controls { position: sticky; top: 0; z-index: 60; min-height: 54px; height: 54px; box-sizing: border-box; }
   .mobile-incluna-mark { top: 50%; }
 }
