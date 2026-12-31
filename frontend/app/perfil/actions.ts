@@ -9,7 +9,7 @@ import { PHOTO_CONSENT_VERSION } from "@/lib/auth/constants";
 export async function updateProfileBio(formData: FormData) {
   const bio = String(formData.get("bio") ?? "").trim();
   const isPublic = formData.get("bio_public") === "on";
-  if (bio.length > 500 || /[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/.test(bio)) {
+  if (bio.length > 500 || /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(bio)) {
     redirect("/perfil?bio_error=validation");
   }
   const supabase = await createClient();
