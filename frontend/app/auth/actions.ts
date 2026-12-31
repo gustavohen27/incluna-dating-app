@@ -68,7 +68,7 @@ export async function signUp(formData: FormData) {
   const { data, error } = await supabase.auth.signUp({
     email, password,
     options: {
-      emailRedirectTo: new URL("/auth/callback?next=/", siteUrl()).toString(),
+      emailRedirectTo: new URL("/auth/callback?next=/onboarding", siteUrl()).toString(),
       data: { adult_declaration: true, terms_accepted: true, privacy_accepted: true, terms_version: TERMS_VERSION, privacy_version: PRIVACY_VERSION },
     },
   });
