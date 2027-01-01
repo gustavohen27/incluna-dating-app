@@ -4853,3 +4853,74 @@ body{background:var(--paper)}
     flex-basis: 27px !important;
   }
 }
+
+
+/* Profile editor refinements: consistent full-width bio and compact field controls. */
+.profile-bio-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+}
+.profile-bio-form textarea {
+  display: block;
+  width: 100%;
+  min-height: 150px;
+  margin: 0;
+  padding: 15px 16px;
+  color: var(--ink);
+  background: #191620;
+  border: 1px solid #494054;
+  border-radius: 12px;
+  resize: vertical;
+}
+.profile-bio-visibility {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  align-self: flex-start;
+  margin: 0;
+  color: var(--ink);
+}
+.profile-bio-visibility input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--mint);
+}
+.profile-bio-form > button[type="submit"],
+.profile-sexuality-form .profile-field-footer button {
+  align-self: flex-start;
+  min-height: 42px;
+  padding: 0 22px;
+  color: #090914;
+  font-weight: 800;
+  background: var(--neon-gradient);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.profile-bio-form > button[type="submit"]:disabled,
+.profile-sexuality-form .profile-field-footer button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.profile-sexuality-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+}
+.profile-sexuality-form select {
+  width: 100%;
+  max-width: 100%;
+}
+.profile-sexuality-form .profile-field-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 9px;
+}
