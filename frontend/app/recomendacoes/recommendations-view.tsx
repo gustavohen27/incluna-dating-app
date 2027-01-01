@@ -57,7 +57,11 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
           },
         }));
       }
-      const nextRanked = rankRecommendationCandidates(ownProfileData, candidatesWithDistance);
+      const nextRanked = rankRecommendationCandidates(ownProfileData, candidatesWithDistance).sort((a, b) => {
+        const sentToViewer = Number(Boolean(b.profile.public_data.SuperLikedYou)) - Number(Boolean(a.profile.public_data.SuperLikedYou));
+        if (sentToViewer !== 0) return sentToViewer;
+        return Number(b.profile.public_data.SuperLikeCount ?? 0) - Number(a.profile.public_data.SuperLikeCount ?? 0);
+      });
       const topIds = nextRanked.slice(0, 100).map((item) => item.profile.profile_id);
       let photoMap: Record<number, string> = {};
       if (topIds.length) {
@@ -158,7 +162,7 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
                 const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Profile without a public name";
                 const details = [profile.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
                 const path = photos[profile.profile_id];
-                return <article className="passed-card" key={profile.profile_id}>
+                return <article className={"passed-card" + (profile.public_data.SuperLikedYou === true ? " has-super-like" : "")} key={profile.profile_id}>
                   <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={ownProfileId} context="discovery" onComplete={(action) => handleAction(profile.profile_id, action)} />
                   <Link className="profile-card-click-overlay" href={"/perfil/" + profile.profile_id} aria-label={"View full profile of " + name} />
                   <div className="passed-card-photo">{path ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(path)} alt="" loading="lazy" decoding="async" /> : <span className="photo-placeholder-mark">i</span>}{typeof profile.public_data.Distance === "string" && <span className="profile-distance-badge">{formatLocationDistance(profile.public_data.Distance)}</span>}<span className="passed-card-label">Recommended</span></div>
