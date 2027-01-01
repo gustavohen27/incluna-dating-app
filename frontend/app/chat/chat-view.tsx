@@ -18,7 +18,7 @@ type ChatConversation = {
   unread_count: number;
 };
 
-type ChatMessageRequest = { request_id: string; other_profile_id: number; other_public_data: Record<string, unknown>; initial_message: string; created_at: string; direction: "incoming" | "outgoing"; status: "pending" | "accepted"; conversation_id: string | null };
+type ChatMessageRequest = { request_id: string; other_profile_id: number; other_public_data: Record<string, unknown>; initial_message: string; created_at: string; direction: "incoming" | "outgoing"; status: "pending" | "accepted" | "declined"; conversation_id: string | null };
 
 type ChatMessage = {
   id: number;
@@ -1092,6 +1092,8 @@ export function ChatView() {
                     <div className="chat-request-actions"><span className="chat-request-pending">Accepted · conversation open</span>
                       <button type="button" className="chat-request-open" onClick={() => { selectConversation(request.conversation_id!); setConnectionTab("requests"); }}>Open conversation</button>
                     </div>
+                  ) : request.status === "declined" ? (
+                    <span className="chat-request-declined">Declined · this request is closed</span>
                   ) : request.direction === "incoming" ? <div className="chat-request-actions">
                     <button type="button" disabled={busyRequestId !== null} onClick={() => void respondToRequest(request, true)}>{busyRequestId === request.request_id ? "Please wait…" : "Accept"}</button>
                     <button type="button" className="secondary" disabled={busyRequestId !== null} onClick={() => void respondToRequest(request, false)}>Decline</button>
