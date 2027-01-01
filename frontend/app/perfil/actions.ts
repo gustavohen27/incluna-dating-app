@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { PROFILE_FIELDS_BY_ID } from "@/lib/profile-fields";
 import { PHOTO_CONSENT_VERSION } from "@/lib/auth/constants";
 
@@ -96,66 +95,6 @@ export async function updateProfileField(formData: FormData) {
   });
 
   if (error) redirect("/perfil?error=save");
-
-  revalidatePath("/perfil");
-  redirect("/perfil?saved=1");
-}
-
-
-export async function updatePhotoVisibility(formData: FormData) {
-  const photoIdRaw = String(formData.get("photo_id") ?? "");
-  const isPublicRaw = String(formData.get("is_public") ?? "");
-
-  if (!/^[0-9]+$/.test(photoIdRaw) || !["true", "false"].includes(isPublicRaw)) {
-    redirect("/perfil?photo_error=visibility");
-  }
-
-  const photoId = Number(photoIdRaw);
-  if (!Number.isSafeInteger(photoId) || photoId < 1) {
-    redirect("/perfil?photo_error=visibility");
-  }
-
-  const supabase = await createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) redirect("/login");
-
-  const { data: profileRows, error: profileError } = await supabase.rpc("get_my_profile");
-  const profile = (profileRows ?? [])[0] as { id: number } | undefined;
-  if (profileError || !profile) redirect("/perfil?photo_error=visibility");
-
-  const { data: sessionIsActive, error: sessionError } = await supabase.rpc("session_is_active");
-  if (sessionError || sessionIsActive !== true) redirect("/login");
-
-  const { data: photo, error: photoError } = await supabase
-    .from("profile_photos")
-    .select("id,path")
-    .eq("id", photoId)
-    .eq("profile_id", profile.id)
-    .maybeSingle();
-  if (photoError || !photo || !photo.path.startsWith(user.id + "/")) {
-    redirect("/perfil?photo_error=visibility");
-  }
-
-  const isPublic = isPublicRaw === "true";
-  if (isPublic) {
-    const { data: consentActive, error: consentError } = await supabase.rpc("has_active_photo_consent");
-    if (consentError || consentActive !== true) redirect("/perfil?photo_error=consent");
-  }
-
-  try {
-    const admin = createAdminClient();
-    const { data: updatedPhoto, error: updateError } = await admin
-      .from("profile_photos")
-      .update({ is_public: isPublic })
-      .eq("id", photoId)
-      .eq("profile_id", profile.id)
-      .eq("path", photo.path)
-      .select("id")
-      .maybeSingle();
-    if (updateError || !updatedPhoto) redirect("/perfil?photo_error=visibility");
-  } catch {
-    redirect("/perfil?photo_error=visibility");
-  }
 
   revalidatePath("/perfil");
   redirect("/perfil?saved=1");
