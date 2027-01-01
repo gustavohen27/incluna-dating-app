@@ -249,8 +249,9 @@ export function ChatView() {
     if (queryError) throw queryError;
     if (requestError) throw requestError;
     const rows = (data ?? []) as ChatConversation[];
+    const requestRows = (requestData ?? []) as ChatMessageRequest[];
     setConversations(rows);
-    setMessageRequests((requestData ?? []) as ChatMessageRequest[]);
+    setMessageRequests(requestRows);
     const requestedProfileId = requestedProfileIdRef.current;
     const requestedConversation = requestedProfileId === null ? null : rows.find((row) => row.other_profile_id === requestedProfileId);
     if (requestedConversation) {
@@ -263,14 +264,14 @@ export function ChatView() {
     }
     setSelectedId((current) => requestedConversation?.conversation_id ?? (requestedProfileId !== null && !requestedConversation ? null : current && rows.some((row) => row.conversation_id === current)
       ? current
-      : rows[0]?.conversation_id ?? null));
-    if (!rows.length && requestedProfileId === null) {
+      : (!isMobile ? rows[0]?.conversation_id ?? null : null)));
+    if (!rows.length && !requestRows.length && requestedProfileId === null) {
       setMessages([]);
       setSelectedId(null);
       setMobileConversationOpen(false);
     }
     return rows;
-  }, [supabase]);
+  }, [supabase, isMobile]);
 
   const loadMessages = useCallback(async (conversationId: string, before?: { createdAt: string; id: number }) => {
     const { data, error: queryError } = await supabase.rpc("list_conversation_messages", {
