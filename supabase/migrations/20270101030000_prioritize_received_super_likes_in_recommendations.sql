@@ -229,7 +229,7 @@ revoke all on function private.send_super_like_from_passed_profile_impl(bigint) 
 create or replace function public.send_super_like_from_passed_profile(p_target_profile_id bigint)
 returns integer
 language sql
-security invoker
+security definer
 set search_path = ''
 as $function$
   select private.send_super_like_from_passed_profile_impl(p_target_profile_id);
