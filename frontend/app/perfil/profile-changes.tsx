@@ -151,13 +151,17 @@ export function ProfileChangesProvider({
         : field.type === "number" ? Number(raw) : raw.trim();
     }
 
+    const sexualityChanged = values["basics.sexuality"] !== savedValues["basics.sexuality"];
     const pendingVisibility: Record<string, string> = {};
     for (const [fieldId, value] of Object.entries(fieldVisibility)) {
       if (fieldId === "basics.sexuality" && !values[fieldId]?.trim()) continue;
       if (value !== savedVisibility[fieldId]) pendingVisibility[fieldId] = value;
     }
-
-    const sexualityChanged = values["basics.sexuality"] !== savedValues["basics.sexuality"];
+    // The consent RPC resets sexuality to private when its value changes.
+    // Reapply the owner's current choice in the same transaction.
+    if (sexualityChanged && values["basics.sexuality"]?.trim()) {
+      pendingVisibility["basics.sexuality"] = fieldVisibility["basics.sexuality"] === "public" ? "public" : "private";
+    }
     setIsSaving(true);
     setStatus("Saving all changes...");
     try {
