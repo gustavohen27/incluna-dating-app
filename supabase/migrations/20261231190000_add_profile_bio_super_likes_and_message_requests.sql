@@ -64,17 +64,17 @@ begin
     into v_definition;
   v_definition := replace(
     v_definition,
-    $old$    elsif p_consent_type = 'religion' then
-        field_name := 'Religion';
-        field_id := 'lifestyle.religion';
-    else$old$,
-    $new$    elsif p_consent_type = 'religion' then
-        field_name := 'Religion';
-        field_id := 'lifestyle.religion';
-    elsif p_consent_type = 'sexuality' then
-        field_name := 'Sexuality';
-        field_id := 'basics.sexuality';
-    else$new$
+    $old$        elsif p_consent_type = 'religion' then
+            field_name := 'Religion';
+            field_id := 'lifestyle.religion';
+        else$old$,
+    $new$        elsif p_consent_type = 'religion' then
+            field_name := 'Religion';
+            field_id := 'lifestyle.religion';
+        elsif p_consent_type = 'sexuality' then
+            field_name := 'Sexuality';
+            field_id := 'basics.sexuality';
+        else$new$
   );
   if position('field_id := ''basics.sexuality''' in v_definition) = 0 then
     raise exception 'Could not extend the profile consent RPC for sexuality';
