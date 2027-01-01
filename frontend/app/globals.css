@@ -6197,3 +6197,25 @@ body{background:var(--paper)}
 @media (max-width: 760px) {
   .chat-page .chat-contact-identity { max-width: calc(100% - 158px) !important; }
 }
+
+/* Visit Profile is the final item inside the three-dot chat profile menu. */
+.profile-action-menu-panel>.profile-action-menu-visit-profile {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 9px;
+  color: #00e5ff;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+  text-decoration: none;
+}
+.profile-action-menu-panel>.profile-action-menu-visit-profile:hover {
+  background: rgba(168,85,247,.18);
+}
+@media (max-width: 760px) {
+  .chat-page .chat-conversation-header .profile-action-menu-root { right: 12px !important; }
+}
+@media (min-width: 761px) {
+  .chat-page .chat-conversation-header .profile-action-menu-root { right: 14px !important; }
+}
