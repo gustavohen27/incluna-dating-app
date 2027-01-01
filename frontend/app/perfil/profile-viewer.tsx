@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { PROFILE_GROUPS, type ProfileFieldDefinition } from "@/lib/profile-fields";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
+import { ProfileCardActions } from "@/app/components/profile-card-actions";
 import { createClient } from "@/lib/supabase/client";
 
 type ProfilePhoto = { src: string; label: string };
@@ -140,20 +141,13 @@ export function ProfileViewer({ name, age, distanceKm, fields, photos, ownProfil
         {!ownProfile && profileId !== undefined && ownProfileId !== undefined && (
           <div className="profile-view-like-area">
             {likeMessage && <p role="status" aria-live="polite">{likeMessage}</p>}
-            <div className="profile-card-actions" aria-label="Profile actions">
-              <button className="profile-action-circle profile-action-pass" type="button" onClick={() => void passProfile()} disabled={likeBusy} aria-label="Pass on this profile" title="Pass">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="profile-action-x-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#00e5ff"/><stop offset=".52" stopColor="#a855f7"/><stop offset="1" stopColor="#ff2d95"/></linearGradient></defs><path d="m7 7 10 10M17 7 7 17" fill="none" stroke="url(#profile-action-x-gradient)" strokeWidth="2" strokeLinecap="round"/></svg>
-              </button>
-              <button className="profile-action-circle profile-action-super-like" type="button" onClick={() => void sendSuperLike()} disabled={likeBusy} aria-label="Send a Super Like" title="Super Like">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="profile-action-star-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#00e5ff"/><stop offset=".52" stopColor="#a855f7"/><stop offset="1" stopColor="#ff2d95"/></linearGradient></defs><path d="m12 3 2.75 5.57 6.15.9-4.45 4.34 1.05 6.13L12 17.05l-5.5 2.89 1.05-6.13L3.1 9.47l6.15-.9L12 3Z" fill="none" stroke="url(#profile-action-star-gradient)" strokeWidth="1.8" strokeLinejoin="round"/></svg>
-              </button>
-              <button className="profile-action-circle profile-action-like" type="button" onClick={() => void sendLike()} disabled={likeBusy || likeSent} aria-label="Like this profile" title="Like">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="profile-action-heart-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#00e5ff"/><stop offset=".52" stopColor="#a855f7"/><stop offset="1" stopColor="#ff2d95"/></linearGradient></defs><path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 8.8 2.8Z" fill="none" stroke="url(#profile-action-heart-gradient)" strokeWidth="1.8" strokeLinejoin="round"/></svg>
-              </button>
-              <button className="profile-action-circle profile-action-message" type="button" onClick={sendDirectMessage} disabled={likeBusy} aria-label="Send a direct message" title="Message">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="profile-action-plane-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#00e5ff"/><stop offset=".52" stopColor="#a855f7"/><stop offset="1" stopColor="#ff2d95"/></linearGradient></defs><path d="m3 11 18-8-7 18-3.5-7.5L3 11Z" fill="none" stroke="url(#profile-action-plane-gradient)" strokeWidth="1.8" strokeLinejoin="round"/><path d="m10.5 13.5 4-4" fill="none" stroke="url(#profile-action-plane-gradient)" strokeWidth="1.8" strokeLinecap="round"/></svg>
-              </button>
-            </div>
+            <ProfileCardActions
+              disabled={likeBusy}
+              onPass={() => void passProfile()}
+              onSuperLike={() => void sendSuperLike()}
+              onLike={() => void sendLike()}
+              onMessage={sendDirectMessage}
+            />
           </div>
         )}
       </section>
