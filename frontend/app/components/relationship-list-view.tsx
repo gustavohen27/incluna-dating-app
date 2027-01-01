@@ -156,7 +156,7 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
       cache.set(cacheKey, { profiles: next, photos, expiresAt: Date.now() + 90_000 });
       window.dispatchEvent(new Event("incluna:interactions-changed"));
       if (action === "super") window.dispatchEvent(new Event("incluna:super-likes-changed"));
-      setNotice(action === "pass" ? "Profile passed." : action === "super" ? "Super Like sent." : "Like sent.");
+      setNotice(action === "super" ? "" : action === "pass" ? "Profile passed." : "Like sent.");
     } catch (cause) {
       console.error("Could not complete profile action", cause);
       setError(cause instanceof Error && cause.message.includes("No Super Likes available") ? "No Super Likes remaining." : "Could not complete this action. Please try again.");
