@@ -5364,3 +5364,129 @@ body{background:var(--paper)}
   height: 52% !important;
   flex: 0 0 52% !important;
 }
+
+
+/* Consistent action controls across Discovery and relationship lists. */
+.profile-card-actions-standard {
+  gap: 12px !important;
+  grid-template-columns: repeat(4, minmax(58px, 1fr)) !important;
+  padding-inline: 10px !important;
+}
+.profile-card-actions-standard > button.profile-action-circle {
+  width: 58px !important;
+  min-width: 58px !important;
+  max-width: 58px !important;
+  height: 58px !important;
+  min-height: 58px !important;
+  max-height: 58px !important;
+  justify-self: center !important;
+}
+.profile-card-actions-standard > button.profile-action-circle svg {
+  width: 29px !important;
+  height: 29px !important;
+  flex: 0 0 29px !important;
+}
+.profile-card-actions-standard > button.profile-action-pass { color: #d9c7ff !important; }
+.profile-card-actions-standard > button.profile-action-super-like { color: #00e5ff !important; }
+.profile-card-actions-standard > button.profile-action-like { color: #ff78b7 !important; }
+.profile-card-actions-standard > button.profile-action-message { color: #a6eaff !important; }
+.profile-card-actions-standard > button.profile-action-circle:hover:not(:disabled) {
+  transform: translateY(-2px) !important;
+  background-color: rgba(168,85,247,.14) !important;
+  box-shadow: 0 0 15px rgba(168,85,247,.14) !important;
+}
+.profile-card-actions-standard > button.profile-action-pass:hover:not(:disabled) { background-color: rgba(168,85,247,.22) !important; color: #fff !important; }
+.profile-card-actions-standard > button.profile-action-super-like:hover:not(:disabled) { background-color: rgba(0,229,255,.18) !important; color: #8ff5ff !important; box-shadow: 0 0 18px rgba(0,229,255,.22) !important; }
+.profile-card-actions-standard > button.profile-action-like:hover:not(:disabled) { background-color: rgba(255,45,149,.18) !important; color: #ffb1d4 !important; box-shadow: 0 0 18px rgba(255,45,149,.18) !important; }
+.profile-card-actions-standard > button.profile-action-message:hover:not(:disabled) { background-color: rgba(0,180,255,.16) !important; color: #d1f5ff !important; }
+.profile-card-actions-standard > button.profile-action-circle:disabled { cursor: not-allowed !important; }
+
+/* Keep relationship cards wide enough for four separated 58px controls. */
+.passed-card:has(.profile-card-actions-standard),
+.recommendation-card:has(.profile-card-actions-standard) { min-width: 292px; }
+.passed-card-actions:has(.profile-card-actions-standard) { padding-inline: 4px !important; }
+.interaction-incoming-actions {
+  display: grid !important;
+  grid-template-columns: repeat(4, 58px) !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+.interaction-incoming-actions > button.profile-action-circle {
+  width: 58px !important;
+  min-width: 58px !important;
+  max-width: 58px !important;
+  height: 58px !important;
+  min-height: 58px !important;
+  max-height: 58px !important;
+}
+.interaction-incoming-actions > button.profile-action-circle svg { width: 29px !important; height: 29px !important; }
+.interaction-incoming-actions > button.profile-action-circle:hover:not(:disabled) {
+  transform: translateY(-2px) !important;
+  background-color: rgba(168,85,247,.16) !important;
+  box-shadow: 0 0 15px rgba(168,85,247,.14) !important;
+}
+.interaction-incoming-actions > .profile-action-super-like:hover:not(:disabled) { background-color: rgba(0,229,255,.18) !important; }
+.interaction-incoming-actions > .profile-action-like:hover:not(:disabled) { background-color: rgba(255,45,149,.18) !important; }
+.interaction-incoming-actions > .profile-action-message:hover:not(:disabled) { background-color: rgba(0,180,255,.16) !important; }
+
+/* Discovery keeps its established geometry; only the button palette and hover
+   treatment are aligned with the newer relationship-page controls. */
+.discovery-app-shell .profile-card-actions > button.profile-action-pass { color: #d9c7ff !important; }
+.discovery-app-shell .profile-card-actions > button.profile-action-super-like { color: #00e5ff !important; }
+.discovery-app-shell .profile-card-actions > button.profile-action-like { color: #ff78b7 !important; }
+.discovery-app-shell .profile-card-actions > button.profile-action-message { color: #a6eaff !important; }
+.discovery-app-shell .profile-card-actions > button.profile-action-circle:hover:not(:disabled) {
+  transform: translateY(-2px) !important;
+  background: rgba(168,85,247,.14) !important;
+  box-shadow: 0 0 15px rgba(168,85,247,.14) !important;
+}
+.discovery-app-shell .profile-card-actions > .profile-action-super-like:hover:not(:disabled) {
+  background: rgba(0,229,255,.18) !important;
+  box-shadow: 0 0 18px rgba(0,229,255,.22) !important;
+}
+.discovery-app-shell .profile-card-actions > .profile-action-like:hover:not(:disabled) { background: rgba(255,45,149,.18) !important; }
+.discovery-app-shell .profile-card-actions > .profile-action-message:hover:not(:disabled) { background: rgba(0,180,255,.16) !important; }
+.discovery-app-shell .profile-card-actions > button.profile-action-circle svg path { stroke: currentColor !important; }
+
+/* Give the location removal action the same restrained outlined treatment
+   as the other secondary profile controls. */
+.profile-location-remove-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 40px !important;
+  margin-top: 12px !important;
+  padding: 0 16px !important;
+  border: 1px solid rgba(255,45,149,.48) !important;
+  border-radius: 10px !important;
+  color: #ff9bc8 !important;
+  background: rgba(255,45,149,.07) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease !important;
+}
+.profile-location-remove-button:hover:not(:disabled) {
+  border-color: #ff78b7 !important;
+  color: #fff !important;
+  background: rgba(255,45,149,.17) !important;
+  transform: translateY(-1px) !important;
+}
+.profile-location-remove-button:disabled { opacity: .5 !important; cursor: not-allowed !important; }
+
+/* Matches/Requests is a fixed control immediately before the people count. */
+.chat-panel-heading { display: flex !important; align-items: center !important; justify-content: space-between !important; }
+.chat-heading-title { flex: 1 1 auto !important; min-width: 0 !important; }
+.chat-heading-controls { display: flex !important; flex: 0 0 auto !important; align-items: center !important; justify-content: flex-end !important; gap: 12px !important; margin-left: auto !important; }
+.chat-connection-select { flex: 0 0 142px !important; width: 142px !important; min-width: 142px !important; max-width: 142px !important; }
+@media (max-width: 760px) {
+  .profile-card-actions-standard { gap: 8px !important; grid-template-columns: repeat(4, minmax(54px, 1fr)) !important; }
+  .profile-card-actions-standard > button.profile-action-circle,
+  .interaction-incoming-actions > button.profile-action-circle { width: 54px !important; min-width: 54px !important; max-width: 54px !important; height: 54px !important; min-height: 54px !important; max-height: 54px !important; }
+  .profile-card-actions-standard > button.profile-action-circle svg,
+  .interaction-incoming-actions > button.profile-action-circle svg { width: 27px !important; height: 27px !important; }
+  .interaction-incoming-actions { grid-template-columns: repeat(4, 54px) !important; gap: 8px !important; }
+  .chat-heading-controls { gap: 8px !important; }
+  .chat-connection-select { flex-basis: 126px !important; width: 126px !important; min-width: 126px !important; max-width: 126px !important; }
+}
