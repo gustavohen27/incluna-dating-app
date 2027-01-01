@@ -9,6 +9,7 @@ on:
   pull_request:
     branches:
       - security/profile-photo-integration
+      - integration/social-features-selective
 
 permissions:
   contents: read
