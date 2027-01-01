@@ -5955,3 +5955,45 @@ body{background:var(--paper)}
   .mobile-incluna-mark { align-self: center !important; }
   .main-column { padding-bottom: 88px !important; }
 }
+
+
+/* Mobile relationship cards: restore the two-column portrait-card layout and keep
+   the full card as the profile link, without inline interaction controls. */
+@media (max-width: 720px) {
+  .app-shell .passed-content .passed-grid,
+  .app-shell .passed-content .relationship-list-grid,
+  .app-shell .passed-carousel .passed-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .app-shell .passed-content .passed-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+  }
+  .app-shell .passed-content .passed-card-photo {
+    width: 100%;
+    min-height: 0;
+    height: auto;
+    aspect-ratio: 4 / 4.7;
+  }
+  .app-shell .passed-content .passed-card-body {
+    display: block;
+    min-width: 0;
+    padding: 10px;
+  }
+  .app-shell .passed-content .passed-card-actions,
+  .app-shell .passed-content .profile-card-actions,
+  .app-shell .passed-content .profile-action-menu {
+    display: none !important;
+  }
+  .app-shell .passed-content .passed-card-heading {
+    min-height: 0;
+    gap: 4px;
+  }
+  .app-shell .passed-content .passed-card-heading h3 {
+    font-size: 12px;
+    line-height: 1.25;
+  }
+}
