@@ -4,22 +4,31 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
+let balanceCache: { value: number; expiresAt: number } | null = null;
+
 export function SuperLikesBalance() {
-  const [balance, setBalance] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
-  const load = useCallback(async () => {
+  const [balance, setBalance] = useState<number | null>(balanceCache?.value ?? null);
+  const [loading, setLoading] = useState(balanceCache === null);
+  const load = useCallback(async (force = false) => {
+    if (!force && balanceCache && balanceCache.expiresAt > Date.now()) {
+      setBalance(balanceCache.value);
+      setLoading(false);
+      return;
+    }
     try {
       const supabase = createClient();
       const { data, error } = await supabase.rpc("get_my_super_like_balance");
       if (error) throw error;
-      setBalance(typeof data === "number" && Number.isFinite(data) ? Math.max(0, data) : 0);
+      const value = typeof data === "number" && Number.isFinite(data) ? Math.max(0, data) : 0;
+      balanceCache = { value, expiresAt: Date.now() + 30_000 };
+      setBalance(value);
     } catch (error) {
       console.error("Could not load Super Likes balance", error);
     } finally { setLoading(false); }
   }, []);
   useEffect(() => {
     void load();
-    const refresh = () => { void load(); };
+    const refresh = () => { void load(true); };
     window.addEventListener("incluna:super-likes-changed", refresh);
     return () => window.removeEventListener("incluna:super-likes-changed", refresh);
   }, [load]);
