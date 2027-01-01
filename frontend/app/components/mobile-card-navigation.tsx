@@ -2,23 +2,22 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { signOut } from "@/app/auth/actions";
 
 export default function MobileCardNavigation() {
-  const [panel, setPanel] = useState<"pages" | "settings" | null>(null);
+  const [panel, setPanel] = useState<"pages" | "filters" | null>(null);
   return (
     <div className={"mobile-discovery-controls" + (panel ? " mobile-panel-open mobile-panel-" + panel : "")}>
       {panel === null ? (
         <>
           <button type="button" aria-label="Open pages" onClick={() => setPanel("pages")}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.7" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
           </button>
           <span className="mobile-incluna-mark"><span className="brand-mark"><img src="/incluna-logo.svg" alt="" /></span></span>
-          <button type="button" aria-label="Open menu" onClick={() => setPanel("settings")}>☰</button>
+          <button type="button" aria-label="Open filters" onClick={() => setPanel("filters")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg></button>
         </>
       ) : (
         <div className="mobile-panel-heading">
-          <strong>{panel === "pages" ? "Pages" : "Menu"}</strong>
+          <strong>{panel === "pages" ? "Pages" : "Filters"}</strong>
           <button type="button" aria-label="Close menu" onClick={() => setPanel(null)}>×</button>
         </div>
       )}
@@ -34,15 +33,13 @@ export default function MobileCardNavigation() {
           <Link href="/pessoas-bloqueadas">⊘ Blocked people</Link>
         </nav>
       )}
-      {panel === "settings" && (
-        <nav className="mobile-card-menu" aria-label="Menu" onClick={(event) => { if (event.target === event.currentTarget) setPanel(null); }}>
-          <Link href="/chat">✉ Messages</Link>
-          <Link href="/perfil">↗ Profile</Link>
-          <Link href="/configuracoes">⚙ Account settings</Link>
-          <Link className="mobile-donation-link" href="/apoie">♡ Apoiar</Link>
-          <form action={signOut} className="mobile-signout-form"><button type="submit">↪ Sign out</button></form>
-        </nav>
-      )}
+      {panel === "filters" && <p className="mobile-filter-panel-hint">Use the filters in the page panel to refine your discovery.</p>}
+      <nav className="mobile-bottom-nav" aria-label="Quick navigation">
+        <Link href="/apoie" aria-label="Support" title="Support"><span aria-hidden="true">♡</span></Link>
+        <Link href="/chat" aria-label="Messages" title="Messages"><span aria-hidden="true">✉</span></Link>
+        <Link href="/perfil" aria-label="Profile" title="Profile"><span aria-hidden="true">♙</span></Link>
+        <Link href="/configuracoes" aria-label="Account settings" title="Account settings"><span aria-hidden="true">⚙</span></Link>
+      </nav>
     </div>
   );
 }
