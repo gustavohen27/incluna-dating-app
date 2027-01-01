@@ -115,6 +115,7 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
       const next = ranked.filter((item) => item.profile.profile_id !== profileId);
       setRanked(next); cache.set(ownProfileId, { ranked: next, photos, expiresAt: Date.now() + 90_000 });
       window.dispatchEvent(new Event("incluna:interactions-changed"));
+      window.dispatchEvent(new Event("incluna:super-likes-changed"));
       setNotice("Super Like sent.");
     } catch (cause) {
       console.error("Could not send Super Like", cause);
