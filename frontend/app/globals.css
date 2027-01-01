@@ -5811,12 +5811,13 @@ body{background:var(--paper)}
 }
 
 
-/* The four 58px actions plus their gaps need a genuinely wider card.
-   Use a 340px minimum track instead of squeezing two cards into narrow columns. */
+/* Keep the established card sizing; only separate the cards.
+   The existing 220px auto-fill track naturally produces the prior two-column
+   desktop layout without forcing oversized 340px cards. */
 .app-shell .passed-content .passed-grid.relationship-list-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)) !important;
-  column-gap: 18px !important;
-  row-gap: 20px !important;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important;
+  column-gap: 16px !important;
+  row-gap: 18px !important;
   align-items: stretch !important;
 }
 .app-shell .passed-content .relationship-list-grid > .passed-card {
@@ -5825,7 +5826,6 @@ body{background:var(--paper)}
 }
 .app-shell .passed-content .relationship-list-grid .passed-card-body {
   min-width: 0 !important;
-  padding: 13px !important;
   box-sizing: border-box !important;
 }
 .app-shell .passed-content .relationship-list-grid .profile-card-actions-standard {
@@ -5836,11 +5836,13 @@ body{background:var(--paper)}
 }
 @media (max-width: 760px) {
   .app-shell .passed-content .passed-grid.relationship-list-grid {
-    grid-template-columns: minmax(0, 1fr) !important;
-    column-gap: 0 !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    column-gap: 12px !important;
     row-gap: 16px !important;
   }
-  .app-shell .passed-content .relationship-list-grid .passed-card-body {
-    padding: 12px !important;
+}
+@media (max-width: 520px) {
+  .app-shell .passed-content .passed-grid.relationship-list-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 }
