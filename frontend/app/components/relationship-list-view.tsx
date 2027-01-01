@@ -9,6 +9,7 @@ import { formatLocationDistance } from "@/lib/location-distance";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
 import MobileCardNavigation from "@/app/components/mobile-card-navigation";
 import { DonationNavLink } from "@/app/components/donation-nav-link";
+import { SuperLikesBalance } from "@/app/components/super-likes-balance";
 import { ProfileCardActions } from "@/app/components/profile-card-actions";
 
 type Kind = "matches" | "incoming" | "sent" | "super" | "blocked";
@@ -207,7 +208,7 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
         <div className="sidebar-bottom"><div className="prototype-label"><span /> Development environment</div></div>
       </aside>
       <div className="main-column">
-        <header className="topbar"><div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> {meta.title}</div><div className="topbar-right"><DonationNavLink /><Link className="messages-link" href="/chat">Messages <span aria-hidden="true">✉</span></Link><Link className="profile-link" href="/perfil">Profile <span>↗</span></Link><Link className="settings-link" href="/configuracoes" aria-label="Settings" title="Settings">⚙</Link></div></header>
+        <header className="topbar"><div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> {meta.title}</div><div className="topbar-right"><DonationNavLink /><SuperLikesBalance /><Link className="messages-link" href="/chat">Messages <span aria-hidden="true">✉</span></Link><Link className="profile-link" href="/perfil">Profile <span>↗</span></Link><Link className="settings-link" href="/configuracoes" aria-label="Settings" title="Settings">⚙</Link></div></header>
         <div className="content-area passed-content">
           <section className="welcome-row"><div><span className="eyebrow">{meta.eyebrow}</span><h2>{meta.title}</h2></div><p>{meta.description}</p></section>
           <div className="passed-toolbar"><span>{profiles.length} {profiles.length === 1 ? "profile" : "profiles"} in this list</span><button className="interaction-refresh-icon" type="button" onClick={() => void load(true)} disabled={loading || busyId !== null} aria-label="Refresh list" title="Refresh list"><span aria-hidden="true">⟳</span></button></div>
