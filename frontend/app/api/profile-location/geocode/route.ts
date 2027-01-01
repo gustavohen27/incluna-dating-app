@@ -110,12 +110,25 @@ export async function POST(request: Request) {
     url = new URL("https://nominatim.openstreetmap.org/search");
     url.search = new URLSearchParams({ q: query, format: "jsonv2", addressdetails: "1", limit: "8", "accept-language": "pt-BR" }).toString();
   } else if (mode === "reverse") {
-    const latitude = Number(body.latitude);
-    const longitude = Number(body.longitude);
-    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+    const rawLatitude = Number(body.latitude);
+    const rawLongitude = Number(body.longitude);
+    if (
+      !Number.isFinite(rawLatitude) ||
+      !Number.isFinite(rawLongitude) ||
+      rawLatitude < -90 ||
+      rawLatitude > 90 ||
+      rawLongitude < -180 ||
+      rawLongitude > 180
+    ) {
       return NextResponse.json({ error: "Invalid coordinates." }, { status: 400 });
     }
-    cacheKey = "reverse:" + (Math.round(latitude * 100) / 100) + "," + (Math.round(longitude * 100) / 100);
+
+    // Enforce the documented privacy precision at the server boundary too.
+    // A caller can bypass the browser UI and invoke this authenticated route
+    // directly, so never forward full-precision coordinates to Nominatim.
+    const latitude = Math.round(rawLatitude * 100) / 100;
+    const longitude = Math.round(rawLongitude * 100) / 100;
+    cacheKey = "reverse:" + latitude + "," + longitude;
     url = new URL("https://nominatim.openstreetmap.org/reverse");
     url.search = new URLSearchParams({
       lat: String(latitude),
