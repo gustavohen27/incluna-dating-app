@@ -27,7 +27,14 @@ begin
   select
     d.profile_id,
     coalesce(d.public_data, '{}'::jsonb)
-      || jsonb_build_object('SuperLikeCount', coalesce(super_likes.received_count, 0))
+      || jsonb_build_object(
+        'SuperLikeCount', coalesce(super_likes.received_count, 0),
+        'SuperLikedYou', exists (
+          select 1 from public.super_likes sent_to_viewer
+          where sent_to_viewer.from_profile_id = d.profile_id
+            and sent_to_viewer.to_profile_id = v_viewer_id
+        )
+      )
   from private.discover_profiles_impl() d
   left join lateral (
     select count(*)::integer as received_count
@@ -43,6 +50,11 @@ begin
       where pp.passer_id = v_viewer_id and pp.passed_id = d.profile_id
     )
   order by
+    exists (
+      select 1 from public.super_likes sent_to_viewer
+      where sent_to_viewer.from_profile_id = d.profile_id
+        and sent_to_viewer.to_profile_id = v_viewer_id
+    ) desc,
     coalesce(super_likes.received_count, 0) desc,
     pg_catalog.md5(d.profile_id::text || ':' || v_viewer_id::text)
   limit p_limit;
