@@ -102,8 +102,21 @@ BEGIN
          ON state.user_id = p.user_id AND state.status = 'active'
        WHERE p.id = v_two
      )
-     OR NOT EXISTS (SELECT 1 FROM public.likes AS l WHERE l.from_id = v_one AND l.to_id = v_two)
-     OR NOT EXISTS (SELECT 1 FROM public.likes AS l WHERE l.from_id = v_two AND l.to_id = v_one)
+     OR NOT (
+       (
+         EXISTS (SELECT 1 FROM public.likes AS l WHERE l.from_id = v_one AND l.to_id = v_two)
+         AND EXISTS (SELECT 1 FROM public.likes AS l WHERE l.from_id = v_two AND l.to_id = v_one)
+       )
+       OR EXISTS (
+         SELECT 1
+         FROM public.message_requests AS r
+         WHERE r.status = 'accepted'
+           AND (
+             (r.sender_profile_id = v_one AND r.recipient_profile_id = v_two)
+             OR (r.sender_profile_id = v_two AND r.recipient_profile_id = v_one)
+           )
+       )
+     )
      OR EXISTS (
        SELECT 1 FROM public.blocks AS b
        WHERE (b.blocker_id = v_one AND b.blocked_id = v_two)
