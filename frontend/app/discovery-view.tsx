@@ -641,8 +641,9 @@ export default function HomePage() {
         const supabase = createClient();
         const { data: { user }, error: authError } = await supabase.auth.getUser();
         if (authError || !user) return;
-        const { data, error } = await supabase.from("people").select("id, data, is_discoverable").eq("user_id", user.id).maybeSingle();
+        const { data: profileRows, error } = await supabase.rpc("get_my_profile");
         if (error) throw error;
+        const data = (profileRows ?? [])[0] as { id: number; data: Record<string, unknown> | null; is_discoverable: boolean | null } | undefined;
         if (!cancelled) {
           setViewerProfileId(data?.id ?? null);
           setViewerIsDiscoverable(data?.is_discoverable === true);
