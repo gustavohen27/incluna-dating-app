@@ -11,7 +11,6 @@ import { ProfileActionMenu } from "@/app/components/profile-action-menu";
 import { DonationNavLink } from "@/app/components/donation-nav-link";
 import { SuperLikesBalance } from "@/app/components/super-likes-balance";
 import { formatLocationDistance } from "@/lib/location-distance";
-import { signOut } from "@/app/auth/actions";
 import MobileCardNavigation from "@/app/components/mobile-card-navigation";
 
 type DiscoveryProfile = { profile_id: number; public_data: Record<string, unknown> };
