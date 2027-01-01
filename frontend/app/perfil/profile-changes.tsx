@@ -153,6 +153,7 @@ export function ProfileChangesProvider({
 
     const pendingVisibility: Record<string, string> = {};
     for (const [fieldId, value] of Object.entries(fieldVisibility)) {
+      if (fieldId === "basics.sexuality" && !values[fieldId]?.trim()) continue;
       if (value !== savedVisibility[fieldId]) pendingVisibility[fieldId] = value;
     }
 
