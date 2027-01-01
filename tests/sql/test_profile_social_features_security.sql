@@ -178,11 +178,25 @@ begin
     raise exception 'Super Like spending is not serialized or ledgered';
   end if;
 
-  if position('values (v_sender, 3, ''welcome'', ''welcome:v1'')' in v_definition) = 0
-     or position('returning profile_id into v_created_wallet' in v_definition) = 0
-     or position('if v_created_wallet is not null' in v_definition) = 0
+  if position('insert into public.super_like_wallets(profile_id)' in v_definition) = 0
+     or position('on conflict (profile_id) do nothing' in v_definition) = 0
+     or position('welcome:v1' in v_definition) > 0 then
+    raise exception 'Wallet creation must be idempotent and must not duplicate its welcome ledger entry';
+  end if;
+
+  select pg_get_functiondef('private.record_super_like_wallet_opening_grant()'::regprocedure)
+    into v_definition;
+  if position('new.balance' in v_definition) = 0
+     or position('welcome:v1' in v_definition) = 0
      or position('on conflict (profile_id, external_reference)' in v_definition) = 0 then
-    raise exception 'New wallets must receive exactly three welcome Super Likes with an idempotent ledger entry';
+    raise exception 'New wallets must record exactly one idempotent welcome ledger grant';
+  end if;
+
+  select column_default into v_definition
+  from information_schema.columns
+  where table_schema = 'public' and table_name = 'super_like_wallets' and column_name = 'balance';
+  if v_definition is null or position('3' in v_definition) = 0 then
+    raise exception 'New Super Like wallets must start with three credits';
   end if;
 
   select pg_get_functiondef('private.create_message_request_impl(bigint,text)'::regprocedure)
