@@ -629,6 +629,19 @@ export function ChatView() {
     }
 
     const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") {
+        connected = false;
+        if (retryTimer) clearTimeout(retryTimer);
+        retryTimer = null;
+        if (channel) {
+          const signedOutChannel = channel;
+          channel = null;
+          void supabase.removeChannel(signedOutChannel);
+        }
+        if (active) window.location.assign("/login?next=/chat");
+        return;
+      }
+
       const accessToken = session?.access_token;
       if (!accessToken || (event !== "TOKEN_REFRESHED" && event !== "SIGNED_IN" && event !== "INITIAL_SESSION")) return;
       // Defer until the auth callback releases its internal lock.
@@ -639,10 +652,36 @@ export function ChatView() {
     authSubscription = authListener.subscription;
 
     const handleOnline = () => scheduleReconnect(true);
+    async function validateSessionAndRefresh() {
+      const { data: sessionIsActive, error: sessionCheckError } = await supabase.rpc("session_is_active");
+      if (!active) return;
+      if (sessionCheckError) throw sessionCheckError;
+      if (sessionIsActive !== true) {
+        connected = false;
+        if (retryTimer) clearTimeout(retryTimer);
+        retryTimer = null;
+        if (fallbackTimer) clearInterval(fallbackTimer);
+        fallbackTimer = null;
+        if (channel) {
+          const revokedChannel = channel;
+          channel = null;
+          await supabase.removeChannel(revokedChannel);
+        }
+        window.location.assign("/login?next=/chat");
+        return;
+      }
+      await refreshChatAfterRealtimeConnect();
+    }
+
     const handleVisibility = () => {
       if (document.visibilityState !== "visible") return;
-      if (!connected) scheduleReconnect(true);
-      else void refreshChatAfterRealtimeConnect().catch(() => undefined);
+      if (!connected) {
+        void validateSessionAndRefresh()
+          .then(() => scheduleReconnect(true))
+          .catch(() => undefined);
+      } else {
+        void validateSessionAndRefresh().catch(() => undefined);
+      }
     };
     window.addEventListener("online", handleOnline);
     window.addEventListener("focus", handleVisibility);
@@ -653,7 +692,7 @@ export function ChatView() {
     // while the channel reports SUBSCRIBED.
     fallbackTimer = setInterval(() => {
       if (document.visibilityState !== "visible") return;
-      void refreshChatAfterRealtimeConnect()
+      void validateSessionAndRefresh()
         .then(() => {
           setError((current) => current === "The real-time connection was interrupted. Trying to reconnect…" ? "" : current);
         })
