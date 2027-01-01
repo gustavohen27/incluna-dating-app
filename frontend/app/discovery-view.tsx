@@ -661,8 +661,22 @@ export default function HomePage() {
   useEffect(() => {
     if (viewerProfileId === null) return;
     let active = true;
+    let validating = false;
     const supabase = createClient();
     let channel: ReturnType<typeof supabase.channel> | null = null;
+    let authSubscription: { unsubscribe: () => void } | null = null;
+
+    const clearRealtimeAccess = () => {
+      if (!active) return;
+      active = false;
+      window.clearInterval(sessionTimer);
+      if (channel) {
+        const currentChannel = channel;
+        channel = null;
+        void supabase.removeChannel(currentChannel);
+      }
+      window.location.assign("/login?next=/discovery");
+    };
 
     const refreshUnreadCount = async () => {
       const { data, error } = await supabase.rpc("list_my_conversations");
@@ -677,30 +691,67 @@ export default function HomePage() {
       if (active) setUnreadMessagesCount(total);
     };
 
-    void refreshUnreadCount();
-    const onVisibilityChange = () => {
-      if (document.visibilityState === "visible") void refreshUnreadCount();
+    const validateSessionAndRefresh = async () => {
+      if (!active || validating) return;
+      validating = true;
+      try {
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError || !sessionData.session?.access_token) {
+          clearRealtimeAccess();
+          return;
+        }
+        await supabase.realtime.setAuth(sessionData.session.access_token);
+        const { data: sessionIsActive, error: validationError } = await supabase.rpc("session_is_active");
+        if (validationError || sessionIsActive !== true) {
+          clearRealtimeAccess();
+          return;
+        }
+        await refreshUnreadCount();
+      } catch (error) {
+        console.error("Could not validate discovery session", error);
+      } finally {
+        validating = false;
+      }
     };
-    window.addEventListener("focus", refreshUnreadCount);
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") void validateSessionAndRefresh();
+    };
+    window.addEventListener("focus", validateSessionAndRefresh);
     document.addEventListener("visibilitychange", onVisibilityChange);
-    // Keep the badge fresh even if a Realtime notification is missed.
-    const fallbackTimer = window.setInterval(() => {
-      if (document.visibilityState === "visible") void refreshUnreadCount();
+    // Revalidate the database-backed session, not only the JWT signature.
+    const sessionTimer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void validateSessionAndRefresh();
     }, 10000);
 
+    authSubscription = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") clearRealtimeAccess();
+    }).data.subscription;
+
     void (async () => {
-      const { data } = await supabase.auth.getSession();
-      if (!active || !data.session?.access_token) return;
-      await supabase.realtime.setAuth(data.session.access_token);
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (!active || sessionError || !sessionData.session?.access_token) {
+        clearRealtimeAccess();
+        return;
+      }
+      await supabase.realtime.setAuth(sessionData.session.access_token);
+      const { data: sessionIsActive, error: validationError } = await supabase.rpc("session_is_active");
+      if (!active) return;
+      if (validationError || sessionIsActive !== true) {
+        clearRealtimeAccess();
+        return;
+      }
+      await refreshUnreadCount();
       if (!active) return;
       channel = supabase
         .channel("inbox:" + viewerProfileId, { config: { private: true } })
         .on("broadcast", { event: "message" }, () => { void refreshUnreadCount(); })
         .on("broadcast", { event: "conversation_started" }, () => { void refreshUnreadCount(); })
         .subscribe((status) => {
+          if (!active) return;
           if (status === "SUBSCRIBED") {
             void refreshUnreadCount();
-          } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+          } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
             console.warn("Unread message Realtime channel status:", status);
           }
         });
@@ -710,9 +761,10 @@ export default function HomePage() {
 
     return () => {
       active = false;
-      window.clearInterval(fallbackTimer);
-      window.removeEventListener("focus", refreshUnreadCount);
+      window.clearInterval(sessionTimer);
+      window.removeEventListener("focus", validateSessionAndRefresh);
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      authSubscription?.unsubscribe();
       if (channel) void supabase.removeChannel(channel);
     };
   }, [viewerProfileId]);
