@@ -30,3 +30,4 @@ jobs:
           deno test supabase/functions/delete-account/account_deletion_test.ts
           deno test supabase/functions/delete-account/storage_inventory_test.ts
           deno test supabase/functions/delete-account/deletion_lock_test.ts
+          deno test supabase/functions/delete-account/request_body_test.ts
