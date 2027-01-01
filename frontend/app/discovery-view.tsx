@@ -1137,7 +1137,7 @@ export default function HomePage() {
         profileId={directMessageProfile.profile_id}
         profileName={typeof directMessageProfile.public_data.Name === "string" && directMessageProfile.public_data.Name.trim() ? directMessageProfile.public_data.Name.trim() : "this person"}
         onClose={() => setDirectMessageProfile(null)}
-        onSent={() => { setDirectMessageProfile(null); setActionNotice("Message request sent. They can accept it to start a conversation."); }}
+        onSent={(kind) => { setDirectMessageProfile(null); setActionNotice(kind === "message" ? "Message sent to your Match." : "Message request sent. They can accept it to start a conversation."); }}
       />}
     </main>
   );
