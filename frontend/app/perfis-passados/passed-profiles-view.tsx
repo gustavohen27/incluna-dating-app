@@ -111,22 +111,8 @@ export default function PassedProfilesView() {
       });
       if (likeError) throw likeError;
 
-      const { data: { user } } = await supabase.auth.getUser();
-      let matched = false;
-      if (user) {
-        const { data: ownProfile } = await supabase.from("people").select("id").eq("user_id", user.id).maybeSingle();
-        if (ownProfile?.id) {
-          const { data: reciprocal } = await supabase
-            .from("likes")
-            .select("from_id")
-            .eq("from_id", profile.profile_id)
-            .eq("to_id", ownProfile.id)
-            .maybeSingle();
-          matched = Boolean(reciprocal);
-        }
-      }
       setProfiles((current) => current.filter((item) => item.profile_id !== profile.profile_id));
-      setNotice(matched ? "It is a Match! You liked each other." : "Like sent. The profile was removed from your passed list.");
+      setNotice("Like sent. The profile was removed from your passed list.");
     } catch (cause) {
       console.error("Could not like passed profile", cause);
       setError("Could not send the like. The profile remains on your list.");
