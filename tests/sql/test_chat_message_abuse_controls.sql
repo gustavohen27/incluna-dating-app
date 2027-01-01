@@ -17,8 +17,7 @@ DECLARE
   v_request_id uuid;
   v_first_message_id bigint;
   v_replay_message_id bigint;
-  v_rate_count_before integer;
-  v_rate_count_after integer;
+  v_test_started_at timestamptz := clock_timestamp();
   i integer;
 BEGIN
   SELECT c.id, p.user_id, s.id, p.id
@@ -87,16 +86,21 @@ BEGIN
   v_request_id := gen_random_uuid();
   SELECT id INTO v_first_message_id
   FROM private.send_message_impl(v_conversation_id, 'Mensagem idempotente', v_request_id);
-  SELECT message_count INTO v_rate_count_before
-  FROM private.message_send_rate_limits WHERE user_id = v_actor_user_id;
+  SELECT count(*) INTO v_message_count
+  FROM public.messages
+  WHERE sender_profile_id = v_actor_profile_id
+    AND created_at > clock_timestamp() - interval '1 minute';
+  v_rate_count_before := v_message_count;
   SELECT id INTO v_replay_message_id
   FROM private.send_message_impl(v_conversation_id, 'Mensagem idempotente', v_request_id);
   IF v_first_message_id IS DISTINCT FROM v_replay_message_id THEN
     RAISE EXCEPTION 'Idempotent replay created a different message.';
   END IF;
-  SELECT message_count INTO v_rate_count_after
-  FROM private.message_send_rate_limits WHERE user_id = v_actor_user_id;
-  IF v_rate_count_before IS DISTINCT FROM v_rate_count_after THEN
+  SELECT count(*) INTO v_message_count
+  FROM public.messages
+  WHERE sender_profile_id = v_actor_profile_id
+    AND created_at > clock_timestamp() - interval '1 minute';
+  IF v_rate_count_before IS DISTINCT FROM v_message_count THEN
     RAISE EXCEPTION 'Idempotent replay consumed an additional rate-limit slot.';
   END IF;
 
@@ -116,12 +120,11 @@ BEGIN
     gen_random_uuid()
   );
 
-  -- Reset only this account's limiter inside this rollback-only test transaction.
-  INSERT INTO private.message_send_rate_limits (user_id, window_started_at, message_count)
-  VALUES (v_actor_user_id, clock_timestamp() - interval '2 minutes', 0)
-  ON CONFLICT (user_id) DO UPDATE
-    SET window_started_at = EXCLUDED.window_started_at,
-        message_count = 0;
+  -- Age only messages created by this test so the sliding window starts empty.
+  UPDATE public.messages
+  SET created_at = clock_timestamp() - interval '2 minutes'
+  WHERE sender_profile_id = v_actor_profile_id
+    AND created_at >= v_test_started_at;
 
   FOR i IN 1..30 LOOP
     PERFORM * FROM private.send_message_impl(
@@ -131,10 +134,11 @@ BEGIN
     );
   END LOOP;
 
-  SELECT message_count
+  SELECT count(*)::integer
     INTO v_message_count
-  FROM private.message_send_rate_limits
-  WHERE user_id = v_actor_user_id;
+  FROM public.messages
+  WHERE sender_profile_id = v_actor_profile_id
+    AND created_at > clock_timestamp() - interval '1 minute';
 
   IF v_message_count <> 30 THEN
     RAISE EXCEPTION 'Expected exactly 30 accepted sends in the window; found %.', v_message_count;
