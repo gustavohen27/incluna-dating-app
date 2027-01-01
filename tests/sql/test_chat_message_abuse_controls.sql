@@ -163,6 +163,55 @@ BEGIN
     RAISE EXCEPTION 'The 31st message in one minute was accepted.';
   END IF;
 
+  -- Prove expired messages leave the sliding window even before a fixed minute boundary.
+  WITH aged AS (
+    SELECT id
+    FROM public.messages
+    WHERE sender_profile_id = v_actor_profile_id
+      AND body LIKE 'Mensagem temporária de teste de limite %'
+      AND created_at > clock_timestamp() - interval '1 minute'
+    ORDER BY created_at, id
+    LIMIT 10
+  )
+  UPDATE public.messages AS m
+  SET created_at = clock_timestamp() - interval '2 minutes'
+  FROM aged
+  WHERE m.id = aged.id;
+
+  FOR i IN 1..10 LOOP
+    PERFORM * FROM private.send_message_impl(
+      v_conversation_id,
+      'Mensagem após expiração parcial ' || i::text,
+      gen_random_uuid()
+    );
+  END LOOP;
+
+  SELECT count(*)::integer INTO v_message_count
+  FROM public.messages
+  WHERE sender_profile_id = v_actor_profile_id
+    AND created_at > clock_timestamp() - interval '1 minute';
+  IF v_message_count <> 30 THEN
+    RAISE EXCEPTION 'Expected 30 messages after 10 older messages expired; found %.', v_message_count;
+  END IF;
+
+  v_rejected := false;
+  BEGIN
+    PERFORM * FROM private.send_message_impl(
+      v_conversation_id,
+      'A 31ª mensagem da nova janela deve ser bloqueada.',
+      gen_random_uuid()
+    );
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_sqlstate = RETURNED_SQLSTATE;
+    IF v_sqlstate <> 'P0001' OR SQLERRM <> 'message_rate_limited' THEN
+      RAISE;
+    END IF;
+    v_rejected := true;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'The 31st message after partial window expiry was accepted.';
+  END IF;
+
   -- Verify a third authenticated account cannot use another pair's conversation UUID.
   SELECT p.user_id, s.id
     INTO v_other_user_id, v_other_session_id
