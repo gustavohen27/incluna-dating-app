@@ -44,7 +44,7 @@ as $function$
     and conversation.participant_one_id = least(r.sender_profile_id, r.recipient_profile_id)
     and conversation.participant_two_id = greatest(r.sender_profile_id, r.recipient_profile_id)
   where viewer.user_id = auth.uid()
-    and r.status in ('pending', 'accepted')
+    and (r.status in ('pending', 'accepted') or (r.status = 'declined' and r.sender_profile_id = viewer.id))
     and (r.status <> 'accepted' or conversation.id is not null)
     and private.session_is_active_impl()
     and public.account_can_write()
