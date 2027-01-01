@@ -54,6 +54,11 @@ BEGIN
             OR (r.sender_profile_id = c.participant_two_id AND r.recipient_profile_id = c.participant_one_id))
       )
     )
+    AND NOT EXISTS (
+      SELECT 1 FROM public.blocks b
+      WHERE (b.blocker_id = c.participant_one_id AND b.blocked_id = c.participant_two_id)
+         OR (b.blocker_id = c.participant_two_id AND b.blocked_id = c.participant_one_id)
+    )
   ORDER BY CASE
     WHEN EXISTS (
       SELECT 1 FROM public.message_requests r
