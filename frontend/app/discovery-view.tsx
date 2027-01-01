@@ -11,7 +11,7 @@ import { ProfileActionMenu } from "@/app/components/profile-action-menu";
 import { DonationNavLink } from "@/app/components/donation-nav-link";
 import { SuperLikesBalance } from "@/app/components/super-likes-balance";
 import { formatLocationDistance } from "@/lib/location-distance";
-import MobileCardNavigation from "@/app/components/mobile-card-navigation";
+import { DirectMessageModal } from "@/app/components/direct-message-modal";
 
 type DiscoveryProfile = { profile_id: number; public_data: Record<string, unknown> };
 type DiscoveryPhoto = { profile_id: number; photo_path: string; photo_position: number };
@@ -568,7 +568,7 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
   }
 
   function messageIncoming(profile: InteractionProfile) {
-    window.location.assign("/chat?requestProfileId=" + encodeURIComponent(String(profile.profile_id)));
+    setDirectMessageProfile(profile);
   }
 
   const refreshButton = <button className="interaction-refresh-icon" type="button" onClick={() => void loadInteractions(true)} disabled={loading || busyProfileId !== null} aria-label="Refresh connections" title="Refresh connections"><span aria-hidden="true">⟳</span></button>;
@@ -610,6 +610,7 @@ export default function HomePage() {
   const [searchMessage, setSearchMessage] = useState("Set your preferences and apply filters to find public profiles.");
   const [isActing, setIsActing] = useState(false);
   const [actionNotice, setActionNotice] = useState("");
+  const [directMessageProfile, setDirectMessageProfile] = useState<DiscoveryProfile | null>(null);
   const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);
   const searchInFlight = useRef(false);
   const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1132,7 +1133,12 @@ export default function HomePage() {
           </footer>
         </div>
       </div>
-      <MobileCardNavigation showHeader={false} />
+      {directMessageProfile && <DirectMessageModal
+        profileId={directMessageProfile.profile_id}
+        profileName={typeof directMessageProfile.public_data.Name === "string" && directMessageProfile.public_data.Name.trim() ? directMessageProfile.public_data.Name.trim() : "this person"}
+        onClose={() => setDirectMessageProfile(null)}
+        onSent={() => { setDirectMessageProfile(null); setActionNotice("Message request sent. They can accept it to start a conversation."); }}
+      />}
     </main>
   );
 }
