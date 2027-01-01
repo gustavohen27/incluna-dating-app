@@ -4758,3 +4758,98 @@ body{background:var(--paper)}
     padding: 0 !important;
   }
 }
+
+
+/* Final Discovery action layout: transparent interiors, isolated gradient outlines, evenly distributed. */
+.discovery-app-shell .profile-card-actions {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  align-items: center !important;
+  justify-items: stretch !important;
+  justify-content: stretch !important;
+  gap: 0 !important;
+  width: 100% !important;
+  height: 82px !important;
+  min-height: 82px !important;
+  flex: 0 0 82px !important;
+  margin: 0 !important;
+  padding: 0 8px !important;
+  box-sizing: border-box !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle {
+  position: relative !important;
+  display: grid !important;
+  place-items: center !important;
+  justify-self: center !important;
+  align-self: center !important;
+  width: 58px !important;
+  min-width: 58px !important;
+  max-width: 58px !important;
+  height: 58px !important;
+  min-height: 58px !important;
+  max-height: 58px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: #f5f5ff !important;
+  transform: none !important;
+  isolation: isolate !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle::before {
+  position: absolute !important;
+  z-index: -1 !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  padding: 2px !important;
+  background: var(--neon-gradient) !important;
+  content: "" !important;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+  -webkit-mask-composite: xor !important;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+  mask-composite: exclude !important;
+  pointer-events: none !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle:hover:not(:disabled) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  transform: translateY(-2px) !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle:hover:not(:disabled)::before {
+  padding: 2.5px !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle svg {
+  display: block !important;
+  width: 29px !important;
+  height: 29px !important;
+  flex: 0 0 29px !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle:disabled {
+  opacity: .42 !important;
+}
+@media (max-width: 720px) {
+  .discovery-app-shell .profile-card-actions {
+    height: 82px !important;
+    min-height: 82px !important;
+    flex-basis: 82px !important;
+    padding: 0 4px !important;
+  }
+  .discovery-app-shell .profile-card-actions > button.profile-action-circle {
+    width: 54px !important;
+    min-width: 54px !important;
+    max-width: 54px !important;
+    height: 54px !important;
+    min-height: 54px !important;
+    max-height: 54px !important;
+  }
+  .discovery-app-shell .profile-card-actions > button.profile-action-circle svg {
+    width: 27px !important;
+    height: 27px !important;
+    flex-basis: 27px !important;
+  }
+}
