@@ -4609,7 +4609,8 @@ body{background:var(--paper)}
 
 
 /* Dismissible install prompt and fixed-height mobile brand alignment. */
-.install-app-prompt { position: relative; }
+/* The install prompt is a viewport-level overlay, never part of page flow. */
+.install-app-prompt { position: fixed; }
 .install-app-prompt .install-app-dismiss { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 25px; height: 25px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #aaa9c4; font-size: 20px; line-height: 1; cursor: pointer; }
 .install-app-prompt .install-app-copy { padding-right: 20px; }
 @media (max-width: 720px) {
@@ -4621,3 +4622,68 @@ body{background:var(--paper)}
 /* Shared consent checkbox treatment for photos and sensitive profile fields. */
 .profile-consent-checkbox { display:flex; align-items:flex-start; gap:10px; text-align:left; font-size:12px; line-height:1.5; }
 .profile-consent-checkbox input { flex:0 0 auto; margin-top:3px; accent-color:#a855f7; }
+
+
+/* Four compact, transparent, gradient-outline actions on the Discovery card. */
+.discovery-app-shell .profile-card-actions {
+  display: grid !important;
+  grid-template-columns: repeat(4, 46px) !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  width: 100% !important;
+  height: 64px !important;
+  min-height: 64px !important;
+  flex: 0 0 64px !important;
+  margin: 0 !important;
+  padding: 8px 0 !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle {
+  display: grid !important;
+  place-items: center !important;
+  width: 46px !important;
+  min-width: 46px !important;
+  max-width: 46px !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  max-height: 46px !important;
+  flex: 0 0 46px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 12px !important;
+  background: linear-gradient(#11101a, #11101a) padding-box, var(--neon-gradient) border-box !important;
+  color: #f5f5ff !important;
+  box-shadow: none !important;
+  transform: none;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle:hover:not(:disabled) {
+  background: linear-gradient(rgba(168,85,247,.10), rgba(168,85,247,.10)) padding-box, var(--neon-gradient) border-box !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  transform: translateY(-2px);
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle:disabled {
+  opacity: .42 !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+  flex: 0 0 23px;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle span {
+  font-size: 0;
+}
+@media (max-width: 720px) {
+  .discovery-app-shell .profile-card-actions {
+    grid-template-columns: repeat(4, 46px) !important;
+    gap: 10px !important;
+    height: 62px !important;
+    min-height: 62px !important;
+    flex-basis: 62px !important;
+    padding: 8px 0 !important;
+  }
+}
