@@ -85,8 +85,19 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
       setPhotos(photoMap);
       cache.set(cacheKey, { profiles: profilesWithDistance, photos: photoMap, expiresAt: Date.now() + 90_000 });
     } catch (cause) {
-      console.error("Could not load relationship list", cause);
-      setError("Could not load this list. Please try refreshing.");
+      const rpcError = cause as { code?: string; message?: string; details?: string; hint?: string };
+      console.error("Could not load relationship list", {
+        code: rpcError?.code ?? null,
+        message: rpcError?.message ?? (cause instanceof Error ? cause.message : String(cause)),
+        details: rpcError?.details ?? null,
+        hint: rpcError?.hint ?? null,
+      });
+      const missingRpc = rpcError?.code === "PGRST202" || rpcError?.code === "42883";
+      setError(
+        missingRpc
+          ? "This list is unavailable because the required database migration has not been applied."
+          : "Could not load this list. Please try refreshing."
+      );
     } finally {
       setLoading(false);
     }
