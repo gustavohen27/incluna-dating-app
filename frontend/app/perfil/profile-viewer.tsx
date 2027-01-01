@@ -7,6 +7,7 @@ import { useState } from "react";
 import { PROFILE_GROUPS, type ProfileFieldDefinition } from "@/lib/profile-fields";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
 import { ProfileCardActions } from "@/app/components/profile-card-actions";
+import { SuperLikesBalance } from "@/app/components/super-likes-balance";
 import { createClient } from "@/lib/supabase/client";
 
 type ProfilePhoto = { src: string; label: string };
@@ -99,6 +100,7 @@ export function ProfileViewer({ name, age, distanceKm, fields, photos, ownProfil
       <header className="profile-view-top">
         <Link className="auth-brand" href="/"><img src="/incluna-logo.svg" alt="" /><span>Incluna</span></Link>
         <div className="profile-view-top-actions">
+          <SuperLikesBalance />
           {ownProfile && <Link className="profile-preview-link" href="/perfil">Edit profile</Link>}
           <Link className="profile-back" href={ownProfile ? "/perfil" : "/"} aria-label="Back">←</Link>
         </div>
