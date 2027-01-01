@@ -54,7 +54,19 @@ BEGIN
             OR (r.sender_profile_id = c.participant_two_id AND r.recipient_profile_id = c.participant_one_id))
       )
     )
-  ORDER BY c.created_at
+  ORDER BY CASE
+    WHEN EXISTS (
+      SELECT 1 FROM public.message_requests r
+      WHERE r.status = 'accepted'
+        AND ((r.sender_profile_id = c.participant_one_id AND r.recipient_profile_id = c.participant_two_id)
+          OR (r.sender_profile_id = c.participant_two_id AND r.recipient_profile_id = c.participant_one_id))
+    )
+    AND NOT (
+      EXISTS (SELECT 1 FROM public.likes l WHERE l.from_id = c.participant_one_id AND l.to_id = c.participant_two_id)
+      AND EXISTS (SELECT 1 FROM public.likes l WHERE l.from_id = c.participant_two_id AND l.to_id = c.participant_one_id)
+    ) THEN 0
+    ELSE 1
+  END, c.created_at
   LIMIT 1;
 
   IF v_conversation_id IS NULL THEN
