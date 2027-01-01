@@ -1149,8 +1149,8 @@ export function ChatView() {
                 </div>
                 <div className="chat-request-review-overlay">
                   <div className="chat-request-review-card">
-                    <strong className="chat-request-review-title">{selectedMessageRequest.direction === "incoming" ? "Wants to start a conversation" : selectedMessageRequest.status === "declined" ? "Request declined" : "Your request was sent"}</strong>
-                    <p>{selectedMessageRequest.direction === "incoming" ? "Review the first message and decide whether to open this conversation." : selectedMessageRequest.status === "declined" ? "The recipient declined your message request. This conversation will not be opened." : "Your first message is waiting for the recipient to accept the request."}</p>
+                    <strong className="chat-request-review-title">{selectedMessageRequest.status === "declined" ? "Request declined" : selectedMessageRequest.direction === "incoming" ? "Wants to start a conversation" : "Your request was sent"}</strong>
+                    <p>{selectedMessageRequest.status === "declined" ? (selectedMessageRequest.direction === "incoming" ? "You declined this message request. The conversation will not be opened." : "The recipient declined your message request. The conversation will not be opened.") : selectedMessageRequest.direction === "incoming" ? "Review the first message and decide whether to open this conversation." : "Your first message is waiting for the recipient to accept the request."}</p>
                     <blockquote>{selectedMessageRequest.initial_message}</blockquote>
                     <small>Sent {formatTime(selectedMessageRequest.created_at)}</small>
                     {selectedMessageRequest.status === "pending" && selectedMessageRequest.direction === "incoming" ? (
