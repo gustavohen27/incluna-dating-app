@@ -20,8 +20,8 @@ export function SuperLikesBalance() {
   useEffect(() => {
     void load();
     const refresh = () => { void load(); };
-    window.addEventListener("incluna:interactions-changed", refresh);
-    return () => window.removeEventListener("incluna:interactions-changed", refresh);
+    window.addEventListener("incluna:super-likes-changed", refresh);
+    return () => window.removeEventListener("incluna:super-likes-changed", refresh);
   }, [load]);
   return (
     <div className="super-likes-balance">
