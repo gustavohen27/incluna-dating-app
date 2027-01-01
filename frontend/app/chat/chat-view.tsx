@@ -193,6 +193,7 @@ export function ChatView() {
   const [messageRequests, setMessageRequests] = useState<ChatMessageRequest[]>([]);
   const [connectionTab, setConnectionTab] = useState<"matches" | "requests">("matches");
   const [selectedRequestProfile, setSelectedRequestProfile] = useState<{ profile_id: number; public_data: Record<string, unknown> } | null>(null);
+  const [selectedMessageRequest, setSelectedMessageRequest] = useState<ChatMessageRequest | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
@@ -873,10 +874,12 @@ export function ChatView() {
       if (responseError) throw responseError;
       await loadConversations();
       if (accept && typeof conversationId === "string") {
+        setSelectedMessageRequest(null);
         selectConversation(conversationId);
         setConnectionTab("requests");
         setRequestNotice("Request accepted. You can continue the conversation here in Requests.");
       } else {
+        setSelectedMessageRequest((current) => current?.request_id === request.request_id ? { ...current, status: "declined" } : current);
         setRequestNotice("Message request declined.");
       }
     } catch (cause) {
@@ -1045,7 +1048,6 @@ export function ChatView() {
           <div className="chat-panel-heading">
             <div><span className="eyebrow">{connectionTab === "matches" ? "YOUR CONNECTIONS" : "YOUR REQUESTS"}</span><h1>{connectionTab === "matches" ? "Matches" : "Requests"}</h1></div>
             <div className="chat-heading-controls">
-              <span className="chat-count">{connectionTab === "matches" ? activeMatches.length : messageRequests.length}</span>
               <select className="chat-connection-select" aria-label="Choose connections list" value={connectionTab}
                 onChange={(event) => {
                   const nextTab = event.target.value as "matches" | "requests";
@@ -1053,6 +1055,7 @@ export function ChatView() {
                   window.history.replaceState({}, "", "/chat");
                   setConnectionTab(nextTab);
                   setSelectedRequestProfile(null);
+                  setSelectedMessageRequest(null);
                   setSelectedId(null);
                   selectedIdRef.current = null;
                   setMessages([]);
@@ -1062,6 +1065,7 @@ export function ChatView() {
                 <option value="matches">Matches</option>
                 <option value="requests">Requests ({messageRequests.length})</option>
               </select>
+              <span className="chat-count">{connectionTab === "matches" ? activeMatches.length : messageRequests.length}</span>
             </div>
           </div>
           <div className="chat-matches-list">
@@ -1085,27 +1089,62 @@ export function ChatView() {
             ) : messageRequests.map((request) => {
               const name = typeof request.other_public_data?.Name === "string" ? request.other_public_data.Name : "Profile";
               return (
-                <article className="chat-request-item" key={request.request_id}>
-                  <div className="chat-request-heading"><ChatAvatar profileId={request.other_profile_id} name={name} /><div><strong>{name}</strong><small>{request.direction === "incoming" ? "Wants to start a conversation" : "Awaiting their response"}</small></div><time>{formatTime(request.created_at)}</time>{profileId !== null && <ProfileActionMenu targetProfileId={request.other_profile_id} ownProfileId={profileId} context="chat" />}</div>
-                  <p>{request.initial_message}</p>
-                  {request.status === "accepted" && request.conversation_id ? (
-                    <div className="chat-request-actions"><span className="chat-request-pending">Accepted · conversation open</span>
-                      <button type="button" className="chat-request-open" onClick={() => { selectConversation(request.conversation_id!); setConnectionTab("requests"); }}>Open conversation</button>
-                    </div>
-                  ) : request.status === "declined" ? (
-                    <span className="chat-request-declined">Declined · this request is closed</span>
-                  ) : request.direction === "incoming" ? <div className="chat-request-actions">
-                    <button type="button" disabled={busyRequestId !== null} onClick={() => void respondToRequest(request, true)}>{busyRequestId === request.request_id ? "Please wait…" : "Accept"}</button>
-                    <button type="button" className="secondary" disabled={busyRequestId !== null} onClick={() => void respondToRequest(request, false)}>Decline</button>
-                  </div> : <span className="chat-request-pending">Request pending</span>}
-                </article>
+                <button type="button" key={request.request_id}
+                  className={"chat-match-item" + (selectedMessageRequest?.request_id === request.request_id ? " selected" : "")}
+                  onClick={() => {
+                    setSelectedMessageRequest(request);
+                    setSelectedRequestProfile(null);
+                    setSelectedId(null);
+                    selectedIdRef.current = null;
+                    setMessages([]);
+                    messagesConversationIdRef.current = null;
+                    setConnectionTab("requests");
+                    setMobileConversationOpen(true);
+                    setRequestNotice("");
+                  }}>
+                  <ChatAvatar profileId={request.other_profile_id} name={name} />
+                  <span className="chat-match-copy">
+                    <span className="chat-match-line"><strong>{name}</strong><time>{formatTime(request.created_at)}</time></span>
+                    <span className="chat-match-preview">{request.initial_message}</span>
+                    <span className="chat-request-list-status">{request.direction === "incoming" ? "Wants to start a conversation" : request.status === "declined" ? "Request declined" : request.status === "accepted" ? "Accepted" : "Awaiting their response"}</span>
+                  </span>
+                </button>
               );
             })}
           </div>
         </aside>
 
         <section className="chat-conversation-panel">
-          {selectedRequestProfile ? (
+          {selectedMessageRequest ? (
+            <>
+              <header className="chat-conversation-header">
+                <button type="button" className="chat-mobile-back" onClick={backToMatches} aria-label="Back to connections">←</button>
+                <div className="chat-contact-identity">
+                  <ChatAvatar profileId={selectedMessageRequest.other_profile_id} name={typeof selectedMessageRequest.other_public_data.Name === "string" ? selectedMessageRequest.other_public_data.Name : "Profile"} />
+                  <div className="chat-contact-info"><strong>{typeof selectedMessageRequest.other_public_data.Name === "string" ? selectedMessageRequest.other_public_data.Name : "Profile"}</strong><small>Message request</small></div>
+                </div>
+                {profileId !== null && <ProfileActionMenu targetProfileId={selectedMessageRequest.other_profile_id} ownProfileId={profileId} context="chat" />}
+              </header>
+              <div className="chat-messages-area chat-request-message-area">
+                <article className={"chat-message-row " + (selectedMessageRequest.direction === "outgoing" ? "own" : "received")}>
+                  <div className="chat-message-bubble"><p>{selectedMessageRequest.initial_message}</p><time>{messageTime(selectedMessageRequest.created_at)}</time></div>
+                </article>
+              </div>
+              <div className="chat-request-compose-controls">
+                <div className="chat-request-compose-copy"><strong>Wants to start a conversation</strong><span>{selectedMessageRequest.direction === "incoming" ? "Review this message and choose whether to open the conversation." : selectedMessageRequest.status === "declined" ? "This request was declined." : selectedMessageRequest.status === "accepted" ? "This request has been accepted." : "Waiting for the other person to respond."}</span><small>Sent {formatTime(selectedMessageRequest.created_at)}</small></div>
+                {selectedMessageRequest.status === "pending" && selectedMessageRequest.direction === "incoming" ? (
+                  <div className="chat-request-actions chat-request-inline-actions">
+                    <button type="button" disabled={busyRequestId !== null} onClick={() => void respondToRequest(selectedMessageRequest, true)}>{busyRequestId === selectedMessageRequest.request_id ? "Please wait…" : "Accept"}</button>
+                    <button type="button" className="secondary" disabled={busyRequestId !== null} onClick={() => void respondToRequest(selectedMessageRequest, false)}>Decline</button>
+                  </div>
+                ) : <span className={"chat-request-pending" + (selectedMessageRequest.status === "declined" ? " chat-request-declined" : "")}>{selectedMessageRequest.status === "accepted" ? "Request accepted" : selectedMessageRequest.status === "declined" ? "Request declined" : "Request pending"}</span>}
+              </div>
+              <form className="chat-composer chat-request-disabled-composer" onSubmit={(event) => event.preventDefault()}>
+                <textarea value="" disabled placeholder="Accept the request to reply…" rows={1} aria-label="Accept the request to reply" />
+                <button type="submit" disabled aria-label="Send message">→</button>
+              </form>
+            </>
+          ) : selectedRequestProfile ? (
             <>
               <header className="chat-conversation-header">
                 <button type="button" className="chat-mobile-back" onClick={backToMatches} aria-label="Back to connections">←</button>
