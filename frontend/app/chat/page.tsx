@@ -7,8 +7,9 @@ export default async function ChatPage() {
   // the protected chat shell before the browser-side auth check runs.
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
+  const { data: activeSession, error: sessionError } = await supabase.rpc("session_is_active");
 
-  if (error || !user) redirect("/login?next=/chat");
+  if (error || !user || sessionError || activeSession !== true) redirect("/login?next=/chat");
 
   return <ChatView />;
 }
