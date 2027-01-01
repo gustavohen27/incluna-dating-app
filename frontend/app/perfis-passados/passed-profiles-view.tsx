@@ -9,6 +9,7 @@ import { formatLocationDistance } from "@/lib/location-distance";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
 import { ProfileCardActions } from "@/app/components/profile-card-actions";
 import MobileCardNavigation from "@/app/components/mobile-card-navigation";
+import { SuperLikesBalance } from "@/app/components/super-likes-balance";
 
 type PassedProfile = {
   profile_id: number;
@@ -210,7 +211,7 @@ export default function PassedProfilesView() {
         <header className="topbar">
           <div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Passed Profiles</div>
           <div className="topbar-right">
-            <button className="messages-link" type="button" disabled aria-label="Messages — coming soon" title="Global chat — coming soon">Messages <span aria-hidden="true">✉</span></button>
+            <SuperLikesBalance /><Link className="messages-link" href="/chat">Messages <span aria-hidden="true">✉</span></Link>
             <Link className="profile-link" href="/perfil">Profile <span>↗</span></Link>
             <Link className="settings-link" href="/configuracoes" aria-label="Settings" title="Settings">⚙</Link>
           </div>
