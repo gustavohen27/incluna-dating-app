@@ -1,20 +1,17 @@
--- Verify that chat broadcasts expose only the fields required by the UI.
+-- Verify that chat broadcasts contain notification metadata only.
 do $test$
 declare
   v_definition text := pg_get_functiondef('private.update_conversation_last_message()'::regprocedure);
-  v_acl aclitem[];
 begin
-  if position('to_jsonb(new)' in lower(v_definition)) > 0
-     or position('client_request_id' in lower(v_definition)) > 0 then
-    raise exception 'Chat Realtime trigger exposes the full message row or idempotency key';
+  if position('new.body' in lower(v_definition)) > 0
+     or position('client_request_id' in lower(v_definition)) > 0
+     or position('to_jsonb(new)' in lower(v_definition)) > 0 then
+    raise exception 'Chat Realtime trigger exposes message contents or internal idempotency data';
   end if;
 
-  if position('new.id' in lower(v_definition)) = 0
-     or position('new.conversation_id' in lower(v_definition)) = 0
-     or position('new.sender_profile_id' in lower(v_definition)) = 0
-     or position('new.body' in lower(v_definition)) = 0
-     or position('new.created_at' in lower(v_definition)) = 0 then
-    raise exception 'Chat Realtime trigger is missing a UI-required field';
+  if position('new.conversation_id' in lower(v_definition)) = 0
+     or position('new.sender_profile_id' in lower(v_definition)) = 0 then
+    raise exception 'Chat Realtime notice is missing required routing metadata';
   end if;
 
   if has_function_privilege('authenticated', 'private.update_conversation_last_message()', 'EXECUTE')
