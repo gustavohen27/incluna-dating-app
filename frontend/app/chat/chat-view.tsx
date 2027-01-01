@@ -1043,7 +1043,7 @@ export function ChatView() {
       <section className={"chat-layout" + (mobileConversationOpen ? " mobile-conversation-open" : "")}>
         <aside className="chat-matches-panel">
           <div className="chat-panel-heading">
-            <div><span className="eyebrow">YOUR CONNECTIONS</span><h1>{connectionTab === "matches" ? "Matches" : "Message requests"}</h1></div>
+            <div><span className="eyebrow">{connectionTab === "matches" ? "YOUR CONNECTIONS" : "YOUR REQUESTS"}</span><h1>{connectionTab === "matches" ? "Matches" : "Requests"}</h1></div>
             <div className="chat-heading-controls">
               <select className="chat-connection-select" aria-label="Choose connections list" value={connectionTab}
                 onChange={(event) => {
