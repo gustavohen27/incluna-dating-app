@@ -33,6 +33,11 @@ export default function MobileCardNavigation() {
           <Link href="/curtidas-enviadas">↗ Likes sent</Link>
           <Link href="/super-likes">★ Super Likes</Link>
           <Link href="/pessoas-bloqueadas">⊘ Blocked people</Link>
+          <div className="mobile-card-menu-section-label">Quick access</div>
+          <Link href="/apoie">♡ Support</Link>
+          <Link href="/chat">✉ Messages</Link>
+          <Link href="/perfil">♙ Profile</Link>
+          <Link href="/configuracoes">⚙ Account Settings</Link>
         </nav>
       )}
     </div>
