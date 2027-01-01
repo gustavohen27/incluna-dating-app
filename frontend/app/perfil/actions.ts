@@ -118,12 +118,8 @@ export async function updatePhotoVisibility(formData: FormData) {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) redirect("/login");
 
-  const { data: profile, error: profileError } = await supabase
-    .from("people")
-    .select("id")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
+  const { data: profileRows, error: profileError } = await supabase.rpc("get_my_profile");
+  const profile = (profileRows ?? [])[0] as { id: number } | undefined;
   if (profileError || !profile) redirect("/perfil?photo_error=visibility");
 
   const { data: updatedPhoto, error } = await supabase
