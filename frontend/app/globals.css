@@ -6219,3 +6219,64 @@ body{background:var(--paper)}
 @media (min-width: 761px) {
   .chat-page .chat-conversation-header .profile-action-menu-root { right: 14px !important; }
 }
+
+
+/* Desktop: center the direct-message modal actions. */
+@media (min-width: 761px) {
+  .direct-message-actions { justify-content: center !important; }
+}
+
+/* Desktop relationship cards: keep their four interaction controls compact. */
+@media (min-width: 761px) {
+  .interaction-profile-card .profile-card-actions-standard,
+  .interaction-profile-card .interaction-incoming-actions {
+    display: grid !important;
+    grid-template-columns: repeat(4, 42px) !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    padding-inline: 0 !important;
+  }
+  .interaction-profile-card .profile-card-actions-standard > button.profile-action-circle,
+  .interaction-profile-card .interaction-incoming-actions > button.profile-action-circle {
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    padding: 0 !important;
+  }
+  .interaction-profile-card .profile-card-actions-standard > button.profile-action-circle svg,
+  .interaction-profile-card .interaction-incoming-actions > button.profile-action-circle svg {
+    width: 21px !important;
+    height: 21px !important;
+  }
+}
+
+/* App-wide mobile footer dock: fixed flush to the bottom edge, with a real
+   content spacer so it never obscures the final page controls. */
+@media (max-width: 720px) {
+  .mobile-bottom-nav {
+    position: fixed !important;
+    inset: auto 0 0 !important;
+    z-index: 1200 !important;
+    display: flex !important;
+    justify-content: space-evenly !important;
+    align-items: center !important;
+    width: 100% !important;
+    min-height: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 7px 12px calc(7px + env(safe-area-inset-bottom, 0px)) !important;
+    border: 0 !important;
+    border-top: 1px solid rgba(192,168,217,.28) !important;
+    border-radius: 16px 16px 0 0 !important;
+    background: rgba(17,17,34,.97) !important;
+    box-shadow: 0 -8px 28px rgba(0,0,0,.34) !important;
+    transform: none !important;
+    backdrop-filter: blur(18px) !important;
+  }
+  .mobile-bottom-nav-space {
+    height: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
