@@ -161,3 +161,32 @@ as $function$
 $function$;
 revoke all on function private.list_incoming_likes_impl() from public, anon, authenticated;
 grant execute on function private.list_incoming_likes_impl() to authenticated;
+
+
+-- A passed profile leaves the active Sent Likes list but the like record remains
+-- available for relationship history and future moderation.
+create or replace function private.list_my_sent_likes_impl()
+returns table(profile_id bigint, public_data jsonb)
+language sql
+stable
+security definer
+set search_path to ''
+as $function$
+  select candidate.profile_id, candidate.public_data
+  from public.people viewer
+  join public.likes sent on sent.from_id = viewer.id
+  join private.discover_profiles_impl() candidate on candidate.profile_id = sent.to_id
+  where viewer.user_id = auth.uid()
+    and private.account_can_write_impl()
+    and not exists (
+      select 1 from private.profile_passes passed
+      where passed.passer_id = viewer.id and passed.passed_id = candidate.profile_id
+    )
+    and not exists (
+      select 1 from public.likes reciprocal
+      where reciprocal.from_id = sent.to_id and reciprocal.to_id = viewer.id
+    )
+  order by lower(coalesce(candidate.public_data->>'Name', '')), candidate.profile_id;
+$function$;
+revoke all on function private.list_my_sent_likes_impl() from public, anon, authenticated;
+grant execute on function private.list_my_sent_likes_impl() to authenticated;
