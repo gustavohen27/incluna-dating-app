@@ -327,8 +327,22 @@ export function ChatView() {
         setProfileId(Number(profile.id));
         const loadedConversations = await loadConversations();
         if (validRequestProfileId !== null) {
+          const { data: requestRows, error: requestsError } = await supabase.rpc("list_my_message_requests");
+          if (requestsError) throw requestsError;
+          const requests = (requestRows ?? []) as ChatMessageRequest[];
+          const matchingRequest = requests.find((request) => request.other_profile_id === validRequestProfileId);
           const existing = loadedConversations.find((row) => row.other_profile_id === validRequestProfileId);
-          if (existing) {
+          if (matchingRequest) {
+            setConnectionTab("requests");
+            setSelectedMessageRequest(matchingRequest);
+            setSelectedRequestProfile(null);
+            setSelectedId(null);
+            selectedIdRef.current = null;
+            setMessages([]);
+            messagesConversationIdRef.current = null;
+            setMobileConversationOpen(true);
+          } else if (existing) {
+            setConnectionTab("matches");
             setSelectedRequestProfile(null);
             setSelectedId(existing.conversation_id);
             setMobileConversationOpen(true);
@@ -338,7 +352,9 @@ export function ChatView() {
             const target = ((targetRows ?? []) as Array<{ profile_id: number; public_data: Record<string, unknown> }>)[0];
             if (!target) throw new Error("This profile is no longer available for a message request.");
             setSelectedRequestProfile(target);
+            setSelectedMessageRequest(null);
             setSelectedId(null);
+            selectedIdRef.current = null;
             setConnectionTab("requests");
             setMobileConversationOpen(true);
           }
@@ -1133,7 +1149,7 @@ export function ChatView() {
                   <ChatAvatar profileId={selectedMessageRequest.other_profile_id} name={typeof selectedMessageRequest.other_public_data.Name === "string" ? selectedMessageRequest.other_public_data.Name : "Profile"} />
                   <div className="chat-contact-info"><strong>{typeof selectedMessageRequest.other_public_data.Name === "string" ? selectedMessageRequest.other_public_data.Name : "Profile"}</strong><small>Message request</small></div>
                 </div>
-                {profileId !== null && <ProfileActionMenu targetProfileId={selectedMessageRequest.other_profile_id} ownProfileId={profileId} context="chat" />}
+                {profileId !== null && <ProfileActionMenu targetProfileId={selectedMessageRequest.other_profile_id} ownProfileId={profileId} context="chat-request" />}
               </header>
               <div className="chat-request-body">
                 <div className="chat-request-underlay" aria-hidden="true">
