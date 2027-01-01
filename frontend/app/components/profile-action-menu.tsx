@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { createClient } from "@/lib/supabase/client";
@@ -157,6 +158,7 @@ export function ProfileActionMenu({ targetProfileId, ownProfileId, context, onCo
               </form>
             )}
             {message && <p role="status">{message}</p>}
+            {context === "chat" && <Link className="profile-action-menu-visit-profile" role="menuitem" href={"/perfil/" + targetProfileId} onClick={() => setOpen(false)}>Visit Profile</Link>}
           </div>
         </>,
         document.body
