@@ -54,7 +54,7 @@ const MAX_LOCATION_REQUEST_BYTES = 8 * 1024;
 async function readBoundedJson(request: Request): Promise<unknown | null> {
   const contentLength = request.headers.get("content-length");
   if (contentLength !== null) {
-    if (!/^\\d+$/.test(contentLength) || Number(contentLength) > MAX_LOCATION_REQUEST_BYTES) {
+    if (!/^\d+$/.test(contentLength) || Number(contentLength) > MAX_LOCATION_REQUEST_BYTES) {
       return null;
     }
   }
