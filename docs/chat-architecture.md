@@ -19,7 +19,7 @@
 - Mensagens e metadados históricos permanecem armazenados para segurança e moderação.
 - A exclusão de uma conta encerra as conversas sem apagar o histórico; os IDs de perfil ficam como referências históricas, sem FK para `people`.
 - A leitura e o envio passam por RPCs protegidas. O cliente não recebe permissão direta de SELECT/INSERT/UPDATE/DELETE nas tabelas de chat.
-- O canal Realtime de inbox só autoriza a própria conta autenticada e com sessão ativa. Mensagens são enviadas apenas aos dois participantes; eventos de início/fim atualizam a lista imediatamente.
+- O canal Realtime de inbox só autoriza a própria conta autenticada e com sessão ativa. Eventos de mensagem carregam somente `conversation_id` e `sender_profile_id` (sem corpo, ID ou timestamp da mensagem); o cliente busca o conteúdo pela RPC `list_conversation_messages`, que revalida sessão e participação. Eventos de início/fim e exclusão atualizam a interface sem transmitir conteúdo de mensagem.
 - `private.conversation_reads` não é acessível diretamente pelo cliente. O limite de mensagens é calculado a partir dos registros recentes em `public.messages`, sem contador separado.
 
 ## Estruturas
