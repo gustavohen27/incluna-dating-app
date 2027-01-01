@@ -16,7 +16,6 @@ DECLARE
   v_one bigint;
   v_two bigint;
   v_body text;
-  v_message_count integer;
   v_recent_message_count bigint;
   v_link_count integer;
   v_existing public.messages%ROWTYPE;
@@ -132,23 +131,8 @@ BEGIN
     RETURN;
   END IF;
 
-  -- Retain the legacy counter for compatibility/observability; enforcement below
-  -- uses message timestamps so the actual limit is a sliding, not fixed, window.
-  INSERT INTO private.message_send_rate_limits (user_id, window_started_at, message_count)
-  VALUES (auth.uid(), clock_timestamp(), 1)
-  ON CONFLICT (user_id) DO UPDATE
-    SET window_started_at = CASE
-          WHEN private.message_send_rate_limits.window_started_at <= clock_timestamp() - interval '1 minute'
-            THEN clock_timestamp()
-          ELSE private.message_send_rate_limits.window_started_at
-        END,
-        message_count = CASE
-          WHEN private.message_send_rate_limits.window_started_at <= clock_timestamp() - interval '1 minute'
-            THEN 1
-          ELSE private.message_send_rate_limits.message_count + 1
-        END
-  RETURNING message_count INTO v_message_count;
-
+  -- Serialize sends across all conversations for this user. Count committed
+  -- messages in the last minute; failed attempts do not consume a message slot.
   PERFORM pg_catalog.pg_advisory_xact_lock(
     pg_catalog.hashtextextended(auth.uid()::text || ':chat-message-sliding-limit', 2)
   );
@@ -174,3 +158,6 @@ REVOKE ALL ON FUNCTION private.send_message_impl(uuid, text, uuid)
   FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION private.send_message_impl(uuid, text, uuid)
   TO postgres, service_role;
+
+-- The old fixed-window counter is no longer used by the sliding-window limiter.
+DROP TABLE IF EXISTS private.message_send_rate_limits;
