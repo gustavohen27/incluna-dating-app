@@ -646,18 +646,16 @@ export function ChatView() {
         sessionIsActive = data === true;
       } catch (error) {
         if (!active) return false;
-        console.error("Could not verify chat session; closing Realtime access", error);
+        console.error("Could not verify chat session; temporarily closing Realtime access", error);
         connected = false;
         if (retryTimer) clearTimeout(retryTimer);
         retryTimer = null;
-        if (fallbackTimer) clearInterval(fallbackTimer);
-        fallbackTimer = null;
         if (channel) {
           const unverifiedChannel = channel;
           channel = null;
           await supabase.removeChannel(unverifiedChannel);
         }
-        window.location.assign("/login?next=/chat");
+        setError("Could not verify your session because of a temporary connection problem. Retrying automatically…");
         return false;
       }
       if (!active) return false;
@@ -701,8 +699,16 @@ export function ChatView() {
     fallbackTimer = setInterval(() => {
       if (document.visibilityState !== "visible") return;
       void validateSessionAndRefresh()
-        .then(() => {
-          setError((current) => current === "The real-time connection was interrupted. Trying to reconnect…" ? "" : current);
+        .then((sessionIsActive) => {
+          if (sessionIsActive) {
+            setError((current) =>
+              current === "The real-time connection was interrupted. Trying to reconnect…" ||
+              current === "Could not verify your session because of a temporary connection problem. Retrying automatically…"
+                ? ""
+                : current
+            );
+            if (!connected) scheduleReconnect(true);
+          }
         })
         .catch(() => undefined);
     }, 10000);
