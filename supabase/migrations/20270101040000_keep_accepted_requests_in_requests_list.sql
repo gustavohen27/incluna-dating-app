@@ -77,3 +77,5 @@ as $function$
 $function$;
 revoke all on function public.list_my_message_requests() from public, anon;
 grant execute on function public.list_my_message_requests() to authenticated;
+
+notify pgrst, 'reload schema';
