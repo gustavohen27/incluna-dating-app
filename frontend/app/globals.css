@@ -6016,3 +6016,21 @@ body{background:var(--paper)}
   .mobile-discovery-controls > button:first-child { order: 0; }
   .mobile-discovery-controls > button:last-of-type { order: 2; }
 }
+
+
+@media (max-width: 720px) {
+  .mobile-discovery-controls > .mobile-filter-header-link {
+    display: grid !important;
+    place-items: center !important;
+    width: 39px !important;
+    height: 39px !important;
+    border: 1px solid #494054 !important;
+    border-radius: 11px !important;
+    background: #211d29 !important;
+    color: #f5f5ff !important;
+  }
+  .mobile-discovery-controls > .mobile-filter-header-link svg {
+    width: 23px !important;
+    height: 23px !important;
+  }
+}
