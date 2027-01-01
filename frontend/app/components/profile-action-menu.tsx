@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 type Props = {
   targetProfileId: number;
   ownProfileId: number | null;
-  context: "discovery" | "incoming" | "match" | "sent-like" | "passed" | "profile" | "chat";
+  context: "discovery" | "incoming" | "match" | "sent-like" | "passed" | "profile" | "chat" | "chat-request";
   onComplete?: (action: "unmatch" | "cancel-like" | "block" | "report") => void;
   disabled?: boolean;
 };
@@ -158,7 +158,7 @@ export function ProfileActionMenu({ targetProfileId, ownProfileId, context, onCo
               </form>
             )}
             {message && <p role="status">{message}</p>}
-            {context === "chat" && <Link className="profile-action-menu-visit-profile" role="menuitem" href={"/perfil/" + targetProfileId} onClick={() => setOpen(false)}>Visit Profile</Link>}
+            {(context === "chat" || context === "chat-request") && <Link className="profile-action-menu-visit-profile" role="menuitem" href={"/perfil/" + targetProfileId} onClick={() => setOpen(false)}>Visit Profile</Link>}
           </div>
         </>,
         document.body
