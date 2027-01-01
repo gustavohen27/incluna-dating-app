@@ -31,7 +31,7 @@ async function readBoundedJson(
 > {
   const contentLength = request.headers.get("content-length");
   if (contentLength !== null) {
-    if (!/^\\d+$/.test(contentLength)) return { ok: false, status: 400 };
+    if (!/^\d+$/.test(contentLength)) return { ok: false, status: 400 };
     if (Number(contentLength) > MAX_DELETE_REQUEST_BYTES) {
       return { ok: false, status: 413 };
     }
