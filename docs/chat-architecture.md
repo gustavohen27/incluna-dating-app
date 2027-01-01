@@ -2,7 +2,7 @@
 
 ## Escopo
 
-- Conversas individuais entre dois perfis com Match mútuo.
+- Conversas individuais entre dois perfis autorizados por Match mútuo ou por solicitação de mensagem aceita.
 - Somente mensagens de texto, até 4.000 caracteres por mensagem, com payload bruto limitado a 16.000 bytes antes do processamento.
 - Histórico persistente, carregado em páginas de até 50 mensagens.
 - Atualização em tempo real com Supabase Realtime Broadcast em um canal privado por usuário (inbox), incluindo novas mensagens e eventos de início/fim de conversa.
@@ -12,8 +12,8 @@
 
 ## Regras de acesso
 
-- Uma conversa ativa só existe enquanto os dois likes recíprocos existem e não há bloqueio entre os perfis.
-- A criação da conversa ocorre automaticamente no banco quando o segundo like é registrado.
+- Uma conversa ativa só existe enquanto há likes recíprocos ou uma solicitação de mensagem aceita, e não há bloqueio entre os perfis.
+- A conversa é criada automaticamente no banco quando o segundo like é registrado ou quando uma solicitação de mensagem é aceita.
 - Remover qualquer like encerra a conversa. Bloquear também encerra a conversa.
 - Conversas encerradas deixam de aparecer para ambos e não aceitam novas mensagens.
 - Mensagens e metadados históricos permanecem armazenados para segurança e moderação.
