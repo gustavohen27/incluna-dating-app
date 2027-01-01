@@ -45,7 +45,6 @@ jobs:
 
       - name: Verify npm package signatures
         run: npm audit signatures
-        continue-on-error: true
 
       - name: Run ESLint
         run: npm run lint
