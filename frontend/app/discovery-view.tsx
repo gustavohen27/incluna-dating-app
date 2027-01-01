@@ -12,6 +12,7 @@ import { DonationNavLink } from "@/app/components/donation-nav-link";
 import { SuperLikesBalance } from "@/app/components/super-likes-balance";
 import { formatLocationDistance } from "@/lib/location-distance";
 import { signOut } from "@/app/auth/actions";
+import MobileCardNavigation from "@/app/components/mobile-card-navigation";
 
 type DiscoveryProfile = { profile_id: number; public_data: Record<string, unknown> };
 type DiscoveryPhoto = { profile_id: number; photo_path: string; photo_position: number };
@@ -1014,7 +1015,7 @@ export default function HomePage() {
             <>
               <button type="button" aria-label="Open pages" onClick={() => setMobilePanel("pages")}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.7" /></svg></button>
               <span className="mobile-incluna-mark"><BrandMark /></span>
-              <button type="button" aria-label="Open menu" onClick={() => setMobilePanel("settings")}>☰</button>
+              <button type="button" aria-label="Open menu" onClick={() => setMobilePanel("filters")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg></button>
             </>
           ) : (
             <div className="mobile-panel-heading">
@@ -1129,6 +1130,7 @@ export default function HomePage() {
           </footer>
         </div>
       </div>
+      <MobileCardNavigation />
     </main>
   );
 }
