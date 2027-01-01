@@ -62,5 +62,8 @@ jobs:
       - name: Run auth callback tests
         run: npm run test:auth-callback
 
+      - name: Run location privacy tests
+        run: npm run test:location-privacy
+
       - name: Build production frontend
         run: npm run build
