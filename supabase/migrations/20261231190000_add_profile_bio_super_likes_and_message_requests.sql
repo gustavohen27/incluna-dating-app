@@ -511,8 +511,8 @@ begin
     into v_definition;
   v_definition := replace(
     v_definition,
-    $old$             or not exists (select 1 from public.likes as l where l.from_id = v_one and l.to_id = v_two)
-             or not exists (select 1 from public.likes as l where l.from_id = v_two and l.to_id = v_one)$old$,
+    $old$     or not exists (select 1 from public.likes as l where l.from_id = v_one and l.to_id = v_two)
+     or not exists (select 1 from public.likes as l where l.from_id = v_two and l.to_id = v_one)$old$,
     $new$             or not (
                (exists (select 1 from public.likes as l where l.from_id = v_one and l.to_id = v_two)
                 and exists (select 1 from public.likes as l where l.from_id = v_two and l.to_id = v_one))
