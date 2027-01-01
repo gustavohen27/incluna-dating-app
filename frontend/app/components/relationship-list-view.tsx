@@ -32,7 +32,7 @@ const nav = [
   ["♡", "Matches", "/matches"],
   ["↙", "People Who Like You", "/curtidas-recebidas"],
   ["↗", "Sent Likes", "/curtidas-enviadas"],
-  ["✧", "Super Likes", "/super-likes"],
+  ["★", "Super Likes", "/super-likes"],
   ["⊘", "Blocked People", "/pessoas-bloqueadas"],
 ] as const;
 
