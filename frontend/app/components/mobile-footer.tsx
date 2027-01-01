@@ -1,6 +1,11 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export function MobileFooter() {
+  const pathname = usePathname();
+  if (pathname === "/login" || pathname === "/register" || pathname === "/registro" || pathname === "/cadastro" || pathname.startsWith("/onboarding")) return null;
   return (
     <>
     <div className="mobile-bottom-nav-space" aria-hidden="true" />
