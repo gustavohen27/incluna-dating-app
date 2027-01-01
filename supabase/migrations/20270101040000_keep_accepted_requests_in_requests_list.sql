@@ -56,6 +56,7 @@ as $function$
   order by r.created_at desc;
 $function$;
 revoke all on function private.list_my_message_requests_impl() from public, anon, authenticated;
+grant execute on function private.list_my_message_requests_impl() to authenticated;
 
 create function public.list_my_message_requests()
 returns table(
