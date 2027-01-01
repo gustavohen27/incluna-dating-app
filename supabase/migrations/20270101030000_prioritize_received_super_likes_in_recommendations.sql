@@ -190,3 +190,45 @@ as $function$
 $function$;
 revoke all on function private.list_my_sent_likes_impl() from public, anon, authenticated;
 grant execute on function private.list_my_sent_likes_impl() to authenticated;
+
+
+-- Send a Super Like from Passed Profiles and remove the pass atomically. The
+-- original Super Like row and wallet transaction remain intact.
+create or replace function private.send_super_like_from_passed_profile_impl(p_target_profile_id bigint)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_sender bigint;
+  v_remaining integer;
+begin
+  select id into v_sender from public.people where user_id = auth.uid();
+  if v_sender is null then
+    raise exception 'Active authenticated account required' using errcode = '42501';
+  end if;
+
+  v_remaining := private.send_super_like_impl(p_target_profile_id);
+
+  delete from private.profile_passes
+  where passer_id = v_sender and passed_id = p_target_profile_id;
+  if not found then
+    raise exception 'Profile is not in your passed list' using errcode = 'P0002';
+  end if;
+
+  return v_remaining;
+end;
+$function$;
+revoke all on function private.send_super_like_from_passed_profile_impl(bigint) from public, anon, authenticated;
+
+create or replace function public.send_super_like_from_passed_profile(p_target_profile_id bigint)
+returns integer
+language sql
+security invoker
+set search_path = ''
+as $function$
+  select private.send_super_like_from_passed_profile_impl(p_target_profile_id);
+$function$;
+revoke all on function public.send_super_like_from_passed_profile(bigint) from public, anon;
+grant execute on function public.send_super_like_from_passed_profile(bigint) to authenticated;
