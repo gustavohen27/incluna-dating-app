@@ -1,0 +1,73 @@
+name: Purge exposed environment file from Git history
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type PURGE_INCLUNA_HISTORY to confirm the destructive history rewrite
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: incluna-history-purge
+  cancel-in-progress: false
+
+jobs:
+  purge:
+    if: ${{ inputs.confirm == 'PURGE_INCLUNA_HISTORY' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout all history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Configure Git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Fetch every branch and tag
+        run: |
+          git fetch --prune origin '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'
+          echo "Branches before rewrite: $(git for-each-ref --format='%(refname)' refs/heads | wc -l)"
+          echo "Tags before rewrite: $(git for-each-ref --format='%(refname)' refs/tags | wc -l)"
+
+      - name: Install git-filter-repo
+        run: |
+          python -m pip install --disable-pip-version-check git-filter-repo
+
+      - name: Remove the exposed file from every reachable commit
+        run: |
+          git filter-repo --force --path frontend/.env.local --invert-paths
+
+      - name: Verify the path is absent from rewritten history
+        run: |
+          if git log --all --full-history --format='%H' -- frontend/.env.local | grep -q .; then
+            echo "::error::The exposed path is still present in reachable history."
+            exit 1
+          fi
+          if git rev-list --objects --all | grep -F ' frontend/.env.local$'; then
+            echo "::error::An object for the exposed path remains reachable."
+            exit 1
+          fi
+          echo "Verified: frontend/.env.local is absent from all rewritten branch and tag history."
+
+      - name: Push rewritten branches and tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git remote remove origin 2>/dev/null || true
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin --all
+          git push --force origin --tags
+
+      - name: Verify remote branch heads
+        run: |
+          git ls-remote --heads origin
+          echo "History rewrite and force-push completed. GitHub pull-request refs and cached objects may require GitHub-side garbage collection/support cleanup."
