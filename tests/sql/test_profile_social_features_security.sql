@@ -37,8 +37,8 @@ begin
   select pg_get_functiondef('private.set_my_profile_sexuality_impl(text,boolean,text)'::regprocedure)
     into v_definition;
   if position('data = coalesce(data' in v_definition) = 0
-     or position("- 'Sexuality'" in v_definition) = 0
-     or position("- 'basics.sexuality'" in v_definition) = 0
+     or position('- ''Sexuality''' in v_definition) = 0
+     or position('- ''basics.sexuality''' in v_definition) = 0
      or position('2026-12-sexuality-1' in v_definition) = 0 then
     raise exception 'Sexuality consent revocation must remove the sensitive value and its visibility, and consent version must be pinned';
   end if;
