@@ -7,23 +7,23 @@ import { PROFILE_FIELDS_BY_ID } from "@/lib/profile-fields";
 import { PHOTO_CONSENT_VERSION, SEXUALITY_CONSENT_VERSION } from "@/lib/auth/constants";
 
 export async function updateProfileSexuality(formData: FormData) {
-  const value = String(formData.get("value") ?? "");
-  const consent = formData.get("consent") === "on";
+  const value = String(formData.get("value") ?? "").trim();
   const allowed = ["heterosexual", "homosexual", "bisexual", "pansexual", "asexual", "other"];
-  if (!allowed.includes(value) || !consent) redirect("/perfil?sexuality_error=consent");
+  if (value && !allowed.includes(value)) redirect("/perfil?sexuality_error=save");
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) redirect("/login");
+  const clearing = value === "";
   const { error } = await supabase.rpc("set_my_profile_sexuality", {
-    p_value: value,
-    p_granted: true,
-    p_version: SEXUALITY_CONSENT_VERSION,
+    p_value: clearing ? null : value,
+    p_granted: !clearing,
+    p_version: clearing ? null : SEXUALITY_CONSENT_VERSION,
   });
   if (error) redirect("/perfil?sexuality_error=save");
   revalidatePath("/perfil");
   revalidatePath("/perfil/visualizar");
   revalidatePath("/");
-  redirect("/perfil?sexuality_saved=1");
+  redirect(clearing ? "/perfil?sexuality_cleared=1" : "/perfil?sexuality_saved=1");
 }
 
 export async function revokeProfileSexualityConsent() {
