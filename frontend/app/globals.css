@@ -6034,3 +6034,150 @@ body{background:var(--paper)}
     height: 23px !important;
   }
 }
+
+
+/* The fixed mobile dock reserves real document space instead of covering page content. */
+.mobile-bottom-nav-space { display: none; }
+@media (max-width: 720px) {
+  body { padding-bottom: 0 !important; }
+  .mobile-bottom-nav-space {
+    display: block;
+    width: 100%;
+    height: calc(88px + env(safe-area-inset-bottom, 0px));
+    flex: 0 0 auto;
+    pointer-events: none;
+  }
+  .main-column { padding-bottom: 0 !important; }
+  .chat-page {
+    top: 0 !important;
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+}
+
+/* Direct message request dialog, with a dimmed and blurred discovery surface. */
+.direct-message-backdrop {
+  position: fixed;
+  z-index: 3000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) 14px max(16px, env(safe-area-inset-bottom, 0px));
+  background: rgba(5, 5, 14, .58);
+  -webkit-backdrop-filter: blur(9px) brightness(.62);
+  backdrop-filter: blur(9px) brightness(.62);
+}
+.direct-message-modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(540px, 100%);
+  max-height: min(90dvh, 760px);
+  overflow-y: auto;
+  padding: 30px;
+  border: 1px solid rgba(168,85,247,.48);
+  border-radius: 23px;
+  background: #111122;
+  box-shadow: 0 24px 90px rgba(0,0,0,.58), 0 0 35px rgba(168,85,247,.13);
+  text-align: center;
+}
+.direct-message-close {
+  position: absolute;
+  top: 12px;
+  right: 13px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #343250;
+  border-radius: 50%;
+  background: #19182f;
+  color: #d8d4ea;
+  font-size: 22px;
+  cursor: pointer;
+}
+.direct-message-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 13px;
+  border: 1px solid rgba(0,229,255,.34);
+  border-radius: 16px;
+  background: rgba(0,229,255,.08);
+  color: #00e5ff;
+  font-size: 25px;
+}
+.direct-message-eyebrow { margin: 0 0 7px; color: #00e5ff; font-size: 9px; font-weight: 800; letter-spacing: 1.5px; }
+.direct-message-modal h2 { max-width: 430px; margin: 0; color: #f5f5ff; font-size: clamp(19px, 3vw, 24px); line-height: 1.25; }
+.direct-message-description { max-width: 410px; margin: 10px 0 21px; color: #aaa9c4; font-size: 12px; line-height: 1.55; }
+.direct-message-form { display: grid; gap: 9px; width: 100%; text-align: left; }
+.direct-message-form label { color: #e5e1f0; font-size: 11px; font-weight: 700; }
+.direct-message-form textarea {
+  width: 100%;
+  min-height: 124px;
+  max-height: 240px;
+  resize: vertical;
+  padding: 13px 14px;
+  border: 1px solid #343250;
+  border-radius: 13px;
+  outline: none;
+  background: #0d0d1b;
+  color: #f5f5ff;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.direct-message-form textarea:focus { border-color: #00e5ff; box-shadow: 0 0 0 2px rgba(0,229,255,.1); }
+.direct-message-meta { display: flex; justify-content: space-between; gap: 10px; color: #8f8eaa; font-size: 9px; }
+.direct-message-safety { margin: 2px 0 4px; color: #8f8eaa; font-size: 9px; line-height: 1.5; }
+.direct-message-error { margin: 0; color: #ff8dbb; font-size: 11px; line-height: 1.45; }
+.direct-message-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 5px; }
+.direct-message-actions button { min-height: 42px; padding: 10px 17px; border-radius: 11px; font-size: 11px; font-weight: 800; cursor: pointer; }
+.direct-message-cancel { border: 1px solid #343250; background: #19182f; color: #d5d1e5; }
+.direct-message-submit { border: 0; background: var(--neon-gradient); color: #090914; }
+.direct-message-actions button:disabled { opacity: .48; cursor: not-allowed; }
+
+/* Keep the first-message explanation centered while the composer remains at the panel bottom. */
+.chat-request-compose-intro {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 24px;
+  text-align: center;
+}
+.chat-request-compose-intro h2 { margin: 7px 0 0; color: #f5f5ff; font-size: 20px; }
+.chat-request-compose-intro p { max-width: 330px; margin: 0; color: #aaa9c4; font-size: 12px; line-height: 1.6; }
+.chat-request-compose-intro + .chat-error { flex: 0 0 auto; }
+.chat-visit-profile {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  margin-left: auto;
+  padding: 7px 11px;
+  border: 1px solid rgba(0,229,255,.42);
+  border-radius: 9px;
+  background: rgba(0,229,255,.08);
+  color: #00e5ff;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.chat-visit-profile:hover { border-color: #a855f7; background: rgba(168,85,247,.15); }
+@media (max-width: 760px) {
+  .direct-message-backdrop { padding: max(12px, env(safe-area-inset-top, 0px)) 12px max(12px, env(safe-area-inset-bottom, 0px)); }
+  .direct-message-modal { width: 100%; max-height: 88dvh; padding: 25px 17px 18px; border-radius: 22px; }
+  .direct-message-modal h2 { font-size: 20px; }
+  .direct-message-description { margin-bottom: 16px; font-size: 11px; }
+  .direct-message-form textarea { min-height: 116px; font-size: 16px; }
+  .direct-message-actions button { flex: 1; }
+  .chat-page .chat-conversation-header .profile-action-menu-root { right: 112px !important; }
+  .chat-page .chat-conversation-header .chat-visit-profile { position: absolute; top: 50%; right: 12px; margin: 0; transform: translateY(-50%); }
+  .chat-page .chat-conversation-header:has(.chat-mobile-back) { padding-right: 12px; }
+}
