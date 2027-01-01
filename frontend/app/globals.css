@@ -4870,8 +4870,8 @@ body{background:var(--paper)}
   margin: 0;
   padding: 15px 16px;
   color: var(--ink);
-  background: #191620;
-  border: 1px solid #494054;
+  background: #090914;
+  border: 1px solid #39334e;
   border-radius: 12px;
   resize: vertical;
 }
@@ -4887,7 +4887,16 @@ body{background:var(--paper)}
   width: 17px;
   height: 17px;
   margin: 0;
-  accent-color: var(--mint);
+  appearance: none;
+  background: #090914;
+  border: 1px solid #39334e;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.profile-bio-visibility input:checked {
+  background: var(--mint);
+  border-color: var(--mint);
+  box-shadow: inset 0 0 0 3px #090914;
 }
 .profile-bio-form > button[type="submit"],
 .profile-sexuality-form .profile-field-footer button {
