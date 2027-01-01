@@ -183,6 +183,10 @@ as $function$
       where passed.passer_id = viewer.id and passed.passed_id = candidate.profile_id
     )
     and not exists (
+      select 1 from public.super_likes sent_super
+      where sent_super.from_profile_id = viewer.id and sent_super.to_profile_id = candidate.profile_id
+    )
+    and not exists (
       select 1 from public.likes reciprocal
       where reciprocal.from_id = sent.to_id and reciprocal.to_id = viewer.id
     )
