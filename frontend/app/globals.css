@@ -5347,3 +5347,20 @@ body{background:var(--paper)}
   border: 1px solid rgba(105,241,255,.76) !important;
   box-shadow: 0 0 12px rgba(0,229,255,.2);
 }
+
+/* Fit four independent controls inside narrow profile cards without overlap;
+   each remains centered in an equal-width grid cell. */
+.passed-card .profile-card-actions-standard > button.profile-action-circle {
+  width: min(58px, calc((100cqw - 30px) / 4)) !important;
+  min-width: 0 !important;
+  max-width: 58px !important;
+  height: min(58px, calc((100cqw - 30px) / 4)) !important;
+  min-height: 0 !important;
+  max-height: 58px !important;
+  flex: 0 1 auto !important;
+}
+.passed-card .profile-card-actions-standard > button.profile-action-circle svg {
+  width: 52% !important;
+  height: 52% !important;
+  flex: 0 0 52% !important;
+}
