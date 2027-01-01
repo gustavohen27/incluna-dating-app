@@ -1147,7 +1147,7 @@ export function ChatView() {
                   </form>
                   <span className="chat-composer-hint">Text messages only · Enter to send · Shift + Enter for a new line</span>
                 </div>
-                <div className="chat-request-review-overlay">
+                <div className="chat-request-review-overlay" role="dialog" aria-modal="true" aria-label="Review message request">
                   <div className="chat-request-review-card">
                     <strong className="chat-request-review-title">{selectedMessageRequest.status === "declined" ? "Request declined" : selectedMessageRequest.direction === "incoming" ? "Wants to start a conversation" : "Your request was sent"}</strong>
                     <p>{selectedMessageRequest.status === "declined" ? (selectedMessageRequest.direction === "incoming" ? "You declined this message request. The conversation will not be opened." : "The recipient declined your message request. The conversation will not be opened.") : selectedMessageRequest.direction === "incoming" ? "Review the first message and decide whether to open this conversation." : "Your first message is waiting for the recipient to accept the request."}</p>
