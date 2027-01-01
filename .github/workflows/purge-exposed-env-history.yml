@@ -34,8 +34,12 @@ jobs:
 
       - name: Fetch every branch and tag
         run: |
-          git fetch --prune origin '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'
-          echo "Branches before rewrite: $(git for-each-ref --format='%(refname)' refs/heads | wc -l)"
+          git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*'
+          while IFS= read -r ref; do
+            branch="${ref#refs/remotes/origin/}"
+            git branch "$branch" "$ref"
+          done < <(git for-each-ref --format='%(refname)' refs/remotes/origin)
+          echo "Branches prepared: $(git for-each-ref --format='%(refname)' refs/heads | wc -l)"
           echo "Tags before rewrite: $(git for-each-ref --format='%(refname)' refs/tags | wc -l)"
 
       - name: Install git-filter-repo
