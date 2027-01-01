@@ -5038,3 +5038,9 @@ body{background:var(--paper)}
   border-radius: inherit;
   pointer-events: none;
 }
+
+.passed-card { container-type: inline-size; }
+.profile-card-actions-standard .profile-action-circle { width: clamp(30px, 16cqw, 48px); height: clamp(30px, 16cqw, 48px); }
+.profile-card-actions-standard.is-compact .profile-action-circle { width: clamp(28px, 14cqw, 40px); height: clamp(28px, 14cqw, 40px); }
+.chat-request-actions .chat-request-open { color: #090914; background: var(--neon-gradient); }
+.chat-request-actions .chat-request-pending { color: var(--mint); font-size: 12px; font-weight: 700; }
