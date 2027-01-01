@@ -75,3 +75,42 @@ $function$;
 
 revoke all on function public.list_recommendation_candidates(integer) from public, anon;
 grant execute on function public.list_recommendation_candidates(integer) to authenticated;
+
+
+-- Passing on a previously Super-Liked profile hides it from the active Super Likes
+-- list without deleting the paid/ledger-backed Super Like record.
+create or replace function private.list_my_super_likes_impl()
+returns table(profile_id bigint, public_data jsonb, created_at timestamptz, remaining integer)
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select target.id,
+    jsonb_strip_nulls(jsonb_build_object(
+      'Name', case when target.visibility ->> 'basics.display_name' = 'public' then target.data -> 'Name' end,
+      'Age', case when target.visibility ->> 'basics.age' = 'public' then target.data -> 'Age' end
+    )),
+    sent.created_at,
+    coalesce(wallet.balance, 3)
+  from public.people viewer
+  join public.super_likes sent on sent.from_profile_id = viewer.id
+  join public.people target on target.id = sent.to_profile_id
+  join public.account_deletion_state target_state
+    on target_state.user_id = target.user_id and target_state.status = 'active'
+  left join public.super_like_wallets wallet on wallet.profile_id = viewer.id
+  where viewer.user_id = auth.uid()
+    and private.session_is_active_impl()
+    and public.account_can_write()
+    and not exists (
+      select 1 from private.profile_passes passed
+      where passed.passer_id = viewer.id and passed.passed_id = target.id
+    )
+    and not exists (
+      select 1 from public.blocks b
+      where (b.blocker_id = viewer.id and b.blocked_id = target.id)
+         or (b.blocker_id = target.id and b.blocked_id = viewer.id)
+    )
+  order by sent.created_at desc;
+$function$;
+revoke all on function private.list_my_super_likes_impl() from public, anon, authenticated;
