@@ -43,7 +43,8 @@ export default function PassedProfilesView() {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Session not found.");
-      const { data: ownProfile, error: ownProfileError } = await supabase.from("people").select("id").eq("user_id", user.id).maybeSingle();
+      const { data: profileRows, error: ownProfileError } = await supabase.rpc("get_my_profile");
+      const ownProfile = (profileRows ?? [])[0] as { id: number } | undefined;
       if (ownProfileError || !ownProfile) throw new Error("Profile not found.");
       setOwnProfileId(Number(ownProfile.id));
       const { data, error: passError } = await supabase.rpc("list_passed_profiles");
