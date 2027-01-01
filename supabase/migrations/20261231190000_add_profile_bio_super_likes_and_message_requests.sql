@@ -37,7 +37,7 @@ begin
     v_definition := pg_get_functiondef(r.oid);
     v_updated := regexp_replace(
       v_definition,
-      $pattern$('Age'\s*,\s*'basics\.age')$pattern$,
+      $pattern$(\('Age'\s*,\s*'basics\.age'\))$pattern$,
       $replacement$\1, ('Sexuality', 'basics.sexuality'), ('Bio', 'profile.bio'), ('Verified', 'profile.verified')$replacement$,
       'g'
     );
