@@ -114,6 +114,12 @@ BEGIN
 
   PERFORM * FROM private.send_message_impl(v_conversation_id, E'Linha um\nLinha dois\n\tLinha três', gen_random_uuid());
 
+  -- Exclude the idempotency and multiline checks from the dedicated 30-message phase.
+  UPDATE public.messages
+  SET created_at = clock_timestamp() - interval '2 minutes'
+  WHERE sender_profile_id = v_actor_profile_id
+    AND created_at >= v_test_started_at;
+
   FOR i IN 1..30 LOOP
     PERFORM * FROM private.send_message_impl(
       v_conversation_id, 'Mensagem temporária de teste ' || i::text, gen_random_uuid()
