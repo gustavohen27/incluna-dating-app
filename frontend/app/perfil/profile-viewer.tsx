@@ -40,7 +40,6 @@ export function ProfileViewer({ name, age, distanceKm, fields, photos, ownProfil
       setLikeSent(true);
       setLikeMessage(error?.code === "23505" ? "You already liked this profile." : "Like sent.");
       window.dispatchEvent(new Event("incluna:interactions-changed"));
-      window.dispatchEvent(new Event("incluna:super-likes-changed"));
     } catch (error) {
       console.error("Could not like profile", error);
       setLikeMessage("Could not send the like. Please try again.");
@@ -58,6 +57,7 @@ export function ProfileViewer({ name, age, distanceKm, fields, photos, ownProfil
       if (error) throw error;
       setLikeMessage("Super Like sent. " + Number(remaining) + " remaining.");
       window.dispatchEvent(new Event("incluna:interactions-changed"));
+      window.dispatchEvent(new Event("incluna:super-likes-changed"));
     } catch (error) {
       setLikeMessage(error instanceof Error && error.message.includes("No Super Likes available")
         ? "You have no Super Likes remaining. Purchase options will be available soon."
