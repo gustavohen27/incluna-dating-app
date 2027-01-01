@@ -98,7 +98,7 @@ begin
   v_definition := replace(
     v_definition,
     $old$            when 'basics.interested_in' then 'interested_in'
-            else null$new$,
+            else null$old$,
     $new$            when 'basics.interested_in' then 'interested_in'
             when 'basics.sexuality' then 'sexuality'
             else null$new$
