@@ -5523,3 +5523,32 @@ body{background:var(--paper)}
 .interaction-incoming-actions > button.profile-action-super-like:hover:not(:disabled) { color: #8ff5ff !important; }
 .interaction-incoming-actions > button.profile-action-like:hover:not(:disabled) { color: #ffb1d4 !important; }
 .interaction-incoming-actions > button.profile-action-message:hover:not(:disabled) { color: #d1f5ff !important; }
+
+
+/* Incoming-like cards use the same individual outlined controls as Discovery. */
+.interaction-incoming-actions > button.profile-action-circle {
+  position: relative !important;
+  display: grid !important;
+  place-items: center !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  isolation: isolate !important;
+}
+.interaction-incoming-actions > button.profile-action-circle::before {
+  position: absolute !important;
+  z-index: -1 !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  padding: 2px !important;
+  background: var(--neon-gradient) !important;
+  content: "" !important;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+  -webkit-mask-composite: xor !important;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+  mask-composite: exclude !important;
+  pointer-events: none !important;
+}
+.interaction-incoming-actions > button.profile-action-circle:hover:not(:disabled)::before { padding: 2.5px !important; }
