@@ -36,7 +36,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
-      <body>{children}<MobileFooter /><InstallAppPrompt /></body>
+      <body><div className="mobile-app-viewport">{children}</div><MobileFooter /><InstallAppPrompt /></body>
     </html>
   );
 }
