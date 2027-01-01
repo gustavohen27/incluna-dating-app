@@ -7,9 +7,13 @@ import { PROFILE_FIELDS_BY_ID } from "@/lib/profile-fields";
 import { PHOTO_CONSENT_VERSION } from "@/lib/auth/constants";
 
 export async function updateProfileBio(formData: FormData) {
-  const bio = String(formData.get("bio") ?? "").trim();
-  const isPublic = formData.get("bio_public") === "on";
-  if (bio.length > 500 || /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(bio)) {
+  const rawBio = formData.get("bio");
+  if (typeof rawBio !== "string") redirect("/perfil?bio_error=validation");
+  const bio = rawBio.trim();
+  const rawVisibility = formData.get("bio_public");
+  if (rawVisibility !== null && rawVisibility !== "on") redirect("/perfil?bio_error=validation");
+  const isPublic = rawVisibility === "on";
+  if (bio.length > 500 || /[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/.test(bio)) {
     redirect("/perfil?bio_error=validation");
   }
   const supabase = await createClient();
