@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { approximateCoordinates } from "@/lib/location-privacy";
+import { readBoundedResponseJson } from "@/lib/bounded-response-json";
 
 type GeocodeAddress = {
   city?: string;
@@ -205,7 +206,22 @@ export async function POST(request: Request) {
       signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) throw new Error("Geocoding provider unavailable");
-    const payload = await response.json() as NominatimResult | NominatimResult[];
+    const providerContentType = response.headers.get("content-type")?.toLowerCase() ?? "";
+    if (!providerContentType.includes("application/json")) {
+      throw new Error("Geocoding provider returned an unexpected response type");
+    }
+    // Search is capped at eight results. A 256 KiB ceiling is generous for
+    // normal Nominatim responses while preventing an unexpectedly large body
+    // from being buffered and parsed without a bound.
+    const providerPayload = await readBoundedResponseJson(response, 256 * 1024);
+    if (!providerPayload.ok) {
+      throw new Error(
+        providerPayload.reason === "too_large"
+          ? "Geocoding provider response exceeded the size limit"
+          : "Geocoding provider returned invalid JSON",
+      );
+    }
+    const payload = providerPayload.value as NominatimResult | NominatimResult[];
     if (mode === "search") {
       const results = (Array.isArray(payload) ? payload : [payload])
         .map(normalizeResult)
