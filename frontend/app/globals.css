@@ -5846,3 +5846,45 @@ body{background:var(--paper)}
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+
+/* Relationship-list action buttons: slightly smaller while retaining the
+   same four-column centered arrangement and individual gaps. */
+.app-shell .passed-content .relationship-list-grid .profile-card-actions-standard {
+  grid-template-columns: repeat(4, 48px) !important;
+  gap: 10px !important;
+}
+.app-shell .passed-content .relationship-list-grid .profile-card-actions-standard > button.profile-action-circle {
+  width: 48px !important;
+  min-width: 48px !important;
+  max-width: 48px !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
+  flex: 0 0 48px !important;
+}
+.app-shell .passed-content .relationship-list-grid .profile-card-actions-standard > button.profile-action-circle svg {
+  width: 24px !important;
+  height: 24px !important;
+  flex: 0 0 24px !important;
+}
+@media (max-width: 760px) {
+  .app-shell .passed-content .relationship-list-grid .profile-card-actions-standard {
+    grid-template-columns: repeat(4, 42px) !important;
+    gap: 8px !important;
+  }
+  .app-shell .passed-content .relationship-list-grid .profile-card-actions-standard > button.profile-action-circle {
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    flex-basis: 42px !important;
+  }
+  .app-shell .passed-content .relationship-list-grid .profile-card-actions-standard > button.profile-action-circle svg {
+    width: 21px !important;
+    height: 21px !important;
+    flex-basis: 21px !important;
+  }
+}
