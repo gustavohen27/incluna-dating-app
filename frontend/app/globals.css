@@ -4715,3 +4715,46 @@ body{background:var(--paper)}
 .install-app-prompt .install-app-copy {
   padding-right: 24px;
 }
+
+
+/* Transparent compact outline only: keep the card surface visible inside each action. */
+.discovery-app-shell .profile-card-actions {
+  gap: 6px !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  flex-basis: 48px !important;
+  padding: 2px 0 !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle {
+  width: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  flex-basis: 40px !important;
+  border: 1px solid transparent !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(transparent, transparent), var(--neon-gradient) !important;
+  background-origin: padding-box, border-box !important;
+  background-clip: padding-box, border-box !important;
+  box-shadow: none !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle:hover:not(:disabled) {
+  background-color: rgba(168,85,247,.06) !important;
+  background-image: linear-gradient(rgba(168,85,247,.06), rgba(168,85,247,.06)), var(--neon-gradient) !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle svg {
+  width: 21px !important;
+  height: 21px !important;
+  flex-basis: 21px !important;
+}
+@media (max-width: 720px) {
+  .discovery-app-shell .profile-card-actions {
+    gap: 6px !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    flex-basis: 46px !important;
+    padding: 0 !important;
+  }
+}
