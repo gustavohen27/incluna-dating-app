@@ -24,14 +24,12 @@ export function ProfileFieldEditor({ field }: { field: ProfileFieldDefinition })
         <div className="profile-field-controls">
           <div className="profile-field-editor">
             <form action={updateProfileSexuality} className="profile-sexuality-form">
-              <select name="value" defaultValue={value} disabled={isSaving} aria-label="Sexuality">
+              <select name="value" defaultValue={value} disabled={isSaving} aria-label="Sexuality"
+                onChange={(event) => event.currentTarget.form?.requestSubmit()}>
                 <option value="">Not provided</option>
                 {field.options?.map((option) => <option value={option} key={option}>{field.optionLabels?.[option] ?? option}</option>)}
               </select>
-              <div className="profile-field-footer">
-                <small className="profile-field-save-state">Saved when you click “Save changes”</small>
-                <button type="submit" disabled={isSaving}>Save changes</button>
-              </div>
+              <small className="profile-field-save-state">Changes save automatically.</small>
             </form>
           </div>
           <div className="profile-field-privacy">
