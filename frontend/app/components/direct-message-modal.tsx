@@ -55,7 +55,7 @@ export function DirectMessageModal({ profileId, profileName, onClose, onSent }: 
           item.other_profile_id === profileId && typeof item.conversation_id === "string"
         );
         if (active) {
-          setConversationId(match?.conversation_id ?? null);
+          setConversationId(typeof match?.conversation_id === "string" ? match.conversation_id : null);
           setConnectionVerified(true);
         }
       } catch (cause) {
