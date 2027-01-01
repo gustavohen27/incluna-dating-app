@@ -64,44 +64,24 @@ function messageTime(value: string) {
   return new Date(value).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 }
 
-function readBroadcastMessage(value: unknown): ChatMessage | null {
+function readBroadcastMessageNotice(value: unknown): { conversation_id: string; sender_profile_id: number } | null {
   if (!value || typeof value !== "object") return null;
   const event = value as {
-    payload?: { record?: unknown; new?: unknown };
+    payload?: { record?: unknown };
     record?: unknown;
-    new?: unknown;
   };
-  const candidate = event.payload?.record ?? event.payload?.new ?? event.record ?? event.new;
+  const candidate = event.payload?.record ?? event.record;
   if (!candidate || typeof candidate !== "object") return null;
-  const message = candidate as Partial<ChatMessage>;
-  const id = typeof message.id === "string" || typeof message.id === "number"
-    ? Number(message.id)
-    : Number.NaN;
-  const body = message.body;
-  const createdAt = message.created_at;
-
-  // Treat Realtime payloads as untrusted input even though the server is the
-  // intended publisher. Reject malformed or oversized events before state/DOM.
+  const notice = candidate as { conversation_id?: unknown; sender_profile_id?: unknown };
   if (
-    !Number.isSafeInteger(id) || id <= 0 ||
-    typeof message.conversation_id !== "string" ||
-    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(message.conversation_id) ||
-    typeof message.sender_profile_id !== "number" ||
-    !Number.isSafeInteger(message.sender_profile_id) || message.sender_profile_id <= 0 ||
-    typeof body !== "string" || !body.trim() ||
-    body.length > 4000 || new TextEncoder().encode(body).byteLength > 16000 ||
-    /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(body) ||
-    typeof createdAt !== "string" || !Number.isFinite(Date.parse(createdAt))
+    typeof notice.conversation_id !== "string" ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(notice.conversation_id) ||
+    typeof notice.sender_profile_id !== "number" ||
+    !Number.isSafeInteger(notice.sender_profile_id) || notice.sender_profile_id <= 0
   ) return null;
-
   return {
-    id,
-    conversation_id: message.conversation_id,
-    sender_profile_id: message.sender_profile_id,
-    body,
-    created_at: createdAt,
-    is_deleted: false,
-    deleted_at: null,
+    conversation_id: notice.conversation_id,
+    sender_profile_id: notice.sender_profile_id,
   };
 }
 
@@ -493,26 +473,30 @@ export function ChatView() {
         return;
       }
       if (eventName !== "message") return;
-      const incoming = readBroadcastMessage(payload);
-      if (!incoming) return;
+      const notice = readBroadcastMessageNotice(payload);
+      if (!notice) return;
       const openConversationId = selectedIdRef.current;
-      if (incoming.conversation_id === openConversationId && (!isMobile || mobileConversationOpen)) {
-        // Do not append an event to the previous conversation's array while
-        // the newly selected conversation is still loading its first page.
-        if (messagesConversationIdRef.current !== incoming.conversation_id) {
-          void loadMessages(incoming.conversation_id).catch((cause) => {
-            setError(cause instanceof Error ? cause.message : "Could not sync messages.");
-          });
-          return;
-        }
+      if (notice.conversation_id === openConversationId && (!isMobile || mobileConversationOpen)) {
         const wasNearBottom = isNearBottomRef.current;
         shouldAutoScrollRef.current = wasNearBottom;
-        if (!wasNearBottom && incoming.sender_profile_id !== profileId) setHasNewMessages(true);
-        setMessages((current) => current.some((item) => item.id === incoming.id) ? current : [...current, incoming]);
-        if (incoming.sender_profile_id !== profileId) {
-          void supabase.rpc("mark_conversation_read", { p_conversation_id: incoming.conversation_id }).then(() => loadConversations());
-          return;
-        }
+        if (!wasNearBottom && notice.sender_profile_id !== profileId) setHasNewMessages(true);
+
+        // The broadcast carries no message content. Fetch it through the
+        // session- and participant-authorized RPC instead.
+        void loadMessages(notice.conversation_id)
+          .then(async () => {
+            if (notice.sender_profile_id !== profileId) {
+              const { error: readError } = await supabase.rpc("mark_conversation_read", {
+                p_conversation_id: notice.conversation_id,
+              });
+              if (readError) throw readError;
+            }
+            await loadConversations();
+          })
+          .catch((cause) => {
+            setError(cause instanceof Error ? cause.message : "Could not sync messages.");
+          });
+        return;
       }
       void loadConversations();
     };
