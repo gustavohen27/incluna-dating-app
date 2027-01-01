@@ -199,7 +199,7 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
                 const details = [profile.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
                 const path = photos[profile.profile_id];
                 const photoUrl = path ? "/api/discovery-photos?path=" + encodeURIComponent(path) : null;
-                return <article className="passed-card" key={profile.profile_id}>
+                return <article className={"passed-card" + (profile.public_data.SuperLikedYou === true ? " has-super-like" : "")} key={profile.profile_id}>
                   {kind !== "blocked" && <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={ownProfileId} context={kind === "matches" ? "match" : kind === "sent" || kind === "super" ? "sent-like" : "incoming"} disabled={busyId !== null} onComplete={(action) => actionComplete(profile, action)} />}
                   <Link className="profile-card-click-overlay" href={"/perfil/" + profile.profile_id} aria-label={"View profile of " + name} />
                   <div className="passed-card-photo">{photoUrl ? <img src={photoUrl} alt={"Photo of " + name} loading="lazy" decoding="async" /> : <span className="photo-placeholder-mark">i</span>}{typeof profile.public_data.Distance === "string" && <span className="profile-distance-badge">{formatLocationDistance(profile.public_data.Distance)}</span>}<span className="passed-card-label">{kind === "matches" ? "Match" : kind === "incoming" ? "Liked you" : kind === "sent" ? "Like sent" : kind === "super" ? "Super Like sent" : "Blocked"}</span></div>
