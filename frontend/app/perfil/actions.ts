@@ -4,7 +4,63 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PROFILE_FIELDS_BY_ID } from "@/lib/profile-fields";
-import { PHOTO_CONSENT_VERSION } from "@/lib/auth/constants";
+import { PHOTO_CONSENT_VERSION, SEXUALITY_CONSENT_VERSION } from "@/lib/auth/constants";
+
+export async function updateProfileSexuality(formData: FormData) {
+  const value = String(formData.get("value") ?? "");
+  const consent = formData.get("consent") === "on";
+  const allowed = ["heterosexual", "homosexual", "bisexual", "pansexual", "asexual", "other"];
+  if (!allowed.includes(value) || !consent) redirect("/perfil?sexuality_error=consent");
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) redirect("/login");
+  const { error } = await supabase.rpc("set_my_profile_sexuality", {
+    p_value: value,
+    p_granted: true,
+    p_version: SEXUALITY_CONSENT_VERSION,
+  });
+  if (error) redirect("/perfil?sexuality_error=save");
+  revalidatePath("/perfil");
+  revalidatePath("/perfil/visualizar");
+  revalidatePath("/");
+  redirect("/perfil?sexuality_saved=1");
+}
+
+export async function revokeProfileSexualityConsent() {
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) redirect("/login");
+  const { error } = await supabase.rpc("set_my_profile_sexuality", {
+    p_value: null,
+    p_granted: false,
+    p_version: null,
+  });
+  if (error) redirect("/perfil?sexuality_error=save");
+  revalidatePath("/perfil");
+  revalidatePath("/perfil/visualizar");
+  revalidatePath("/");
+  redirect("/perfil?sexuality_revoked=1");
+}
+
+export async function updateProfileBio(formData: FormData) {
+  const bio = String(formData.get("bio") ?? "").trim();
+  const isPublic = formData.get("bio_public") === "on";
+  if (bio.length > 500 || /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(bio)) {
+    redirect("/perfil?bio_error=validation");
+  }
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) redirect("/login");
+  const { error } = await supabase.rpc("update_my_profile_bio", {
+    p_bio: bio,
+    p_is_public: isPublic,
+  });
+  if (error) redirect("/perfil?bio_error=save");
+  revalidatePath("/perfil");
+  revalidatePath("/perfil/visualizar");
+  revalidatePath("/");
+  redirect("/perfil?bio_saved=1");
+}
 
 export async function updateBasicFieldVisibility(formData: FormData) {
   const fieldId = String(formData.get("field_id") ?? "");
