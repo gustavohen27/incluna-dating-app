@@ -1050,6 +1050,9 @@ export function ChatView() {
           <div className="chat-panel-heading">
             <div className="chat-heading-title">
               <span className="eyebrow">{connectionTab === "matches" ? "YOUR CONNECTIONS" : "YOUR REQUESTS"}</span>
+
+            </div>
+            <div className="chat-heading-controls">
               <select className="chat-connection-select" aria-label="Choose connections list" value={connectionTab}
                 onChange={(event) => {
                   const nextTab = event.target.value as "matches" | "requests";
@@ -1067,8 +1070,6 @@ export function ChatView() {
                 <option value="matches">Matches</option>
                 <option value="requests">Requests ({messageRequests.length})</option>
               </select>
-            </div>
-            <div className="chat-heading-controls">
               <span className="chat-count">{connectionTab === "matches" ? activeMatches.length : messageRequests.length}</span>
             </div>
           </div>
