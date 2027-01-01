@@ -245,7 +245,6 @@ export default function PassedProfilesView() {
                 const details = [profile.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
                 const photoPath = photos[profile.profile_id];
                 const photoUrl = photoPath ? "/api/discovery-photos?path=" + encodeURIComponent(photoPath) : null;
-                const busy = actingId === profile.profile_id;
                 return (
                   <article className="passed-card" key={profile.profile_id}>
                     <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={ownProfileId} context="passed" disabled={actingId !== null} onComplete={(action) => { if (action === "block") setProfiles((current) => current.filter((item) => item.profile_id !== profile.profile_id)); }} />
