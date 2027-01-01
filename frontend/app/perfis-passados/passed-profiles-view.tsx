@@ -126,7 +126,7 @@ export default function PassedProfilesView() {
     setActingId(profile.profile_id); setNotice(""); setError("");
     try {
       const supabase = createClient();
-      const { error: actionError } = await supabase.rpc("send_super_like", { p_target_profile_id: profile.profile_id });
+      const { error: actionError } = await supabase.rpc("send_super_like_from_passed_profile", { p_target_profile_id: profile.profile_id });
       if (actionError) throw actionError;
       setProfiles((current) => current.filter((item) => item.profile_id !== profile.profile_id));
       window.dispatchEvent(new Event("incluna:interactions-changed"));
