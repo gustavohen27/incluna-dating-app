@@ -9,6 +9,7 @@ import { PROFILE_GROUPS, type ProfileFieldDefinition } from "@/lib/profile-field
 import { calculateSimilaritySummary, rankRecommendationCandidates } from "@/lib/compatibility";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
 import { DonationNavLink } from "@/app/components/donation-nav-link";
+import { SuperLikesBalance } from "@/app/components/super-likes-balance";
 import { formatLocationDistance } from "@/lib/location-distance";
 import { signOut } from "@/app/auth/actions";
 
@@ -1047,6 +1048,7 @@ export default function HomePage() {
         <header className="topbar">
           <div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Discover</div>
           <div className="topbar-right">
+            <SuperLikesBalance />
             <div className="messages-nav-group">{unreadMessagesCount > 0 && <span className="messages-unread-badge" aria-label={`${unreadMessagesCount} unread messages`} aria-live="polite">{unreadMessagesCount > 99 ? "99+" : unreadMessagesCount}</span>}<Link className="messages-link" href="/chat" aria-label={unreadMessagesCount > 0 ? `Messages, ${unreadMessagesCount} unread` : "Messages"} title="Open chat">Messages <span aria-hidden="true">✉</span></Link></div>
             <DonationNavLink />
             <Link className="profile-link" href="/perfil">Profile <span>↗</span></Link>
