@@ -135,12 +135,17 @@ begin
   end if;
   if p_granted is null then raise exception 'Consent decision is required' using errcode = '22023'; end if;
   if not p_granted then
+    update public.people
+      set data = coalesce(data, '{}'::jsonb) - 'Sexuality',
+          visibility = coalesce(visibility, '{}'::jsonb) - 'basics.sexuality'
+      where user_id = v_user_id;
+    if not found then raise exception 'Profile not found' using errcode = 'P0002'; end if;
     perform private.record_profile_consent('sexuality', false, null);
     return;
   end if;
   if v_value not in ('heterosexual','homosexual','bisexual','pansexual','asexual','other')
-     or nullif(btrim(coalesce(p_version, '')), '') is null then
-    raise exception 'Invalid sexuality or missing consent version' using errcode = '22023';
+     or p_version is distinct from '2026-12-sexuality-1' then
+    raise exception 'Invalid sexuality or unsupported consent version' using errcode = '22023';
   end if;
   update public.people
     set data = jsonb_set(coalesce(data, '{}'::jsonb), '{Sexuality}', to_jsonb(v_value), true),
