@@ -15,7 +15,7 @@ import { ProfileLocationPicker } from "@/app/components/profile-location-picker"
 export default async function ProfilePage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; error?: string; photo_error?: string; photo_consent?: string; photo_deleted?: string; photo_primary?: string; location_error?: string; bio_error?: string; bio_saved?: string; sexuality_error?: string; sexuality_saved?: string; sexuality_revoked?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string; photo_error?: string; photo_consent?: string; photo_deleted?: string; photo_primary?: string; location_error?: string; bio_error?: string; bio_saved?: string; sexuality_error?: string; sexuality_saved?: string; sexuality_cleared?: string; sexuality_revoked?: string }>;
 }) {
   const params = await searchParams;
   const supabase = await createClient();
