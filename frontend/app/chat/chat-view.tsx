@@ -633,6 +633,8 @@ export function ChatView() {
         connected = false;
         if (retryTimer) clearTimeout(retryTimer);
         retryTimer = null;
+        if (fallbackTimer) clearInterval(fallbackTimer);
+        fallbackTimer = null;
         if (channel) {
           const signedOutChannel = channel;
           channel = null;
@@ -652,9 +654,9 @@ export function ChatView() {
     authSubscription = authListener.subscription;
 
     const handleOnline = () => scheduleReconnect(true);
-    async function validateSessionAndRefresh() {
+    async function validateSessionAndRefresh(): Promise<boolean> {
       const { data: sessionIsActive, error: sessionCheckError } = await supabase.rpc("session_is_active");
-      if (!active) return;
+      if (!active) return false;
       if (sessionCheckError) throw sessionCheckError;
       if (sessionIsActive !== true) {
         connected = false;
@@ -668,16 +670,19 @@ export function ChatView() {
           await supabase.removeChannel(revokedChannel);
         }
         window.location.assign("/login?next=/chat");
-        return;
+        return false;
       }
       await refreshChatAfterRealtimeConnect();
+      return true;
     }
 
     const handleVisibility = () => {
       if (document.visibilityState !== "visible") return;
       if (!connected) {
         void validateSessionAndRefresh()
-          .then(() => scheduleReconnect(true))
+          .then((sessionIsActive) => {
+            if (sessionIsActive) scheduleReconnect(true);
+          })
           .catch(() => undefined);
       } else {
         void validateSessionAndRefresh().catch(() => undefined);
