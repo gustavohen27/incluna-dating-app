@@ -328,7 +328,6 @@ as $function$
 declare
   v_sender bigint;
   v_locked_sender bigint;
-  v_created_wallet bigint;
   v_target_user_id uuid;
   v_one bigint;
   v_two bigint;
@@ -384,8 +383,7 @@ begin
   -- A profile receives exactly three welcome Super Likes when its wallet is
   -- first created. The welcome ledger entry is committed atomically with the wallet.
   insert into public.super_like_wallets(profile_id) values (v_sender)
-    on conflict (profile_id) do nothing
-    returning profile_id into v_created_wallet;
+    on conflict (profile_id) do nothing;
   select balance into v_balance from public.super_like_wallets where profile_id = v_sender for update;
   if v_balance < 1 then raise exception 'No Super Likes available' using errcode = 'P0001'; end if;
   if exists (select 1 from public.super_likes where from_profile_id = v_sender and to_profile_id = p_target_profile_id) then
