@@ -828,7 +828,7 @@ export default function HomePage() {
   function messageProfile() {
     const profile = profiles[profileIndex];
     if (!profile || viewerProfileId === null || isActing) return;
-    window.location.assign("/chat?requestProfileId=" + encodeURIComponent(String(profile.profile_id)));
+    setDirectMessageProfile(profile);
   }
 
   async function searchProfiles(nextValues = filterValues) {
