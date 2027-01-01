@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { DonationNavLink } from "@/app/components/donation-nav-link";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
 import { MessageReportButton } from "./message-report-button";
+import { SuperLikesBalance } from "@/app/components/super-likes-balance";
 
 type ChatConversation = {
   conversation_id: string;
@@ -1033,7 +1034,7 @@ export function ChatView() {
           <span>Incluna</span>
         </Link>
         <div className="chat-topbar-side chat-topbar-right">
-          <DonationNavLink />
+          <DonationNavLink /><SuperLikesBalance />
           <span className="chat-topbar-caption">Messages</span>
         </div>
       </header>
