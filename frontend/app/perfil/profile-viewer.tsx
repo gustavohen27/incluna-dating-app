@@ -40,6 +40,7 @@ export function ProfileViewer({ name, age, distanceKm, fields, photos, ownProfil
       setLikeSent(true);
       setLikeMessage(error?.code === "23505" ? "You already liked this profile." : "Like sent.");
       window.dispatchEvent(new Event("incluna:interactions-changed"));
+      window.dispatchEvent(new Event("incluna:super-likes-changed"));
     } catch (error) {
       console.error("Could not like profile", error);
       setLikeMessage("Could not send the like. Please try again.");
