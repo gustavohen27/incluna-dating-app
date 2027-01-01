@@ -594,7 +594,7 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
 
 export default function HomePage() {
   const [filtersOpen, setFiltersOpen] = useState(true);
-  const [mobilePanel, setMobilePanel] = useState<"filters" | null>(null);
+  const [mobilePanel, setMobilePanel] = useState<"pages" | "filters" | null>(null);
   const [sidebarScrolling, setSidebarScrolling] = useState(false);
   const [filterValues, setFilterValues] = useState<Record<string, string | string[]>>({});
   const [profiles, setProfiles] = useState<DiscoveryProfile[]>([]);
@@ -1010,11 +1010,34 @@ export default function HomePage() {
 
       <div className="main-column">
         <div className={"mobile-discovery-controls" + (mobilePanel ? " mobile-panel-open mobile-panel-" + mobilePanel : "")}>
-          <span className="mobile-incluna-mark"><BrandMark /></span>
-          <button type="button" aria-label={mobilePanel === "filters" ? "Close filters" : "Open filters"} aria-expanded={mobilePanel === "filters"} onClick={() => setMobilePanel((current) => current === "filters" ? null : "filters")}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
-          </button>
-          {mobilePanel === "filters" && <div className="mobile-panel-heading"><strong>Filters</strong><button type="button" aria-label="Close filters" onClick={() => setMobilePanel(null)}>×</button></div>}
+          {mobilePanel === null ? (
+            <>
+              <button type="button" aria-label="Open pages" aria-expanded={false} onClick={() => setMobilePanel("pages")}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.7" /></svg>
+              </button>
+              <span className="mobile-incluna-mark"><BrandMark /></span>
+              <button type="button" aria-label="Open filters" aria-expanded={false} onClick={() => setMobilePanel("filters")}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
+              </button>
+            </>
+          ) : (
+            <div className="mobile-panel-heading">
+              <strong>{mobilePanel === "pages" ? "Pages" : "Filters"}</strong>
+              <button type="button" aria-label="Close panel" onClick={() => setMobilePanel(null)}>×</button>
+            </div>
+          )}
+          {mobilePanel === "pages" && (
+            <nav className="mobile-card-menu" aria-label="Pages">
+              <Link href="/">◈ Discover</Link>
+              <Link href="/recomendacoes">✧ Recommendations</Link>
+              <Link href="/perfis-passados">↶ Passed profiles</Link>
+              <Link href="/matches">♡ Matches</Link>
+              <Link href="/curtidas-recebidas">↙ People Who Like You</Link>
+              <Link href="/curtidas-enviadas">↗ Likes sent</Link>
+              <Link href="/super-likes">★ Super Likes</Link>
+              <Link href="/pessoas-bloqueadas">⊘ Blocked people</Link>
+            </nav>
+          )}
         </div>
         <header className="topbar">
           <div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Discover</div>
