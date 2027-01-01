@@ -13,7 +13,7 @@ export async function updateProfileBio(formData: FormData) {
   const rawVisibility = formData.get("bio_public");
   if (rawVisibility !== null && rawVisibility !== "on") redirect("/perfil?bio_error=validation");
   const isPublic = rawVisibility === "on";
-  if (bio.length > 500 || /[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/.test(bio)) {
+  if (bio.length > 500 || /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(bio)) {
     redirect("/perfil?bio_error=validation");
   }
   const supabase = await createClient();
