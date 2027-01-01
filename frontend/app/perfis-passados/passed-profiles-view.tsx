@@ -52,7 +52,7 @@ export default function PassedProfilesView() {
       const [{ data: photoData, error: photoError }, { data: distanceRows, error: distanceError }] = items.length === 0
         ? [{ data: [], error: null }, { data: [], error: null }]
         : await Promise.all([
-            supabase.rpc("discover_profile_photos"),
+            supabase.rpc("discover_profile_photos_for_profiles", { p_profile_ids: items.map((item) => item.profile_id) }),
             supabase.rpc("get_profile_distances", { p_profile_ids: items.map((item) => item.profile_id) }),
           ]);
       if (photoError) throw photoError;
