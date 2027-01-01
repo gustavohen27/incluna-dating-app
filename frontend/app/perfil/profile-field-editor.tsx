@@ -25,8 +25,7 @@ export function ProfileFieldEditor({ field }: { field: ProfileFieldDefinition })
           <div className="profile-field-editor">
             <form action={updateProfileSexuality} className="profile-sexuality-form">
               <input type="hidden" name="consent" value="on" />
-              <select name="value" value={value} required disabled={isSaving} aria-label="Sexuality"
-                onChange={(event) => setFieldValue(field.id, event.target.value)}>
+              <select name="value" defaultValue={value} required disabled={isSaving} aria-label="Sexuality">
                 <option value="" disabled>Select an option</option>
                 {field.options?.map((option) => <option value={option} key={option}>{field.optionLabels?.[option] ?? option}</option>)}
               </select>
