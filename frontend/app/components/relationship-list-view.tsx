@@ -207,6 +207,8 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
                     {kind === "matches" && <Link className="passed-like-button" href={"/chat?profileId=" + profile.profile_id}>Open conversation</Link>}
                     {kind === "blocked" && <button className="passed-restore-button blocked-unblock-button" type="button" disabled={busyId !== null} onClick={() => void unblock(profile)}>{busyId === profile.profile_id ? "Please wait..." : "Unblock"}</button>}
                     {kind !== "matches" && kind !== "blocked" && <ProfileCardActions compact disabled={busyId !== null}
+                      likeDisabled={kind === "sent" || kind === "super"}
+                      superLikeDisabled={kind === "super"}
                       onPass={() => void runCardAction(profile, "pass")}
                       onSuperLike={() => void runCardAction(profile, "super")}
                       onLike={() => void runCardAction(profile, "like")}
