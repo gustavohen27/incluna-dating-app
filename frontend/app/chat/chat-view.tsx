@@ -333,7 +333,13 @@ export function ChatView() {
           const requests = (requestRows ?? []) as ChatMessageRequest[];
           const matchingRequest = requests.find((request) => request.other_profile_id === validRequestProfileId);
           const existing = loadedConversations.find((row) => row.other_profile_id === validRequestProfileId);
-          if (matchingRequest) {
+          if (matchingRequest?.status === "accepted" && matchingRequest.conversation_id) {
+            setConnectionTab("requests");
+            setSelectedMessageRequest(null);
+            setSelectedRequestProfile(null);
+            setSelectedId(matchingRequest.conversation_id);
+            setMobileConversationOpen(true);
+          } else if (matchingRequest) {
             setConnectionTab("requests");
             setSelectedMessageRequest(matchingRequest);
             setSelectedRequestProfile(null);
