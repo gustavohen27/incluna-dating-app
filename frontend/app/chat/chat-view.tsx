@@ -1042,11 +1042,25 @@ export function ChatView() {
         <aside className="chat-matches-panel">
           <div className="chat-panel-heading">
             <div><span className="eyebrow">YOUR CONNECTIONS</span><h1>{connectionTab === "matches" ? "Matches" : "Message requests"}</h1></div>
-            <span className="chat-count">{connectionTab === "matches" ? conversations.length : messageRequests.filter((item) => item.direction === "incoming").length}</span>
-          </div>
-          <div className="chat-connection-tabs" role="tablist" aria-label="Your connections">
-            <button type="button" role="tab" aria-selected={connectionTab === "matches"} className={connectionTab === "matches" ? "active" : ""} onClick={() => { requestedProfileIdRef.current = null; window.history.replaceState({}, "", "/chat"); setConnectionTab("matches"); setSelectedRequestProfile(null); setSelectedId(null); setMessages([]); setMobileConversationOpen(false); }}>Matches</button>
-            <button type="button" role="tab" aria-selected={connectionTab === "requests"} className={connectionTab === "requests" ? "active" : ""} onClick={() => { requestedProfileIdRef.current = null; window.history.replaceState({}, "", "/chat"); setConnectionTab("requests"); setSelectedRequestProfile(null); setSelectedId(null); setMessages([]); setMobileConversationOpen(false); }}>Requests {messageRequests.filter((item) => item.direction === "incoming").length > 0 && <span>{messageRequests.filter((item) => item.direction === "incoming").length}</span>}</button>
+            <div className="chat-heading-controls">
+              <select className="chat-connection-select" aria-label="Choose connections list" value={connectionTab}
+                onChange={(event) => {
+                  const nextTab = event.target.value as "matches" | "requests";
+                  requestedProfileIdRef.current = null;
+                  window.history.replaceState({}, "", "/chat");
+                  setConnectionTab(nextTab);
+                  setSelectedRequestProfile(null);
+                  setSelectedId(null);
+                  selectedIdRef.current = null;
+                  setMessages([]);
+                  messagesConversationIdRef.current = null;
+                  setMobileConversationOpen(false);
+                }}>
+                <option value="matches">Matches</option>
+                <option value="requests">Requests ({messageRequests.filter((item) => item.direction === "incoming").length})</option>
+              </select>
+              <span className="chat-count">{connectionTab === "matches" ? conversations.length : messageRequests.filter((item) => item.direction === "incoming").length}</span>
+            </div>
           </div>
           <div className="chat-matches-list">
             {loading ? <div className="chat-empty-state">Loading…</div> : connectionTab === "matches" ? (
@@ -1070,7 +1084,7 @@ export function ChatView() {
               const name = typeof request.other_public_data?.Name === "string" ? request.other_public_data.Name : "Profile";
               return (
                 <article className="chat-request-item" key={request.request_id}>
-                  <div className="chat-request-heading"><ChatAvatar profileId={request.other_profile_id} name={name} /><div><strong>{name}</strong><small>{request.direction === "incoming" ? "Wants to start a conversation" : "Awaiting their response"}</small></div><time>{formatTime(request.created_at)}</time></div>
+                  <div className="chat-request-heading"><ChatAvatar profileId={request.other_profile_id} name={name} /><div><strong>{name}</strong><small>{request.direction === "incoming" ? "Wants to start a conversation" : "Awaiting their response"}</small></div><time>{formatTime(request.created_at)}</time><ProfileActionMenu targetProfileId={request.other_profile_id} ownProfileId={profileId} context="chat" /></div>
                   <p>{request.initial_message}</p>
                   {request.direction === "incoming" ? <div className="chat-request-actions">
                     <button type="button" disabled={busyRequestId !== null} onClick={() => void respondToRequest(request, true)}>{busyRequestId === request.request_id ? "Please wait…" : "Accept"}</button>
