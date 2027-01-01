@@ -52,7 +52,7 @@ jobs:
             echo "::error::The exposed path is still present in reachable history."
             exit 1
           fi
-          if git rev-list --objects --all | grep -F ' frontend/.env.local$'; then
+          if git rev-list --objects --all | grep -F ' frontend/.env.local'; then
             echo "::error::An object for the exposed path remains reachable."
             exit 1
           fi
