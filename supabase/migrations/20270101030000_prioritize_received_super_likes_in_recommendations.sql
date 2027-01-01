@@ -114,3 +114,50 @@ as $function$
   order by sent.created_at desc;
 $function$;
 revoke all on function private.list_my_super_likes_impl() from public, anon, authenticated;
+
+
+-- Mark incoming likes that are also Super Likes and sort them ahead of ordinary likes.
+create or replace function private.list_incoming_likes_impl()
+returns table(profile_id bigint, public_data jsonb)
+language sql
+stable
+security definer
+set search_path = pg_catalog, private
+as $function$
+  select
+    d.profile_id,
+    coalesce(d.public_data, '{}'::jsonb)
+      || jsonb_build_object(
+        'SuperLikeCount', coalesce(super_likes.received_count, 0),
+        'SuperLikedYou', exists (
+          select 1 from public.super_likes sent_to_viewer
+          where sent_to_viewer.from_profile_id = d.profile_id
+            and sent_to_viewer.to_profile_id = viewer.id
+        )
+      )
+  from public.people viewer
+  join public.likes incoming on incoming.to_id = viewer.id
+  join private.discover_profiles_impl() d on d.profile_id = incoming.from_id
+  left join lateral (
+    select count(*)::integer as received_count
+    from public.super_likes sl
+    where sl.to_profile_id = d.profile_id
+  ) super_likes on true
+  where viewer.user_id = auth.uid()
+    and private.account_can_write_impl()
+    and not exists (
+      select 1 from public.likes reciprocal
+      where reciprocal.from_id = viewer.id
+        and reciprocal.to_id = incoming.from_id
+    )
+  order by
+    exists (
+      select 1 from public.super_likes sent_to_viewer
+      where sent_to_viewer.from_profile_id = d.profile_id
+        and sent_to_viewer.to_profile_id = viewer.id
+    ) desc,
+    coalesce(super_likes.received_count, 0) desc,
+    lower(coalesce(d.public_data->>'Name', ''));
+$function$;
+revoke all on function private.list_incoming_likes_impl() from public, anon, authenticated;
+grant execute on function private.list_incoming_likes_impl() to authenticated;
