@@ -54,9 +54,9 @@ export function ProfileViewer({ name, age, distanceKm, fields, photos, ownProfil
     setLikeMessage("");
     try {
       const supabase = createClient();
-      const { data: remaining, error } = await supabase.rpc("send_super_like", { p_target_profile_id: profileId });
+      const { error } = await supabase.rpc("send_super_like", { p_target_profile_id: profileId });
       if (error) throw error;
-      setLikeMessage("Super Like sent. " + Number(remaining) + " remaining.");
+      setLikeMessage("");
       window.dispatchEvent(new Event("incluna:interactions-changed"));
       window.dispatchEvent(new Event("incluna:super-likes-changed"));
     } catch (error) {
