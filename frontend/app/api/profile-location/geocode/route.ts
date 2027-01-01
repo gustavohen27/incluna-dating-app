@@ -49,6 +49,51 @@ function normalizeResult(result: NominatimResult): GeocodeResponse | null {
   };
 }
 
+const MAX_LOCATION_REQUEST_BYTES = 8 * 1024;
+
+async function readBoundedJson(request: Request): Promise<unknown | null> {
+  const contentLength = request.headers.get("content-length");
+  if (contentLength !== null) {
+    if (!/^\\d+$/.test(contentLength) || Number(contentLength) > MAX_LOCATION_REQUEST_BYTES) {
+      return null;
+    }
+  }
+
+  if (!request.body) return null;
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_LOCATION_REQUEST_BYTES) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  try {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    return JSON.parse(text) as unknown;
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
   const requestHost = request.headers.get("host");
@@ -85,16 +130,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid session." }, { status: 401 });
   }
 
-  let body: Record<string, unknown>;
-  try {
-    const parsed: unknown = await request.json();
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return NextResponse.json({ error: "Invalid request." }, { status: 400 });
-    }
-    body = parsed as Record<string, unknown>;
-  } catch {
+  const parsed = await readBoundedJson(request);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
+  const body = parsed as Record<string, unknown>;
 
   const mode = body.mode;
   let url: URL;
