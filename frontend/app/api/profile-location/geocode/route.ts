@@ -128,6 +128,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid location type." }, { status: 400 });
   }
 
+  const cached = responseCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return NextResponse.json(cached.data, { headers: { "Cache-Control": "private, max-age=3600" } });
+  }
+
   const admin = createAdminClient();
   const { data: canGeocode, error: rateLimitError } = await admin.rpc("claim_location_geocode_request", {
     p_user_id: user.id,
@@ -139,13 +144,8 @@ export async function POST(request: Request) {
   if (canGeocode !== true) {
     return NextResponse.json(
       { error: "Please wait a moment before trying again." },
-      { status: 429, headers: { "Retry-After": "60" } }
+      { status: 429, headers: { "Retry-After": "2" } }
     );
-  }
-
-  const cached = responseCache.get(cacheKey);
-  if (cached && cached.expiresAt > Date.now()) {
-    return NextResponse.json(cached.data, { headers: { "Cache-Control": "private, max-age=3600" } });
   }
 
   try {
