@@ -765,7 +765,7 @@ export function ChatView() {
   }
 
   function backToMatches() {
-    setConnectionTab("matches");
+    // Preserve the active inbox: accepted request conversations return to Requests.
     requestedProfileIdRef.current = null;
     window.history.replaceState({}, "", "/chat");
     setSelectedRequestProfile(null);
