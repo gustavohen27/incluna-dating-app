@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { formatLocationDistance } from "@/lib/location-distance";
 import { rankRecommendationCandidates } from "@/lib/compatibility";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
+import { ProfileCardActions } from "@/app/components/profile-card-actions";
 import { DonationNavLink } from "@/app/components/donation-nav-link";
 import MobileCardNavigation from "@/app/components/mobile-card-navigation";
 
@@ -99,6 +100,23 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
     }
   }
 
+  async function sendSuperLike(profileId: number) {
+    if (busyId !== null) return;
+    setBusyId(profileId); setError(""); setNotice("");
+    try {
+      const supabase = createClient();
+      const { error: actionError } = await supabase.rpc("send_super_like", { p_target_profile_id: profileId });
+      if (actionError) throw actionError;
+      const next = ranked.filter((item) => item.profile.profile_id !== profileId);
+      setRanked(next); cache.set(ownProfileId, { ranked: next, photos, expiresAt: Date.now() + 90_000 });
+      window.dispatchEvent(new Event("incluna:interactions-changed"));
+      setNotice("Super Like sent.");
+    } catch (cause) {
+      console.error("Could not send Super Like", cause);
+      setError(cause instanceof Error && cause.message.includes("No Super Likes available") ? "No Super Likes remaining." : "Could not send your Super Like. Please try again.");
+    } finally { setBusyId(null); }
+  }
+
   function handleAction(profileId: number, action: "unmatch" | "cancel-like" | "block" | "report") {
     if (action === "report") { setNotice("Report submitted."); return; }
     if (action === "block") {
@@ -148,8 +166,11 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
                       <div className="passed-card-heading"><h3>{name}</h3><span>{details || "Limited public information"}</span></div>
                     </div>
                     <div className="passed-card-actions">
-                      <button className="passed-like-button" type="button" disabled={busyId !== null} onClick={() => void handleRecommendationDecision(profile.profile_id, "like")}>♡ Like</button>
-                      <button className="passed-restore-button" type="button" disabled={busyId !== null} onClick={() => void handleRecommendationDecision(profile.profile_id, "pass")}>Pass</button>
+                      <ProfileCardActions compact disabled={busyId !== null}
+                        onPass={() => void handleRecommendationDecision(profile.profile_id, "pass")}
+                        onSuperLike={() => void sendSuperLike(profile.profile_id)}
+                        onLike={() => void handleRecommendationDecision(profile.profile_id, "like")}
+                        onMessage={() => window.location.assign("/chat?requestProfileId=" + encodeURIComponent(String(profile.profile_id)))} />
                     </div>
                   </div>
                 </article>;
