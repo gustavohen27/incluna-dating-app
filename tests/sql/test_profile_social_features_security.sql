@@ -16,6 +16,20 @@ begin
     raise exception 'people.is_verified is missing';
   end if;
 
+
+  select pg_get_functiondef('private.get_my_profile_impl()'::regprocedure)
+    into v_definition;
+  if position('auth.uid()' in v_definition) = 0
+     or position('account_can_write' in v_definition) = 0
+     or position('session_is_active_impl' in v_definition) = 0 then
+    raise exception 'Owner profile projection must enforce identity and active session/account state';
+  end if;
+  if not has_function_privilege('authenticated', 'public.get_my_profile()'::regprocedure, 'EXECUTE')
+     or has_function_privilege('anon', 'public.get_my_profile()'::regprocedure, 'EXECUTE')
+     or has_function_privilege('anon', 'private.get_my_profile_impl()'::regprocedure, 'EXECUTE') then
+    raise exception 'Owner profile projection RPC privileges are incorrect';
+  end if;
+
   select pg_get_constraintdef(c.oid)
     into v_constraint
     from pg_constraint c
