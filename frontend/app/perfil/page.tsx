@@ -131,10 +131,8 @@ export default async function ProfilePage({
           {params.bio_error === "validation" && <p className="auth-error" role="alert">Your bio must be 500 characters or fewer and cannot contain control characters.</p>}
           {params.bio_error === "save" && <p className="auth-error" role="alert">Could not save your bio. Please try again.</p>}
           {params.bio_saved === "1" && <p className="profile-success" role="status">Bio saved.</p>}
-        {params.sexuality_error === "consent" && <p className="auth-error" role="alert">Choose an option and explicitly confirm consent before saving.</p>}
         {params.sexuality_error === "save" && <p className="auth-error" role="alert">Could not save the sexuality field or its consent record.</p>}
         {params.sexuality_saved === "1" && <p className="profile-success" role="status">Sexuality saved. It remains private until you choose Public.</p>}
-        {params.sexuality_revoked === "1" && <p className="profile-success" role="status">Consent revoked and sexuality removed from your profile.</p>}
           <form action={updateProfileBio} className="profile-bio-form">
             <textarea name="bio" defaultValue={typeof profileData.Bio === "string" ? profileData.Bio : ""} maxLength={500} rows={5} placeholder="Tell people a little about yourself..." aria-label="Profile bio" />
             <label className="profile-bio-visibility">
@@ -179,7 +177,7 @@ export default async function ProfilePage({
         </div>
 
         <p className="profile-privacy-note">
-          Some sensitive profile fields require explicit authorization before they can be stored or displayed. Making a field public does not guarantee it will appear in Discover: the backend must also authorize it.
+          Sexuality is optional and private by default. Its processing and visibility are described in the Terms. Making a field public does not guarantee it will appear in Discover: the backend must also authorize it.
         </p>
         <div className="profile-account-actions">
           <form action={signOut} className="onboarding-signout">
