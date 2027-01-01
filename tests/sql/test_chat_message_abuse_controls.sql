@@ -1,4 +1,4 @@
--- Run in the Supabase SQL Editor after applying the chat payload hardening migration.
+-- Run in the Supabase SQL Editor after applying the sliding-window chat rate-limit migration.
 -- All inserted messages and rate-limit changes are rolled back at the end.
 BEGIN;
 
@@ -19,8 +19,22 @@ DECLARE
   v_replay_message_id bigint;
   v_test_started_at timestamptz := clock_timestamp();
   v_rate_count_before integer;
+  v_send_definition text := pg_get_functiondef('private.send_message_impl(uuid,text,uuid)'::regprocedure);
   i integer;
 BEGIN
+  IF position('message_requests' in lower(v_send_definition)) = 0
+     OR position("'accepted'" in lower(v_send_definition)) = 0 THEN
+    RAISE EXCEPTION 'Accepted message-request conversations must remain eligible to send messages.';
+  END IF;
+
+  IF position('chat-message-sliding-limit' in v_send_definition) = 0
+     OR position("interval '1 minute'" in lower(v_send_definition)) = 0 THEN
+    RAISE EXCEPTION 'The sliding-window per-user rate limiter is missing.';
+  END IF;
+
+  IF to_regclass('private.message_send_rate_limits') IS NOT NULL THEN
+    RAISE EXCEPTION 'The obsolete fixed-window rate-limit table should have been removed.';
+  END IF;
   SELECT c.id, p.user_id, s.id, p.id
     INTO v_conversation_id, v_actor_user_id, v_actor_session_id, v_actor_profile_id
   FROM public.conversations c
