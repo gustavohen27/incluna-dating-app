@@ -23,13 +23,24 @@ export default async function ProfilePage({
 
   if (authError || !user) redirect("/login");
 
-  const { data: profile, error } = await supabase
-    .from("people")
-    .select("id, data, visibility, is_discoverable, is_verified")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  const { data: profileRows, error: profileError } = await supabase.rpc("get_my_profile");
 
-  if (error) throw new Error("Could not securely load your profile.");
+  if (profileError) {
+    console.error("Could not securely load your profile", {
+      code: profileError.code,
+      message: profileError.message,
+      details: profileError.details,
+      hint: profileError.hint,
+    });
+    throw new Error("Could not securely load your profile. Check the server log for the database error details.");
+  }
+  const profile = (profileRows ?? [])[0] as {
+    id: number;
+    data: Record<string, unknown> | null;
+    visibility: Record<string, string> | null;
+    is_discoverable: boolean | null;
+    is_verified: boolean | null;
+  } | undefined;
   if (!profile) redirect("/onboarding");
 
   const profileData = (profile.data ?? {}) as Record<string, unknown>;
