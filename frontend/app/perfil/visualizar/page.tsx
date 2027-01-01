@@ -13,7 +13,7 @@ export default async function OwnProfilePreviewPage() {
   if (authError || !user) redirect("/login");
 
   const { data: profile, error } = await supabase.from("people")
-    .select("id, data, visibility")
+    .select("id, data, visibility, is_verified")
     .eq("user_id", user.id)
     .maybeSingle();
   if (error) throw new Error("Could not load your profile.");
@@ -34,7 +34,7 @@ export default async function OwnProfilePreviewPage() {
   });
   const name = typeof data.Name === "string" && data.Name.trim() ? data.Name : "Your profile";
   const age = typeof data.Age === "number" || typeof data.Age === "string" ? data.Age : null;
-  return <ProfileViewer name={name} age={age} ownProfile photos={(photos ?? []).map((photo) => ({
+  return <ProfileViewer name={name} age={age} verified={profile.is_verified === true} bio={typeof data.Bio === "string" ? data.Bio : null} ownProfile photos={(photos ?? []).map((photo) => ({
     src: "/api/profile-photos/" + photo.id,
     label: "Your profile photo " + (photo.position + 1),
   }))} fields={fields} />;
