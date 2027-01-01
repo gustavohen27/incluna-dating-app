@@ -22,7 +22,7 @@ const filterGroups = PROFILE_GROUPS.map((group) => {
       title: group.title,
       groups: [
         { title: "Personal information", fields: group.fields.filter((field) => field.id === "basics.age") },
-        { title: "Relationships", fields: group.fields.filter((field) => field.id.startsWith("basics.relationship") || field.id === "basics.looking_for") },
+        { title: "Relationships", fields: group.fields.filter((field) => field.id.startsWith("basics.relationship") || field.id === "basics.looking_for" || field.id === "basics.sexuality") },
       ],
     };
   }
