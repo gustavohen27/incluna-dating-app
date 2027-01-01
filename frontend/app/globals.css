@@ -5997,3 +5997,22 @@ body{background:var(--paper)}
     line-height: 1.25;
   }
 }
+
+
+/* The quick-navigation dock is mounted once in the root layout, so it remains
+   fixed and available while navigating between every page on mobile. */
+@media (max-width: 720px) {
+  body { padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
+  .mobile-bottom-nav {
+    position: fixed !important;
+    left: 50% !important;
+    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+    z-index: 1200 !important;
+    display: flex !important;
+    width: min(420px, calc(100vw - 32px)) !important;
+    min-height: 62px !important;
+    transform: translateX(-50%) !important;
+  }
+  .mobile-discovery-controls > button:first-child { order: 0; }
+  .mobile-discovery-controls > button:last-of-type { order: 2; }
+}
