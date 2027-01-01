@@ -1134,7 +1134,6 @@ export function ChatView() {
                   <div className="chat-contact-info"><strong>{typeof selectedMessageRequest.other_public_data.Name === "string" ? selectedMessageRequest.other_public_data.Name : "Profile"}</strong><small>Message request</small></div>
                 </div>
                 {profileId !== null && <ProfileActionMenu targetProfileId={selectedMessageRequest.other_profile_id} ownProfileId={profileId} context="chat" />}
-                <Link className="chat-visit-profile" href={"/perfil/" + selectedMessageRequest.other_profile_id}>Visit Profile</Link>
               </header>
               <div className="chat-request-body">
                 <div className="chat-request-underlay" aria-hidden="true">
@@ -1175,7 +1174,6 @@ export function ChatView() {
                   <ChatAvatar profileId={selectedRequestProfile.profile_id} name={typeof selectedRequestProfile.public_data.Name === "string" ? selectedRequestProfile.public_data.Name : "Profile"} />
                   <div className="chat-contact-info"><strong>{typeof selectedRequestProfile.public_data.Name === "string" ? selectedRequestProfile.public_data.Name : "Profile"}</strong><small>New message request</small></div>
                 </div>
-                <Link className="chat-visit-profile" href={"/perfil/" + selectedRequestProfile.profile_id}>Visit Profile</Link>
               </header>
               <div className="chat-request-compose-intro"><span className="chat-empty-icon">✉</span><h2>Start a conversation.</h2><p>Your message will arrive as a request. They can accept it before a chat is created.</p></div>
               {error && <p className="chat-error" role="alert">{error}</p>}
@@ -1202,7 +1200,6 @@ export function ChatView() {
                   </div>
                 </div>
                 <ProfileActionMenu targetProfileId={selectedConversation.other_profile_id} ownProfileId={profileId} context="chat" onComplete={(action) => { if (action === "unmatch" || action === "block") { setConversations((current) => current.filter((item) => item.conversation_id !== selectedConversation.conversation_id)); setSelectedId(null); setMessages([]); setMobileConversationOpen(false); } }} />
-                <Link className="chat-visit-profile" href={"/perfil/" + selectedConversation.other_profile_id}>Visit Profile</Link>
               </header>
               <div ref={messagesContainerRef} className="chat-messages-area" onScroll={handleMessagesScroll}>
                 {loadingOlder && <div className="chat-load-older" role="status">Loading earlier messages…</div>}
