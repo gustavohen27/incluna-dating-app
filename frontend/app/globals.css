@@ -5490,3 +5490,36 @@ body{background:var(--paper)}
   .chat-heading-controls { gap: 8px !important; }
   .chat-connection-select { flex-basis: 126px !important; width: 126px !important; min-width: 126px !important; max-width: 126px !important; }
 }
+
+
+/* Preserve full-size action icons in passed-profile cards after container sizing. */
+.passed-card .profile-card-actions-standard > button.profile-action-circle {
+  width: 58px !important;
+  min-width: 58px !important;
+  max-width: 58px !important;
+  height: 58px !important;
+  min-height: 58px !important;
+  max-height: 58px !important;
+  flex: 0 0 58px !important;
+}
+.passed-card .profile-card-actions-standard > button.profile-action-circle svg,
+.profile-card-actions-standard > button.profile-action-circle svg {
+  stroke: currentColor !important;
+}
+.profile-card-actions-standard > button.profile-action-circle svg path { stroke: currentColor !important; }
+.profile-card-actions-standard > button.profile-action-super-like svg,
+.profile-card-actions-standard > button.profile-action-super-like svg path { stroke: #00e5ff !important; }
+.profile-card-actions-standard > button.profile-action-circle:hover:not(:disabled) svg,
+.profile-card-actions-standard > button.profile-action-circle:hover:not(:disabled) svg path { stroke: currentColor !important; }
+.interaction-incoming-actions > button.profile-action-circle { background: transparent !important; color: #d9c7ff !important; }
+.interaction-incoming-actions > button.profile-action-super-like { color: #00e5ff !important; }
+.interaction-incoming-actions > button.profile-action-like { color: #ff78b7 !important; }
+.interaction-incoming-actions > button.profile-action-message { color: #a6eaff !important; }
+.interaction-incoming-actions > button.profile-action-circle svg,
+.interaction-incoming-actions > button.profile-action-circle svg path { stroke: currentColor !important; }
+.interaction-incoming-actions > button.profile-action-super-like svg,
+.interaction-incoming-actions > button.profile-action-super-like svg path { stroke: #00e5ff !important; }
+.interaction-incoming-actions > button.profile-action-circle:hover:not(:disabled) { color: #fff !important; }
+.interaction-incoming-actions > button.profile-action-super-like:hover:not(:disabled) { color: #8ff5ff !important; }
+.interaction-incoming-actions > button.profile-action-like:hover:not(:disabled) { color: #ffb1d4 !important; }
+.interaction-incoming-actions > button.profile-action-message:hover:not(:disabled) { color: #d1f5ff !important; }
