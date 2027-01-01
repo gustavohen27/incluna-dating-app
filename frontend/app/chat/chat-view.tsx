@@ -318,11 +318,8 @@ export function ChatView() {
           window.location.assign("/login?next=/chat");
           return;
         }
-        const { data: profile, error: profileError } = await supabase
-          .from("people")
-          .select("id")
-          .eq("user_id", authData.user.id)
-          .maybeSingle();
+        const { data: profileRows, error: profileError } = await supabase.rpc("get_my_profile");
+        const profile = (profileRows ?? [])[0] as { id: number } | undefined;
         if (profileError || !profile) throw new Error("Could not find your profile.");
         if (!active) return;
         setProfileId(Number(profile.id));
