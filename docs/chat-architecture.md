@@ -50,7 +50,9 @@ As implementações privilegiadas ficam no schema `private`, com `search_path` f
 8. Tente abrir o mesmo UUID de conversa com uma terceira conta: a RPC e o canal privado devem negar o acesso.
 9. Tente enviar uma mensagem vazia ou maior que 4.000 caracteres: o banco deve rejeitar.
 10. Envie mais de 30 mensagens em qualquer janela de 60 segundos na mesma conta: o envio adicional deve ser bloqueado temporariamente, inclusive entre conversas diferentes.
-11. Reenvie uma chamada com o mesmo `p_client_request_id` e conteúdo: a RPC deve retornar o mesmo ID de mensagem; a mesma chave com conteúdo diferente deve ser rejeitada.\n12. Execute `tests/sql/test_chat_message_abuse_controls.sql` no SQL Editor do Supabase depois de aplicar as migrations; o teste usa uma transação revertida e não deixa mensagens de teste persistidas.
+11. Reenvie uma chamada com o mesmo `p_client_request_id` e conteúdo: a RPC deve retornar o mesmo ID de mensagem; a mesma chave com conteúdo diferente deve ser rejeitada.
+12. Execute `tests/sql/test_chat_message_abuse_controls.sql` no SQL Editor do Supabase; o teste usa uma transação revertida e não deixa mensagens de teste persistidas.
+13. Execute `tests/sql/test_chat_realtime_payload_minimization.sql` para verificar que os eventos Realtime não expõem conteúdo nem dados internos de idempotência.
 
 ## Observações
 
