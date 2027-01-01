@@ -10,6 +10,7 @@ import { rankRecommendationCandidates } from "@/lib/compatibility";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
 import { ProfileCardActions } from "@/app/components/profile-card-actions";
 import { DonationNavLink } from "@/app/components/donation-nav-link";
+import { SuperLikesBalance } from "@/app/components/super-likes-balance";
 import MobileCardNavigation from "@/app/components/mobile-card-navigation";
 
 type Profile = { profile_id: number; public_data: Record<string, unknown> };
@@ -145,7 +146,7 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
         <div className="sidebar-bottom"><div className="prototype-label"><span /> Development environment</div></div>
       </aside>
       <div className="main-column">
-        <header className="topbar"><div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Recommendations</div><div className="topbar-right"><DonationNavLink /><Link className="messages-link" href="/chat">Messages <span aria-hidden="true">✉</span></Link><Link className="profile-link" href="/perfil">Profile <span>↗</span></Link><Link className="settings-link" href="/configuracoes" aria-label="Settings" title="Settings">⚙</Link></div></header>
+        <header className="topbar"><div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Recommendations</div><div className="topbar-right"><DonationNavLink /><SuperLikesBalance /><Link className="messages-link" href="/chat">Messages <span aria-hidden="true">✉</span></Link><Link className="profile-link" href="/perfil">Profile <span>↗</span></Link><Link className="settings-link" href="/configuracoes" aria-label="Settings" title="Settings">⚙</Link></div></header>
         <div className="content-area passed-content">
           <section className="welcome-row"><div><span className="eyebrow">PROFILE CURATION</span><h2>Profiles with similar answers</h2></div><p>Recommendations prioritize similarities in goals, zodiac signs, and personality systems using available public data.</p></section>
           <div className="passed-toolbar"><span>{ranked.length} {ranked.length === 1 ? "recommended profile" : "recommended profiles"}</span><button className="interaction-refresh-icon" type="button" onClick={() => void load(true)} disabled={loading} aria-label="Refresh recommendations" title="Refresh recommendations">⟳</button></div>
