@@ -116,7 +116,7 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
       setRanked(next); cache.set(ownProfileId, { ranked: next, photos, expiresAt: Date.now() + 90_000 });
       window.dispatchEvent(new Event("incluna:interactions-changed"));
       window.dispatchEvent(new Event("incluna:super-likes-changed"));
-      setNotice("Super Like sent.");
+      setNotice("");
     } catch (cause) {
       console.error("Could not send Super Like", cause);
       setError(cause instanceof Error && cause.message.includes("No Super Likes available") ? "No Super Likes remaining." : "Could not send your Super Like. Please try again.");
