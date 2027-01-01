@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./auth.css";
 import { InstallAppPrompt } from "./components/install-app-prompt";
-import { MobileFooter } from "./components/mobile-footer";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -36,7 +35,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
-      <body><div className="mobile-app-viewport">{children}</div><MobileFooter /><InstallAppPrompt /></body>
+      <body>{children}<InstallAppPrompt /></body>
     </html>
   );
 }
