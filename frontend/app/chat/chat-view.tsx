@@ -1134,24 +1134,36 @@ export function ChatView() {
                 </div>
                 {profileId !== null && <ProfileActionMenu targetProfileId={selectedMessageRequest.other_profile_id} ownProfileId={profileId} context="chat" />}
               </header>
-              <div className="chat-messages-area chat-request-message-area">
-                <article className={"chat-message-row " + (selectedMessageRequest.direction === "outgoing" ? "own" : "received")}>
-                  <div className="chat-message-bubble"><p>{selectedMessageRequest.initial_message}</p><time>{messageTime(selectedMessageRequest.created_at)}</time></div>
-                </article>
-              </div>
-              <div className="chat-request-compose-controls">
-                <div className="chat-request-compose-copy"><strong>Wants to start a conversation</strong><span>{selectedMessageRequest.direction === "incoming" ? "Review this message and choose whether to open the conversation." : selectedMessageRequest.status === "declined" ? "This request was declined." : selectedMessageRequest.status === "accepted" ? "This request has been accepted." : "Waiting for the other person to respond."}</span><small>Sent {formatTime(selectedMessageRequest.created_at)}</small></div>
-                {selectedMessageRequest.status === "pending" && selectedMessageRequest.direction === "incoming" ? (
-                  <div className="chat-request-actions chat-request-inline-actions">
-                    <button type="button" disabled={busyRequestId !== null} onClick={() => void respondToRequest(selectedMessageRequest, true)}>{busyRequestId === selectedMessageRequest.request_id ? "Please wait…" : "Accept"}</button>
-                    <button type="button" className="secondary" disabled={busyRequestId !== null} onClick={() => void respondToRequest(selectedMessageRequest, false)}>Decline</button>
+              <div className="chat-request-body">
+                <div className="chat-request-underlay" aria-hidden="true">
+                  <div className="chat-messages-area chat-request-message-area">
+                    <article className={"chat-message-row " + (selectedMessageRequest.direction === "outgoing" ? "own" : "received")}>
+                      <div className="chat-message-bubble"><p>{selectedMessageRequest.initial_message}</p><time>{messageTime(selectedMessageRequest.created_at)}</time></div>
+                    </article>
                   </div>
-                ) : <span className={"chat-request-pending" + (selectedMessageRequest.status === "declined" ? " chat-request-declined" : "")}>{selectedMessageRequest.status === "accepted" ? "Request accepted" : selectedMessageRequest.status === "declined" ? "Request declined" : "Request pending"}</span>}
+                  <form className="chat-composer chat-request-disabled-composer" onSubmit={(event) => event.preventDefault()}>
+                    <textarea value="" disabled placeholder="Accept the request to reply…" rows={1} aria-label="Accept the request to reply" />
+                    <button type="submit" disabled aria-label="Send message">→</button>
+                  </form>
+                  <span className="chat-composer-hint">Text messages only · Enter to send · Shift + Enter for a new line</span>
+                </div>
+                <div className="chat-request-review-overlay">
+                  <div className="chat-request-review-card">
+                    <strong className="chat-request-review-title">{selectedMessageRequest.direction === "incoming" ? "Wants to start a conversation" : selectedMessageRequest.status === "declined" ? "Request declined" : "Your request was sent"}</strong>
+                    <p>{selectedMessageRequest.direction === "incoming" ? "Review the first message and decide whether to open this conversation." : selectedMessageRequest.status === "declined" ? "The recipient declined your message request. This conversation will not be opened." : "Your first message is waiting for the recipient to accept the request."}</p>
+                    <blockquote>{selectedMessageRequest.initial_message}</blockquote>
+                    <small>Sent {formatTime(selectedMessageRequest.created_at)}</small>
+                    {selectedMessageRequest.status === "pending" && selectedMessageRequest.direction === "incoming" ? (
+                      <div className="chat-request-actions chat-request-inline-actions">
+                        <button type="button" disabled={busyRequestId !== null} onClick={() => void respondToRequest(selectedMessageRequest, true)}>{busyRequestId === selectedMessageRequest.request_id ? "Please wait…" : "Accept"}</button>
+                        <button type="button" className="secondary" disabled={busyRequestId !== null} onClick={() => void respondToRequest(selectedMessageRequest, false)}>Decline</button>
+                      </div>
+                    ) : (
+                      <span className={"chat-request-pending" + (selectedMessageRequest.status === "declined" ? " chat-request-declined" : "")}>{selectedMessageRequest.status === "declined" ? "Request declined" : "Waiting for response"}</span>
+                    )}
+                  </div>
+                </div>
               </div>
-              <form className="chat-composer chat-request-disabled-composer" onSubmit={(event) => event.preventDefault()}>
-                <textarea value="" disabled placeholder="Accept the request to reply…" rows={1} aria-label="Accept the request to reply" />
-                <button type="submit" disabled aria-label="Send message">→</button>
-              </form>
             </>
           ) : selectedRequestProfile ? (
             <>
