@@ -4616,3 +4616,8 @@ body{background:var(--paper)}
   .mobile-discovery-controls { position: relative; min-height: 54px; height: 54px; box-sizing: border-box; }
   .mobile-incluna-mark { top: 50%; }
 }
+
+  .mobile-discovery-controls { position: sticky; top: 0; z-index: 60; min-height: 54px; height: 54px; box-sizing: border-box; }
+/* Shared consent checkbox treatment for photos and sensitive profile fields. */
+.profile-consent-checkbox { display:flex; align-items:flex-start; gap:10px; text-align:left; font-size:12px; line-height:1.5; }
+.profile-consent-checkbox input { flex:0 0 auto; margin-top:3px; accent-color:#a855f7; }
