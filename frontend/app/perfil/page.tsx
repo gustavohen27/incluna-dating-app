@@ -133,6 +133,7 @@ export default async function ProfilePage({
           {params.bio_saved === "1" && <p className="profile-success" role="status">Bio saved.</p>}
         {params.sexuality_error === "save" && <p className="auth-error" role="alert">Could not save the sexuality field or its consent record.</p>}
         {params.sexuality_saved === "1" && <p className="profile-success" role="status">Sexuality saved. It remains private until you choose Public.</p>}
+        {params.sexuality_cleared === "1" && <p className="profile-success" role="status">Sexuality removed from your profile.</p>}
           <form action={updateProfileBio} className="profile-bio-form">
             <textarea name="bio" defaultValue={typeof profileData.Bio === "string" ? profileData.Bio : ""} maxLength={500} rows={5} placeholder="Tell people a little about yourself..." aria-label="Profile bio" />
             <label className="profile-bio-visibility">
