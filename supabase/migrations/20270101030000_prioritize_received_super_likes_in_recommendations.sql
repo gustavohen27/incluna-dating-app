@@ -114,6 +114,7 @@ as $function$
   order by sent.created_at desc;
 $function$;
 revoke all on function private.list_my_super_likes_impl() from public, anon, authenticated;
+grant execute on function private.list_my_super_likes_impl() to authenticated;
 
 
 -- Mark incoming likes that are also Super Likes and sort them ahead of ordinary likes.
@@ -149,6 +150,11 @@ as $function$
       select 1 from public.likes reciprocal
       where reciprocal.from_id = viewer.id
         and reciprocal.to_id = incoming.from_id
+    )
+    and not exists (
+      select 1 from private.profile_passes passed
+      where passed.passer_id = viewer.id
+        and passed.passed_id = incoming.from_id
     )
   order by
     exists (
