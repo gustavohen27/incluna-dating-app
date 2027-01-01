@@ -21,6 +21,57 @@ function jsonResponse(status: number, body: Record<string, unknown>) {
   });
 }
 
+const MAX_DELETE_REQUEST_BYTES = 4 * 1024;
+
+async function readBoundedJson(
+  request: Request,
+): Promise<
+  | { ok: true; value: unknown }
+  | { ok: false; status: 400 | 413 }
+> {
+  const contentLength = request.headers.get("content-length");
+  if (contentLength !== null) {
+    if (!/^\\d+$/.test(contentLength)) return { ok: false, status: 400 };
+    if (Number(contentLength) > MAX_DELETE_REQUEST_BYTES) {
+      return { ok: false, status: 413 };
+    }
+  }
+
+  if (!request.body) return { ok: false, status: 400 };
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_DELETE_REQUEST_BYTES) {
+        await reader.cancel();
+        return { ok: false, status: 413 };
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  try {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    return { ok: true, value: JSON.parse(text) as unknown };
+  } catch {
+    return { ok: false, status: 400 };
+  }
+}
+
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -35,22 +86,31 @@ Deno.serve(async (request: Request) => {
     return jsonResponse(401, { error: "Authentication required" });
   }
 
-  let parsedBody: unknown;
-  try {
-    parsedBody = await request.json();
-  } catch {
-    return jsonResponse(400, { error: "Invalid JSON body" });
+  const contentType = request.headers.get("content-type")
+    ?.split(";")[0]
+    .trim()
+    .toLowerCase();
+  if (contentType !== "application/json") {
+    return jsonResponse(415, { error: "Submit the confirmation as JSON" });
+  }
+
+  const parsedBody = await readBoundedJson(request);
+  if (!parsedBody.ok) {
+    return jsonResponse(
+      parsedBody.status,
+      { error: parsedBody.status === 413 ? "Request body is too large" : "Invalid JSON body" },
+    );
   }
 
   if (
-    parsedBody === null ||
-    typeof parsedBody !== "object" ||
-    Array.isArray(parsedBody)
+    parsedBody.value === null ||
+    typeof parsedBody.value !== "object" ||
+    Array.isArray(parsedBody.value)
   ) {
     return jsonResponse(400, { error: "JSON body must be an object" });
   }
 
-  const body = parsedBody as { confirmation?: unknown };
+  const body = parsedBody.value as { confirmation?: unknown };
   const confirmation = typeof body.confirmation === "string"
     ? body.confirmation.trim().toLowerCase()
     : "";
