@@ -236,3 +236,5 @@ as $function$
 $function$;
 revoke all on function public.send_super_like_from_passed_profile(bigint) from public, anon;
 grant execute on function public.send_super_like_from_passed_profile(bigint) to authenticated;
+
+notify pgrst, 'reload schema';
