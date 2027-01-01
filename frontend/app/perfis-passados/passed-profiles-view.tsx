@@ -112,6 +112,7 @@ export default function PassedProfilesView() {
       if (likeError) throw likeError;
 
       setProfiles((current) => current.filter((item) => item.profile_id !== profile.profile_id));
+      window.dispatchEvent(new Event("incluna:interactions-changed"));
       setNotice("Like sent. The profile was removed from your passed list.");
     } catch (cause) {
       console.error("Could not like passed profile", cause);
@@ -150,6 +151,7 @@ export default function PassedProfilesView() {
       });
       if (restoreError) throw restoreError;
       setProfiles((current) => current.filter((item) => item.profile_id !== profile.profile_id));
+      window.dispatchEvent(new Event("incluna:interactions-changed"));
       setNotice("Profile restored. It may appear again when you refresh Discover.");
     } catch (cause) {
       console.error("Could not restore passed profile", cause);
