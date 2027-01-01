@@ -136,29 +136,6 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
     } finally { setBusyId(null); }
   }
 
-  async function incomingAction(profile: Profile, action: "like" | "pass") {
-    if (busyId !== null || ownProfileId === null) return;
-    setBusyId(profile.profile_id);
-    setError("");
-    try {
-      const supabase = createClient();
-      const result = action === "like"
-        ? await supabase.from("likes").insert({ from_id: ownProfileId, to_id: profile.profile_id })
-        : await supabase.rpc("pass_profile", { p_target_profile_id: profile.profile_id });
-      if (result.error && !(action === "like" && result.error.code === "23505")) throw result.error;
-      const next = profiles.filter((item) => item.profile_id !== profile.profile_id);
-      setProfiles(next);
-      cache.set(cacheKey, { profiles: next, photos, expiresAt: Date.now() + 90_000 });
-      cache.delete(String(ownProfileId) + ":matches");
-      cache.delete(String(ownProfileId) + ":sent");
-      window.dispatchEvent(new Event("incluna:interactions-changed"));
-      setNotice(action === "like" ? "Like sent. If the interest is mutual, you will become a match." : "Profile passed.");
-    } catch (cause) {
-      console.error("Could not update incoming like", cause);
-      setError("Could not complete this action. Please try again.");
-    } finally { setBusyId(null); }
-  }
-
   async function runCardAction(profile: Profile, action: "pass" | "super" | "like") {
     if (busyId !== null) return;
     setBusyId(profile.profile_id); setError(""); setNotice("");
