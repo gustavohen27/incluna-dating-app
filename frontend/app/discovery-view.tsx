@@ -800,9 +800,9 @@ export default function HomePage() {
     setActionNotice("");
     try {
       const supabase = createClient();
-      const { data: remaining, error } = await supabase.rpc("send_super_like", { p_target_profile_id: profile.profile_id });
+      const { error } = await supabase.rpc("send_super_like", { p_target_profile_id: profile.profile_id });
       if (error) throw error;
-      setActionNotice("Super Like sent. " + Number(remaining) + " remaining.");
+      setActionNotice("");
       window.dispatchEvent(new Event("incluna:interactions-changed"));
       animateRemoveCurrentProfile(profile.profile_id);
     } catch (error) {
