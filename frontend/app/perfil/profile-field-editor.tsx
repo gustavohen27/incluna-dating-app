@@ -24,9 +24,8 @@ export function ProfileFieldEditor({ field }: { field: ProfileFieldDefinition })
         <div className="profile-field-controls">
           <div className="profile-field-editor">
             <form action={updateProfileSexuality} className="profile-sexuality-form">
-              <input type="hidden" name="consent" value="on" />
               <select name="value" defaultValue={value} required disabled={isSaving} aria-label="Sexuality">
-                <option value="" disabled>Select an option</option>
+                <option value="">Not provided</option>
                 {field.options?.map((option) => <option value={option} key={option}>{field.optionLabels?.[option] ?? option}</option>)}
               </select>
               <div className="profile-field-footer">
