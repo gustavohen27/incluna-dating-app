@@ -426,6 +426,7 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
   const [busyProfileId, setBusyProfileId] = useState<number | null>(null);
   const [loadError, setLoadError] = useState("");
   const [matchCelebration, setMatchCelebration] = useState(false);
+  const [directMessageProfile, setDirectMessageProfile] = useState<InteractionProfile | null>(null);
   const loadInFlight = useRef<Promise<void> | null>(null);
   const celebrationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -588,6 +589,7 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
         {loading ? <div className="empty-strip">Loading likes...</div> : incomingLikes.length ? <InteractionCarousel items={incomingLikes} kind="incoming" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onPass={passIncoming} onSuperLike={superLikeIncoming} onMessage={messageIncoming} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">✧</span><span>When someone likes your profile, they will appear here.</span></div>}
       </section>
       {matchCelebration && <div className="match-celebration" role="status" aria-live="assertive"><span>Match!</span></div>}
+      {directMessageProfile && <DirectMessageModal profileId={directMessageProfile.profile_id} profileName={typeof directMessageProfile.public_data.Name === "string" && directMessageProfile.public_data.Name.trim() ? directMessageProfile.public_data.Name.trim() : "this person"} onClose={() => setDirectMessageProfile(null)} onSent={() => setDirectMessageProfile(null)} />}
     </div>
   );
 }
