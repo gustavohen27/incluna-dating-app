@@ -483,8 +483,16 @@ begin
   select pg_get_functiondef('private.can_access_conversation_impl(uuid)'::regprocedure) into v_definition;
   v_definition := replace(
     v_definition,
-    $old$and exists (select 1 from public.likes l where l.from_id = c.participant_one_id and l.to_id = c.participant_two_id)
-        and exists (select 1 from public.likes l where l.from_id = c.participant_two_id and l.to_id = c.participant_one_id)$old$,
+    $old$        and exists (
+          select 1 from public.likes l
+          where l.from_id = c.participant_one_id
+            and l.to_id = c.participant_two_id
+        )
+        and exists (
+          select 1 from public.likes l
+          where l.from_id = c.participant_two_id
+            and l.to_id = c.participant_one_id
+        )$old$,
     'and (
           (exists (select 1 from public.likes l where l.from_id = c.participant_one_id and l.to_id = c.participant_two_id)
            and exists (select 1 from public.likes l where l.from_id = c.participant_two_id and l.to_id = c.participant_one_id))
