@@ -24,6 +24,7 @@ export default function TermsPage() {
           <li>Do not create fake profiles, impersonate another person, or use photos or information without permission.</li>
           <li>Protect your credentials and contact us if you suspect unauthorized use.</li>
           <li>Profile fields and photos are private by default. Visibility depends on the controls actually made available in the product.</li>
+          <li>Sexuality is optional sensitive profile information. By choosing to provide it, you authorize Incluna to process it for profile functionality. It remains private by default and is disclosed to other users only if you explicitly change its visibility to Public. You may remove or make this information private through the profile controls.</li>
         </ul>
       </section>
       <section>
