@@ -6181,3 +6181,15 @@ body{background:var(--paper)}
   .chat-page .chat-conversation-header .chat-visit-profile { position: absolute; top: 50%; right: 12px; margin: 0; transform: translateY(-50%); }
   .chat-page .chat-conversation-header:has(.chat-mobile-back) { padding-right: 12px; }
 }
+
+@media (min-width: 761px) {
+  .chat-page .chat-conversation-header:has(.chat-visit-profile) { padding-right: 160px; }
+  .chat-page .chat-conversation-header .profile-action-menu-root { right: 126px !important; }
+  .chat-page .chat-conversation-header .chat-visit-profile {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    margin: 0;
+    transform: translateY(-50%);
+  }
+}
