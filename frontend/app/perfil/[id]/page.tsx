@@ -22,12 +22,17 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   const { data: sessionActive, error: sessionError } = await supabase.rpc("session_is_active");
   if (sessionError || sessionActive !== true) redirect("/login");
 
-  const { data: ownProfile, error: ownProfileError } = await supabase
-    .from("people")
-    .select("id")
-    .eq("user_id", user.id)
-    .maybeSingle();
-  if (ownProfileError) throw new Error("Could not securely identify your profile.");
+  const { data: ownProfileRows, error: ownProfileError } = await supabase.rpc("get_my_profile");
+  if (ownProfileError) {
+    console.error("Could not securely identify your profile", {
+      code: ownProfileError.code,
+      message: ownProfileError.message,
+      details: ownProfileError.details,
+      hint: ownProfileError.hint,
+    });
+    throw new Error("Could not securely identify your profile.");
+  }
+  const ownProfile = (ownProfileRows ?? [])[0] as { id: number } | undefined;
   if (!ownProfile) redirect("/onboarding");
 
   const [
