@@ -43,11 +43,8 @@ export async function saveOnboardingProfile(formData: FormData) {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) redirect("/login");
 
-  const { data: existingProfile, error: lookupError } = await supabase
-    .from("people")
-    .select("id")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  const { data: existingProfileRows, error: lookupError } = await supabase.rpc("get_my_profile");
+  const existingProfile = (existingProfileRows ?? [])[0];
 
   if (lookupError) redirect("/onboarding?error=generic");
   if (existingProfile) redirect("/");
@@ -64,13 +61,8 @@ export async function saveOnboardingProfile(formData: FormData) {
 
   if (error) {
     // A concurrent submission may have created the profile already.
-    const { data: profileAfterInsert } = await supabase
-      .from("people")
-      .select("id")
-      .eq("user_id", user.id)
-      .maybeSingle();
-
-    if (profileAfterInsert) redirect("/");
+    const { data: profileAfterInsertRows } = await supabase.rpc("get_my_profile");
+    if ((profileAfterInsertRows ?? []).length > 0) redirect("/");
     redirect("/onboarding?error=generic");
   }
 
