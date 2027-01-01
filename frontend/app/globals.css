@@ -6193,3 +6193,7 @@ body{background:var(--paper)}
     transform: translateY(-50%);
   }
 }
+
+@media (max-width: 760px) {
+  .chat-page .chat-contact-identity { max-width: calc(100% - 158px) !important; }
+}
