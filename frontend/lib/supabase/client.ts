@@ -8,5 +8,9 @@ export function createClient() {
     throw new Error("Supabase environment variables are not configured.");
   }
 
-  return createBrowserClient(url, publishableKey);
+  return createBrowserClient(url, publishableKey, {
+    cookieOptions: {
+      secure: process.env.NODE_ENV === "production",
+    },
+  });
 }
