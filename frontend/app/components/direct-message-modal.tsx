@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type DirectMessageModalProps = {
@@ -49,7 +49,7 @@ export function DirectMessageModal({ profileId, profileName, onClose, onSent }: 
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [onClose, sending]);
 
-  async function submitMessage(event: React.FormEvent<HTMLFormElement>) {
+  async function submitMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const body = draft.trim();
     const validation = validateMessage(draft);
