@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { formatLocationDistance } from "@/lib/location-distance";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
+import { ProfileCardActions } from "@/app/components/profile-card-actions";
 import MobileCardNavigation from "@/app/components/mobile-card-navigation";
 
 type PassedProfile = {
@@ -133,6 +134,22 @@ export default function PassedProfilesView() {
     }
   }
 
+  async function superLikeProfile(profile: PassedProfile) {
+    if (actingId !== null) return;
+    setActingId(profile.profile_id); setNotice(""); setError("");
+    try {
+      const supabase = createClient();
+      const { error: actionError } = await supabase.rpc("send_super_like", { p_target_profile_id: profile.profile_id });
+      if (actionError) throw actionError;
+      setProfiles((current) => current.filter((item) => item.profile_id !== profile.profile_id));
+      window.dispatchEvent(new Event("incluna:interactions-changed"));
+      setNotice("Super Like sent. The profile was removed from Passed Profiles.");
+    } catch (cause) {
+      console.error("Could not send Super Like from passed profiles", cause);
+      setError(cause instanceof Error && cause.message.includes("No Super Likes available") ? "No Super Likes remaining." : "Could not send your Super Like. Please try again.");
+    } finally { setActingId(null); }
+  }
+
   async function restoreProfile(profile: PassedProfile) {
     if (actingId !== null) return;
     setActingId(profile.profile_id);
@@ -243,12 +260,11 @@ export default function PassedProfilesView() {
                         {details && <span>{details}</span>}
                       </div>
                       <div className="passed-card-actions">
-                        <button className="passed-like-button" type="button" onClick={() => void likeProfile(profile)} disabled={actingId !== null}>
-                          {busy ? "Please wait..." : "♡ Like"}
-                        </button>
-                        <button className="passed-restore-button" type="button" onClick={() => void restoreProfile(profile)} disabled={actingId !== null}>
-                          Restore
-                        </button>
+                        <ProfileCardActions compact disabled={actingId !== null}
+                          onPass={() => void restoreProfile(profile)}
+                          onSuperLike={() => void superLikeProfile(profile)}
+                          onLike={() => void likeProfile(profile)}
+                          onMessage={() => window.location.assign("/chat?requestProfileId=" + encodeURIComponent(String(profile.profile_id)))} />
                       </div>
                     </div>
                   </article>
