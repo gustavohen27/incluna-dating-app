@@ -639,9 +639,28 @@ export function ChatView() {
 
     const handleOnline = () => scheduleReconnect(true);
     async function validateSessionAndRefresh(): Promise<boolean> {
-      const { data: sessionIsActive, error: sessionCheckError } = await supabase.rpc("session_is_active");
+      let sessionIsActive: boolean | null = null;
+      try {
+        const { data, error: sessionCheckError } = await supabase.rpc("session_is_active");
+        if (sessionCheckError) throw sessionCheckError;
+        sessionIsActive = data === true;
+      } catch (error) {
+        if (!active) return false;
+        console.error("Could not verify chat session; closing Realtime access", error);
+        connected = false;
+        if (retryTimer) clearTimeout(retryTimer);
+        retryTimer = null;
+        if (fallbackTimer) clearInterval(fallbackTimer);
+        fallbackTimer = null;
+        if (channel) {
+          const unverifiedChannel = channel;
+          channel = null;
+          await supabase.removeChannel(unverifiedChannel);
+        }
+        window.location.assign("/login?next=/chat");
+        return false;
+      }
       if (!active) return false;
-      if (sessionCheckError) throw sessionCheckError;
       if (sessionIsActive !== true) {
         connected = false;
         if (retryTimer) clearTimeout(retryTimer);
