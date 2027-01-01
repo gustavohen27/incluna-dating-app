@@ -623,6 +623,15 @@ export default function HomePage() {
   }, [mobilePanel]);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("mobileFilters") !== "1") return;
+    setMobilePanel("filters");
+    params.delete("mobileFilters");
+    const query = params.toString();
+    window.history.replaceState({}, "", window.location.pathname + (query ? "?" + query : "") + "#mobile-filters");
+  }, []);
+
+  useEffect(() => {
     let cancelled = false;
     async function loadOwnProfile() {
       try {
