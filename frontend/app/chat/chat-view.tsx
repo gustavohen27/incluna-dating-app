@@ -754,6 +754,7 @@ export function ChatView() {
     setConnectionTab("matches");
     requestedProfileIdRef.current = null;
     setSelectedRequestProfile(null);
+    setSelectedMessageRequest(null);
     setMessages([]);
     messagesConversationIdRef.current = null;
     shouldAutoScrollRef.current = true;
@@ -770,6 +771,7 @@ export function ChatView() {
     requestedProfileIdRef.current = null;
     window.history.replaceState({}, "", "/chat");
     setSelectedRequestProfile(null);
+    setSelectedMessageRequest(null);
     setMobileConversationOpen(false);
     setSelectedId(null);
     selectedIdRef.current = null;
