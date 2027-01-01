@@ -137,7 +137,7 @@ export async function POST(request: Request) {
 
   const cached = responseCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
-    return NextResponse.json(cached.data, { headers: { "Cache-Control": "private, max-age=3600" } });
+    return NextResponse.json(cached.data, { headers: { "Cache-Control": "private, no-store, max-age=0, must-revalidate" } });
   }
 
   const admin = createAdminClient();
@@ -176,13 +176,13 @@ export async function POST(request: Request) {
           candidate.country_code === item.country_code
         ) === index);
       cacheResponse(cacheKey, results, 21600000);
-      return NextResponse.json(results, { headers: { "Cache-Control": "private, max-age=3600" } });
+      return NextResponse.json(results, { headers: { "Cache-Control": "private, no-store, max-age=0, must-revalidate" } });
     }
     const result = Array.isArray(payload) ? payload[0] : payload;
     const data = result ? normalizeResult(result) : null;
     if (!data) return NextResponse.json({ error: "We could not find enough information to identify a city and region. Try another location." }, { status: 404 });
     cacheResponse(cacheKey, data, 24 * 60 * 60 * 1000);
-    return NextResponse.json(data, { headers: { "Cache-Control": "private, max-age=3600" } });
+    return NextResponse.json(data, { headers: { "Cache-Control": "private, no-store, max-age=0, must-revalidate" } });
   } catch {
     return NextResponse.json({ error: "The location service is temporarily unavailable. Please try again." }, { status: 503 });
   }
