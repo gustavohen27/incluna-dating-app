@@ -1130,7 +1130,7 @@ export default function HomePage() {
           </footer>
         </div>
       </div>
-      <MobileCardNavigation />
+      <MobileCardNavigation showHeader={false} />
     </main>
   );
 }
