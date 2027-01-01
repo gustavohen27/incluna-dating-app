@@ -708,7 +708,8 @@ export default function HomePage() {
         }
         await refreshUnreadCount();
       } catch (error) {
-        console.error("Could not validate discovery session", error);
+        console.error("Could not validate discovery session; closing Realtime access", error);
+        clearRealtimeAccess();
       } finally {
         validating = false;
       }
