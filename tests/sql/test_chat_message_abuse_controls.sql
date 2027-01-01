@@ -18,6 +18,7 @@ DECLARE
   v_first_message_id bigint;
   v_replay_message_id bigint;
   v_test_started_at timestamptz := clock_timestamp();
+  v_rate_count_before integer;
   i integer;
 BEGIN
   SELECT c.id, p.user_id, s.id, p.id
