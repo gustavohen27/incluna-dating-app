@@ -1084,7 +1084,7 @@ export function ChatView() {
               const name = typeof request.other_public_data?.Name === "string" ? request.other_public_data.Name : "Profile";
               return (
                 <article className="chat-request-item" key={request.request_id}>
-                  <div className="chat-request-heading"><ChatAvatar profileId={request.other_profile_id} name={name} /><div><strong>{name}</strong><small>{request.direction === "incoming" ? "Wants to start a conversation" : "Awaiting their response"}</small></div><time>{formatTime(request.created_at)}</time><ProfileActionMenu targetProfileId={request.other_profile_id} ownProfileId={profileId} context="chat" /></div>
+                  <div className="chat-request-heading"><ChatAvatar profileId={request.other_profile_id} name={name} /><div><strong>{name}</strong><small>{request.direction === "incoming" ? "Wants to start a conversation" : "Awaiting their response"}</small></div><time>{formatTime(request.created_at)}</time>{profileId !== null && <ProfileActionMenu targetProfileId={request.other_profile_id} ownProfileId={profileId} context="chat" />}</div>
                   <p>{request.initial_message}</p>
                   {request.direction === "incoming" ? <div className="chat-request-actions">
                     <button type="button" disabled={busyRequestId !== null} onClick={() => void respondToRequest(request, true)}>{busyRequestId === request.request_id ? "Please wait…" : "Accept"}</button>
