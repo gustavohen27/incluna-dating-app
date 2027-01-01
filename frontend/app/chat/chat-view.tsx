@@ -18,7 +18,7 @@ type ChatConversation = {
   unread_count: number;
 };
 
-type ChatMessageRequest = { request_id: string; other_profile_id: number; other_public_data: Record<string, unknown>; initial_message: string; created_at: string; direction: "incoming" | "outgoing" };
+type ChatMessageRequest = { request_id: string; other_profile_id: number; other_public_data: Record<string, unknown>; initial_message: string; created_at: string; direction: "incoming" | "outgoing"; status: "pending" | "accepted"; conversation_id: string | null };
 
 type ChatMessage = {
   id: number;
@@ -872,9 +872,9 @@ export function ChatView() {
       if (responseError) throw responseError;
       await loadConversations();
       if (accept && typeof conversationId === "string") {
-        setConnectionTab("matches");
         selectConversation(conversationId);
-        setRequestNotice("Request accepted. Your conversation is ready.");
+        setConnectionTab("requests");
+        setRequestNotice("Request accepted. You can continue the conversation here in Requests.");
       } else {
         setRequestNotice("Message request declined.");
       }
@@ -1087,7 +1087,11 @@ export function ChatView() {
                 <article className="chat-request-item" key={request.request_id}>
                   <div className="chat-request-heading"><ChatAvatar profileId={request.other_profile_id} name={name} /><div><strong>{name}</strong><small>{request.direction === "incoming" ? "Wants to start a conversation" : "Awaiting their response"}</small></div><time>{formatTime(request.created_at)}</time>{profileId !== null && <ProfileActionMenu targetProfileId={request.other_profile_id} ownProfileId={profileId} context="chat" />}</div>
                   <p>{request.initial_message}</p>
-                  {request.direction === "incoming" ? <div className="chat-request-actions">
+                  {request.status === "accepted" && request.conversation_id ? (
+                    <div className="chat-request-actions"><span className="chat-request-pending">Accepted · conversation open</span>
+                      <button type="button" className="chat-request-open" onClick={() => { selectConversation(request.conversation_id!); setConnectionTab("requests"); }}>Open conversation</button>
+                    </div>
+                  ) : request.direction === "incoming" ? <div className="chat-request-actions">
                     <button type="button" disabled={busyRequestId !== null} onClick={() => void respondToRequest(request, true)}>{busyRequestId === request.request_id ? "Please wait…" : "Accept"}</button>
                     <button type="button" className="secondary" disabled={busyRequestId !== null} onClick={() => void respondToRequest(request, false)}>Decline</button>
                   </div> : <span className="chat-request-pending">Request pending</span>}
