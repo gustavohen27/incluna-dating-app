@@ -9,6 +9,7 @@ import { formatLocationDistance } from "@/lib/location-distance";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
 import MobileCardNavigation from "@/app/components/mobile-card-navigation";
 import { DonationNavLink } from "@/app/components/donation-nav-link";
+import { ProfileCardActions } from "@/app/components/profile-card-actions";
 
 type Kind = "matches" | "incoming" | "sent" | "super" | "blocked";
 type Profile = { profile_id: number; public_data: Record<string, unknown>; blocked_at?: string };
@@ -157,6 +158,32 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
     } finally { setBusyId(null); }
   }
 
+  async function runCardAction(profile: Profile, action: "pass" | "super" | "like") {
+    if (busyId !== null) return;
+    setBusyId(profile.profile_id); setError(""); setNotice("");
+    try {
+      const supabase = createClient();
+      if (action === "pass") {
+        const { error: actionError } = await supabase.rpc("pass_profile", { p_target_profile_id: profile.profile_id });
+        if (actionError) throw actionError;
+      } else if (action === "super") {
+        const { error: actionError } = await supabase.rpc("send_super_like", { p_target_profile_id: profile.profile_id });
+        if (actionError) throw actionError;
+      } else {
+        const { error: actionError } = await supabase.from("likes").insert({ from_id: ownProfileId, to_id: profile.profile_id });
+        if (actionError && actionError.code !== "23505") throw actionError;
+      }
+      const next = profiles.filter((item) => item.profile_id !== profile.profile_id);
+      setProfiles(next);
+      cache.set(cacheKey, { profiles: next, photos, expiresAt: Date.now() + 90_000 });
+      window.dispatchEvent(new Event("incluna:interactions-changed"));
+      setNotice(action === "pass" ? "Profile passed." : action === "super" ? "Super Like sent." : "Like sent.");
+    } catch (cause) {
+      console.error("Could not complete profile action", cause);
+      setError(cause instanceof Error && cause.message.includes("No Super Likes available") ? "No Super Likes remaining." : "Could not complete this action. Please try again.");
+    } finally { setBusyId(null); }
+  }
+
   function actionComplete(profile: Profile, action: "unmatch" | "cancel-like" | "block" | "report") {
     if (action === "report") { setNotice("Report submitted."); return; }
     const next = profiles.filter((item) => item.profile_id !== profile.profile_id);
@@ -199,10 +226,12 @@ export default function RelationshipListView({ kind, ownProfileId }: { kind: Kin
                   <div className="passed-card-photo">{photoUrl ? <img src={photoUrl} alt={"Photo of " + name} loading="lazy" decoding="async" /> : <span className="photo-placeholder-mark">i</span>}{typeof profile.public_data.Distance === "string" && <span className="profile-distance-badge">{formatLocationDistance(profile.public_data.Distance)}</span>}<span className="passed-card-label">{kind === "matches" ? "Match" : kind === "incoming" ? "Liked you" : kind === "sent" ? "Like sent" : kind === "super" ? "Super Like sent" : "Blocked"}</span></div>
                   <div className="passed-card-body"><div className="passed-card-heading"><h3>{name}</h3>{details && <span>{details}</span>}</div><div className="passed-card-actions">
                     {kind === "matches" && <Link className="passed-like-button" href={"/chat?profileId=" + profile.profile_id}>Open conversation</Link>}
-                    {kind === "incoming" && <><button className="passed-like-button" type="button" disabled={busyId !== null} onClick={() => void incomingAction(profile, "like")}>♡ Like back</button><button className="passed-restore-button" type="button" disabled={busyId !== null} onClick={() => void incomingAction(profile, "pass")}>Pass</button></>}
-                    {kind === "blocked" && <button className="passed-restore-button" type="button" disabled={busyId !== null} onClick={() => void unblock(profile)}>{busyId === profile.profile_id ? "Please wait..." : "Unblock"}</button>}
-                    {kind === "sent" && <span className="interaction-match-confirmed">You liked this profile</span>}
-                    {kind === "super" && <span className="interaction-match-confirmed">You sent a Super Like</span>}
+                    {kind === "blocked" && <button className="passed-restore-button blocked-unblock-button" type="button" disabled={busyId !== null} onClick={() => void unblock(profile)}>{busyId === profile.profile_id ? "Please wait..." : "Unblock"}</button>}
+                    {kind !== "matches" && kind !== "blocked" && <ProfileCardActions compact disabled={busyId !== null}
+                      onPass={() => void runCardAction(profile, "pass")}
+                      onSuperLike={() => void runCardAction(profile, "super")}
+                      onLike={() => void runCardAction(profile, "like")}
+                      onMessage={() => window.location.assign("/chat?requestProfileId=" + encodeURIComponent(String(profile.profile_id)))} />}
                   </div></div>
                 </article>;
               })}
