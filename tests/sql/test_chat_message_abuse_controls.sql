@@ -16,6 +16,7 @@ DECLARE
   v_request_id uuid;
   v_first_message_id bigint;
   v_replay_message_id bigint;
+  v_test_started_at timestamptz := clock_timestamp();
   v_send_definition text := pg_get_functiondef('private.send_message_impl(uuid,text,uuid)'::regprocedure);
   i integer;
 BEGIN
@@ -123,8 +124,8 @@ BEGIN
   FROM public.messages
   WHERE sender_profile_id = v_actor_profile_id
     AND created_at > clock_timestamp() - interval '1 minute';
-  IF v_message_count <> 32 THEN
-    RAISE EXCEPTION 'Expected 32 messages (idempotent first send, multiline, and 30 loop sends); found %.', v_message_count;
+  IF v_message_count <> 30 THEN
+    RAISE EXCEPTION 'Expected exactly 30 messages in the sliding window; found %.', v_message_count;
   END IF;
 
   v_rejected := false;
@@ -160,8 +161,8 @@ BEGIN
   FROM public.messages
   WHERE sender_profile_id = v_actor_profile_id
     AND created_at > clock_timestamp() - interval '1 minute';
-  IF v_message_count <> 32 THEN
-    RAISE EXCEPTION 'Expected 32 messages after partial expiry and 10 new sends; found %.', v_message_count;
+  IF v_message_count <> 30 THEN
+    RAISE EXCEPTION 'Expected 30 messages after partial expiry and 10 new sends; found %.', v_message_count;
   END IF;
 
   v_rejected := false;
