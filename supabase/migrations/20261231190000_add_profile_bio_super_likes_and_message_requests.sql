@@ -511,16 +511,16 @@ begin
     into v_definition;
   v_definition := replace(
     v_definition,
-    $old$     or not exists (select 1 from public.likes as l where l.from_id = v_one and l.to_id = v_two)
-     or not exists (select 1 from public.likes as l where l.from_id = v_two and l.to_id = v_one)$old$,
-    $new$     or not (
-       (exists (select 1 from public.likes as l where l.from_id = v_one and l.to_id = v_two)
-        and exists (select 1 from public.likes as l where l.from_id = v_two and l.to_id = v_one))
-       or exists (select 1 from public.message_requests as r
-         where r.status = 'accepted'
-           and ((r.sender_profile_id = v_one and r.recipient_profile_id = v_two)
-             or (r.sender_profile_id = v_two and r.recipient_profile_id = v_one)))
-     )$new$
+    $old$             or not exists (select 1 from public.likes as l where l.from_id = v_one and l.to_id = v_two)
+             or not exists (select 1 from public.likes as l where l.from_id = v_two and l.to_id = v_one)$old$,
+    $new$             or not (
+               (exists (select 1 from public.likes as l where l.from_id = v_one and l.to_id = v_two)
+                and exists (select 1 from public.likes as l where l.from_id = v_two and l.to_id = v_one))
+               or exists (select 1 from public.message_requests as r
+                 where r.status = 'accepted'
+                   and ((r.sender_profile_id = v_one and r.recipient_profile_id = v_two)
+                     or (r.sender_profile_id = v_two and r.recipient_profile_id = v_one)))
+             )$new$
   );
   if v_definition = pg_get_functiondef('private.send_message_impl(uuid,text,uuid)'::regprocedure)
      or position('message_requests' in v_definition) = 0
