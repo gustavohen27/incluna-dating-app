@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type DirectMessageModalProps = {
   profileId: number;
   profileName: string;
   onClose: () => void;
-  onSent: () => void;
+  onSent: (kind: "request" | "message") => void;
 };
 
 function validateMessage(value: string): string {
@@ -38,8 +38,31 @@ export function DirectMessageModal({ profileId, profileName, onClose, onSent }: 
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  const [checkingConnection, setCheckingConnection] = useState(true);
+  const pendingSendRef = useRef<{ body: string; requestId: string } | null>(null);
   const validationError = validateMessage(draft);
-  const disabled = Boolean(validationError) || sending;
+  const disabled = Boolean(validationError) || sending || checkingConnection;
+
+  useEffect(() => {
+    let active = true;
+    async function checkExistingMatch() {
+      try {
+        const { data, error: queryError } = await supabase.rpc("list_my_conversations");
+        if (queryError) throw queryError;
+        const match = (data ?? []).find((item: { other_profile_id?: unknown; conversation_id?: unknown }) =>
+          item.other_profile_id === profileId && typeof item.conversation_id === "string"
+        );
+        if (active) setConversationId(match?.conversation_id ?? null);
+      } catch (cause) {
+        if (active) setError(cause instanceof Error ? cause.message : "Could not verify this connection.");
+      } finally {
+        if (active) setCheckingConnection(false);
+      }
+    }
+    void checkExistingMatch();
+    return () => { active = false; };
+  }, [profileId, supabase]);
 
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -53,19 +76,34 @@ export function DirectMessageModal({ profileId, profileName, onClose, onSent }: 
     event.preventDefault();
     const body = draft.trim();
     const validation = validateMessage(draft);
-    if (validation || sending) {
+    if (validation || sending || checkingConnection) {
       setError(validation);
       return;
     }
     setSending(true);
     setError("");
     try {
-      const { error: requestError } = await supabase.rpc("create_message_request", {
-        p_target_profile_id: profileId,
-        p_body: body,
-      });
-      if (requestError) throw requestError;
-      onSent();
+      if (conversationId) {
+        const requestId = pendingSendRef.current?.body === body
+          ? pendingSendRef.current.requestId
+          : window.crypto.randomUUID();
+        pendingSendRef.current = { body, requestId };
+        const { error: sendError } = await supabase.rpc("send_message", {
+          p_conversation_id: conversationId,
+          p_body: body,
+          p_client_request_id: requestId,
+        });
+        if (sendError) throw sendError;
+        pendingSendRef.current = null;
+        onSent("message");
+      } else {
+        const { error: requestError } = await supabase.rpc("create_message_request", {
+          p_target_profile_id: profileId,
+          p_body: body,
+        });
+        if (requestError) throw requestError;
+        onSent("request");
+      }
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "";
       setError(
@@ -75,7 +113,9 @@ export function DirectMessageModal({ profileId, profileName, onClose, onSent }: 
             ? "Send no more than three links per message."
             : message.includes("unsupported_message_link") || message.includes("invalid_message_link")
               ? "One of the links is not allowed. Use valid HTTP or HTTPS addresses without login credentials."
-              : message || "Could not send this message request. Please try again."
+              : message.includes("conversation_not_available")
+            ? "This conversation is no longer available. Please refresh and try again."
+            : message || "Could not send this message. Please try again."
       );
     } finally {
       setSending(false);
@@ -91,13 +131,13 @@ export function DirectMessageModal({ profileId, profileName, onClose, onSent }: 
         <span className="direct-message-icon" aria-hidden="true">✉</span>
         <p className="direct-message-eyebrow">NEW MESSAGE REQUEST</p>
         <h2 id="direct-message-title">Start a conversation with {profileName}.</h2>
-        <p className="direct-message-description">Your message will arrive as a request. {profileName} can accept it before a chat is created.</p>
+        <p className="direct-message-description">{checkingConnection ? "Checking your connection…" : conversationId ? "You already have a Match. Your message will be delivered directly in your conversation." : `Your message will arrive as a request. ${profileName} can accept it before a chat is created.`}</p>
         <form className="direct-message-form" onSubmit={(event) => void submitMessage(event)}>
           <label htmlFor="direct-message-draft">Your first message</label>
           <textarea
             id="direct-message-draft"
             value={draft}
-            onChange={(event) => { setDraft(event.target.value); setError(""); }}
+            onChange={(event) => { setDraft(event.target.value); setError(""); if (pendingSendRef.current?.body !== event.target.value.trim()) pendingSendRef.current = null; }}
             placeholder="Write something thoughtful…"
             rows={4}
             maxLength={4000}
@@ -111,7 +151,7 @@ export function DirectMessageModal({ profileId, profileName, onClose, onSent }: 
           <p className="direct-message-safety">You can send up to three valid HTTP(S) links. Never share passwords or sensitive information.</p>
           <div className="direct-message-actions">
             <button type="button" className="direct-message-cancel" onClick={onClose} disabled={sending}>Cancel</button>
-            <button type="submit" className="direct-message-submit" disabled={disabled}>{sending ? "Sending…" : "Send message"}</button>
+            <button type="submit" className="direct-message-submit" disabled={disabled}>{checkingConnection ? "Checking…" : sending ? "Sending…" : "Send message"}</button>
           </div>
         </form>
       </section>
