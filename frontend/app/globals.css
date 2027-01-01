@@ -5330,3 +5330,20 @@ body{background:var(--paper)}
 
 /* Keep the Super Likes balance first on every horizontal page header. */
 .super-likes-balance { order: -10 !important; flex: 0 0 auto !important; }
+
+
+/* Profile-detail action row uses the same four equal slots as Discovery. */
+.profile-view-like-area { width: 100%; min-width: 0; }
+.profile-view-like-area > .profile-card-actions-standard { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; width: 100% !important; max-width: 100% !important; }
+.profile-view-like-area > .profile-card-actions-standard > button.profile-action-circle { justify-self: center !important; }
+
+/* Make the received-Super-Like frame clearly visible without obscuring photos. */
+.passed-card.has-super-like {
+  border: 2px solid rgba(0,229,255,.96) !important;
+  box-shadow: 0 0 0 1px rgba(0,229,255,.42), 0 0 24px rgba(0,229,255,.22), inset 0 0 0 1px rgba(0,229,255,.10) !important;
+}
+.passed-card.has-super-like::before {
+  inset: -2px !important;
+  border: 1px solid rgba(105,241,255,.76) !important;
+  box-shadow: 0 0 12px rgba(0,229,255,.2);
+}
