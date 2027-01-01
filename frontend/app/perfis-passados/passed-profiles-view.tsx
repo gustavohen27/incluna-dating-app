@@ -144,6 +144,7 @@ export default function PassedProfilesView() {
       if (actionError) throw actionError;
       setProfiles((current) => current.filter((item) => item.profile_id !== profile.profile_id));
       window.dispatchEvent(new Event("incluna:interactions-changed"));
+      window.dispatchEvent(new Event("incluna:super-likes-changed"));
       setNotice("Super Like sent. The profile was removed from Passed Profiles.");
     } catch (cause) {
       console.error("Could not send Super Like from passed profiles", cause);
