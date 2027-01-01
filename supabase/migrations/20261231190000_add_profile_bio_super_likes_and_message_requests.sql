@@ -386,11 +386,6 @@ begin
   insert into public.super_like_wallets(profile_id) values (v_sender)
     on conflict (profile_id) do nothing
     returning profile_id into v_created_wallet;
-  if v_created_wallet is not null then
-    insert into public.super_like_transactions(profile_id, amount, kind, external_reference)
-    values (v_sender, 3, 'welcome', 'welcome:v1')
-    on conflict (profile_id, external_reference) where external_reference is not null do nothing;
-  end if;
   select balance into v_balance from public.super_like_wallets where profile_id = v_sender for update;
   if v_balance < 1 then raise exception 'No Super Likes available' using errcode = 'P0001'; end if;
   if exists (select 1 from public.super_likes where from_profile_id = v_sender and to_profile_id = p_target_profile_id) then
@@ -937,8 +932,9 @@ security definer
 set search_path = ''
 as $function$
 begin
-  insert into public.super_like_transactions(profile_id, amount, kind)
-  values (new.profile_id, new.balance, 'welcome');
+  insert into public.super_like_transactions(profile_id, amount, kind, external_reference)
+  values (new.profile_id, new.balance, 'welcome', 'welcome:v1')
+  on conflict (profile_id, external_reference) where external_reference is not null do nothing;
   return new;
 end;
 $function$;
