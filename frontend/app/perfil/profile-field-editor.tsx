@@ -2,7 +2,6 @@
 
 import type { ProfileFieldDefinition } from "@/lib/profile-fields";
 import { useProfileChanges } from "./profile-changes";
-import { updateProfileSexuality } from "./actions";
 
 export function ProfileFieldEditor({ field }: { field: ProfileFieldDefinition }) {
   const { values, visibility, setFieldValue, setFieldVisibility, isSaving } = useProfileChanges();
@@ -11,9 +10,8 @@ export function ProfileFieldEditor({ field }: { field: ProfileFieldDefinition })
   const isKnownOption = field.options?.includes(value) ?? true;
   const isLocationManaged = field.id === "basics.city";
 
-  // Sexuality uses the same field layout as other profile attributes. Its
-  // sensitive-data handling remains enforced server-side and documented in
-  // the Terms; it is never made public unless the user explicitly chooses so.
+  // Sexuality is part of the shared profile changes batch. The server
+  // records explicit consent only when the user clicks "Save changes".
   if (field.id === "basics.sexuality") {
     return (
       <article className="profile-field" key={field.id}>
@@ -22,15 +20,13 @@ export function ProfileFieldEditor({ field }: { field: ProfileFieldDefinition })
           <small>{value ? "Private unless you choose Public" : "Optional · private by default"}</small>
         </div>
         <div className="profile-field-controls">
-          <div className="profile-field-editor">
-            <form action={updateProfileSexuality} className="profile-sexuality-form">
-              <select name="value" defaultValue={value} disabled={isSaving} aria-label="Sexuality"
-                onChange={(event) => event.currentTarget.form?.requestSubmit()}>
-                <option value="">Not provided</option>
-                {field.options?.map((option) => <option value={option} key={option}>{field.optionLabels?.[option] ?? option}</option>)}
-              </select>
-              <small className="profile-field-save-state">Changes save automatically.</small>
-            </form>
+          <div className="profile-field-editor profile-sexuality-editor">
+            <select id={`profile-${field.id}`} value={value} disabled={isSaving}
+              onChange={(event) => setFieldValue(field.id, event.target.value)} aria-label="Sexuality">
+              <option value="">Not provided</option>
+              {field.options?.map((option) => <option value={option} key={option}>{field.optionLabels?.[option] ?? option}</option>)}
+            </select>
+            <small className="profile-field-save-state">Saved when you click “Save changes”</small>
           </div>
           <div className="profile-field-privacy">
             <button className={"visibility-switch " + currentVisibility} type="button" role="switch"
