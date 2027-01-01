@@ -5053,3 +5053,5 @@ body{background:var(--paper)}
 .profile-card-actions-standard.is-compact .profile-action-circle { width: clamp(28px, 14cqw, 40px); height: clamp(28px, 14cqw, 40px); }
 .chat-request-actions .chat-request-open { color: #090914; background: var(--neon-gradient); }
 .chat-request-actions .chat-request-pending { color: var(--mint); font-size: 12px; font-weight: 700; }
+
+.chat-request-declined { display: inline-flex; align-items: center; min-height: 34px; padding: 0 11px; color: #f0a4b5; background: rgba(255,45,149,.08); border: 1px solid rgba(255,45,149,.25); border-radius: 9px; font-size: 12px; font-weight: 700; }
