@@ -1046,8 +1046,8 @@ export function ChatView() {
       <section className={"chat-layout" + (mobileConversationOpen ? " mobile-conversation-open" : "")}>
         <aside className="chat-matches-panel">
           <div className="chat-panel-heading">
-            <div><span className="eyebrow">{connectionTab === "matches" ? "YOUR CONNECTIONS" : "YOUR REQUESTS"}</span><h1>{connectionTab === "matches" ? "Matches" : "Requests"}</h1></div>
-            <div className="chat-heading-controls">
+            <div className="chat-heading-title">
+              <span className="eyebrow">{connectionTab === "matches" ? "YOUR CONNECTIONS" : "YOUR REQUESTS"}</span>
               <select className="chat-connection-select" aria-label="Choose connections list" value={connectionTab}
                 onChange={(event) => {
                   const nextTab = event.target.value as "matches" | "requests";
@@ -1065,6 +1065,8 @@ export function ChatView() {
                 <option value="matches">Matches</option>
                 <option value="requests">Requests ({messageRequests.length})</option>
               </select>
+            </div>
+            <div className="chat-heading-controls">
               <span className="chat-count">{connectionTab === "matches" ? activeMatches.length : messageRequests.length}</span>
             </div>
           </div>
@@ -1092,6 +1094,12 @@ export function ChatView() {
                 <button type="button" key={request.request_id}
                   className={"chat-match-item" + (selectedMessageRequest?.request_id === request.request_id ? " selected" : "")}
                   onClick={() => {
+                    if (request.status === "accepted" && request.conversation_id) {
+                      setSelectedMessageRequest(null);
+                      selectConversation(request.conversation_id);
+                      setConnectionTab("requests");
+                      return;
+                    }
                     setSelectedMessageRequest(request);
                     setSelectedRequestProfile(null);
                     setSelectedId(null);
@@ -1106,7 +1114,6 @@ export function ChatView() {
                   <span className="chat-match-copy">
                     <span className="chat-match-line"><strong>{name}</strong><time>{formatTime(request.created_at)}</time></span>
                     <span className="chat-match-preview">{request.initial_message}</span>
-                    <span className="chat-request-list-status">{request.direction === "incoming" ? "Wants to start a conversation" : request.status === "declined" ? "Request declined" : request.status === "accepted" ? "Accepted" : "Awaiting their response"}</span>
                   </span>
                 </button>
               );
