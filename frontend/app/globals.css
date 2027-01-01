@@ -5024,3 +5024,17 @@ body{background:var(--paper)}
   .chat-heading-controls { gap: 6px; }
   .chat-connection-select { max-width: 132px; font-size: 13px; }
 }
+
+.passed-card.has-super-like {
+  border: 1px solid rgba(0,229,255,.9);
+  box-shadow: 0 0 0 1px rgba(0,229,255,.22), 0 0 18px rgba(0,229,255,.09);
+}
+.passed-card.has-super-like::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: -1px;
+  border: 1px solid rgba(0,229,255,.45);
+  border-radius: inherit;
+  pointer-events: none;
+}
