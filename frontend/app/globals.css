@@ -5809,3 +5809,38 @@ body{background:var(--paper)}
     aspect-ratio: 16 / 9 !important;
   }
 }
+
+
+/* The four 58px actions plus their gaps need a genuinely wider card.
+   Use a 340px minimum track instead of squeezing two cards into narrow columns. */
+.app-shell .passed-content .passed-grid.relationship-list-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)) !important;
+  column-gap: 18px !important;
+  row-gap: 20px !important;
+  align-items: stretch !important;
+}
+.app-shell .passed-content .relationship-list-grid > .passed-card {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.app-shell .passed-content .relationship-list-grid .passed-card-body {
+  min-width: 0 !important;
+  padding: 13px !important;
+  box-sizing: border-box !important;
+}
+.app-shell .passed-content .relationship-list-grid .profile-card-actions-standard {
+  grid-template-columns: repeat(4, 58px) !important;
+  gap: 12px !important;
+  width: max-content !important;
+  max-width: 100% !important;
+}
+@media (max-width: 760px) {
+  .app-shell .passed-content .passed-grid.relationship-list-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    column-gap: 0 !important;
+    row-gap: 16px !important;
+  }
+  .app-shell .passed-content .relationship-list-grid .passed-card-body {
+    padding: 12px !important;
+  }
+}
