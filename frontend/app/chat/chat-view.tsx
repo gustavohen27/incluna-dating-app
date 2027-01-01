@@ -1068,7 +1068,7 @@ export function ChatView() {
                   setMobileConversationOpen(false);
                 }}>
                 <option value="matches">Matches</option>
-                <option value="requests">Requests ({messageRequests.length})</option>
+                <option value="requests">Requests</option>
               </select>
               <span className="chat-count">{connectionTab === "matches" ? activeMatches.length : messageRequests.length}</span>
             </div>
