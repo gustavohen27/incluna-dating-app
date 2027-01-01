@@ -40,9 +40,10 @@ export function DirectMessageModal({ profileId, profileName, onClose, onSent }: 
   const [error, setError] = useState("");
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [checkingConnection, setCheckingConnection] = useState(true);
+  const [connectionVerified, setConnectionVerified] = useState(false);
   const pendingSendRef = useRef<{ body: string; requestId: string } | null>(null);
   const validationError = validateMessage(draft);
-  const disabled = Boolean(validationError) || sending || checkingConnection;
+  const disabled = Boolean(validationError) || sending || checkingConnection || !connectionVerified;
 
   useEffect(() => {
     let active = true;
@@ -53,7 +54,10 @@ export function DirectMessageModal({ profileId, profileName, onClose, onSent }: 
         const match = (data ?? []).find((item: { other_profile_id?: unknown; conversation_id?: unknown }) =>
           item.other_profile_id === profileId && typeof item.conversation_id === "string"
         );
-        if (active) setConversationId(match?.conversation_id ?? null);
+        if (active) {
+          setConversationId(match?.conversation_id ?? null);
+          setConnectionVerified(true);
+        }
       } catch (cause) {
         if (active) setError(cause instanceof Error ? cause.message : "Could not verify this connection.");
       } finally {
