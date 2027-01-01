@@ -233,6 +233,7 @@ export function ChatView() {
   selectedIdRef.current = selectedId;
 
   const selectedConversation = conversations.find((item) => item.conversation_id === selectedId) ?? null;
+  const activeMatches = conversations.filter((conversation) => !messageRequests.some((request) => request.status === "accepted" && request.conversation_id === conversation.conversation_id));
 
   function openMessageMenu(messageId: number) {
     setConfirmDeleteMessageId(null);
@@ -1060,13 +1061,13 @@ export function ChatView() {
                 <option value="matches">Matches</option>
                 <option value="requests">Requests ({messageRequests.filter((item) => item.direction === "incoming").length})</option>
               </select>
-              <span className="chat-count">{connectionTab === "matches" ? conversations.length : messageRequests.filter((item) => item.direction === "incoming").length}</span>
+              <span className="chat-count">{connectionTab === "matches" ? activeMatches.length : messageRequests.filter((item) => item.direction === "incoming").length}</span>
             </div>
           </div>
           <div className="chat-matches-list">
             {loading ? <div className="chat-empty-state">Loading…</div> : connectionTab === "matches" ? (
-              conversations.length === 0 ? <div className="chat-empty-state"><span className="chat-empty-icon">✳</span><strong>Your Matches will appear here.</strong><span>When you have a mutual connection, you will be able to chat.</span></div> :
-              conversations.map((conversation) => {
+              activeMatches.length === 0 ? <div className="chat-empty-state"><span className="chat-empty-icon">✳</span><strong>Your Matches will appear here.</strong><span>When you have a mutual connection, you will be able to chat.</span></div> :
+              activeMatches.map((conversation) => {
                 const name = displayName(conversation);
                 return (
                   <button type="button" key={conversation.conversation_id} className={"chat-match-item" + (selectedId === conversation.conversation_id ? " selected" : "")} onClick={() => selectConversation(conversation.conversation_id)} aria-pressed={selectedId === conversation.conversation_id}>
