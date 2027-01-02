@@ -933,8 +933,16 @@ export default function HomePage() {
       setActionNotice("");
       setSearchMessage(results.length ? results.length + " profile(s) found with compatible public information." : "No public profiles found with these criteria. Try broadening your filters.");
     } catch (error) {
-      console.error("Discovery search failed", error);
-      const message = error instanceof Error ? error.message : String(error);
+      const errorDetails = error && typeof error === "object" ? error as { message?: unknown; code?: unknown } : null;
+      const message = error instanceof Error
+        ? error.message
+        : typeof errorDetails?.message === "string"
+          ? errorDetails.message
+          : String(error);
+      console.error("Discovery search failed", {
+        message,
+        code: typeof errorDetails?.code === "string" ? errorDetails.code : undefined,
+      });
       setSearchMessage(message.includes("Set your location")
         ? "Set your location in your profile before filtering by distance."
         : "Could not complete the search right now. Please try again.");
