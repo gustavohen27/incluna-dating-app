@@ -190,6 +190,30 @@ export function ProfileLocationPicker({
     }
   }
 
+  async function removeSavedLocation() {
+    if (mode !== "profile" || busy) return;
+    setBusy(true);
+    setStatus("Removing saved location...");
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.rpc("remove_my_profile_location");
+      if (error) throw error;
+      setCity("");
+      setState("");
+      setCountryCode("");
+      setCoordinates(null);
+      setSource(null);
+      setSuggestions([]);
+      setLocationQuery("");
+      window.dispatchEvent(new CustomEvent("incluna:profile-location-updated", { detail: { city: "" } }));
+      setStatus("Location removed. You can add it again at any time.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not remove your location.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function searchCurrentLocation() {
     if (!navigator.geolocation) {
       setStatus("This browser does not support GPS location. Enter the place you want and select “Search location”.");
@@ -263,6 +287,11 @@ export function ProfileLocationPicker({
           <input type="hidden" name="location_country_code" value={countryCode} />
           <input type="hidden" name="location_source" value={source ?? ""} />
         </>
+      )}
+      {mode === "profile" && (city || coordinates || source) && (
+        <button type="button" className="profile-location-remove-button" onClick={() => void removeSavedLocation()} disabled={busy}>
+          Remove my location
+        </button>
       )}
       <p className={"profile-location-status " + (coordinates ? "is-confirmed" : "")} role="status" aria-live="polite">{status}</p>
       <small className="profile-location-attribution">Geocoding by <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>.</small>

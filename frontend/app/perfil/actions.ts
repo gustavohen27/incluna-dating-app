@@ -6,6 +6,30 @@ import { createClient } from "@/lib/supabase/server";
 import { PROFILE_FIELDS_BY_ID } from "@/lib/profile-fields";
 import { PHOTO_CONSENT_VERSION } from "@/lib/auth/constants";
 
+export async function updateProfileBio(formData: FormData) {
+  const rawBio = formData.get("bio");
+  if (typeof rawBio !== "string") redirect("/perfil?bio_error=validation");
+  const bio = rawBio.trim();
+  const rawVisibility = formData.get("bio_public");
+  if (rawVisibility !== null && rawVisibility !== "on") redirect("/perfil?bio_error=validation");
+  const isPublic = rawVisibility === "on";
+  if (bio.length > 500 || /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(bio)) {
+    redirect("/perfil?bio_error=validation");
+  }
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) redirect("/login");
+  const { error } = await supabase.rpc("update_my_profile_bio", {
+    p_bio: bio,
+    p_is_public: isPublic,
+  });
+  if (error) redirect("/perfil?bio_error=save");
+  revalidatePath("/perfil");
+  revalidatePath("/perfil/visualizar");
+  revalidatePath("/");
+  redirect("/perfil?bio_saved=1");
+}
+
 export async function updateBasicFieldVisibility(formData: FormData) {
   const fieldId = String(formData.get("field_id") ?? "");
   const visibility = String(formData.get("visibility") ?? "");
@@ -71,46 +95,6 @@ export async function updateProfileField(formData: FormData) {
   });
 
   if (error) redirect("/perfil?error=save");
-
-  revalidatePath("/perfil");
-  redirect("/perfil?saved=1");
-}
-
-
-export async function updatePhotoVisibility(formData: FormData) {
-  const photoIdRaw = String(formData.get("photo_id") ?? "");
-  const isPublicRaw = String(formData.get("is_public") ?? "");
-
-  if (!/^[0-9]+$/.test(photoIdRaw) || !["true", "false"].includes(isPublicRaw)) {
-    redirect("/perfil?photo_error=visibility");
-  }
-
-  const photoId = Number(photoIdRaw);
-  if (!Number.isSafeInteger(photoId) || photoId < 1) {
-    redirect("/perfil?photo_error=visibility");
-  }
-
-  const supabase = await createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) redirect("/login");
-
-  const { data: profile, error: profileError } = await supabase
-    .from("people")
-    .select("id")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (profileError || !profile) redirect("/perfil?photo_error=visibility");
-
-  const { data: updatedPhoto, error } = await supabase
-    .from("profile_photos")
-    .update({ is_public: isPublicRaw === "true" })
-    .eq("id", photoId)
-    .eq("profile_id", profile.id)
-    .select("id")
-    .maybeSingle();
-
-  if (error || !updatedPhoto) redirect("/perfil?photo_error=visibility");
 
   revalidatePath("/perfil");
   redirect("/perfil?saved=1");

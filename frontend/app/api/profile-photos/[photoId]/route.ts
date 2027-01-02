@@ -42,12 +42,8 @@ export async function GET(
   );
   if (sessionError || sessionIsActive !== true) return unavailable();
 
-  const { data: profile, error: profileError } = await supabase
-    .from("people")
-    .select("id")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
+  const { data: profileRows, error: profileError } = await supabase.rpc("get_my_profile");
+  const profile = (profileRows ?? [])[0] as { id: number } | undefined;
   if (profileError || !profile) return unavailable();
 
   // RLS limits this lookup to the signed-in user's own photo records.
@@ -139,11 +135,8 @@ export async function DELETE(
   const { data: sessionIsActive, error: sessionError } = await supabase.rpc("session_is_active");
   if (sessionError || sessionIsActive !== true) return unavailable();
 
-  const { data: profile, error: profileError } = await supabase
-    .from("people")
-    .select("id")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  const { data: profileRows, error: profileError } = await supabase.rpc("get_my_profile");
+  const profile = (profileRows ?? [])[0] as { id: number } | undefined;
   if (profileError || !profile) return unavailable();
 
   const { data: photo, error: photoError } = await supabase

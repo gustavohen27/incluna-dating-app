@@ -5,19 +5,24 @@ on:
   push:
     branches:
       - security/profile-photo-integration
+      - integration/social-features-selective
   pull_request:
 
 permissions:
   contents: read
+
+concurrency:
+  group: delete-account-tests-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   deno-tests:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Setup Deno
-        uses: denoland/setup-deno@v2
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
           deno-version: v2.x
       - name: Run deletion unit and concurrency tests
@@ -25,3 +30,4 @@ jobs:
           deno test supabase/functions/delete-account/account_deletion_test.ts
           deno test supabase/functions/delete-account/storage_inventory_test.ts
           deno test supabase/functions/delete-account/deletion_lock_test.ts
+          deno test supabase/functions/delete-account/request_body_test.ts

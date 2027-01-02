@@ -12,11 +12,23 @@ export default async function OwnProfilePreviewPage() {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) redirect("/login");
 
-  const { data: profile, error } = await supabase.from("people")
-    .select("id, data, visibility")
-    .eq("user_id", user.id)
-    .maybeSingle();
-  if (error) throw new Error("Could not load your profile.");
+  const { data: profileRows, error: profileError } = await supabase.rpc("get_my_profile");
+  if (profileError) {
+    console.error("Could not securely load your profile preview", {
+      code: profileError.code,
+      message: profileError.message,
+      details: profileError.details,
+      hint: profileError.hint,
+    });
+    throw new Error("Could not securely load your profile.");
+  }
+
+  const profile = (profileRows ?? [])[0] as {
+    id: number;
+    data: Record<string, unknown> | null;
+    visibility: Record<string, string> | null;
+    is_verified: boolean | null;
+  } | undefined;
   if (!profile) redirect("/onboarding");
 
   const data = (profile.data ?? {}) as Record<string, unknown>;
@@ -34,7 +46,7 @@ export default async function OwnProfilePreviewPage() {
   });
   const name = typeof data.Name === "string" && data.Name.trim() ? data.Name : "Your profile";
   const age = typeof data.Age === "number" || typeof data.Age === "string" ? data.Age : null;
-  return <ProfileViewer name={name} age={age} ownProfile photos={(photos ?? []).map((photo) => ({
+  return <ProfileViewer name={name} age={age} verified={profile.is_verified === true} bio={typeof data.Bio === "string" ? data.Bio : null} ownProfile photos={(photos ?? []).map((photo) => ({
     src: "/api/profile-photos/" + photo.id,
     label: "Your profile photo " + (photo.position + 1),
   }))} fields={fields} />;

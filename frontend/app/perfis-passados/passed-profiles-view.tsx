@@ -7,7 +7,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { formatLocationDistance } from "@/lib/location-distance";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
+import { ProfileCardActions } from "@/app/components/profile-card-actions";
 import MobileCardNavigation from "@/app/components/mobile-card-navigation";
+import { SuperLikesBalance } from "@/app/components/super-likes-balance";
 
 type PassedProfile = {
   profile_id: number;
@@ -41,7 +43,8 @@ export default function PassedProfilesView() {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Session not found.");
-      const { data: ownProfile, error: ownProfileError } = await supabase.from("people").select("id").eq("user_id", user.id).maybeSingle();
+      const { data: profileRows, error: ownProfileError } = await supabase.rpc("get_my_profile");
+      const ownProfile = (profileRows ?? [])[0] as { id: number } | undefined;
       if (ownProfileError || !ownProfile) throw new Error("Profile not found.");
       setOwnProfileId(Number(ownProfile.id));
       const { data, error: passError } = await supabase.rpc("list_passed_profiles");
@@ -50,7 +53,7 @@ export default function PassedProfilesView() {
       const [{ data: photoData, error: photoError }, { data: distanceRows, error: distanceError }] = items.length === 0
         ? [{ data: [], error: null }, { data: [], error: null }]
         : await Promise.all([
-            supabase.rpc("discover_profile_photos"),
+            supabase.rpc("discover_profile_photos_for_profiles", { p_profile_ids: items.map((item) => item.profile_id) }),
             supabase.rpc("get_profile_distances", { p_profile_ids: items.map((item) => item.profile_id) }),
           ]);
       if (photoError) throw photoError;
@@ -109,28 +112,32 @@ export default function PassedProfilesView() {
       });
       if (likeError) throw likeError;
 
-      const { data: { user } } = await supabase.auth.getUser();
-      let matched = false;
-      if (user) {
-        const { data: ownProfile } = await supabase.from("people").select("id").eq("user_id", user.id).maybeSingle();
-        if (ownProfile?.id) {
-          const { data: reciprocal } = await supabase
-            .from("likes")
-            .select("from_id")
-            .eq("from_id", profile.profile_id)
-            .eq("to_id", ownProfile.id)
-            .maybeSingle();
-          matched = Boolean(reciprocal);
-        }
-      }
       setProfiles((current) => current.filter((item) => item.profile_id !== profile.profile_id));
-      setNotice(matched ? "It is a Match! You liked each other." : "Like sent. The profile was removed from your passed list.");
+      window.dispatchEvent(new Event("incluna:interactions-changed"));
+      setNotice("Like sent. The profile was removed from your passed list.");
     } catch (cause) {
       console.error("Could not like passed profile", cause);
       setError("Could not send the like. The profile remains on your list.");
     } finally {
       setActingId(null);
     }
+  }
+
+  async function superLikeProfile(profile: PassedProfile) {
+    if (actingId !== null) return;
+    setActingId(profile.profile_id); setNotice(""); setError("");
+    try {
+      const supabase = createClient();
+      const { error: actionError } = await supabase.rpc("send_super_like_from_passed_profile", { p_target_profile_id: profile.profile_id });
+      if (actionError) throw actionError;
+      setProfiles((current) => current.filter((item) => item.profile_id !== profile.profile_id));
+      window.dispatchEvent(new Event("incluna:interactions-changed"));
+      window.dispatchEvent(new Event("incluna:super-likes-changed"));
+      setNotice("");
+    } catch (cause) {
+      console.error("Could not send Super Like from passed profiles", cause);
+      setError(cause instanceof Error && cause.message.includes("No Super Likes available") ? "No Super Likes remaining." : "Could not send your Super Like. Please try again.");
+    } finally { setActingId(null); }
   }
 
   async function restoreProfile(profile: PassedProfile) {
@@ -145,6 +152,7 @@ export default function PassedProfilesView() {
       });
       if (restoreError) throw restoreError;
       setProfiles((current) => current.filter((item) => item.profile_id !== profile.profile_id));
+      window.dispatchEvent(new Event("incluna:interactions-changed"));
       setNotice("Profile restored. It may appear again when you refresh Discover.");
     } catch (cause) {
       console.error("Could not restore passed profile", cause);
@@ -193,7 +201,7 @@ export default function PassedProfilesView() {
         <header className="topbar">
           <div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Passed Profiles</div>
           <div className="topbar-right">
-            <button className="messages-link" type="button" disabled aria-label="Messages — coming soon" title="Global chat — coming soon">Messages <span aria-hidden="true">✉</span></button>
+            <SuperLikesBalance /><Link className="messages-link" href="/chat">Messages <span aria-hidden="true">✉</span></Link>
             <Link className="profile-link" href="/perfil">Profile <span>↗</span></Link>
             <Link className="settings-link" href="/configuracoes" aria-label="Settings" title="Settings">⚙</Link>
           </div>
@@ -227,7 +235,6 @@ export default function PassedProfilesView() {
                 const details = [profile.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
                 const photoPath = photos[profile.profile_id];
                 const photoUrl = photoPath ? "/api/discovery-photos?path=" + encodeURIComponent(photoPath) : null;
-                const busy = actingId === profile.profile_id;
                 return (
                   <article className="passed-card" key={profile.profile_id}>
                     <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={ownProfileId} context="passed" disabled={actingId !== null} onComplete={(action) => { if (action === "block") setProfiles((current) => current.filter((item) => item.profile_id !== profile.profile_id)); }} />
@@ -243,12 +250,11 @@ export default function PassedProfilesView() {
                         {details && <span>{details}</span>}
                       </div>
                       <div className="passed-card-actions">
-                        <button className="passed-like-button" type="button" onClick={() => void likeProfile(profile)} disabled={actingId !== null}>
-                          {busy ? "Please wait..." : "♡ Like"}
-                        </button>
-                        <button className="passed-restore-button" type="button" onClick={() => void restoreProfile(profile)} disabled={actingId !== null}>
-                          Restore
-                        </button>
+                        <ProfileCardActions compact disabled={actingId !== null}
+                          onPass={() => void restoreProfile(profile)}
+                          onSuperLike={() => void superLikeProfile(profile)}
+                          onLike={() => void likeProfile(profile)}
+                          onMessage={() => window.location.assign("/chat?requestProfileId=" + encodeURIComponent(String(profile.profile_id)))} />
                       </div>
                     </div>
                   </article>

@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { DonationNavLink } from "@/app/components/donation-nav-link";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
 import { MessageReportButton } from "./message-report-button";
+import { SuperLikesBalance } from "@/app/components/super-likes-balance";
 
 type ChatConversation = {
   conversation_id: string;
@@ -16,6 +17,8 @@ type ChatConversation = {
   last_message_at: string;
   unread_count: number;
 };
+
+type ChatMessageRequest = { request_id: string; other_profile_id: number; other_public_data: Record<string, unknown>; initial_message: string; created_at: string; direction: "incoming" | "outgoing"; status: "pending" | "accepted" | "declined"; conversation_id: string | null };
 
 type ChatMessage = {
   id: number;
@@ -61,44 +64,24 @@ function messageTime(value: string) {
   return new Date(value).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 }
 
-function readBroadcastMessage(value: unknown): ChatMessage | null {
+function readBroadcastMessageNotice(value: unknown): { conversation_id: string; sender_profile_id: number } | null {
   if (!value || typeof value !== "object") return null;
   const event = value as {
-    payload?: { record?: unknown; new?: unknown };
+    payload?: { record?: unknown };
     record?: unknown;
-    new?: unknown;
   };
-  const candidate = event.payload?.record ?? event.payload?.new ?? event.record ?? event.new;
+  const candidate = event.payload?.record ?? event.record;
   if (!candidate || typeof candidate !== "object") return null;
-  const message = candidate as Partial<ChatMessage>;
-  const id = typeof message.id === "string" || typeof message.id === "number"
-    ? Number(message.id)
-    : Number.NaN;
-  const body = message.body;
-  const createdAt = message.created_at;
-
-  // Treat Realtime payloads as untrusted input even though the server is the
-  // intended publisher. Reject malformed or oversized events before state/DOM.
+  const notice = candidate as { conversation_id?: unknown; sender_profile_id?: unknown };
   if (
-    !Number.isSafeInteger(id) || id <= 0 ||
-    typeof message.conversation_id !== "string" ||
-    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(message.conversation_id) ||
-    typeof message.sender_profile_id !== "number" ||
-    !Number.isSafeInteger(message.sender_profile_id) || message.sender_profile_id <= 0 ||
-    typeof body !== "string" || !body.trim() ||
-    body.length > 4000 || new TextEncoder().encode(body).byteLength > 16000 ||
-    /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(body) ||
-    typeof createdAt !== "string" || !Number.isFinite(Date.parse(createdAt))
+    typeof notice.conversation_id !== "string" ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(notice.conversation_id) ||
+    typeof notice.sender_profile_id !== "number" ||
+    !Number.isSafeInteger(notice.sender_profile_id) || notice.sender_profile_id <= 0
   ) return null;
-
   return {
-    id,
-    conversation_id: message.conversation_id,
-    sender_profile_id: message.sender_profile_id,
-    body,
-    created_at: createdAt,
-    is_deleted: false,
-    deleted_at: null,
+    conversation_id: notice.conversation_id,
+    sender_profile_id: notice.sender_profile_id,
   };
 }
 
@@ -187,9 +170,15 @@ export function ChatView() {
   const supabase = useMemo(() => createClient(), []);
   const [profileId, setProfileId] = useState<number | null>(null);
   const [conversations, setConversations] = useState<ChatConversation[]>([]);
+  const [messageRequests, setMessageRequests] = useState<ChatMessageRequest[]>([]);
+  const [connectionTab, setConnectionTab] = useState<"matches" | "requests">("matches");
+  const [selectedRequestProfile, setSelectedRequestProfile] = useState<{ profile_id: number; public_data: Record<string, unknown> } | null>(null);
+  const [selectedMessageRequest, setSelectedMessageRequest] = useState<ChatMessageRequest | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
+  const [requestNotice, setRequestNotice] = useState("");
+  const [busyRequestId, setBusyRequestId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
@@ -225,6 +214,7 @@ export function ChatView() {
   selectedIdRef.current = selectedId;
 
   const selectedConversation = conversations.find((item) => item.conversation_id === selectedId) ?? null;
+  const activeMatches = conversations.filter((conversation) => !messageRequests.some((request) => request.status === "accepted" && request.conversation_id === conversation.conversation_id));
 
   function openMessageMenu(messageId: number) {
     setConfirmDeleteMessageId(null);
@@ -232,23 +222,36 @@ export function ChatView() {
   }
 
   const loadConversations = useCallback(async () => {
-    const { data, error: queryError } = await supabase.rpc("list_my_conversations");
+    const [{ data, error: queryError }, { data: requestData, error: requestError }] = await Promise.all([
+      supabase.rpc("list_my_conversations"),
+      supabase.rpc("list_my_message_requests"),
+    ]);
     if (queryError) throw queryError;
+    if (requestError) throw requestError;
     const rows = (data ?? []) as ChatConversation[];
+    const requestRows = (requestData ?? []) as ChatMessageRequest[];
     setConversations(rows);
+    setMessageRequests(requestRows);
     const requestedProfileId = requestedProfileIdRef.current;
     const requestedConversation = requestedProfileId === null ? null : rows.find((row) => row.other_profile_id === requestedProfileId);
-    if (requestedConversation) setMobileConversationOpen(true);
-    setSelectedId((current) => requestedConversation?.conversation_id ?? (current && rows.some((row) => row.conversation_id === current)
+    if (requestedConversation) {
+      setSelectedRequestProfile(null);
+      setMobileConversationOpen(true);
+    } else if (requestedProfileId !== null) {
+      setSelectedId(null);
+      setSelectedRequestProfile((current) => current?.profile_id === requestedProfileId ? current : null);
+      setMobileConversationOpen(true);
+    }
+    setSelectedId((current) => requestedConversation?.conversation_id ?? (requestedProfileId !== null && !requestedConversation ? null : current && rows.some((row) => row.conversation_id === current)
       ? current
-      : rows[0]?.conversation_id ?? null));
-    if (!rows.length) {
+      : (!isMobile ? rows[0]?.conversation_id ?? null : null)));
+    if (!rows.length && !requestRows.length && requestedProfileId === null) {
       setMessages([]);
       setSelectedId(null);
       setMobileConversationOpen(false);
     }
     return rows;
-  }, [supabase]);
+  }, [supabase, isMobile]);
 
   const loadMessages = useCallback(async (conversationId: string, before?: { createdAt: string; id: number }) => {
     const { data, error: queryError } = await supabase.rpc("list_conversation_messages", {
@@ -285,22 +288,61 @@ export function ChatView() {
     let active = true;
     async function initialize() {
       try {
-        const requestedProfileId = Number(new URLSearchParams(window.location.search).get("profileId"));
-        requestedProfileIdRef.current = !window.matchMedia("(max-width: 760px)").matches && Number.isSafeInteger(requestedProfileId) && requestedProfileId > 0 ? requestedProfileId : null;
+        const query = new URLSearchParams(window.location.search);
+        const requestProfileId = Number(query.get("requestProfileId"));
+        const requestedProfileId = Number(query.get("profileId"));
+        const validRequestProfileId = Number.isSafeInteger(requestProfileId) && requestProfileId > 0 ? requestProfileId : null;
+        requestedProfileIdRef.current = validRequestProfileId ?? (!window.matchMedia("(max-width: 760px)").matches && Number.isSafeInteger(requestedProfileId) && requestedProfileId > 0 ? requestedProfileId : null);
         const { data: authData, error: authError } = await supabase.auth.getUser();
         if (authError || !authData.user) {
           window.location.assign("/login?next=/chat");
           return;
         }
-        const { data: profile, error: profileError } = await supabase
-          .from("people")
-          .select("id")
-          .eq("user_id", authData.user.id)
-          .maybeSingle();
+        const { data: profileRows, error: profileError } = await supabase.rpc("get_my_profile");
+        const profile = (profileRows ?? [])[0] as { id: number } | undefined;
         if (profileError || !profile) throw new Error("Could not find your profile.");
         if (!active) return;
         setProfileId(Number(profile.id));
-        await loadConversations();
+        const loadedConversations = await loadConversations();
+        if (validRequestProfileId !== null) {
+          const { data: requestRows, error: requestsError } = await supabase.rpc("list_my_message_requests");
+          if (requestsError) throw requestsError;
+          const requests = (requestRows ?? []) as ChatMessageRequest[];
+          const matchingRequest = requests.find((request) => request.other_profile_id === validRequestProfileId);
+          const existing = loadedConversations.find((row) => row.other_profile_id === validRequestProfileId);
+          if (matchingRequest?.status === "accepted" && matchingRequest.conversation_id) {
+            setConnectionTab("requests");
+            setSelectedMessageRequest(null);
+            setSelectedRequestProfile(null);
+            setSelectedId(matchingRequest.conversation_id);
+            setMobileConversationOpen(true);
+          } else if (matchingRequest) {
+            setConnectionTab("requests");
+            setSelectedMessageRequest(matchingRequest);
+            setSelectedRequestProfile(null);
+            setSelectedId(null);
+            selectedIdRef.current = null;
+            setMessages([]);
+            messagesConversationIdRef.current = null;
+            setMobileConversationOpen(true);
+          } else if (existing) {
+            setConnectionTab("matches");
+            setSelectedRequestProfile(null);
+            setSelectedId(existing.conversation_id);
+            setMobileConversationOpen(true);
+          } else {
+            const { data: targetRows, error: targetError } = await supabase.rpc("get_profile_for_message_request", { p_profile_id: validRequestProfileId });
+            if (targetError) throw targetError;
+            const target = ((targetRows ?? []) as Array<{ profile_id: number; public_data: Record<string, unknown> }>)[0];
+            if (!target) throw new Error("This profile is no longer available for a message request.");
+            setSelectedRequestProfile(target);
+            setSelectedMessageRequest(null);
+            setSelectedId(null);
+            selectedIdRef.current = null;
+            setConnectionTab("requests");
+            setMobileConversationOpen(true);
+          }
+        }
       } catch (cause) {
         if (active) setError(cause instanceof Error ? cause.message : "Could not load the chat.");
       } finally {
@@ -431,26 +473,30 @@ export function ChatView() {
         return;
       }
       if (eventName !== "message") return;
-      const incoming = readBroadcastMessage(payload);
-      if (!incoming) return;
+      const notice = readBroadcastMessageNotice(payload);
+      if (!notice) return;
       const openConversationId = selectedIdRef.current;
-      if (incoming.conversation_id === openConversationId && (!isMobile || mobileConversationOpen)) {
-        // Do not append an event to the previous conversation's array while
-        // the newly selected conversation is still loading its first page.
-        if (messagesConversationIdRef.current !== incoming.conversation_id) {
-          void loadMessages(incoming.conversation_id).catch((cause) => {
-            setError(cause instanceof Error ? cause.message : "Could not sync messages.");
-          });
-          return;
-        }
+      if (notice.conversation_id === openConversationId && (!isMobile || mobileConversationOpen)) {
         const wasNearBottom = isNearBottomRef.current;
         shouldAutoScrollRef.current = wasNearBottom;
-        if (!wasNearBottom && incoming.sender_profile_id !== profileId) setHasNewMessages(true);
-        setMessages((current) => current.some((item) => item.id === incoming.id) ? current : [...current, incoming]);
-        if (incoming.sender_profile_id !== profileId) {
-          void supabase.rpc("mark_conversation_read", { p_conversation_id: incoming.conversation_id }).then(() => loadConversations());
-          return;
-        }
+        if (!wasNearBottom && notice.sender_profile_id !== profileId) setHasNewMessages(true);
+
+        // The broadcast carries no message content. Fetch it through the
+        // session- and participant-authorized RPC instead.
+        void loadMessages(notice.conversation_id)
+          .then(async () => {
+            if (notice.sender_profile_id !== profileId) {
+              const { error: readError } = await supabase.rpc("mark_conversation_read", {
+                p_conversation_id: notice.conversation_id,
+              });
+              if (readError) throw readError;
+            }
+            await loadConversations();
+          })
+          .catch((cause) => {
+            setError(cause instanceof Error ? cause.message : "Could not sync messages.");
+          });
+        return;
       }
       void loadConversations();
     };
@@ -567,6 +613,21 @@ export function ChatView() {
     }
 
     const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") {
+        connected = false;
+        if (retryTimer) clearTimeout(retryTimer);
+        retryTimer = null;
+        if (fallbackTimer) clearInterval(fallbackTimer);
+        fallbackTimer = null;
+        if (channel) {
+          const signedOutChannel = channel;
+          channel = null;
+          void supabase.removeChannel(signedOutChannel);
+        }
+        if (active) window.location.assign("/login?next=/chat");
+        return;
+      }
+
       const accessToken = session?.access_token;
       if (!accessToken || (event !== "TOKEN_REFRESHED" && event !== "SIGNED_IN" && event !== "INITIAL_SESSION")) return;
       // Defer until the auth callback releases its internal lock.
@@ -577,10 +638,56 @@ export function ChatView() {
     authSubscription = authListener.subscription;
 
     const handleOnline = () => scheduleReconnect(true);
+    async function validateSessionAndRefresh(): Promise<boolean> {
+      let sessionIsActive: boolean | null = null;
+      try {
+        const { data, error: sessionCheckError } = await supabase.rpc("session_is_active");
+        if (sessionCheckError) throw sessionCheckError;
+        sessionIsActive = data === true;
+      } catch (error) {
+        if (!active) return false;
+        console.error("Could not verify chat session; temporarily closing Realtime access", error);
+        connected = false;
+        if (retryTimer) clearTimeout(retryTimer);
+        retryTimer = null;
+        if (channel) {
+          const unverifiedChannel = channel;
+          channel = null;
+          await supabase.removeChannel(unverifiedChannel);
+        }
+        setError("Could not verify your session because of a temporary connection problem. Retrying automatically…");
+        return false;
+      }
+      if (!active) return false;
+      if (sessionIsActive !== true) {
+        connected = false;
+        if (retryTimer) clearTimeout(retryTimer);
+        retryTimer = null;
+        if (fallbackTimer) clearInterval(fallbackTimer);
+        fallbackTimer = null;
+        if (channel) {
+          const revokedChannel = channel;
+          channel = null;
+          await supabase.removeChannel(revokedChannel);
+        }
+        window.location.assign("/login?next=/chat");
+        return false;
+      }
+      await refreshChatAfterRealtimeConnect();
+      return true;
+    }
+
     const handleVisibility = () => {
       if (document.visibilityState !== "visible") return;
-      if (!connected) scheduleReconnect(true);
-      else void refreshChatAfterRealtimeConnect().catch(() => undefined);
+      if (!connected) {
+        void validateSessionAndRefresh()
+          .then((sessionIsActive) => {
+            if (sessionIsActive) scheduleReconnect(true);
+          })
+          .catch(() => undefined);
+      } else {
+        void validateSessionAndRefresh().catch(() => undefined);
+      }
     };
     window.addEventListener("online", handleOnline);
     window.addEventListener("focus", handleVisibility);
@@ -591,9 +698,17 @@ export function ChatView() {
     // while the channel reports SUBSCRIBED.
     fallbackTimer = setInterval(() => {
       if (document.visibilityState !== "visible") return;
-      void refreshChatAfterRealtimeConnect()
-        .then(() => {
-          setError((current) => current === "The real-time connection was interrupted. Trying to reconnect…" ? "" : current);
+      void validateSessionAndRefresh()
+        .then((sessionIsActive) => {
+          if (sessionIsActive) {
+            setError((current) =>
+              current === "The real-time connection was interrupted. Trying to reconnect…" ||
+              current === "Could not verify your session because of a temporary connection problem. Retrying automatically…"
+                ? ""
+                : current
+            );
+            if (!connected) scheduleReconnect(true);
+          }
         })
         .catch(() => undefined);
     }, 10000);
@@ -709,6 +824,10 @@ export function ChatView() {
   }, [messages.length, selectedId, loadingMessages]);
 
   function selectConversation(conversationId: string) {
+    setConnectionTab("matches");
+    requestedProfileIdRef.current = null;
+    setSelectedRequestProfile(null);
+    setSelectedMessageRequest(null);
     setMessages([]);
     messagesConversationIdRef.current = null;
     shouldAutoScrollRef.current = true;
@@ -721,6 +840,11 @@ export function ChatView() {
   }
 
   function backToMatches() {
+    // Preserve the active inbox: accepted request conversations return to Requests.
+    requestedProfileIdRef.current = null;
+    window.history.replaceState({}, "", "/chat");
+    setSelectedRequestProfile(null);
+    setSelectedMessageRequest(null);
     setMobileConversationOpen(false);
     setSelectedId(null);
     selectedIdRef.current = null;
@@ -812,13 +936,67 @@ export function ChatView() {
     }
   }
 
+  async function respondToRequest(request: ChatMessageRequest, accept: boolean) {
+    if (busyRequestId !== null) return;
+    setBusyRequestId(request.request_id);
+    setError("");
+    setRequestNotice("");
+    try {
+      const { data: conversationId, error: responseError } = await supabase.rpc("respond_to_message_request", {
+        p_request_id: request.request_id,
+        p_accept: accept,
+      });
+      if (responseError) throw responseError;
+      await loadConversations();
+      if (accept && typeof conversationId === "string") {
+        setSelectedMessageRequest(null);
+        selectConversation(conversationId);
+        setConnectionTab("requests");
+        setRequestNotice("Request accepted. You can continue the conversation here in Requests.");
+      } else {
+        setSelectedMessageRequest((current) => current?.request_id === request.request_id ? { ...current, status: "declined" } : current);
+        setRequestNotice("Message request declined.");
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not update this message request.");
+    } finally {
+      setBusyRequestId(null);
+    }
+  }
+
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const body = draft.trim();
-    if (!selectedId || !body || sending || body.length > 4000) return;
+    if ((!selectedId && !selectedRequestProfile) || !body || sending || body.length > 4000) return;
+    if (!selectedId && selectedRequestProfile) {
+      setSending(true);
+      setError("");
+      try {
+        const { error: requestError } = await supabase.rpc("create_message_request", {
+          p_target_profile_id: selectedRequestProfile.profile_id,
+          p_body: body,
+        });
+        if (requestError) throw requestError;
+        setDraft("");
+        setRequestNotice("Message request sent. They can accept it to start a conversation.");
+        setSelectedRequestProfile(null);
+        requestedProfileIdRef.current = null;
+        setConnectionTab("requests");
+        setMobileConversationOpen(false);
+        await loadConversations();
+        window.history.replaceState({}, "", "/chat");
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : "Could not send this message request.");
+      } finally {
+        setSending(false);
+      }
+      return;
+    }
+    const conversationId = selectedConversation?.conversation_id;
+    if (!conversationId) return;
     setSending(true);
     setError("");
-    const pendingStorageKey = "incluna-chat-pending-send:" + selectedId;
+    const pendingStorageKey = "incluna-chat-pending-send:" + conversationId;
     let storedPending: { conversationId?: string; body?: string; requestId?: string } | null = null;
     try {
       const rawPending = window.sessionStorage.getItem(pendingStorageKey);
@@ -826,15 +1004,15 @@ export function ChatView() {
     } catch {
       storedPending = null;
     }
-    const pending = pendingSendRef.current?.conversationId === selectedId
+    const pending = pendingSendRef.current?.conversationId === conversationId
       ? pendingSendRef.current
       : storedPending;
-    const requestId = pending?.conversationId === selectedId
+    const requestId = pending?.conversationId === conversationId
       && pending.body === body
       && typeof pending.requestId === "string"
       ? pending.requestId
       : window.crypto.randomUUID();
-    pendingSendRef.current = { conversationId: selectedId, body, requestId };
+    pendingSendRef.current = { conversationId: conversationId, body, requestId };
     try {
       window.sessionStorage.setItem(pendingStorageKey, JSON.stringify(pendingSendRef.current));
     } catch {
@@ -842,17 +1020,17 @@ export function ChatView() {
     }
     try {
       const { data, error: sendError } = await supabase.rpc("send_message", {
-        p_conversation_id: selectedId,
+        p_conversation_id: conversationId,
         p_body: body,
         p_client_request_id: requestId,
       });
       if (sendError) throw sendError;
       const sent = (data as ChatMessage[] | null)?.[0];
-      if (sent && selectedIdRef.current === selectedId && messagesConversationIdRef.current === selectedId) {
+      if (sent && selectedIdRef.current === conversationId && messagesConversationIdRef.current === conversationId) {
         shouldAutoScrollRef.current = true;
         setHasNewMessages(false);
         setMessages((current) => {
-          if (selectedIdRef.current !== selectedId || messagesConversationIdRef.current !== selectedId) return current;
+          if (selectedIdRef.current !== conversationId || messagesConversationIdRef.current !== conversationId) return current;
           return current.some((item) => item.id === sent.id) ? current : [...current, sent];
         });
       }
@@ -862,13 +1040,13 @@ export function ChatView() {
       } catch {
         // The successful send remains confirmed by the server response.
       }
-      if (selectedIdRef.current === selectedId) {
+      if (selectedIdRef.current === conversationId) {
         setDraft((current) => current === body ? "" : current);
       }
       await loadConversations();
-      await supabase.rpc("mark_conversation_read", { p_conversation_id: selectedId });
+      await supabase.rpc("mark_conversation_read", { p_conversation_id: conversationId });
     } catch (cause) {
-      if (selectedIdRef.current === selectedId) {
+      if (selectedIdRef.current === conversationId) {
         setError(cause instanceof Error && cause.message.includes("message_rate_limited") ? "You are sending messages too quickly. Wait one minute before trying again." : cause instanceof Error && cause.message.includes("too_many_message_links") ? "Send no more than three links per message." : cause instanceof Error && (cause.message.includes("unsupported_message_link") || cause.message.includes("invalid_message_link")) ? "One of the links is not allowed. Use valid HTTP or HTTPS addresses without login credentials." : cause instanceof Error && cause.message.includes("conversation_not_available") ? "This conversation is no longer available." : cause instanceof Error ? cause.message : "Could not send the message.");
       }
     } finally {
@@ -912,6 +1090,7 @@ export function ChatView() {
             <Link href="/matches">♡ Matches</Link>
             <Link href="/curtidas-recebidas">↙ People Who Like You</Link>
             <Link href="/curtidas-enviadas">↗ Likes sent</Link>
+            <Link href="/super-likes">★ Super Likes</Link>
             <Link href="/pessoas-bloqueadas">⊘ Blocked people</Link>
           </nav>
         )}
@@ -934,7 +1113,7 @@ export function ChatView() {
           <span>Incluna</span>
         </Link>
         <div className="chat-topbar-side chat-topbar-right">
-          <DonationNavLink />
+          <DonationNavLink /><SuperLikesBalance />
           <span className="chat-topbar-caption">Messages</span>
         </div>
       </header>
@@ -942,22 +1121,38 @@ export function ChatView() {
       <section className={"chat-layout" + (mobileConversationOpen ? " mobile-conversation-open" : "")}>
         <aside className="chat-matches-panel">
           <div className="chat-panel-heading">
-            <div><span className="eyebrow">YOUR CONNECTIONS</span><h1>Matches</h1></div>
-            <span className="chat-count">{conversations.length}</span>
+            <div className="chat-heading-title">
+              <span className="eyebrow">{connectionTab === "matches" ? "YOUR CONNECTIONS" : "YOUR REQUESTS"}</span>
+
+            </div>
+            <div className="chat-heading-controls">
+              <select className="chat-connection-select" aria-label="Choose connections list" value={connectionTab}
+                onChange={(event) => {
+                  const nextTab = event.target.value as "matches" | "requests";
+                  requestedProfileIdRef.current = null;
+                  window.history.replaceState({}, "", "/chat");
+                  setConnectionTab(nextTab);
+                  setSelectedRequestProfile(null);
+                  setSelectedMessageRequest(null);
+                  setSelectedId(null);
+                  selectedIdRef.current = null;
+                  setMessages([]);
+                  messagesConversationIdRef.current = null;
+                  setMobileConversationOpen(false);
+                }}>
+                <option value="matches">Matches</option>
+                <option value="requests">Requests</option>
+              </select>
+              <span className="chat-count">{connectionTab === "matches" ? activeMatches.length : messageRequests.length}</span>
+            </div>
           </div>
           <div className="chat-matches-list">
-            {loading ? <div className="chat-empty-state">Loading Matches…</div> :
-              conversations.length === 0 ? <div className="chat-empty-state"><span className="chat-empty-icon">✳</span><strong>Your Matches will appear here.</strong><span>When you have a mutual connection, you will be able to chat.</span></div> :
-              conversations.map((conversation) => {
+            {loading ? <div className="chat-empty-state">Loading…</div> : connectionTab === "matches" ? (
+              activeMatches.length === 0 ? <div className="chat-empty-state"><span className="chat-empty-icon">✳</span><strong>Your Matches will appear here.</strong><span>When you have a mutual connection, you will be able to chat.</span></div> :
+              activeMatches.map((conversation) => {
                 const name = displayName(conversation);
                 return (
-                  <button
-                    type="button"
-                    key={conversation.conversation_id}
-                    className={"chat-match-item" + (selectedId === conversation.conversation_id ? " selected" : "")}
-                    onClick={() => selectConversation(conversation.conversation_id)}
-                    aria-pressed={selectedId === conversation.conversation_id}
-                  >
+                  <button type="button" key={conversation.conversation_id} className={"chat-match-item" + (selectedId === conversation.conversation_id ? " selected" : "")} onClick={() => selectConversation(conversation.conversation_id)} aria-pressed={selectedId === conversation.conversation_id}>
                     <ChatAvatar profileId={conversation.other_profile_id} name={name} />
                     <span className="chat-match-copy">
                       <span className="chat-match-line"><strong>{name}</strong><time>{formatTime(conversation.last_message_at)}</time></span>
@@ -966,16 +1161,106 @@ export function ChatView() {
                     {conversation.unread_count > 0 && <span className="chat-unread-count">{conversation.unread_count > 99 ? "99+" : conversation.unread_count}</span>}
                   </button>
                 );
-              })}
+              })
+            ) : messageRequests.length === 0 ? (
+              <div className="chat-empty-state"><span className="chat-empty-icon">✉</span><strong>No message requests yet.</strong><span>Messages from people you are not matched with will appear here.</span></div>
+            ) : messageRequests.map((request) => {
+              const name = typeof request.other_public_data?.Name === "string" ? request.other_public_data.Name : "Profile";
+              return (
+                <button type="button" key={request.request_id}
+                  className={"chat-match-item" + (selectedMessageRequest?.request_id === request.request_id ? " selected" : "")}
+                  onClick={() => {
+                    if (request.status === "accepted" && request.conversation_id) {
+                      setSelectedMessageRequest(null);
+                      selectConversation(request.conversation_id);
+                      setConnectionTab("requests");
+                      return;
+                    }
+                    setSelectedMessageRequest(request);
+                    setSelectedRequestProfile(null);
+                    setSelectedId(null);
+                    selectedIdRef.current = null;
+                    setMessages([]);
+                    messagesConversationIdRef.current = null;
+                    setConnectionTab("requests");
+                    setMobileConversationOpen(true);
+                    setRequestNotice("");
+                  }}>
+                  <ChatAvatar profileId={request.other_profile_id} name={name} />
+                  <span className="chat-match-copy">
+                    <span className="chat-match-line"><strong>{name}</strong><time>{formatTime(request.created_at)}</time></span>
+                    <span className="chat-match-preview">{request.initial_message}</span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </aside>
 
         <section className="chat-conversation-panel">
-          {!selectedConversation ? (
+          {selectedMessageRequest ? (
+            <>
+              <header className="chat-conversation-header">
+                <button type="button" className="chat-mobile-back" onClick={backToMatches} aria-label="Back to connections">←</button>
+                <div className="chat-contact-identity">
+                  <ChatAvatar profileId={selectedMessageRequest.other_profile_id} name={typeof selectedMessageRequest.other_public_data.Name === "string" ? selectedMessageRequest.other_public_data.Name : "Profile"} />
+                  <div className="chat-contact-info"><strong>{typeof selectedMessageRequest.other_public_data.Name === "string" ? selectedMessageRequest.other_public_data.Name : "Profile"}</strong><small>Message request</small></div>
+                </div>
+                {profileId !== null && <ProfileActionMenu targetProfileId={selectedMessageRequest.other_profile_id} ownProfileId={profileId} context="chat-request" />}
+              </header>
+              <div className="chat-request-body">
+                <div className="chat-request-underlay" aria-hidden="true">
+                  <div className="chat-messages-area chat-request-message-area">
+                    <article className={"chat-message-row " + (selectedMessageRequest.direction === "outgoing" ? "own" : "received")}>
+                      <div className="chat-message-bubble"><p>{selectedMessageRequest.initial_message}</p><time>{messageTime(selectedMessageRequest.created_at)}</time></div>
+                    </article>
+                  </div>
+                  <form className="chat-composer chat-request-disabled-composer" onSubmit={(event) => event.preventDefault()}>
+                    <textarea value="" disabled placeholder="Accept the request to reply…" rows={1} aria-label="Accept the request to reply" />
+                    <button type="submit" disabled aria-label="Send message">→</button>
+                  </form>
+                  <span className="chat-composer-hint">Text messages only · Enter to send · Shift + Enter for a new line</span>
+                </div>
+                <div className="chat-request-review-overlay" role="dialog" aria-modal="true" aria-label="Review message request">
+                  <div className="chat-request-review-card">
+                    <strong className="chat-request-review-title">{selectedMessageRequest.status === "declined" ? "Request declined" : selectedMessageRequest.direction === "incoming" ? "Wants to start a conversation" : "Your request was sent"}</strong>
+                    <p>{selectedMessageRequest.status === "declined" ? (selectedMessageRequest.direction === "incoming" ? "You declined this message request. The conversation will not be opened." : "The recipient declined your message request. The conversation will not be opened.") : selectedMessageRequest.direction === "incoming" ? "Review the first message and decide whether to open this conversation." : "Your first message is waiting for the recipient to accept the request."}</p>
+                    <blockquote>{selectedMessageRequest.initial_message}</blockquote>
+                    <small>Sent {formatTime(selectedMessageRequest.created_at)}</small>
+                    {selectedMessageRequest.status === "pending" && selectedMessageRequest.direction === "incoming" ? (
+                      <div className="chat-request-actions chat-request-inline-actions">
+                        <button type="button" disabled={busyRequestId !== null} onClick={() => void respondToRequest(selectedMessageRequest, true)}>{busyRequestId === selectedMessageRequest.request_id ? "Please wait…" : "Accept"}</button>
+                        <button type="button" className="secondary" disabled={busyRequestId !== null} onClick={() => void respondToRequest(selectedMessageRequest, false)}>Decline</button>
+                      </div>
+                    ) : (
+                      <span className={"chat-request-pending" + (selectedMessageRequest.status === "declined" ? " chat-request-declined" : "")}>{selectedMessageRequest.status === "declined" ? "Request declined" : "Waiting for response"}</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </>
+          ) : selectedRequestProfile ? (
+            <>
+              <header className="chat-conversation-header">
+                <button type="button" className="chat-mobile-back" onClick={backToMatches} aria-label="Back to connections">←</button>
+                <div className="chat-contact-identity">
+                  <ChatAvatar profileId={selectedRequestProfile.profile_id} name={typeof selectedRequestProfile.public_data.Name === "string" ? selectedRequestProfile.public_data.Name : "Profile"} />
+                  <div className="chat-contact-info"><strong>{typeof selectedRequestProfile.public_data.Name === "string" ? selectedRequestProfile.public_data.Name : "Profile"}</strong><small>New message request</small></div>
+                </div>
+              </header>
+              <div className="chat-request-compose-intro"><span className="chat-empty-icon">✉</span><h2>Start a conversation.</h2><p>Your message will arrive as a request. They can accept it before a chat is created.</p></div>
+              {error && <p className="chat-error" role="alert">{error}</p>}
+              <form className="chat-composer" onSubmit={(event) => void sendMessage(event)}>
+                <textarea value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={handleComposerKeyDown} placeholder="Write your first message…" rows={1} maxLength={4000} aria-label="Write your first message" />
+                <button type="submit" disabled={!draft.trim() || sending || draft.trim().length > 4000} aria-label="Send message request">{sending ? "…" : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5 22 12 3 3.5l2.2 7.1L16 12l-10.8 1.4L3 20.5Z" fill="currentColor" /></svg>}</button>
+              </form>
+              <span className="chat-composer-hint">The recipient must accept your request before the conversation opens.</span>
+            </>
+          ) : !selectedConversation ? (
             <div className="chat-no-selection">
               <span className="chat-empty-icon">✳</span>
               <h2>A conversation starts here.</h2>
-              <p>Select a Match to start chatting.</p>
+              <p>{connectionTab === "matches" ? "Select a Match to start chatting." : "Select an incoming request or return to Matches."}</p>
             </div>
           ) : (
             <>
@@ -1129,7 +1414,8 @@ export function ChatView() {
           )}
         </section>
       </section>
-      {!selectedConversation && error && <p className="chat-page-error" role="alert">{error}</p>}
+      {requestNotice && <p className="chat-page-notice" role="status">{requestNotice}</p>}
+      {!selectedConversation && !selectedRequestProfile && error && <p className="chat-page-error" role="alert">{error}</p>}
     </main>
   );
 }

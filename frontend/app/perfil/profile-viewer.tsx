@@ -6,6 +6,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { PROFILE_GROUPS, type ProfileFieldDefinition } from "@/lib/profile-fields";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
+import { ProfileCardActions } from "@/app/components/profile-card-actions";
+import { SuperLikesBalance } from "@/app/components/super-likes-balance";
 import { createClient } from "@/lib/supabase/client";
 
 type ProfilePhoto = { src: string; label: string };
@@ -18,9 +20,11 @@ type ProfileViewerProps = {
   ownProfile: boolean;
   profileId?: number;
   ownProfileId?: number;
+  bio?: string | null;
+  verified?: boolean;
 };
 
-export function ProfileViewer({ name, age, distanceKm, fields, photos, ownProfile, profileId, ownProfileId }: ProfileViewerProps) {
+export function ProfileViewer({ name, age, distanceKm, fields, photos, ownProfile, profileId, ownProfileId, bio, verified = false }: ProfileViewerProps) {
   const [activePhoto, setActivePhoto] = useState(0);
   const [likeBusy, setLikeBusy] = useState(false);
   const [likeSent, setLikeSent] = useState(false);
@@ -44,6 +48,45 @@ export function ProfileViewer({ name, age, distanceKm, fields, photos, ownProfil
       setLikeBusy(false);
     }
   }
+  async function sendSuperLike() {
+    if (ownProfile || profileId === undefined || likeBusy) return;
+    setLikeBusy(true);
+    setLikeMessage("");
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.rpc("send_super_like", { p_target_profile_id: profileId });
+      if (error) throw error;
+      setLikeMessage("");
+      window.dispatchEvent(new Event("incluna:interactions-changed"));
+      window.dispatchEvent(new Event("incluna:super-likes-changed"));
+    } catch (error) {
+      setLikeMessage(error instanceof Error && error.message.includes("No Super Likes available")
+        ? "You have no Super Likes remaining. Purchase options will be available soon."
+        : "Could not send your Super Like. Please try again.");
+    } finally {
+      setLikeBusy(false);
+    }
+  }
+
+  async function passProfile() {
+    if (ownProfile || profileId === undefined || likeBusy) return;
+    setLikeBusy(true);
+    setLikeMessage("");
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.rpc("pass_profile", { p_target_profile_id: profileId });
+      if (error) throw error;
+      window.location.assign("/");
+    } catch {
+      setLikeMessage("Could not pass on this profile. Please try again.");
+      setLikeBusy(false);
+    }
+  }
+
+  function sendDirectMessage() {
+    if (profileId !== undefined) window.location.assign("/chat?requestProfileId=" + encodeURIComponent(String(profileId)));
+  }
+
   const grouped = PROFILE_GROUPS.map((group) => {
     const all = "subgroups" in group ? group.subgroups.flatMap((item) => item.fields) : group.fields;
     return { title: group.title, fields: all.flatMap((field) => {
@@ -57,6 +100,7 @@ export function ProfileViewer({ name, age, distanceKm, fields, photos, ownProfil
       <header className="profile-view-top">
         <Link className="auth-brand" href="/"><img src="/incluna-logo.svg" alt="" /><span>Incluna</span></Link>
         <div className="profile-view-top-actions">
+          <SuperLikesBalance />
           {ownProfile && <Link className="profile-preview-link" href="/perfil">Edit profile</Link>}
           <Link className="profile-back" href={ownProfile ? "/perfil" : "/"} aria-label="Back">←</Link>
         </div>
@@ -64,7 +108,7 @@ export function ProfileViewer({ name, age, distanceKm, fields, photos, ownProfil
       <section className="profile-view-card">
         <div className="profile-view-heading">
           <span className="eyebrow">{ownProfile ? "YOUR PROFILE PREVIEW" : "PROFILE"}</span>
-          <h1>{name}{age !== null && age !== undefined && age !== "" ? ", " + age : ""}</h1>
+          <h1>{name}{verified && <span className="profile-verified-badge" title="Email verified">✓ Verified</span>}{age !== null && age !== undefined && age !== "" ? ", " + age : ""}</h1>
           {!ownProfile && profileId !== undefined && ownProfileId !== undefined && <ProfileActionMenu targetProfileId={profileId} ownProfileId={ownProfileId} context="profile" />}
           {!ownProfile && distanceKm !== null && distanceKm !== undefined && <p>{distanceKm} km away</p>}
           {ownProfile && <p className="profile-view-note">This preview also includes private information, clearly identified individually.</p>}
@@ -85,6 +129,7 @@ export function ProfileViewer({ name, age, distanceKm, fields, photos, ownProfil
             </div>
           </div>
         ) : <p className="profile-view-empty">No photos available to display.</p>}
+        {bio && bio.trim() && <section className="profile-view-bio" aria-labelledby="profile-view-bio-title"><span className="eyebrow">ABOUT</span><h2 id="profile-view-bio-title">Bio</h2><p>{bio}</p></section>}
         <div className="profile-view-groups">
           {grouped.map((group) => <details className="profile-view-group" key={group.title} open={false}>
             <summary><h2>{group.title}</h2><span>{group.fields.length} {group.fields.length === 1 ? "type" : "types"}</span><i aria-hidden="true" /></summary>
@@ -99,9 +144,13 @@ export function ProfileViewer({ name, age, distanceKm, fields, photos, ownProfil
         {!ownProfile && profileId !== undefined && ownProfileId !== undefined && (
           <div className="profile-view-like-area">
             {likeMessage && <p role="status" aria-live="polite">{likeMessage}</p>}
-            <button type="button" className="profile-view-like-button" onClick={() => void sendLike()} disabled={likeBusy || likeSent}>
-              {likeBusy ? "Sending…" : likeSent ? "♡ Like sent" : "♡ Like"}
-            </button>
+            <ProfileCardActions
+              disabled={likeBusy}
+              onPass={() => void passProfile()}
+              onSuperLike={() => void sendSuperLike()}
+              onLike={() => void sendLike()}
+              onMessage={sendDirectMessage}
+            />
           </div>
         )}
       </section>

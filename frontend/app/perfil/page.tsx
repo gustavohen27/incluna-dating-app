@@ -6,7 +6,7 @@ import { ProfileFieldEditor } from "./profile-field-editor";
 import { ProfileChangesPanel, ProfileChangesProvider } from "./profile-changes";
 import { ProfilePhotoGallery } from "./profile-photo-gallery";
 import { PROFILE_GROUPS } from "@/lib/profile-fields";
-import { setPhotoConsent } from "./actions";
+import { setPhotoConsent, updateProfileBio } from "./actions";
 import { ProfileLocationPicker } from "@/app/components/profile-location-picker";
 
 
@@ -15,7 +15,7 @@ import { ProfileLocationPicker } from "@/app/components/profile-location-picker"
 export default async function ProfilePage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; error?: string; photo_error?: string; photo_consent?: string; photo_deleted?: string; photo_primary?: string; location_error?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string; photo_error?: string; photo_consent?: string; photo_deleted?: string; photo_primary?: string; location_error?: string; bio_error?: string; bio_saved?: string; }>;
 }) {
   const params = await searchParams;
   const supabase = await createClient();
@@ -23,13 +23,24 @@ export default async function ProfilePage({
 
   if (authError || !user) redirect("/login");
 
-  const { data: profile, error } = await supabase
-    .from("people")
-    .select("id, data, visibility, is_discoverable")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  const { data: profileRows, error: profileError } = await supabase.rpc("get_my_profile");
 
-  if (error) throw new Error("Could not securely load your profile.");
+  if (profileError) {
+    console.error("Could not securely load your profile", {
+      code: profileError.code,
+      message: profileError.message,
+      details: profileError.details,
+      hint: profileError.hint,
+    });
+    throw new Error("Could not securely load your profile. Check the server log for the database error details.");
+  }
+  const profile = (profileRows ?? [])[0] as {
+    id: number;
+    data: Record<string, unknown> | null;
+    visibility: Record<string, string> | null;
+    is_discoverable: boolean | null;
+    is_verified: boolean | null;
+  } | undefined;
   if (!profile) redirect("/onboarding");
 
   const profileData = (profile.data ?? {}) as Record<string, unknown>;
@@ -44,6 +55,13 @@ export default async function ProfilePage({
 
   const { data: photoConsentActive, error: photoConsentError } = await supabase.rpc("has_active_photo_consent");
   if (photoConsentError) throw new Error("Could not verify photo consent.");
+
+  const { data: savedLocationRows, error: savedLocationError } = await supabase.rpc("get_my_profile_location");
+  if (savedLocationError) throw new Error("Could not load your saved location.");
+  const savedLocation = ((savedLocationRows ?? []) as Array<{ city: string; state: string; country_code: string; source: "gps" | "manual" }>)[0] ?? null;
+  const savedCountryName = savedLocation?.country_code
+    ? new Intl.DisplayNames(["en"], { type: "region" }).of(savedLocation.country_code) ?? savedLocation.country_code
+    : "Brazil";
 
 
   const photos = (photoRows ?? []).map((photo) => ({
@@ -64,7 +82,7 @@ export default async function ProfilePage({
           <Link className="profile-back" href="/" aria-label="Back to Discover" title="Back to Discover"><span aria-hidden="true">←</span></Link>
         </div>
         <span className="eyebrow">YOUR SPACE, YOUR CHOICES</span>
-        <h1>My Profile</h1>
+        <h1>My Profile {profile.is_verified === true && <span className="profile-verified-badge" title="Email verified">✓ Verified</span>}</h1>
         <div className="profile-preview-actions"><Link className="profile-preview-link" href="/perfil/visualizar">View my profile ↗</Link></div>
         <p className="auth-description">
           Organize your information by category and choose what can be shared with others. Everything starts private.
@@ -106,7 +124,24 @@ export default async function ProfilePage({
           )}
         </section>
 
-        <ProfileLocationPicker mode="profile" />
+        <section className="profile-bio-section" aria-labelledby="profile-bio-title">
+          <span className="eyebrow">ABOUT YOU</span>
+          <h2 id="profile-bio-title">Bio</h2>
+          <p>Introduce yourself in your own words. You can use up to 500 characters and choose whether it appears on your public profile.</p>
+          {params.bio_error === "validation" && <p className="auth-error" role="alert">Your bio must be 500 characters or fewer and cannot contain control characters.</p>}
+          {params.bio_error === "save" && <p className="auth-error" role="alert">Could not save your bio. Please try again.</p>}
+          {params.bio_saved === "1" && <p className="profile-success" role="status">Bio saved.</p>}
+          <form action={updateProfileBio} className="profile-bio-form">
+            <textarea name="bio" defaultValue={typeof profileData.Bio === "string" ? profileData.Bio : ""} maxLength={500} rows={5} placeholder="Tell people a little about yourself..." aria-label="Profile bio" />
+            <label className="profile-bio-visibility">
+              <input type="checkbox" name="bio_public" defaultChecked={visibility["profile.bio"] === "public"} />
+              <span>Show my bio on my public profile</span>
+            </label>
+            <button type="submit">Save bio</button>
+          </form>
+        </section>
+
+        <ProfileLocationPicker mode="profile" initialCity={savedLocation?.city ?? ""} initialState={savedLocation?.state ?? ""} initialCountryCode={savedLocation?.country_code ?? "BR"} initialCountryName={savedCountryName} initialSource={savedLocation?.source ?? null} />
 
         <div className="profile-groups">
           {PROFILE_GROUPS.map((group) => (
@@ -140,7 +175,7 @@ export default async function ProfilePage({
         </div>
 
         <p className="profile-privacy-note">
-          Gender, Interested in, and Religion will remain in a separate step because they require individual consent. Making a field public does not guarantee it will appear in Discover: the backend must also authorize it.
+          Sexuality is optional and private by default. Its processing and visibility are described in the Terms. Making a field public does not guarantee it will appear in Discover: the backend must also authorize it.
         </p>
         <div className="profile-account-actions">
           <form action={signOut} className="onboarding-signout">

@@ -93,6 +93,9 @@ export function ProfileChangesProvider({
 
   const setFieldValue = useCallback((fieldId: string, value: string) => {
     setValues((current) => ({ ...current, [fieldId]: value }));
+    if (fieldId === "basics.sexuality" && value.trim() === "") {
+      setFieldVisibilityState((current) => ({ ...current, [fieldId]: "private" }));
+    }
     setStatus("There are changes waiting to be saved.");
   }, []);
 
@@ -141,27 +144,35 @@ export function ProfileChangesProvider({
 
     const pendingValues: Record<string, string | number | null> = {};
     for (const field of PROFILE_FIELDS) {
-      if (values[field.id] === savedValues[field.id]) continue;
+      if (field.id === "basics.sexuality" || values[field.id] === savedValues[field.id]) continue;
       const raw = values[field.id] ?? "";
       pendingValues[field.id] = raw.trim() === ""
         ? null
         : field.type === "number" ? Number(raw) : raw.trim();
     }
 
+    const sexualityChanged = values["basics.sexuality"] !== savedValues["basics.sexuality"];
     const pendingVisibility: Record<string, string> = {};
     for (const [fieldId, value] of Object.entries(fieldVisibility)) {
+      if (fieldId === "basics.sexuality" && !values[fieldId]?.trim()) continue;
       if (value !== savedVisibility[fieldId]) pendingVisibility[fieldId] = value;
     }
-
+    // The consent RPC resets sexuality to private when its value changes.
+    // Reapply the owner's current choice in the same transaction.
+    if (sexualityChanged && values["basics.sexuality"]?.trim()) {
+      pendingVisibility["basics.sexuality"] = fieldVisibility["basics.sexuality"] === "public" ? "public" : "private";
+    }
     setIsSaving(true);
     setStatus("Saving all changes...");
     try {
       const supabase = createClient();
-      const { error } = await supabase.rpc("save_my_profile_changes", {
+      const { error } = await supabase.rpc("save_my_profile_changes_with_sexuality", {
         p_values: pendingValues,
         p_visibility: pendingVisibility,
         p_is_discoverable: discoverable,
         p_photos: photoSettings.map((photo) => ({ id: photo.id, is_public: photo.isPublic, position: photo.position })),
+        p_update_sexuality: sexualityChanged,
+        p_sexuality: values["basics.sexuality"]?.trim() || null,
       });
       if (error) {
         setStatus(error.message.includes("Name and age")

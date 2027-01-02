@@ -1,12 +1,15 @@
 name: Frontend CI
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - security/profile-photo-integration
+      - integration/social-features-selective
   pull_request:
     branches:
       - security/profile-photo-integration
+      - integration/social-features-selective
 
 permissions:
   contents: read
@@ -39,11 +42,10 @@ jobs:
         run: npm ci
 
       - name: Audit production dependencies
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=moderate
 
       - name: Verify npm package signatures
         run: npm audit signatures
-        continue-on-error: true
 
       - name: Run ESLint
         run: npm run lint
@@ -53,6 +55,18 @@ jobs:
 
       - name: Run image tests
         run: npm run test:image
+
+      - name: Run password policy tests
+        run: npm run test:password
+
+      - name: Run auth callback tests
+        run: npm run test:auth-callback
+
+      - name: Run location privacy tests
+        run: npm run test:location-privacy
+
+      - name: Run bounded response JSON tests
+        run: npm run test:bounded-response-json
 
       - name: Build production frontend
         run: npm run build

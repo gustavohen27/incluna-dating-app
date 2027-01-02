@@ -22,12 +22,17 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   const { data: sessionActive, error: sessionError } = await supabase.rpc("session_is_active");
   if (sessionError || sessionActive !== true) redirect("/login");
 
-  const { data: ownProfile, error: ownProfileError } = await supabase
-    .from("people")
-    .select("id")
-    .eq("user_id", user.id)
-    .maybeSingle();
-  if (ownProfileError) throw new Error("Could not securely identify your profile.");
+  const { data: ownProfileRows, error: ownProfileError } = await supabase.rpc("get_my_profile");
+  if (ownProfileError) {
+    console.error("Could not securely identify your profile", {
+      code: ownProfileError.code,
+      message: ownProfileError.message,
+      details: ownProfileError.details,
+      hint: ownProfileError.hint,
+    });
+    throw new Error("Could not securely identify your profile.");
+  }
+  const ownProfile = (ownProfileRows ?? [])[0] as { id: number } | undefined;
   if (!ownProfile) redirect("/onboarding");
 
   const [
@@ -82,5 +87,5 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
     .map((photo) => ({ src: "/api/discovery-photos?path=" + encodeURIComponent(photo.photo_path), label: "Profile photo" }));
   const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Profile";
   const age = typeof profile.public_data.Age === "number" || typeof profile.public_data.Age === "string" ? profile.public_data.Age : null;
-  return <ProfileViewer name={name} age={age} distanceKm={distanceKm} photos={photos} fields={fields} ownProfile={false} profileId={profileId} ownProfileId={Number(ownProfile.id)} />;
+  return <ProfileViewer name={name} age={age} distanceKm={distanceKm} bio={typeof profile.public_data.Bio === "string" ? profile.public_data.Bio : null} verified={profile.public_data.Verified === true} photos={photos} fields={fields} ownProfile={false} profileId={profileId} ownProfileId={Number(ownProfile.id)} />;
 }

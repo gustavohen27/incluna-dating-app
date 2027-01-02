@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { approximateCoordinates } from "@/lib/location-privacy";
+import { readBoundedResponseJson } from "@/lib/bounded-response-json";
 
 type GeocodeAddress = {
   city?: string;
@@ -48,7 +50,76 @@ function normalizeResult(result: NominatimResult): GeocodeResponse | null {
   };
 }
 
+const MAX_LOCATION_REQUEST_BYTES = 8 * 1024;
+
+async function readBoundedJson(request: Request): Promise<unknown | null> {
+  const contentLength = request.headers.get("content-length");
+  if (contentLength !== null) {
+    if (!/^\d+$/.test(contentLength) || Number(contentLength) > MAX_LOCATION_REQUEST_BYTES) {
+      return null;
+    }
+  }
+
+  if (!request.body) return null;
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_LOCATION_REQUEST_BYTES) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  try {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    return JSON.parse(text) as unknown;
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(request: Request) {
+  const origin = request.headers.get("origin");
+  const requestHost = request.headers.get("host");
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const requestProtocol = forwardedProto ? `${forwardedProto}:` : new URL(request.url).protocol;
+
+  try {
+    const originUrl = origin ? new URL(origin) : null;
+    if (
+      !originUrl ||
+      !requestHost ||
+      originUrl.host.toLowerCase() !== requestHost.toLowerCase() ||
+      originUrl.protocol !== requestProtocol
+    ) {
+      return NextResponse.json({ error: "Request origin is not authorized." }, { status: 403 });
+    }
+  } catch {
+    return NextResponse.json({ error: "Request origin is not authorized." }, { status: 403 });
+  }
+
+  const contentType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  if (contentType !== "application/json") {
+    return NextResponse.json({ error: "Submit the location request as JSON." }, { status: 415 });
+  }
+
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) return NextResponse.json({ error: "An active session is required." }, { status: 401 });
@@ -60,16 +131,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid session." }, { status: 401 });
   }
 
-  let body: Record<string, unknown>;
-  try {
-    const parsed: unknown = await request.json();
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return NextResponse.json({ error: "Invalid request." }, { status: 400 });
-    }
-    body = parsed as Record<string, unknown>;
-  } catch {
+  const parsed = await readBoundedJson(request);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
+  const body = parsed as Record<string, unknown>;
 
   const mode = body.mode;
   let url: URL;
@@ -86,12 +152,18 @@ export async function POST(request: Request) {
     url = new URL("https://nominatim.openstreetmap.org/search");
     url.search = new URLSearchParams({ q: query, format: "jsonv2", addressdetails: "1", limit: "8", "accept-language": "pt-BR" }).toString();
   } else if (mode === "reverse") {
-    const latitude = Number(body.latitude);
-    const longitude = Number(body.longitude);
-    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+    // Enforce the documented privacy precision at the server boundary too.
+    // A caller can bypass the browser UI and invoke this authenticated route
+    // directly, so never forward full-precision coordinates to Nominatim.
+    const coordinates = approximateCoordinates(
+      Number(body.latitude),
+      Number(body.longitude),
+    );
+    if (!coordinates) {
       return NextResponse.json({ error: "Invalid coordinates." }, { status: 400 });
     }
-    cacheKey = "reverse:" + (Math.round(latitude * 100) / 100) + "," + (Math.round(longitude * 100) / 100);
+    const { latitude, longitude } = coordinates;
+    cacheKey = "reverse:" + latitude + "," + longitude;
     url = new URL("https://nominatim.openstreetmap.org/reverse");
     url.search = new URLSearchParams({
       lat: String(latitude),
@@ -106,7 +178,7 @@ export async function POST(request: Request) {
 
   const cached = responseCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
-    return NextResponse.json(cached.data, { headers: { "Cache-Control": "private, max-age=3600" } });
+    return NextResponse.json(cached.data, { headers: { "Cache-Control": "private, no-store, max-age=0, must-revalidate" } });
   }
 
   const admin = createAdminClient();
@@ -118,7 +190,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Could not validate the location request." }, { status: 503 });
   }
   if (canGeocode !== true) {
-    return NextResponse.json({ error: "Please wait a moment before trying again." }, { status: 429 });
+    return NextResponse.json(
+      { error: "Please wait a moment before trying again." },
+      { status: 429, headers: { "Retry-After": "2" } }
+    );
   }
 
   try {
@@ -131,7 +206,22 @@ export async function POST(request: Request) {
       signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) throw new Error("Geocoding provider unavailable");
-    const payload = await response.json() as NominatimResult | NominatimResult[];
+    const providerContentType = response.headers.get("content-type")?.toLowerCase() ?? "";
+    if (!providerContentType.includes("application/json")) {
+      throw new Error("Geocoding provider returned an unexpected response type");
+    }
+    // Search is capped at eight results. A 256 KiB ceiling is generous for
+    // normal Nominatim responses while preventing an unexpectedly large body
+    // from being buffered and parsed without a bound.
+    const providerPayload = await readBoundedResponseJson(response, 256 * 1024);
+    if (!providerPayload.ok) {
+      throw new Error(
+        providerPayload.reason === "too_large"
+          ? "Geocoding provider response exceeded the size limit"
+          : "Geocoding provider returned invalid JSON",
+      );
+    }
+    const payload = providerPayload.value as NominatimResult | NominatimResult[];
     if (mode === "search") {
       const results = (Array.isArray(payload) ? payload : [payload])
         .map(normalizeResult)
@@ -142,13 +232,13 @@ export async function POST(request: Request) {
           candidate.country_code === item.country_code
         ) === index);
       cacheResponse(cacheKey, results, 21600000);
-      return NextResponse.json(results, { headers: { "Cache-Control": "private, max-age=3600" } });
+      return NextResponse.json(results, { headers: { "Cache-Control": "private, no-store, max-age=0, must-revalidate" } });
     }
     const result = Array.isArray(payload) ? payload[0] : payload;
     const data = result ? normalizeResult(result) : null;
     if (!data) return NextResponse.json({ error: "We could not find enough information to identify a city and region. Try another location." }, { status: 404 });
     cacheResponse(cacheKey, data, 24 * 60 * 60 * 1000);
-    return NextResponse.json(data, { headers: { "Cache-Control": "private, max-age=3600" } });
+    return NextResponse.json(data, { headers: { "Cache-Control": "private, no-store, max-age=0, must-revalidate" } });
   } catch {
     return NextResponse.json({ error: "The location service is temporarily unavailable. Please try again." }, { status: 503 });
   }

@@ -32,15 +32,9 @@ export default async function OnboardingPage({
 
   if (authError || !user) redirect("/login");
 
-  const { data: profile, error: profileError } = await supabase
-    .from("people")
-    .select("id")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (profileError) {
-    throw new Error("We could not safely verify your profile.");
-  }
+  const { data: profileRows, error: profileError } = await supabase.rpc("get_my_profile");
+  if (profileError) throw new Error("We could not safely verify your profile.");
+  const profile = (profileRows ?? [])[0];
   if (profile) redirect("/");
 
   return (

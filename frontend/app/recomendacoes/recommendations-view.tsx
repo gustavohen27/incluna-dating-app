@@ -8,7 +8,9 @@ import { createClient } from "@/lib/supabase/client";
 import { formatLocationDistance } from "@/lib/location-distance";
 import { rankRecommendationCandidates } from "@/lib/compatibility";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
+import { ProfileCardActions } from "@/app/components/profile-card-actions";
 import { DonationNavLink } from "@/app/components/donation-nav-link";
+import { SuperLikesBalance } from "@/app/components/super-likes-balance";
 import MobileCardNavigation from "@/app/components/mobile-card-navigation";
 
 type Profile = { profile_id: number; public_data: Record<string, unknown> };
@@ -55,7 +57,11 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
           },
         }));
       }
-      const nextRanked = rankRecommendationCandidates(ownProfileData, candidatesWithDistance);
+      const nextRanked = rankRecommendationCandidates(ownProfileData, candidatesWithDistance).sort((a, b) => {
+        const sentToViewer = Number(Boolean(b.profile.public_data.SuperLikedYou)) - Number(Boolean(a.profile.public_data.SuperLikedYou));
+        if (sentToViewer !== 0) return sentToViewer;
+        return Number(b.profile.public_data.SuperLikeCount ?? 0) - Number(a.profile.public_data.SuperLikeCount ?? 0);
+      });
       const topIds = nextRanked.slice(0, 100).map((item) => item.profile.profile_id);
       let photoMap: Record<number, string> = {};
       if (topIds.length) {
@@ -99,6 +105,24 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
     }
   }
 
+  async function sendSuperLike(profileId: number) {
+    if (busyId !== null) return;
+    setBusyId(profileId); setError(""); setNotice("");
+    try {
+      const supabase = createClient();
+      const { error: actionError } = await supabase.rpc("send_super_like", { p_target_profile_id: profileId });
+      if (actionError) throw actionError;
+      const next = ranked.filter((item) => item.profile.profile_id !== profileId);
+      setRanked(next); cache.set(ownProfileId, { ranked: next, photos, expiresAt: Date.now() + 90_000 });
+      window.dispatchEvent(new Event("incluna:interactions-changed"));
+      window.dispatchEvent(new Event("incluna:super-likes-changed"));
+      setNotice("");
+    } catch (cause) {
+      console.error("Could not send Super Like", cause);
+      setError(cause instanceof Error && cause.message.includes("No Super Likes available") ? "No Super Likes remaining." : "Could not send your Super Like. Please try again.");
+    } finally { setBusyId(null); }
+  }
+
   function handleAction(profileId: number, action: "unmatch" | "cancel-like" | "block" | "report") {
     if (action === "report") { setNotice("Report submitted."); return; }
     if (action === "block") {
@@ -127,7 +151,7 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
         <div className="sidebar-bottom"><div className="prototype-label"><span /> Development environment</div></div>
       </aside>
       <div className="main-column">
-        <header className="topbar"><div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Recommendations</div><div className="topbar-right"><DonationNavLink /><Link className="messages-link" href="/chat">Messages <span aria-hidden="true">✉</span></Link><Link className="profile-link" href="/perfil">Profile <span>↗</span></Link><Link className="settings-link" href="/configuracoes" aria-label="Settings" title="Settings">⚙</Link></div></header>
+        <header className="topbar"><div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Recommendations</div><div className="topbar-right"><DonationNavLink /><SuperLikesBalance /><Link className="messages-link" href="/chat">Messages <span aria-hidden="true">✉</span></Link><Link className="profile-link" href="/perfil">Profile <span>↗</span></Link><Link className="settings-link" href="/configuracoes" aria-label="Settings" title="Settings">⚙</Link></div></header>
         <div className="content-area passed-content">
           <section className="welcome-row"><div><span className="eyebrow">PROFILE CURATION</span><h2>Profiles with similar answers</h2></div><p>Recommendations prioritize similarities in goals, zodiac signs, and personality systems using available public data.</p></section>
           <div className="passed-toolbar"><span>{ranked.length} {ranked.length === 1 ? "recommended profile" : "recommended profiles"}</span><button className="interaction-refresh-icon" type="button" onClick={() => void load(true)} disabled={loading} aria-label="Refresh recommendations" title="Refresh recommendations">⟳</button></div>
@@ -139,7 +163,7 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
                 const name = typeof profile.public_data.Name === "string" ? profile.public_data.Name : "Profile without a public name";
                 const details = [profile.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
                 const path = photos[profile.profile_id];
-                return <article className="passed-card" key={profile.profile_id}>
+                return <article className={"passed-card" + (profile.public_data.SuperLikedYou === true ? " has-super-like" : "")} key={profile.profile_id}>
                   <ProfileActionMenu targetProfileId={profile.profile_id} ownProfileId={ownProfileId} context="discovery" onComplete={(action) => handleAction(profile.profile_id, action)} />
                   <Link className="profile-card-click-overlay" href={"/perfil/" + profile.profile_id} aria-label={"View full profile of " + name} />
                   <div className="passed-card-photo">{path ? <img src={"/api/discovery-photos?path=" + encodeURIComponent(path)} alt="" loading="lazy" decoding="async" /> : <span className="photo-placeholder-mark">i</span>}{typeof profile.public_data.Distance === "string" && <span className="profile-distance-badge">{formatLocationDistance(profile.public_data.Distance)}</span>}<span className="passed-card-label">Recommended</span></div>
@@ -148,8 +172,11 @@ export default function RecommendationsView({ ownProfileId, ownProfileData }: { 
                       <div className="passed-card-heading"><h3>{name}</h3><span>{details || "Limited public information"}</span></div>
                     </div>
                     <div className="passed-card-actions">
-                      <button className="passed-like-button" type="button" disabled={busyId !== null} onClick={() => void handleRecommendationDecision(profile.profile_id, "like")}>♡ Like</button>
-                      <button className="passed-restore-button" type="button" disabled={busyId !== null} onClick={() => void handleRecommendationDecision(profile.profile_id, "pass")}>Pass</button>
+                      <ProfileCardActions compact disabled={busyId !== null}
+                        onPass={() => void handleRecommendationDecision(profile.profile_id, "pass")}
+                        onSuperLike={() => void sendSuperLike(profile.profile_id)}
+                        onLike={() => void handleRecommendationDecision(profile.profile_id, "like")}
+                        onMessage={() => window.location.assign("/chat?requestProfileId=" + encodeURIComponent(String(profile.profile_id)))} />
                     </div>
                   </div>
                 </article>;

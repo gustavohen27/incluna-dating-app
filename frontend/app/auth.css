@@ -1527,3 +1527,16 @@ button:focus-visible,a:focus-visible,summary:focus-visible { outline-color: #00e
   z-index: 9999 !important;
   isolation: isolate;
 }
+
+
+/* Keep the Incluna wordmark vertically centered beside the profile header actions. */
+.profile-page-top,
+.profile-view-top {
+  align-items: center;
+}
+.profile-page-top .auth-brand,
+.profile-view-top .auth-brand {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 0;
+}

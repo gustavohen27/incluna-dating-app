@@ -4609,10 +4609,1820 @@ body{background:var(--paper)}
 
 
 /* Dismissible install prompt and fixed-height mobile brand alignment. */
-.install-app-prompt { position: relative; }
+/* The install prompt is a viewport-level overlay, never part of page flow. */
+.install-app-prompt { position: fixed; }
 .install-app-prompt .install-app-dismiss { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 25px; height: 25px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #aaa9c4; font-size: 20px; line-height: 1; cursor: pointer; }
 .install-app-prompt .install-app-copy { padding-right: 20px; }
 @media (max-width: 720px) {
   .mobile-discovery-controls { position: relative; min-height: 54px; height: 54px; box-sizing: border-box; }
   .mobile-incluna-mark { top: 50%; }
+}
+
+  .mobile-discovery-controls { position: sticky; top: 0; z-index: 60; min-height: 54px; height: 54px; box-sizing: border-box; }
+/* Shared consent checkbox treatment for photos and sensitive profile fields. */
+.profile-consent-checkbox { display:flex; align-items:flex-start; gap:10px; text-align:left; font-size:12px; line-height:1.5; }
+.profile-consent-checkbox input { flex:0 0 auto; margin-top:3px; accent-color:#a855f7; }
+
+
+/* Four compact, transparent, gradient-outline actions on the Discovery card. */
+.discovery-app-shell .profile-card-actions {
+  display: grid !important;
+  grid-template-columns: repeat(4, 46px) !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  width: 100% !important;
+  height: 64px !important;
+  min-height: 64px !important;
+  flex: 0 0 64px !important;
+  margin: 0 !important;
+  padding: 8px 0 !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle {
+  display: grid !important;
+  place-items: center !important;
+  width: 46px !important;
+  min-width: 46px !important;
+  max-width: 46px !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  max-height: 46px !important;
+  flex: 0 0 46px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 12px !important;
+  background: linear-gradient(transparent, transparent) padding-box, var(--neon-gradient) border-box !important;
+  color: #f5f5ff !important;
+  box-shadow: none !important;
+  transform: none;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle:hover:not(:disabled) {
+  background: linear-gradient(rgba(168,85,247,.10), rgba(168,85,247,.10)) padding-box, var(--neon-gradient) border-box !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  transform: translateY(-2px);
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle:disabled {
+  opacity: .42 !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+  flex: 0 0 23px;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle span {
+  font-size: 0;
+}
+@media (max-width: 720px) {
+  .discovery-app-shell .profile-card-actions {
+    grid-template-columns: repeat(4, 46px) !important;
+    gap: 10px !important;
+    height: 62px !important;
+    min-height: 62px !important;
+    flex-basis: 62px !important;
+    padding: 8px 0 !important;
+  }
+}
+
+
+/* Keep the install invitation above page content and separate desktop/mobile layouts. */
+.install-app-prompt {
+  position: fixed !important;
+  z-index: 2147483002 !important;
+}
+.install-app-prompt.is-desktop {
+  right: 24px;
+  bottom: 24px;
+  left: auto;
+  width: min(400px, calc(100vw - 48px));
+  margin: 0;
+  padding: 18px 18px 16px;
+}
+.install-app-prompt.is-mobile {
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: max(16px, env(safe-area-inset-left));
+  width: auto;
+  margin-inline: auto;
+}
+.install-app-prompt .install-app-dismiss {
+  z-index: 2;
+}
+.install-app-prompt .install-app-copy {
+  padding-right: 24px;
+}
+
+
+/* Transparent compact outline only: keep the card surface visible inside each action. */
+.discovery-app-shell .profile-card-actions {
+  gap: 6px !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  flex-basis: 48px !important;
+  padding: 2px 0 !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle {
+  width: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  flex-basis: 40px !important;
+  border: 1px solid transparent !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(transparent, transparent), var(--neon-gradient) !important;
+  background-origin: padding-box, border-box !important;
+  background-clip: padding-box, border-box !important;
+  box-shadow: none !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle:hover:not(:disabled) {
+  background-color: rgba(168,85,247,.06) !important;
+  background-image: linear-gradient(rgba(168,85,247,.06), rgba(168,85,247,.06)), var(--neon-gradient) !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle svg {
+  width: 21px !important;
+  height: 21px !important;
+  flex-basis: 21px !important;
+}
+@media (max-width: 720px) {
+  .discovery-app-shell .profile-card-actions {
+    gap: 6px !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    flex-basis: 46px !important;
+    padding: 0 !important;
+  }
+}
+
+
+/* Final Discovery action layout: transparent interiors, isolated gradient outlines, evenly distributed. */
+.discovery-app-shell .profile-card-actions {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  align-items: center !important;
+  justify-items: stretch !important;
+  justify-content: stretch !important;
+  gap: 0 !important;
+  width: 100% !important;
+  height: 82px !important;
+  min-height: 82px !important;
+  flex: 0 0 82px !important;
+  margin: 0 !important;
+  padding: 0 8px !important;
+  box-sizing: border-box !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle {
+  position: relative !important;
+  display: grid !important;
+  place-items: center !important;
+  justify-self: center !important;
+  align-self: center !important;
+  width: 58px !important;
+  min-width: 58px !important;
+  max-width: 58px !important;
+  height: 58px !important;
+  min-height: 58px !important;
+  max-height: 58px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: #f5f5ff !important;
+  transform: none !important;
+  isolation: isolate !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle::before {
+  position: absolute !important;
+  z-index: -1 !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  padding: 2px !important;
+  background: var(--neon-gradient) !important;
+  content: "" !important;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+  -webkit-mask-composite: xor !important;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+  mask-composite: exclude !important;
+  pointer-events: none !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle:hover:not(:disabled) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  transform: translateY(-2px) !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle:hover:not(:disabled)::before {
+  padding: 2.5px !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle svg {
+  display: block !important;
+  width: 29px !important;
+  height: 29px !important;
+  flex: 0 0 29px !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle:disabled {
+  opacity: .42 !important;
+}
+@media (max-width: 720px) {
+  .discovery-app-shell .profile-card-actions {
+    height: 82px !important;
+    min-height: 82px !important;
+    flex-basis: 82px !important;
+    padding: 0 4px !important;
+  }
+  .discovery-app-shell .profile-card-actions > button.profile-action-circle {
+    width: 54px !important;
+    min-width: 54px !important;
+    max-width: 54px !important;
+    height: 54px !important;
+    min-height: 54px !important;
+    max-height: 54px !important;
+  }
+  .discovery-app-shell .profile-card-actions > button.profile-action-circle svg {
+    width: 27px !important;
+    height: 27px !important;
+    flex-basis: 27px !important;
+  }
+}
+
+
+/* Profile editor refinements: consistent full-width bio and compact field controls. */
+.profile-bio-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+}
+.profile-bio-form textarea {
+  display: block;
+  width: 100%;
+  min-height: 150px;
+  margin: 0;
+  padding: 15px 16px;
+  color: var(--ink);
+  background: #090914;
+  border: 1px solid #39334e;
+  border-radius: 12px;
+  resize: vertical;
+}
+.profile-bio-visibility {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  align-self: flex-start;
+  margin: 0;
+  color: var(--ink);
+}
+.profile-bio-visibility input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  appearance: none;
+  background: #090914;
+  border: 1px solid #39334e;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.profile-bio-visibility input:checked {
+  background: var(--mint);
+  border-color: var(--mint);
+  box-shadow: inset 0 0 0 3px #090914;
+}
+.profile-bio-form > button[type="submit"],
+.profile-sexuality-form .profile-field-footer button {
+  align-self: flex-start;
+  min-height: 42px;
+  padding: 0 22px;
+  color: #090914;
+  font-weight: 800;
+  background: var(--neon-gradient);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.profile-bio-form > button[type="submit"]:disabled,
+.profile-sexuality-form .profile-field-footer button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.profile-sexuality-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+}
+.profile-sexuality-form select {
+  width: 100%;
+  max-width: 100%;
+}
+.profile-sexuality-form .profile-field-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 9px;
+}
+
+.profile-card-actions-standard {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: clamp(6px, 1.4vw, 14px);
+  width: 100%;
+  margin-top: 12px;
+}
+.profile-card-actions-standard .profile-action-circle {
+  display: grid;
+  place-items: center;
+  flex: 0 1 48px;
+  width: clamp(34px, 3.2vw, 48px);
+  height: clamp(34px, 3.2vw, 48px);
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #51475d;
+  border-radius: 12px;
+  background: #191620;
+  cursor: pointer;
+}
+.profile-card-actions-standard .profile-action-circle svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #d8d2e5;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.profile-card-actions-standard .profile-action-super-like svg { stroke: #00e5ff; }
+.profile-card-actions-standard .profile-action-circle:hover:not(:disabled) { border-color: var(--mint); transform: translateY(-1px); }
+.profile-card-actions-standard .profile-action-circle:disabled { opacity: .45; cursor: not-allowed; }
+.profile-card-actions-standard.is-compact .profile-action-circle { width: clamp(30px, 2.6vw, 40px); height: clamp(30px, 2.6vw, 40px); padding: 6px; border-radius: 10px; }
+.passed-card-actions:has(.profile-card-actions-standard) { width: 100%; }
+.profile-action-super-like { border-color: rgba(0,229,255,.65) !important; }
+
+.blocked-unblock-button { display: block; margin-inline: auto; }
+.chat-request-item { position: relative; z-index: 2; }
+.chat-request-heading, .chat-request-item > p, .chat-request-actions, .chat-request-pending { position: relative; z-index: 2; }
+.chat-request-item > p {
+  margin: 12px 0 14px;
+  padding: 13px 15px;
+  color: var(--ink);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  background: #191620;
+  border: 1px solid #393144;
+  border-radius: 12px;
+}
+.chat-request-actions { display: flex; align-items: center; gap: 10px; }
+.chat-request-actions button {
+  min-height: 38px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 9px;
+  color: #090914;
+  font-weight: 700;
+  background: var(--neon-gradient);
+  cursor: pointer;
+}
+.chat-request-actions button.secondary {
+  color: var(--ink);
+  background: #24202e;
+  border: 1px solid #51475d;
+}
+.chat-request-actions button:disabled { opacity: .5; cursor: not-allowed; }
+
+.super-likes-balance { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.super-likes-balance-link { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); font-size: 13px; font-weight: 700; }
+.super-likes-balance-link svg { width: 17px; height: 17px; fill: none; stroke: #00e5ff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.super-likes-balance-link strong { color: #00e5ff; font-variant-numeric: tabular-nums; }
+.super-likes-buy-placeholder { display: none; place-items: center; width: 30px; height: 30px; padding: 0; color: #00e5ff; background: transparent; border: 1px solid rgba(0,229,255,.55); border-radius: 8px; font-size: 20px; line-height: 1; }
+.super-likes-buy-placeholder:disabled { opacity: .8; }
+.chat-heading-controls { display: flex; align-items: center; gap: 8px; }
+.chat-connection-select {
+  max-width: 150px;
+  padding: 8px 26px 8px 11px;
+  color: var(--ink);
+  background: #191620;
+  border: 1px solid #494054;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.chat-connection-select:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+@media (max-width: 760px) {
+  .super-likes-balance { gap: 5px; }
+  .super-likes-balance-label { display: none; }
+  .super-likes-balance-link { gap: 5px; font-size: 13px; }
+  .super-likes-balance-link svg { width: 18px; height: 18px; }
+  .super-likes-buy-placeholder { display: grid; }
+  .chat-heading-controls { gap: 6px; }
+  .chat-connection-select { max-width: 132px; font-size: 13px; }
+}
+
+.passed-card.has-super-like {
+  border: 1px solid rgba(0,229,255,.9);
+  box-shadow: 0 0 0 1px rgba(0,229,255,.22), 0 0 18px rgba(0,229,255,.09);
+}
+.passed-card.has-super-like::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: -1px;
+  border: 1px solid rgba(0,229,255,.45);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.passed-card { container-type: inline-size; }
+.profile-card-actions-standard .profile-action-circle { width: clamp(30px, 16cqw, 48px); height: clamp(30px, 16cqw, 48px); }
+.profile-card-actions-standard.is-compact .profile-action-circle { width: clamp(28px, 14cqw, 40px); height: clamp(28px, 14cqw, 40px); }
+.chat-request-actions .chat-request-open { color: #090914; background: var(--neon-gradient); }
+.chat-request-actions .chat-request-pending { color: var(--mint); font-size: 12px; font-weight: 700; }
+
+.chat-request-declined { display: inline-flex; align-items: center; min-height: 34px; padding: 0 11px; color: #f0a4b5; background: rgba(255,45,149,.08); border: 1px solid rgba(255,45,149,.25); border-radius: 9px; font-size: 12px; font-weight: 700; }
+
+
+/* Incluna chat requests: selector belongs to the heading, and request rows
+   reuse the exact same selectable profile surface as Matches. */
+.chat-panel-heading { align-items: center; }
+.chat-panel-heading > div:first-child { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.chat-panel-heading > div:first-child h1 { display: none; }
+.chat-heading-controls { display: flex; align-items: center; gap: 10px; }
+.chat-connection-select { max-width: 170px; min-width: 118px; }
+.chat-request-list-status { display: block; margin-top: 3px; color: var(--muted, #aaa1b8); font-size: 11px; line-height: 1.35; }
+.chat-request-message-area { display: flex; flex-direction: column; justify-content: flex-end; }
+.chat-request-message-area .chat-message-row { width: 100%; }
+.chat-request-compose-controls {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 16px 8px;
+  background: transparent;
+}
+.chat-request-compose-copy { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 620px; text-align: center; }
+.chat-request-compose-copy strong { color: var(--ink); font-size: 13px; }
+.chat-request-compose-copy span, .chat-request-compose-copy small { color: var(--muted, #aaa1b8); font-size: 11px; line-height: 1.4; }
+.chat-request-inline-actions { justify-content: center; align-items: center; width: 100%; }
+.chat-request-inline-actions button { min-width: 112px; }
+.chat-request-disabled-composer textarea:disabled { opacity: .72; cursor: not-allowed; }
+.chat-request-disabled-composer button:disabled { opacity: .4; }
+.chat-request-pending { text-align: center; }
+
+/* Keep the Super Likes balance in a single compact box, with the future
+   purchase affordance visible on desktop and mobile. */
+.super-likes-balance {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-height: 40px;
+  padding: 5px 8px 5px 12px;
+  border: 1px solid rgba(0,229,255,.38);
+  border-radius: 11px;
+  background: rgba(0,229,255,.045);
+  box-sizing: border-box;
+}
+.super-likes-buy-placeholder {
+  display: grid !important;
+  flex: 0 0 28px;
+  width: 28px !important;
+  height: 28px !important;
+  border: 1px solid rgba(0,229,255,.62) !important;
+  border-radius: 8px !important;
+  color: #00e5ff !important;
+  background: rgba(0,229,255,.06) !important;
+  font-size: 20px !important;
+  line-height: 1 !important;
+  cursor: not-allowed;
+}
+
+/* The relationship-list actions match Discovery's four evenly spaced,
+   transparent buttons with individual gradient outlines. */
+.profile-card-actions-standard {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  align-items: center !important;
+  justify-items: stretch !important;
+  justify-content: stretch !important;
+  gap: 0 !important;
+  width: 100% !important;
+  height: 82px !important;
+  min-height: 82px !important;
+  flex: 0 0 82px !important;
+  margin: 0 !important;
+  padding: 0 8px !important;
+  box-sizing: border-box !important;
+}
+.profile-card-actions-standard > button.profile-action-circle {
+  position: relative !important;
+  display: grid !important;
+  place-items: center !important;
+  justify-self: center !important;
+  align-self: center !important;
+  width: 58px !important;
+  min-width: 58px !important;
+  max-width: 58px !important;
+  height: 58px !important;
+  min-height: 58px !important;
+  max-height: 58px !important;
+  flex: 0 0 58px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #f5f5ff !important;
+  isolation: isolate !important;
+}
+.profile-card-actions-standard > button.profile-action-circle::before {
+  position: absolute !important;
+  z-index: -1 !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  padding: 2px !important;
+  background: var(--neon-gradient) !important;
+  content: "" !important;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+  -webkit-mask-composite: xor !important;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+  mask-composite: exclude !important;
+  pointer-events: none !important;
+}
+.profile-card-actions-standard > button.profile-action-circle:hover:not(:disabled) { transform: translateY(-2px) !important; }
+.profile-card-actions-standard > button.profile-action-circle svg {
+  display: block !important;
+  width: 29px !important;
+  height: 29px !important;
+  flex: 0 0 29px !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.8 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+.profile-card-actions-standard > button.profile-action-super-like svg { stroke: #00e5ff !important; }
+.profile-card-actions-standard > button.profile-action-circle:disabled { opacity: .42 !important; }
+
+/* Center the Bio visibility control and save action under the full-width field. */
+.profile-bio-visibility { align-self: center !important; justify-content: center !important; }
+.profile-bio-form > button[type="submit"] { align-self: center !important; }
+.profile-sexuality-form > .profile-field-save-state { display: block; margin-top: 8px; color: var(--muted, #aaa1b8); font-size: 11px; }
+
+@media (max-width: 760px) {
+  .chat-panel-heading > div:first-child { gap: 8px; }
+  .chat-connection-select { max-width: 132px; min-width: 108px; font-size: 12px; }
+  .chat-request-compose-controls { padding: 10px 10px 6px; gap: 8px; }
+  .chat-request-inline-actions { gap: 8px; }
+  .chat-request-inline-actions button { min-width: 100px; }
+  .profile-card-actions-standard { height: 82px !important; min-height: 82px !important; flex-basis: 82px !important; padding: 0 4px !important; }
+  .profile-card-actions-standard > button.profile-action-circle { width: 54px !important; min-width: 54px !important; max-width: 54px !important; height: 54px !important; min-height: 54px !important; max-height: 54px !important; flex-basis: 54px !important; }
+  .profile-card-actions-standard > button.profile-action-circle svg { width: 27px !important; height: 27px !important; flex-basis: 27px !important; }
+}
+
+/* Compact list cards must retain Discovery-sized controls, not shrink to the
+   old compact variant; the four grid columns distribute them edge-to-edge. */
+.profile-card-actions-standard.is-compact > button.profile-action-circle {
+  width: 58px !important;
+  min-width: 58px !important;
+  max-width: 58px !important;
+  height: 58px !important;
+  min-height: 58px !important;
+  max-height: 58px !important;
+  flex: 0 0 58px !important;
+  padding: 0 !important;
+}
+@media (max-width: 720px) {
+  .profile-card-actions-standard.is-compact > button.profile-action-circle {
+    width: 54px !important;
+    min-width: 54px !important;
+    max-width: 54px !important;
+    height: 54px !important;
+    min-height: 54px !important;
+    max-height: 54px !important;
+    flex-basis: 54px !important;
+  }
+}
+
+
+/* Chat heading: keep the Matches/Requests selector immediately before the
+   people count, aligned on one fixed row. */
+.chat-panel-heading { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important; }
+.chat-heading-title { display: flex !important; align-items: center !important; gap: 12px !important; min-width: 0 !important; flex: 1 1 auto !important; }
+.chat-heading-title .eyebrow { white-space: nowrap; }
+.chat-heading-controls { display: flex !important; align-items: center !important; justify-content: flex-end !important; flex: 0 0 auto !important; margin-left: auto !important; }
+.chat-connection-select { flex: 0 0 auto !important; }
+
+/* Request review is a centered decision layer over the entire conversation
+   surface. The underlying message, composer and hint stay in their normal
+   layout, blurred and non-interactive until the request is resolved. */
+.chat-request-body { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; width: 100%; overflow: hidden; }
+.chat-request-underlay { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; width: 100%; filter: blur(5px); opacity: .58; pointer-events: none; user-select: none; }
+.chat-request-underlay .chat-request-message-area { flex: 1 1 auto; min-height: 0; }
+.chat-request-underlay .chat-composer { flex: 0 0 auto; }
+.chat-request-underlay .chat-composer-hint { display: block; flex: 0 0 auto; padding: 0 16px 12px; text-align: center; }
+.chat-request-review-overlay { position: absolute; z-index: 5; inset: 0; display: grid; place-items: center; padding: 22px; box-sizing: border-box; background: rgba(8,7,14,.16); }
+.chat-request-review-card { display: flex; flex-direction: column; align-items: center; gap: 11px; width: min(100%, 440px); max-height: 100%; overflow-y: auto; box-sizing: border-box; padding: 24px 26px; border: 1px solid rgba(205,185,255,.42); border-radius: 18px; background: rgba(24,20,34,.97); box-shadow: 0 18px 60px rgba(0,0,0,.42), 0 0 26px rgba(168,85,247,.12); text-align: center; }
+.chat-request-review-title { color: #f7f2ff; font-size: 16px; line-height: 1.35; }
+.chat-request-review-card > p { margin: 0; color: #c5bbd2; font-size: 12px; line-height: 1.55; }
+.chat-request-review-card blockquote { width: 100%; box-sizing: border-box; margin: 0; padding: 12px 14px; border: 1px solid rgba(205,185,255,.24); border-radius: 11px; background: rgba(255,255,255,.035); color: #f0eaf8; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; text-align: left; }
+.chat-request-review-card > small { color: #94899f; font-size: 10px; }
+.chat-request-review-card .chat-request-inline-actions { display: flex; justify-content: center; width: 100%; margin-top: 3px; }
+.chat-request-review-card .chat-request-inline-actions button { min-width: 116px; }
+.chat-request-review-card .chat-request-pending { margin-top: 3px; }
+
+/* Relationship cards previously placed the action component inside a
+   two-column card grid. Make it span the full card width, then distribute
+   four independent controls in four equal columns. */
+.passed-card-actions:has(.profile-card-actions-standard) { display: block !important; grid-column: 1 / -1 !important; width: 100% !important; min-width: 0 !important; }
+.passed-card-actions .profile-card-actions-standard { width: 100% !important; max-width: none !important; }
+.profile-card-actions-standard { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+.profile-card-actions-standard > button.profile-action-circle { width: 58px !important; min-width: 0 !important; max-width: 58px !important; justify-self: center !important; }
+
+/* Discovery now shares the brighter outline and neutral icon palette used by
+   the relationship-page buttons, while preserving the same four-column row. */
+.discovery-app-shell .profile-card-actions {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  align-items: center !important;
+  justify-items: stretch !important;
+  justify-content: stretch !important;
+  gap: 0 !important;
+  width: 100% !important;
+  height: 82px !important;
+  min-height: 82px !important;
+  flex: 0 0 82px !important;
+  padding: 0 8px !important;
+  box-sizing: border-box !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle {
+  position: relative !important;
+  display: grid !important;
+  place-items: center !important;
+  justify-self: center !important;
+  align-self: center !important;
+  width: 58px !important;
+  min-width: 58px !important;
+  max-width: 58px !important;
+  height: 58px !important;
+  min-height: 58px !important;
+  max-height: 58px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  color: #f5f5ff !important;
+  box-shadow: none !important;
+  isolation: isolate !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle::before {
+  position: absolute !important;
+  z-index: -1 !important;
+  inset: 0 !important;
+  padding: 2px !important;
+  border-radius: inherit !important;
+  background: var(--neon-gradient) !important;
+  content: "" !important;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+  -webkit-mask-composite: xor !important;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+  mask-composite: exclude !important;
+  pointer-events: none !important;
+}
+.discovery-app-shell .profile-card-actions > button.profile-action-circle svg { width: 29px !important; height: 29px !important; fill: none !important; stroke: currentColor !important; stroke-width: 1.8 !important; stroke-linecap: round !important; stroke-linejoin: round !important; }
+.discovery-app-shell .profile-card-actions > button.profile-action-super-like svg { stroke: #00e5ff !important; }
+.discovery-app-shell .profile-card-actions > button.profile-action-circle:hover:not(:disabled) { transform: translateY(-2px) !important; }
+.discovery-app-shell .profile-card-actions > button.profile-action-circle:disabled { opacity: .42 !important; }
+@media (max-width: 760px) {
+  .chat-heading-title { gap: 8px !important; }
+  .chat-heading-title .eyebrow { font-size: 9px; }
+  .chat-connection-select { max-width: 132px !important; min-width: 108px !important; }
+  .chat-request-review-overlay { padding: 12px; }
+  .chat-request-review-card { padding: 19px 16px; gap: 9px; }
+  .chat-request-review-title { font-size: 14px; }
+  .chat-request-review-card .chat-request-inline-actions button { min-width: 102px; }
+  .discovery-app-shell .profile-card-actions { height: 82px !important; min-height: 82px !important; flex-basis: 82px !important; padding: 0 4px !important; }
+  .discovery-app-shell .profile-card-actions > button.profile-action-circle { width: 54px !important; min-width: 54px !important; max-width: 54px !important; height: 54px !important; min-height: 54px !important; max-height: 54px !important; }
+  .discovery-app-shell .profile-card-actions > button.profile-action-circle svg { width: 27px !important; height: 27px !important; }
+}
+
+/* Keep the Super Likes balance first on every horizontal page header. */
+.super-likes-balance { order: -10 !important; flex: 0 0 auto !important; }
+
+
+/* Profile-detail action row uses the same four equal slots as Discovery. */
+.profile-view-like-area { width: 100%; min-width: 0; }
+.profile-view-like-area > .profile-card-actions-standard { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; width: 100% !important; max-width: 100% !important; }
+.profile-view-like-area > .profile-card-actions-standard > button.profile-action-circle { justify-self: center !important; }
+
+/* Make the received-Super-Like frame clearly visible without obscuring photos. */
+.passed-card.has-super-like {
+  border: 2px solid rgba(0,229,255,.96) !important;
+  box-shadow: 0 0 0 1px rgba(0,229,255,.42), 0 0 24px rgba(0,229,255,.22), inset 0 0 0 1px rgba(0,229,255,.10) !important;
+}
+.passed-card.has-super-like::before {
+  inset: -2px !important;
+  border: 1px solid rgba(105,241,255,.76) !important;
+  box-shadow: 0 0 12px rgba(0,229,255,.2);
+}
+
+/* Fit four independent controls inside narrow profile cards without overlap;
+   each remains centered in an equal-width grid cell. */
+.passed-card .profile-card-actions-standard > button.profile-action-circle {
+  width: min(58px, calc((100cqw - 30px) / 4)) !important;
+  min-width: 0 !important;
+  max-width: 58px !important;
+  height: min(58px, calc((100cqw - 30px) / 4)) !important;
+  min-height: 0 !important;
+  max-height: 58px !important;
+  flex: 0 1 auto !important;
+}
+.passed-card .profile-card-actions-standard > button.profile-action-circle svg {
+  width: 52% !important;
+  height: 52% !important;
+  flex: 0 0 52% !important;
+}
+
+
+/* Consistent action controls across Discovery and relationship lists. */
+.profile-card-actions-standard {
+  gap: 12px !important;
+  grid-template-columns: repeat(4, minmax(58px, 1fr)) !important;
+  padding-inline: 10px !important;
+}
+.profile-card-actions-standard > button.profile-action-circle {
+  width: 58px !important;
+  min-width: 58px !important;
+  max-width: 58px !important;
+  height: 58px !important;
+  min-height: 58px !important;
+  max-height: 58px !important;
+  justify-self: center !important;
+}
+.profile-card-actions-standard > button.profile-action-circle svg {
+  width: 29px !important;
+  height: 29px !important;
+  flex: 0 0 29px !important;
+}
+.profile-card-actions-standard > button.profile-action-pass { color: #d9c7ff !important; }
+.profile-card-actions-standard > button.profile-action-super-like { color: #00e5ff !important; }
+.profile-card-actions-standard > button.profile-action-like { color: #ff78b7 !important; }
+.profile-card-actions-standard > button.profile-action-message { color: #a6eaff !important; }
+.profile-card-actions-standard > button.profile-action-circle:hover:not(:disabled) {
+  transform: translateY(-2px) !important;
+  background-color: rgba(168,85,247,.14) !important;
+  box-shadow: 0 0 15px rgba(168,85,247,.14) !important;
+}
+.profile-card-actions-standard > button.profile-action-pass:hover:not(:disabled) { background-color: rgba(168,85,247,.22) !important; color: #fff !important; }
+.profile-card-actions-standard > button.profile-action-super-like:hover:not(:disabled) { background-color: rgba(0,229,255,.18) !important; color: #8ff5ff !important; box-shadow: 0 0 18px rgba(0,229,255,.22) !important; }
+.profile-card-actions-standard > button.profile-action-like:hover:not(:disabled) { background-color: rgba(255,45,149,.18) !important; color: #ffb1d4 !important; box-shadow: 0 0 18px rgba(255,45,149,.18) !important; }
+.profile-card-actions-standard > button.profile-action-message:hover:not(:disabled) { background-color: rgba(0,180,255,.16) !important; color: #d1f5ff !important; }
+.profile-card-actions-standard > button.profile-action-circle:disabled { cursor: not-allowed !important; }
+
+/* Keep relationship cards wide enough for four separated 58px controls. */
+.passed-card:has(.profile-card-actions-standard),
+.recommendation-card:has(.profile-card-actions-standard) { min-width: 292px; }
+.passed-card-actions:has(.profile-card-actions-standard) { padding-inline: 4px !important; }
+.interaction-incoming-actions {
+  display: grid !important;
+  grid-template-columns: repeat(4, 58px) !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+.interaction-incoming-actions > button.profile-action-circle {
+  width: 58px !important;
+  min-width: 58px !important;
+  max-width: 58px !important;
+  height: 58px !important;
+  min-height: 58px !important;
+  max-height: 58px !important;
+}
+.interaction-incoming-actions > button.profile-action-circle svg { width: 29px !important; height: 29px !important; }
+.interaction-incoming-actions > button.profile-action-circle:hover:not(:disabled) {
+  transform: translateY(-2px) !important;
+  background-color: rgba(168,85,247,.16) !important;
+  box-shadow: 0 0 15px rgba(168,85,247,.14) !important;
+}
+.interaction-incoming-actions > .profile-action-super-like:hover:not(:disabled) { background-color: rgba(0,229,255,.18) !important; }
+.interaction-incoming-actions > .profile-action-like:hover:not(:disabled) { background-color: rgba(255,45,149,.18) !important; }
+.interaction-incoming-actions > .profile-action-message:hover:not(:disabled) { background-color: rgba(0,180,255,.16) !important; }
+
+/* Discovery keeps its established geometry; only the button palette and hover
+   treatment are aligned with the newer relationship-page controls. */
+.discovery-app-shell .profile-card-actions > button.profile-action-pass { color: #d9c7ff !important; }
+.discovery-app-shell .profile-card-actions > button.profile-action-super-like { color: #00e5ff !important; }
+.discovery-app-shell .profile-card-actions > button.profile-action-like { color: #ff78b7 !important; }
+.discovery-app-shell .profile-card-actions > button.profile-action-message { color: #a6eaff !important; }
+.discovery-app-shell .profile-card-actions > button.profile-action-circle:hover:not(:disabled) {
+  transform: translateY(-2px) !important;
+  background: rgba(168,85,247,.14) !important;
+  box-shadow: 0 0 15px rgba(168,85,247,.14) !important;
+}
+.discovery-app-shell .profile-card-actions > .profile-action-super-like:hover:not(:disabled) {
+  background: rgba(0,229,255,.18) !important;
+  box-shadow: 0 0 18px rgba(0,229,255,.22) !important;
+}
+.discovery-app-shell .profile-card-actions > .profile-action-like:hover:not(:disabled) { background: rgba(255,45,149,.18) !important; }
+.discovery-app-shell .profile-card-actions > .profile-action-message:hover:not(:disabled) { background: rgba(0,180,255,.16) !important; }
+.discovery-app-shell .profile-card-actions > button.profile-action-circle svg path { stroke: currentColor !important; }
+
+/* Give the location removal action the same restrained outlined treatment
+   as the other secondary profile controls. */
+.profile-location-remove-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 40px !important;
+  margin-top: 12px !important;
+  padding: 0 16px !important;
+  border: 1px solid rgba(255,45,149,.48) !important;
+  border-radius: 10px !important;
+  color: #ff9bc8 !important;
+  background: rgba(255,45,149,.07) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease !important;
+}
+.profile-location-remove-button:hover:not(:disabled) {
+  border-color: #ff78b7 !important;
+  color: #fff !important;
+  background: rgba(255,45,149,.17) !important;
+  transform: translateY(-1px) !important;
+}
+.profile-location-remove-button:disabled { opacity: .5 !important; cursor: not-allowed !important; }
+
+/* Matches/Requests is a fixed control immediately before the people count. */
+.chat-panel-heading { display: flex !important; align-items: center !important; justify-content: space-between !important; }
+.chat-heading-title { flex: 1 1 auto !important; min-width: 0 !important; }
+.chat-heading-controls { display: flex !important; flex: 0 0 auto !important; align-items: center !important; justify-content: flex-end !important; gap: 12px !important; margin-left: auto !important; }
+.chat-connection-select { flex: 0 0 142px !important; width: 142px !important; min-width: 142px !important; max-width: 142px !important; }
+@media (max-width: 760px) {
+  .profile-card-actions-standard { gap: 8px !important; grid-template-columns: repeat(4, minmax(54px, 1fr)) !important; }
+  .profile-card-actions-standard > button.profile-action-circle,
+  .interaction-incoming-actions > button.profile-action-circle { width: 54px !important; min-width: 54px !important; max-width: 54px !important; height: 54px !important; min-height: 54px !important; max-height: 54px !important; }
+  .profile-card-actions-standard > button.profile-action-circle svg,
+  .interaction-incoming-actions > button.profile-action-circle svg { width: 27px !important; height: 27px !important; }
+  .interaction-incoming-actions { grid-template-columns: repeat(4, 54px) !important; gap: 8px !important; }
+  .chat-heading-controls { gap: 8px !important; }
+  .chat-connection-select { flex-basis: 126px !important; width: 126px !important; min-width: 126px !important; max-width: 126px !important; }
+}
+
+
+/* Preserve full-size action icons in passed-profile cards after container sizing. */
+.passed-card .profile-card-actions-standard > button.profile-action-circle {
+  width: 58px !important;
+  min-width: 58px !important;
+  max-width: 58px !important;
+  height: 58px !important;
+  min-height: 58px !important;
+  max-height: 58px !important;
+  flex: 0 0 58px !important;
+}
+.passed-card .profile-card-actions-standard > button.profile-action-circle svg,
+.profile-card-actions-standard > button.profile-action-circle svg {
+  stroke: currentColor !important;
+}
+.profile-card-actions-standard > button.profile-action-circle svg path { stroke: currentColor !important; }
+.profile-card-actions-standard > button.profile-action-super-like svg,
+.profile-card-actions-standard > button.profile-action-super-like svg path { stroke: #00e5ff !important; }
+.profile-card-actions-standard > button.profile-action-circle:hover:not(:disabled) svg,
+.profile-card-actions-standard > button.profile-action-circle:hover:not(:disabled) svg path { stroke: currentColor !important; }
+.interaction-incoming-actions > button.profile-action-circle { background: transparent !important; color: #d9c7ff !important; }
+.interaction-incoming-actions > button.profile-action-super-like { color: #00e5ff !important; }
+.interaction-incoming-actions > button.profile-action-like { color: #ff78b7 !important; }
+.interaction-incoming-actions > button.profile-action-message { color: #a6eaff !important; }
+.interaction-incoming-actions > button.profile-action-circle svg,
+.interaction-incoming-actions > button.profile-action-circle svg path { stroke: currentColor !important; }
+.interaction-incoming-actions > button.profile-action-super-like svg,
+.interaction-incoming-actions > button.profile-action-super-like svg path { stroke: #00e5ff !important; }
+.interaction-incoming-actions > button.profile-action-circle:hover:not(:disabled) { color: #fff !important; }
+.interaction-incoming-actions > button.profile-action-super-like:hover:not(:disabled) { color: #8ff5ff !important; }
+.interaction-incoming-actions > button.profile-action-like:hover:not(:disabled) { color: #ffb1d4 !important; }
+.interaction-incoming-actions > button.profile-action-message:hover:not(:disabled) { color: #d1f5ff !important; }
+
+
+/* Incoming-like cards use the same individual outlined controls as Discovery. */
+.interaction-incoming-actions > button.profile-action-circle {
+  position: relative !important;
+  display: grid !important;
+  place-items: center !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  isolation: isolate !important;
+}
+.interaction-incoming-actions > button.profile-action-circle::before {
+  position: absolute !important;
+  z-index: -1 !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  padding: 2px !important;
+  background: var(--neon-gradient) !important;
+  content: "" !important;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+  -webkit-mask-composite: xor !important;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+  mask-composite: exclude !important;
+  pointer-events: none !important;
+}
+.interaction-incoming-actions > button.profile-action-circle:hover:not(:disabled)::before { padding: 2.5px !important; }
+
+
+/* Final layout correction: keep the four relationship actions as one centered,
+   non-wrapping group. Fixed tracks prevent grid stretching from overlapping
+   the controls when a card's inner layout is narrower than its content. */
+.passed-card-actions:has(.profile-card-actions-standard) {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  grid-column: 1 / -1 !important;
+  padding-inline: 0 !important;
+  box-sizing: border-box !important;
+}
+.profile-card-actions-standard {
+  display: grid !important;
+  grid-template-columns: repeat(4, 58px) !important;
+  grid-auto-flow: column !important;
+  justify-content: center !important;
+  justify-items: center !important;
+  align-items: center !important;
+  align-content: center !important;
+  gap: 12px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin-inline: auto !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+.profile-card-actions-standard > button.profile-action-circle {
+  position: relative !important;
+  width: 58px !important;
+  min-width: 58px !important;
+  max-width: 58px !important;
+  height: 58px !important;
+  min-height: 58px !important;
+  max-height: 58px !important;
+  flex: 0 0 58px !important;
+  justify-self: center !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+.profile-card-actions-standard > button.profile-action-circle svg {
+  width: 29px !important;
+  height: 29px !important;
+  flex: 0 0 29px !important;
+}
+.profile-view-like-area > .profile-card-actions-standard {
+  justify-content: center !important;
+}
+
+/* Compact but still evenly spaced on phones; all four controls stay centered
+   and fit inside the relationship card without relying on container units. */
+@media (max-width: 760px) {
+  .passed-card-actions:has(.profile-card-actions-standard) {
+    display: flex !important;
+    justify-content: center !important;
+    width: 100% !important;
+    overflow: visible !important;
+  }
+  .profile-card-actions-standard {
+    grid-template-columns: repeat(4, 52px) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    justify-content: center !important;
+  }
+  .profile-card-actions-standard > button.profile-action-circle {
+    width: 52px !important;
+    min-width: 52px !important;
+    max-width: 52px !important;
+    height: 52px !important;
+    min-height: 52px !important;
+    max-height: 52px !important;
+    flex-basis: 52px !important;
+  }
+  .profile-card-actions-standard > button.profile-action-circle svg {
+    width: 26px !important;
+    height: 26px !important;
+    flex-basis: 26px !important;
+  }
+}
+
+
+/* Relationship cards: visible separation between adjacent cards and a truly
+   centered, intrinsic-width action group. This intentionally overrides older
+   mobile/card rules that stretched the action grid to the card's full width. */
+.app-shell .passed-content .passed-grid.relationship-list-grid {
+  display: grid !important;
+  column-gap: 18px !important;
+  row-gap: 20px !important;
+  padding: 8px !important;
+  box-sizing: border-box !important;
+}
+.app-shell .passed-content .relationship-list-grid > .passed-card {
+  min-width: 0 !important;
+  border: 1px solid #393650 !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+}
+.app-shell .passed-content .relationship-list-grid .passed-card-actions:has(.profile-card-actions-standard) {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 auto !important;
+  box-sizing: border-box !important;
+}
+.app-shell .passed-content .relationship-list-grid .profile-card-actions-standard {
+  display: grid !important;
+  grid-template-columns: repeat(4, 58px) !important;
+  grid-auto-flow: row !important;
+  justify-content: center !important;
+  justify-items: center !important;
+  gap: 12px !important;
+  width: max-content !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+.app-shell .passed-content .relationship-list-grid .profile-card-actions-standard > button.profile-action-circle {
+  width: 58px !important;
+  min-width: 58px !important;
+  max-width: 58px !important;
+  height: 58px !important;
+  min-height: 58px !important;
+  max-height: 58px !important;
+  flex: 0 0 58px !important;
+  margin: 0 !important;
+}
+@media (max-width: 760px) {
+  .app-shell .passed-content .passed-grid.relationship-list-grid {
+    column-gap: 12px !important;
+    row-gap: 16px !important;
+    padding: 6px !important;
+  }
+  .app-shell .passed-content .relationship-list-grid .profile-card-actions-standard {
+    grid-template-columns: repeat(4, 46px) !important;
+    gap: 8px !important;
+  }
+  .app-shell .passed-content .relationship-list-grid .profile-card-actions-standard > button.profile-action-circle {
+    width: 46px !important;
+    min-width: 46px !important;
+    max-width: 46px !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    max-height: 46px !important;
+    flex-basis: 46px !important;
+  }
+  .app-shell .passed-content .relationship-list-grid .profile-card-actions-standard > button.profile-action-circle svg {
+    width: 23px !important;
+    height: 23px !important;
+    flex-basis: 23px !important;
+  }
+}
+@media (max-width: 520px) {
+  .app-shell .passed-content .passed-grid.relationship-list-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px !important;
+    padding: 4px !important;
+  }
+  .app-shell .passed-content .relationship-list-grid .profile-card-actions-standard {
+    grid-template-columns: repeat(4, 52px) !important;
+    gap: 10px !important;
+  }
+  .app-shell .passed-content .relationship-list-grid .profile-card-actions-standard > button.profile-action-circle {
+    width: 52px !important;
+    min-width: 52px !important;
+    max-width: 52px !important;
+    height: 52px !important;
+    min-height: 52px !important;
+    max-height: 52px !important;
+    flex-basis: 52px !important;
+  }
+  .app-shell .passed-content .relationship-list-grid .profile-card-actions-standard > button.profile-action-circle svg {
+    width: 26px !important;
+    height: 26px !important;
+    flex-basis: 26px !important;
+  }
+}
+
+
+/* Preserve the original card width; add only inter-card spacing. On mobile,
+   keep the photo above the content so the four actions use the full card width
+   instead of being squeezed into the old 62% side column. */
+.app-shell .passed-content .passed-grid.relationship-list-grid {
+  column-gap: 16px !important;
+  row-gap: 18px !important;
+  padding: 0 !important;
+}
+.app-shell .passed-content .relationship-list-grid > .passed-card {
+  min-width: 0 !important;
+}
+@media (max-width: 760px) {
+  .app-shell .passed-content .passed-grid.relationship-list-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    column-gap: 12px !important;
+    row-gap: 16px !important;
+    padding: 0 !important;
+  }
+  .app-shell .passed-content .relationship-list-grid > .passed-card {
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+  }
+  .app-shell .passed-content .relationship-list-grid .passed-card-photo {
+    display: grid !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 4 / 3.5 !important;
+  }
+  .app-shell .passed-content .relationship-list-grid .passed-card-body {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 10px !important;
+    box-sizing: border-box !important;
+  }
+  .app-shell .passed-content .relationship-list-grid .passed-card-actions:has(.profile-card-actions-standard) {
+    display: flex !important;
+    justify-content: center !important;
+    width: 100% !important;
+  }
+  .app-shell .passed-content .relationship-list-grid .profile-card-actions-standard {
+    grid-template-columns: repeat(4, 52px) !important;
+    gap: 8px !important;
+    width: max-content !important;
+    max-width: 100% !important;
+  }
+  .app-shell .passed-content .relationship-list-grid .profile-card-actions-standard > button.profile-action-circle {
+    width: 52px !important;
+    min-width: 52px !important;
+    max-width: 52px !important;
+    height: 52px !important;
+    min-height: 52px !important;
+    max-height: 52px !important;
+    flex-basis: 52px !important;
+  }
+}
+@media (max-width: 520px) {
+  .app-shell .passed-content .passed-grid.relationship-list-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px !important;
+  }
+  .app-shell .passed-content .relationship-list-grid .passed-card-photo {
+    aspect-ratio: 16 / 9 !important;
+  }
+}
+
+
+/* Keep the established card sizing; only separate the cards.
+   The existing 220px auto-fill track naturally produces the prior two-column
+   desktop layout without forcing oversized 340px cards. */
+.app-shell .passed-content .passed-grid.relationship-list-grid {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important;
+  column-gap: 16px !important;
+  row-gap: 18px !important;
+  align-items: stretch !important;
+}
+.app-shell .passed-content .relationship-list-grid > .passed-card {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.app-shell .passed-content .relationship-list-grid .passed-card-body {
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+.app-shell .passed-content .relationship-list-grid .profile-card-actions-standard {
+  grid-template-columns: repeat(4, 58px) !important;
+  gap: 12px !important;
+  width: max-content !important;
+  max-width: 100% !important;
+}
+@media (max-width: 760px) {
+  .app-shell .passed-content .passed-grid.relationship-list-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    column-gap: 12px !important;
+    row-gap: 16px !important;
+  }
+}
+@media (max-width: 520px) {
+  .app-shell .passed-content .passed-grid.relationship-list-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+
+/* Relationship-list action buttons: slightly smaller while retaining the
+   same four-column centered arrangement and individual gaps. */
+.app-shell .passed-content .relationship-list-grid .profile-card-actions-standard {
+  grid-template-columns: repeat(4, 48px) !important;
+  gap: 10px !important;
+}
+.app-shell .passed-content .relationship-list-grid .profile-card-actions-standard > button.profile-action-circle {
+  width: 48px !important;
+  min-width: 48px !important;
+  max-width: 48px !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
+  flex: 0 0 48px !important;
+}
+.app-shell .passed-content .relationship-list-grid .profile-card-actions-standard > button.profile-action-circle svg {
+  width: 24px !important;
+  height: 24px !important;
+  flex: 0 0 24px !important;
+}
+@media (max-width: 760px) {
+  .app-shell .passed-content .relationship-list-grid .profile-card-actions-standard {
+    grid-template-columns: repeat(4, 42px) !important;
+    gap: 8px !important;
+  }
+  .app-shell .passed-content .relationship-list-grid .profile-card-actions-standard > button.profile-action-circle {
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    flex-basis: 42px !important;
+  }
+  .app-shell .passed-content .relationship-list-grid .profile-card-actions-standard > button.profile-action-circle svg {
+    width: 21px !important;
+    height: 21px !important;
+    flex-basis: 21px !important;
+  }
+}
+
+
+/* Mobile relationship cards: restore the compact two-column presentation and
+   let the entire card navigate to its profile instead of showing action buttons. */
+@media (max-width: 720px) {
+  .app-shell .passed-content .passed-grid.relationship-list-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    column-gap: 12px !important;
+    row-gap: 16px !important;
+  }
+  .app-shell .passed-content .relationship-list-grid .passed-card-actions,
+  .app-shell .passed-content .relationship-list-grid .profile-action-menu,
+  .app-shell .passed-content .relationship-list-grid .profile-card-actions-standard {
+    display: none !important;
+  }
+  .app-shell .passed-content .relationship-list-grid .passed-card-body {
+    padding: 10px !important;
+  }
+  .app-shell .passed-content .relationship-list-grid .passed-card-heading h3 {
+    font-size: 13px !important;
+  }
+}
+@media (max-width: 520px) {
+  .app-shell .passed-content .passed-grid.relationship-list-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+}
+
+/* Floating mobile quick-navigation footer. */
+.mobile-bottom-nav { display: none; }
+@media (max-width: 720px) {
+  .mobile-bottom-nav {
+    position: fixed !important;
+    z-index: 1000 !important;
+    left: 50% !important;
+    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-around !important;
+    width: min( min(420px, calc(100vw - 32px)), 92vw) !important;
+    min-height: 62px !important;
+    padding: 7px 14px !important;
+    border: 1px solid rgba(192,168,217,.28) !important;
+    border-radius: 20px !important;
+    background: rgba(25,22,32,.94) !important;
+    box-shadow: 0 10px 35px rgba(0,0,0,.42) !important;
+    backdrop-filter: blur(18px) !important;
+    transform: translateX(-50%) !important;
+  }
+  .mobile-bottom-nav a {
+    display: grid !important;
+    place-items: center !important;
+    width: 48px !important;
+    height: 46px !important;
+    border-radius: 13px !important;
+    color: #d9c7ff !important;
+    font-size: 23px !important;
+  }
+  .mobile-bottom-nav a:active,
+  .mobile-bottom-nav a:hover { background: rgba(168,85,247,.16) !important; color: #fff !important; }
+  .mobile-discovery-controls { align-items: center !important; }
+  .mobile-discovery-controls > button { display: grid !important; place-items: center !important; }
+  .mobile-discovery-controls > button svg { width: 23px !important; height: 23px !important; }
+  .mobile-incluna-mark { align-self: center !important; }
+  .main-column { padding-bottom: 88px !important; }
+}
+
+
+/* Mobile relationship cards: restore the two-column portrait-card layout and keep
+   the full card as the profile link, without inline interaction controls. */
+@media (max-width: 720px) {
+  .app-shell .passed-content .passed-grid,
+  .app-shell .passed-content .relationship-list-grid,
+  .app-shell .passed-carousel .passed-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .app-shell .passed-content .passed-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+  }
+  .app-shell .passed-content .passed-card-photo {
+    width: 100%;
+    min-height: 0;
+    height: auto;
+    aspect-ratio: 4 / 4.7;
+  }
+  .app-shell .passed-content .passed-card-body {
+    display: block;
+    min-width: 0;
+    padding: 10px;
+  }
+  .app-shell .passed-content .passed-card-actions,
+  .app-shell .passed-content .profile-card-actions,
+  .app-shell .passed-content .profile-action-menu {
+    display: none !important;
+  }
+  .app-shell .passed-content .passed-card-heading {
+    min-height: 0;
+    gap: 4px;
+  }
+  .app-shell .passed-content .passed-card-heading h3 {
+    font-size: 12px;
+    line-height: 1.25;
+  }
+}
+
+
+/* The quick-navigation dock is mounted once in the root layout, so it remains
+   fixed and available while navigating between every page on mobile. */
+@media (max-width: 720px) {
+  body { padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
+  .mobile-bottom-nav {
+    position: fixed !important;
+    left: 50% !important;
+    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+    z-index: 1200 !important;
+    display: flex !important;
+    width: min(420px, calc(100vw - 32px)) !important;
+    min-height: 62px !important;
+    transform: translateX(-50%) !important;
+  }
+  .mobile-discovery-controls > button:first-child { order: 0; }
+  .mobile-discovery-controls > button:last-of-type { order: 2; }
+}
+
+
+@media (max-width: 720px) {
+  .mobile-discovery-controls > .mobile-filter-header-link {
+    display: grid !important;
+    place-items: center !important;
+    width: 39px !important;
+    height: 39px !important;
+    border: 1px solid #494054 !important;
+    border-radius: 11px !important;
+    background: #211d29 !important;
+    color: #f5f5ff !important;
+  }
+  .mobile-discovery-controls > .mobile-filter-header-link svg {
+    width: 23px !important;
+    height: 23px !important;
+  }
+}
+
+
+/* The fixed mobile dock reserves real document space instead of covering page content. */
+.mobile-bottom-nav-space { display: none; }
+@media (max-width: 720px) {
+  body { padding-bottom: 0 !important; }
+  .mobile-bottom-nav-space {
+    display: block;
+    width: 100%;
+    height: calc(88px + env(safe-area-inset-bottom, 0px));
+    flex: 0 0 auto;
+    pointer-events: none;
+  }
+  .main-column { padding-bottom: 0 !important; }
+  .chat-page {
+    top: 0 !important;
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+}
+
+/* Direct message request dialog, with a dimmed and blurred discovery surface. */
+.direct-message-backdrop {
+  position: fixed;
+  z-index: 3000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) 14px max(16px, env(safe-area-inset-bottom, 0px));
+  background: rgba(5, 5, 14, .58);
+  -webkit-backdrop-filter: blur(9px) brightness(.62);
+  backdrop-filter: blur(9px) brightness(.62);
+}
+.direct-message-modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(540px, 100%);
+  max-height: min(90dvh, 760px);
+  overflow-y: auto;
+  padding: 30px;
+  border: 1px solid rgba(168,85,247,.48);
+  border-radius: 23px;
+  background: #111122;
+  box-shadow: 0 24px 90px rgba(0,0,0,.58), 0 0 35px rgba(168,85,247,.13);
+  text-align: center;
+}
+.direct-message-close {
+  position: absolute;
+  top: 12px;
+  right: 13px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #343250;
+  border-radius: 50%;
+  background: #19182f;
+  color: #d8d4ea;
+  font-size: 22px;
+  cursor: pointer;
+}
+.direct-message-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 13px;
+  border: 1px solid rgba(0,229,255,.34);
+  border-radius: 16px;
+  background: rgba(0,229,255,.08);
+  color: #00e5ff;
+  font-size: 25px;
+}
+.direct-message-eyebrow { margin: 0 0 7px; color: #00e5ff; font-size: 9px; font-weight: 800; letter-spacing: 1.5px; }
+.direct-message-modal h2 { max-width: 430px; margin: 0; color: #f5f5ff; font-size: clamp(19px, 3vw, 24px); line-height: 1.25; }
+.direct-message-description { max-width: 410px; margin: 10px 0 21px; color: #aaa9c4; font-size: 12px; line-height: 1.55; }
+.direct-message-form { display: grid; gap: 9px; width: 100%; text-align: left; }
+.direct-message-form label { color: #e5e1f0; font-size: 11px; font-weight: 700; }
+.direct-message-form textarea {
+  width: 100%;
+  min-height: 124px;
+  max-height: 240px;
+  resize: vertical;
+  padding: 13px 14px;
+  border: 1px solid #343250;
+  border-radius: 13px;
+  outline: none;
+  background: #0d0d1b;
+  color: #f5f5ff;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.direct-message-form textarea:focus { border-color: #00e5ff; box-shadow: 0 0 0 2px rgba(0,229,255,.1); }
+.direct-message-meta { display: flex; justify-content: space-between; gap: 10px; color: #8f8eaa; font-size: 9px; }
+.direct-message-safety { margin: 2px 0 4px; color: #8f8eaa; font-size: 9px; line-height: 1.5; }
+.direct-message-error { margin: 0; color: #ff8dbb; font-size: 11px; line-height: 1.45; }
+.direct-message-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 5px; }
+.direct-message-actions button { min-height: 42px; padding: 10px 17px; border-radius: 11px; font-size: 11px; font-weight: 800; cursor: pointer; }
+.direct-message-cancel { border: 1px solid #343250; background: #19182f; color: #d5d1e5; }
+.direct-message-submit { border: 0; background: var(--neon-gradient); color: #090914; }
+.direct-message-actions button:disabled { opacity: .48; cursor: not-allowed; }
+
+/* Keep the first-message explanation centered while the composer remains at the panel bottom. */
+.chat-request-compose-intro {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 24px;
+  text-align: center;
+}
+.chat-request-compose-intro h2 { margin: 7px 0 0; color: #f5f5ff; font-size: 20px; }
+.chat-request-compose-intro p { max-width: 330px; margin: 0; color: #aaa9c4; font-size: 12px; line-height: 1.6; }
+.chat-request-compose-intro + .chat-error { flex: 0 0 auto; }
+.chat-visit-profile {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  margin-left: auto;
+  padding: 7px 11px;
+  border: 1px solid rgba(0,229,255,.42);
+  border-radius: 9px;
+  background: rgba(0,229,255,.08);
+  color: #00e5ff;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.chat-visit-profile:hover { border-color: #a855f7; background: rgba(168,85,247,.15); }
+@media (max-width: 760px) {
+  .direct-message-backdrop { padding: max(12px, env(safe-area-inset-top, 0px)) 12px max(12px, env(safe-area-inset-bottom, 0px)); }
+  .direct-message-modal { width: 100%; max-height: 88dvh; padding: 25px 17px 18px; border-radius: 22px; }
+  .direct-message-modal h2 { font-size: 20px; }
+  .direct-message-description { margin-bottom: 16px; font-size: 11px; }
+  .direct-message-form textarea { min-height: 116px; font-size: 16px; }
+  .direct-message-actions button { flex: 1; }
+  .chat-page .chat-conversation-header .profile-action-menu-root { right: 112px !important; }
+  .chat-page .chat-conversation-header .chat-visit-profile { position: absolute; top: 50%; right: 12px; margin: 0; transform: translateY(-50%); }
+  .chat-page .chat-conversation-header:has(.chat-mobile-back) { padding-right: 12px; }
+}
+
+@media (min-width: 761px) {
+  .chat-page .chat-conversation-header:has(.chat-visit-profile) { padding-right: 160px; }
+  .chat-page .chat-conversation-header .profile-action-menu-root { right: 126px !important; }
+  .chat-page .chat-conversation-header .chat-visit-profile {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    margin: 0;
+    transform: translateY(-50%);
+  }
+}
+
+@media (max-width: 760px) {
+  .chat-page .chat-contact-identity { max-width: calc(100% - 158px) !important; }
+}
+
+/* Visit Profile is the final item inside the three-dot chat profile menu. */
+.profile-action-menu-panel>.profile-action-menu-visit-profile {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 9px;
+  color: #00e5ff;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+  text-decoration: none;
+}
+.profile-action-menu-panel>.profile-action-menu-visit-profile:hover {
+  background: rgba(168,85,247,.18);
+}
+@media (max-width: 760px) {
+  .chat-page .chat-conversation-header .profile-action-menu-root { right: 12px !important; }
+}
+@media (min-width: 761px) {
+  .chat-page .chat-conversation-header .profile-action-menu-root { right: 14px !important; }
+}
+
+
+/* Desktop: center the direct-message modal actions. */
+@media (min-width: 761px) {
+  .direct-message-actions { justify-content: center !important; }
+}
+
+/* Desktop relationship cards: keep their four interaction controls compact. */
+@media (min-width: 761px) {
+  .interaction-profile-card .profile-card-actions-standard,
+  .interaction-profile-card .interaction-incoming-actions {
+    display: grid !important;
+    grid-template-columns: repeat(4, 42px) !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    padding-inline: 0 !important;
+  }
+  .interaction-profile-card .profile-card-actions-standard > button.profile-action-circle,
+  .interaction-profile-card .interaction-incoming-actions > button.profile-action-circle {
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    padding: 0 !important;
+  }
+  .interaction-profile-card .profile-card-actions-standard > button.profile-action-circle svg,
+  .interaction-profile-card .interaction-incoming-actions > button.profile-action-circle svg {
+    width: 21px !important;
+    height: 21px !important;
+  }
+}
+
+/* App-wide mobile footer dock: fixed flush to the bottom edge, with a real
+   content spacer so it never obscures the final page controls. */
+@media (max-width: 720px) {
+  .mobile-bottom-nav {
+    position: fixed !important;
+    inset: auto 0 0 !important;
+    z-index: 1200 !important;
+    display: flex !important;
+    justify-content: space-evenly !important;
+    align-items: center !important;
+    width: 100% !important;
+    min-height: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 7px 12px calc(7px + env(safe-area-inset-bottom, 0px)) !important;
+    border: 0 !important;
+    border-top: 1px solid rgba(192,168,217,.28) !important;
+    border-radius: 16px 16px 0 0 !important;
+    background: rgba(17,17,34,.97) !important;
+    box-shadow: 0 -8px 28px rgba(0,0,0,.34) !important;
+    transform: none !important;
+    backdrop-filter: blur(18px) !important;
+  }
+  .mobile-bottom-nav-space {
+    height: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* Mobile navigation is embedded in normal document flow, not a floating overlay.
+   The app surface expands to fill short screens; long pages scroll above the nav. */
+@media (max-width: 720px) {
+  html, body { min-height: 100%; }
+  body {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 100dvh !important;
+    padding-bottom: 0 !important;
+  }
+  body > :first-child {
+    flex: 1 0 auto !important;
+    min-width: 0 !important;
+  }
+  .mobile-bottom-nav-space { display: none !important; }
+  .mobile-bottom-nav {
+    position: relative !important;
+    inset: auto !important;
+    z-index: 5 !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    justify-content: space-evenly !important;
+    width: 100% !important;
+    min-height: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    margin: 0 !important;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    border: 0 !important;
+    border-top: 1px solid rgba(192,168,217,.28) !important;
+    border-radius: 0 !important;
+    background: rgba(17,17,34,.98) !important;
+    box-shadow: 0 -4px 18px rgba(0,0,0,.22) !important;
+    transform: none !important;
+    backdrop-filter: blur(18px) !important;
+  }
+  .mobile-bottom-nav a {
+    flex: 0 1 64px !important;
+    width: 52px !important;
+    min-height: 48px !important;
+  }
+  .main-column { padding-bottom: 0 !important; }
+  .chat-page {
+    position: relative !important;
+    inset: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    bottom: auto !important;
+  }
+}
+
+
+/* Mobile app viewport: the dock stays at the bottom while the usable page
+   area ends above it. The page scrolls inside its own reserved viewport. */
+@media (max-width: 720px) {
+  html, body {
+    width: 100%;
+    height: 100%;
+    min-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+  body {
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 0 !important;
+  }
+  .mobile-app-viewport {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mobile-bottom-nav-space {
+    display: none !important;
+  }
+  .mobile-bottom-nav {
+    position: relative !important;
+    inset: auto !important;
+    z-index: 1200 !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    justify-content: space-evenly !important;
+    width: 100% !important;
+    min-height: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    margin: 0 !important;
+    padding: 7px 12px calc(7px + env(safe-area-inset-bottom, 0px)) !important;
+    border: 0 !important;
+    border-top: 1px solid rgba(192,168,217,.28) !important;
+    border-radius: 16px 16px 0 0 !important;
+    background: rgba(17,17,34,.98) !important;
+    box-shadow: 0 -8px 28px rgba(0,0,0,.34) !important;
+    transform: none !important;
+    backdrop-filter: blur(18px) !important;
+  }
+  .mobile-bottom-nav a {
+    flex: 0 1 64px !important;
+    width: 52px !important;
+    min-height: 48px !important;
+  }
+  .mobile-app-viewport .main-column {
+    padding-bottom: 0 !important;
+  }
+}
+
+
+/* The mobile footer was removed; restore normal page scrolling and use the
+   Pages menu for all four quick-access destinations instead. */
+@media (max-width: 720px) {
+  html, body {
+    height: auto !important;
+    min-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+  body {
+    display: block !important;
+    padding: 0 !important;
+  }
+  .mobile-app-viewport {
+    display: contents !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  .mobile-bottom-nav,
+  .mobile-bottom-nav-space {
+    display: none !important;
+  }
+  .mobile-card-menu-section-label {
+    width: 100%;
+    margin: 12px 0 0;
+    padding: 13px 4px 2px;
+    border-top: 1px solid rgba(192,168,217,.24);
+    color: #aaa2bd;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-align: left;
+    text-transform: uppercase;
+  }
 }

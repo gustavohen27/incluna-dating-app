@@ -170,7 +170,7 @@ try {
   const { error: viewerBlockError } = await viewer.supabase.from("blocks").insert({ blocker_id: viewerProfileId, blocked_id: ownerProfileId });
   check(!viewerBlockError, "Não foi possível criar o bloqueio visualizadora → proprietária.");
   viewerBlockCreated = true;
-  await expectStatus("rota após bloqueio feito pela visualizadora", await fetch(discoveryUrl, { headers: { cookie: viewer.cookie }, cache: "no-store" }), 404);
+  await expectImage("acesso preservado quando a visualizadora bloqueia a proprietária", await fetch(discoveryUrl, { headers: { cookie: viewer.cookie }, cache: "no-store" }));
   const { error: removeViewerBlockError } = await viewer.supabase.from("blocks").delete().eq("blocker_id", viewerProfileId).eq("blocked_id", ownerProfileId);
   check(!removeViewerBlockError, "Não foi possível remover o bloqueio da visualizadora.");
   viewerBlockCreated = false;

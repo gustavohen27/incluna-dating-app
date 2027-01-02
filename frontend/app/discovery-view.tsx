@@ -9,8 +9,9 @@ import { PROFILE_GROUPS, type ProfileFieldDefinition } from "@/lib/profile-field
 import { calculateSimilaritySummary, rankRecommendationCandidates } from "@/lib/compatibility";
 import { ProfileActionMenu } from "@/app/components/profile-action-menu";
 import { DonationNavLink } from "@/app/components/donation-nav-link";
+import { SuperLikesBalance } from "@/app/components/super-likes-balance";
 import { formatLocationDistance } from "@/lib/location-distance";
-import { signOut } from "@/app/auth/actions";
+import { DirectMessageModal } from "@/app/components/direct-message-modal";
 
 type DiscoveryProfile = { profile_id: number; public_data: Record<string, unknown> };
 type DiscoveryPhoto = { profile_id: number; photo_path: string; photo_position: number };
@@ -21,7 +22,7 @@ const filterGroups = PROFILE_GROUPS.map((group) => {
       title: group.title,
       groups: [
         { title: "Personal information", fields: group.fields.filter((field) => field.id === "basics.age") },
-        { title: "Relationships", fields: group.fields.filter((field) => field.id.startsWith("basics.relationship") || field.id === "basics.looking_for") },
+        { title: "Relationships", fields: group.fields.filter((field) => field.id.startsWith("basics.relationship") || field.id === "basics.looking_for" || field.id === "basics.sexuality") },
       ],
     };
   }
@@ -139,12 +140,13 @@ function BrandMark() {
   return <span className="brand-mark" aria-hidden="true"><img src="/incluna-logo.svg" alt="" /></span>;
 }
 
-function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, profileIndex, hasSearched, photoPaths, previousPhotoPath, nextPhotoPath, activePhotoIndex, isActing, canLike, actionNotice, likedYou, viewerIsDiscoverable, ownProfileId, onRemoveProfile, onChangeProfile, onChangePhoto, onLike, onPass }: { ownProfileId: number | null; onRemoveProfile: (profileId: number) => void; profile: DiscoveryProfile | null; previousProfile: DiscoveryProfile | null; nextProfile: DiscoveryProfile | null; profileCount: number; profileIndex: number; hasSearched: boolean; photoPaths: string[]; previousPhotoPath: string | null; nextPhotoPath: string | null; activePhotoIndex: number; isActing: boolean; canLike: boolean; actionNotice: string; likedYou: boolean; viewerIsDiscoverable: boolean | null; onChangeProfile: (direction: number) => void; onChangePhoto: (index: number) => void; onLike: () => void; onPass: () => void }) {
+function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, profileIndex, hasSearched, photoPaths, previousPhotoPath, nextPhotoPath, activePhotoIndex, isActing, canLike, actionNotice, likedYou, viewerIsDiscoverable, ownProfileId, onRemoveProfile, onChangeProfile, onChangePhoto, onLike, onPass, onSuperLike, onMessage }: { ownProfileId: number | null; onRemoveProfile: (profileId: number) => void; profile: DiscoveryProfile | null; previousProfile: DiscoveryProfile | null; nextProfile: DiscoveryProfile | null; profileCount: number; profileIndex: number; hasSearched: boolean; photoPaths: string[]; previousPhotoPath: string | null; nextPhotoPath: string | null; activePhotoIndex: number; isActing: boolean; canLike: boolean; actionNotice: string; likedYou: boolean; viewerIsDiscoverable: boolean | null; onChangeProfile: (direction: number) => void; onChangePhoto: (index: number) => void; onLike: () => void; onPass: () => void; onSuperLike: () => void; onMessage: () => void }) {
   const activePhoto = activePhotoIndex;
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const activePhotoPath = photoPaths[activePhoto] ?? null;
   const photoUrl = (path: string) => "/api/discovery-photos?path=" + encodeURIComponent(path);
   const publicName = typeof profile?.public_data.Name === "string" ? profile.public_data.Name : "Profile without a public name";
+  const isVerified = profile?.public_data.Verified === true;
   const distanceLabel = typeof profile?.public_data.Distance === "string"
     ? formatLocationDistance(profile.public_data.Distance)
     : null;
@@ -188,7 +190,7 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
             {distanceLabel && <span className="profile-distance-badge">{distanceLabel}</span>}
             <div className="photo-caption">
               <span className="photo-eyebrow">YOUR NEXT CONNECTION</span>
-              <strong>{profile ? publicName : hasSearched ? "No profiles available" : "Waiting for search"} <span>{profileDetails}</span></strong>{likedYou && <span className="discovery-liked-you-tag">♡ This person liked you</span>}
+              <strong>{profile ? publicName : hasSearched ? "No profiles available" : "Waiting for search"} {isVerified && <span className="profile-verified-badge">✓ Verified</span>} <span>{profileDetails}</span></strong>{likedYou && <span className="discovery-liked-you-tag">♡ This person liked you</span>}
             </div>
             {!profile && <span className="photo-status">{hasSearched ? "No profiles found with these filters" : "Apply filters to start searching"}</span>}
           <div className="photo-thumbnails" aria-label="Other profile photos">
@@ -213,11 +215,17 @@ function ProfileSwitcher({ profile, previousProfile, nextProfile, profileCount, 
           </div>
 
           <div className="profile-card-actions" aria-label="Profile actions">
-            <button className="profile-action-pass" type="button" onClick={onPass} disabled={!profile || isActing} aria-label="Pass on this profile">
-              <span aria-hidden="true">×</span> Pass
+            <button className="profile-action-circle profile-action-pass" type="button" onClick={onPass} disabled={!profile || isActing} aria-label="Pass on this profile" title="Pass">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="action-x-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#00e5ff"/><stop offset=".52" stopColor="#a855f7"/><stop offset="1" stopColor="#ff2d95"/></linearGradient></defs><path d="m7 7 10 10M17 7 7 17" fill="none" stroke="url(#action-x-gradient)" strokeWidth="2" strokeLinecap="round"/></svg>
             </button>
-            <button className="profile-action-like" type="button" onClick={onLike} disabled={!profile || !canLike || isActing} aria-label="Like this profile">
-              <span aria-hidden="true">♡</span> Like
+            <button className="profile-action-circle profile-action-super-like" type="button" onClick={onSuperLike} disabled={!profile || !canLike || isActing} aria-label="Send a Super Like" title="Super Like">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="action-star-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#00e5ff"/><stop offset=".52" stopColor="#a855f7"/><stop offset="1" stopColor="#ff2d95"/></linearGradient></defs><path d="m12 3 2.75 5.57 6.15.9-4.45 4.34 1.05 6.13L12 17.05l-5.5 2.89 1.05-6.13L3.1 9.47l6.15-.9L12 3Z" fill="none" stroke="url(#action-star-gradient)" strokeWidth="1.8" strokeLinejoin="round"/></svg>
+            </button>
+            <button className="profile-action-circle profile-action-like" type="button" onClick={onLike} disabled={!profile || !canLike || isActing} aria-label="Like this profile" title="Like">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="action-heart-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#00e5ff"/><stop offset=".52" stopColor="#a855f7"/><stop offset="1" stopColor="#ff2d95"/></linearGradient></defs><path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 8.8 2.8Z" fill="none" stroke="url(#action-heart-gradient)" strokeWidth="1.8" strokeLinejoin="round"/></svg>
+            </button>
+            <button className="profile-action-circle profile-action-message" type="button" onClick={onMessage} disabled={!profile || !canLike || isActing} aria-label="Send a direct message" title="Message">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="action-plane-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#00e5ff"/><stop offset=".52" stopColor="#a855f7"/><stop offset="1" stopColor="#ff2d95"/></linearGradient></defs><path d="m3 11 18-8-7 18-3.5-7.5L3 11Z" fill="none" stroke="url(#action-plane-gradient)" strokeWidth="1.8" strokeLinejoin="round"/><path d="m10.5 13.5 4-4" fill="none" stroke="url(#action-plane-gradient)" strokeWidth="1.8" strokeLinecap="round"/></svg>
             </button>
           </div>
         </div>
@@ -348,7 +356,7 @@ type InteractionCacheEntry = { incoming: InteractionProfile[]; matches: Interact
 const interactionCache = new Map<number, InteractionCacheEntry>();
 if (typeof window !== "undefined") window.addEventListener("incluna:interactions-changed", () => interactionCache.clear());
 
-function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId, onLikeBack, onPass, onActionComplete }: {
+function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId, onLikeBack, onPass, onSuperLike, onMessage, onActionComplete }: {
   items: InteractionProfile[];
   kind: "incoming" | "match" | "sent";
   photos: Record<number, string>;
@@ -357,6 +365,8 @@ function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId,
   onActionComplete: (profile: InteractionProfile, action: "unmatch" | "cancel-like" | "block" | "report") => void;
   onLikeBack: (profile: InteractionProfile) => void;
   onPass: (profile: InteractionProfile) => void;
+  onSuperLike: (profile: InteractionProfile) => void;
+  onMessage: (profile: InteractionProfile) => void;
 }) {
   const [page, setPage] = useState(0);
   const pageSize = 3;
@@ -369,6 +379,7 @@ function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId,
       <div className="interaction-profile-grid">
         {visible.map((item) => {
           const name = typeof item.public_data.Name === "string" ? item.public_data.Name : "Profile";
+          const isVerified = item.public_data.Verified === true;
           const details = [item.public_data.Age].filter((value) => typeof value === "string" || typeof value === "number").join(" · ");
           const photoPath = photos[item.profile_id];
           return (
@@ -380,8 +391,21 @@ function InteractionCarousel({ items, kind, photos, busyProfileId, ownProfileId,
                 <span className="interaction-profile-tag">{kind === "match" ? "Match" : kind === "sent" ? "Like sent" : "Liked you"}</span>
               </div>
               <div className="interaction-profile-body">
-                <div><strong>{name}</strong><span>{details || "Limited public information"}</span></div>
-                {kind === "incoming" ? <div className="interaction-incoming-actions"><button type="button" onClick={() => onLikeBack(item)} disabled={busyProfileId !== null}>{busyProfileId === item.profile_id ? "Sending..." : "Like back"}</button><button type="button" onClick={() => onPass(item)} disabled={busyProfileId !== null}>Pass</button></div> : <span className="interaction-match-confirmed">{kind === "match" ? "Mutual interest" : "You liked this profile"}</span>}
+                <div><strong>{name}{isVerified && <span className="profile-verified-badge">✓ Verified</span>}</strong><span>{details || "Limited public information"}</span></div>
+                {kind === "incoming" ? <div className="interaction-incoming-actions" aria-label="Profile actions">
+                  <button className="profile-action-circle profile-action-pass" type="button" onClick={() => onPass(item)} disabled={busyProfileId !== null} aria-label="Pass on this profile" title="Pass">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id={"incoming-x-gradient-" + item.profile_id} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#00e5ff"/><stop offset=".52" stopColor="#a855f7"/><stop offset="1" stopColor="#ff2d95"/></linearGradient></defs><path d="m7 7 10 10M17 7 7 17" fill="none" stroke={"url(#incoming-x-gradient-" + item.profile_id + ")"} strokeWidth="2" strokeLinecap="round"/></svg>
+                  </button>
+                  <button className="profile-action-circle profile-action-super-like" type="button" onClick={() => onSuperLike(item)} disabled={busyProfileId !== null} aria-label="Send a Super Like" title="Super Like">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id={"incoming-star-gradient-" + item.profile_id} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#00e5ff"/><stop offset=".52" stopColor="#a855f7"/><stop offset="1" stopColor="#ff2d95"/></linearGradient></defs><path d="m12 3 2.75 5.57 6.15.9-4.45 4.34 1.05 6.13L12 17.05l-5.5 2.89 1.05-6.13L3.1 9.47l6.15-.9L12 3Z" fill="none" stroke={"url(#incoming-star-gradient-" + item.profile_id + ")"} strokeWidth="1.8" strokeLinejoin="round"/></svg>
+                  </button>
+                  <button className="profile-action-circle profile-action-like" type="button" onClick={() => onLikeBack(item)} disabled={busyProfileId !== null} aria-label="Like this profile" title="Like">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id={"incoming-heart-gradient-" + item.profile_id} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#00e5ff"/><stop offset=".52" stopColor="#a855f7"/><stop offset="1" stopColor="#ff2d95"/></linearGradient></defs><path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 8.8 2.8Z" fill="none" stroke={"url(#incoming-heart-gradient-" + item.profile_id + ")"} strokeWidth="1.8" strokeLinejoin="round"/></svg>
+                  </button>
+                  <button className="profile-action-circle profile-action-message" type="button" onClick={() => onMessage(item)} disabled={busyProfileId !== null} aria-label="Send a direct message" title="Message">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id={"incoming-plane-gradient-" + item.profile_id} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#00e5ff"/><stop offset=".52" stopColor="#a855f7"/><stop offset="1" stopColor="#ff2d95"/></linearGradient></defs><path d="m3 11 18-8-7 18-3.5-7.5L3 11Z" fill="none" stroke={"url(#incoming-plane-gradient-" + item.profile_id + ")"} strokeWidth="1.8" strokeLinejoin="round"/><path d="m10.5 13.5 4-4" fill="none" stroke={"url(#incoming-plane-gradient-" + item.profile_id + ")"} strokeWidth="1.8" strokeLinecap="round"/></svg>
+                  </button>
+                </div> : <span className="interaction-match-confirmed">{kind === "match" ? "Mutual interest" : "You liked this profile"}</span>}
               </div>
             </article>
           );
@@ -402,6 +426,7 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
   const [busyProfileId, setBusyProfileId] = useState<number | null>(null);
   const [loadError, setLoadError] = useState("");
   const [matchCelebration, setMatchCelebration] = useState(false);
+  const [directMessageProfile, setDirectMessageProfile] = useState<InteractionProfile | null>(null);
   const loadInFlight = useRef<Promise<void> | null>(null);
   const celebrationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -516,30 +541,62 @@ function InteractionSections({ viewerProfileId }: { viewerProfileId: number | nu
     }
   }
 
+  async function superLikeIncoming(profile: InteractionProfile) {
+    if (viewerProfileId === null || busyProfileId !== null || matchCelebration) return;
+    setBusyProfileId(profile.profile_id);
+    setLoadError("");
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.rpc("send_super_like", { p_target_profile_id: profile.profile_id });
+      if (error) throw error;
+      window.dispatchEvent(new Event("incluna:interactions-changed"));
+      setMatchCelebration(true);
+      if (celebrationTimer.current) clearTimeout(celebrationTimer.current);
+      celebrationTimer.current = setTimeout(() => {
+        setIncomingLikes((current) => current.filter((item) => item.profile_id !== profile.profile_id));
+        setMatches((current) => current.some((item) => item.profile_id === profile.profile_id) ? current : [profile, ...current]);
+        setMatchCelebration(false);
+        setBusyProfileId(null);
+        celebrationTimer.current = null;
+      }, 1450);
+    } catch (error) {
+      console.error("Could not send Super Like to incoming profile", error);
+      setLoadError(error instanceof Error && error.message.includes("No Super Likes available")
+        ? "You have no Super Likes remaining. Purchase options will be available soon."
+        : "Could not send your Super Like. Please try again.");
+      setBusyProfileId(null);
+    }
+  }
+
+  function messageIncoming(profile: InteractionProfile) {
+    setDirectMessageProfile(profile);
+  }
+
   const refreshButton = <button className="interaction-refresh-icon" type="button" onClick={() => void loadInteractions(true)} disabled={loading || busyProfileId !== null} aria-label="Refresh connections" title="Refresh connections"><span aria-hidden="true">⟳</span></button>;
   return (
     <div className="interaction-sections">
       <section className="strip-section" id="matches">
         <div className="strip-heading"><div><h3>Matches</h3><p>Connections with mutual interest</p></div>{refreshButton}</div>
-        {loading ? <div className="empty-strip">Loading your Matches...</div> : matches.length ? <InteractionCarousel items={matches} kind="match" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onPass={passIncoming} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">♡</span><span>Your Matches will appear here when there are mutual likes.</span></div>}
+        {loading ? <div className="empty-strip">Loading your Matches...</div> : matches.length ? <InteractionCarousel items={matches} kind="match" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onPass={passIncoming} onSuperLike={superLikeIncoming} onMessage={messageIncoming} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">♡</span><span>Your Matches will appear here when there are mutual likes.</span></div>}
       </section>
       <section className="strip-section" id="curtidas-enviadas">
         <div className="strip-heading"><div><h3>Likes sent</h3><p>Profiles you liked that have not matched with you yet</p></div>{refreshButton}</div>
-        {loading ? <div className="empty-strip">Loading sent likes...</div> : sentLikes.length ? <InteractionCarousel items={sentLikes} kind="sent" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onPass={passIncoming} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">♡</span><span>Profiles you like will appear here until a Match occurs.</span></div>}
+        {loading ? <div className="empty-strip">Loading sent likes...</div> : sentLikes.length ? <InteractionCarousel items={sentLikes} kind="sent" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onPass={passIncoming} onSuperLike={superLikeIncoming} onMessage={messageIncoming} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">♡</span><span>Profiles you like will appear here until a Match occurs.</span></div>}
       </section>
       <section className="strip-section" id="curtidas">
         <div className="strip-heading"><div><h3>People Who Like You</h3><p>People who have shown interest</p></div>{refreshButton}</div>
         {loadError && <p className="interaction-error" role="alert">{loadError}</p>}
-        {loading ? <div className="empty-strip">Loading likes...</div> : incomingLikes.length ? <InteractionCarousel items={incomingLikes} kind="incoming" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onPass={passIncoming} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">✧</span><span>When someone likes your profile, they will appear here.</span></div>}
+        {loading ? <div className="empty-strip">Loading likes...</div> : incomingLikes.length ? <InteractionCarousel items={incomingLikes} kind="incoming" photos={photos} busyProfileId={busyProfileId} ownProfileId={viewerProfileId} onLikeBack={likeBack} onPass={passIncoming} onSuperLike={superLikeIncoming} onMessage={messageIncoming} onActionComplete={handleProfileAction} /> : <div className="empty-strip"><span className="empty-avatar">✧</span><span>When someone likes your profile, they will appear here.</span></div>}
       </section>
       {matchCelebration && <div className="match-celebration" role="status" aria-live="assertive"><span>Match!</span></div>}
+      {directMessageProfile && <DirectMessageModal profileId={directMessageProfile.profile_id} profileName={typeof directMessageProfile.public_data.Name === "string" && directMessageProfile.public_data.Name.trim() ? directMessageProfile.public_data.Name.trim() : "this person"} onClose={() => setDirectMessageProfile(null)} onSent={() => setDirectMessageProfile(null)} />}
     </div>
   );
 }
 
 export default function HomePage() {
   const [filtersOpen, setFiltersOpen] = useState(true);
-  const [mobilePanel, setMobilePanel] = useState<"pages" | "settings" | "filters" | null>(null);
+  const [mobilePanel, setMobilePanel] = useState<"pages" | "filters" | null>(null);
   const [sidebarScrolling, setSidebarScrolling] = useState(false);
   const [filterValues, setFilterValues] = useState<Record<string, string | string[]>>({});
   const [profiles, setProfiles] = useState<DiscoveryProfile[]>([]);
@@ -555,6 +612,7 @@ export default function HomePage() {
   const [searchMessage, setSearchMessage] = useState("Set your preferences and apply filters to find public profiles.");
   const [isActing, setIsActing] = useState(false);
   const [actionNotice, setActionNotice] = useState("");
+  const [directMessageProfile, setDirectMessageProfile] = useState<DiscoveryProfile | null>(null);
   const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);
   const searchInFlight = useRef(false);
   const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -568,14 +626,24 @@ export default function HomePage() {
   }, [mobilePanel]);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("mobileFilters") !== "1") return;
+    setMobilePanel("filters");
+    params.delete("mobileFilters");
+    const query = params.toString();
+    window.history.replaceState({}, "", window.location.pathname + (query ? "?" + query : "") + "#mobile-filters");
+  }, []);
+
+  useEffect(() => {
     let cancelled = false;
     async function loadOwnProfile() {
       try {
         const supabase = createClient();
         const { data: { user }, error: authError } = await supabase.auth.getUser();
         if (authError || !user) return;
-        const { data, error } = await supabase.from("people").select("id, data, is_discoverable").eq("user_id", user.id).maybeSingle();
+        const { data: profileRows, error } = await supabase.rpc("get_my_profile");
         if (error) throw error;
+        const data = (profileRows ?? [])[0] as { id: number; data: Record<string, unknown> | null; is_discoverable: boolean | null } | undefined;
         if (!cancelled) {
           setViewerProfileId(data?.id ?? null);
           setViewerIsDiscoverable(data?.is_discoverable === true);
@@ -593,8 +661,22 @@ export default function HomePage() {
   useEffect(() => {
     if (viewerProfileId === null) return;
     let active = true;
+    let validating = false;
     const supabase = createClient();
     let channel: ReturnType<typeof supabase.channel> | null = null;
+    let authSubscription: { unsubscribe: () => void } | null = null;
+
+    const clearRealtimeAccess = () => {
+      if (!active) return;
+      active = false;
+      window.clearInterval(sessionTimer);
+      if (channel) {
+        const currentChannel = channel;
+        channel = null;
+        void supabase.removeChannel(currentChannel);
+      }
+      window.location.assign("/login?next=/discovery");
+    };
 
     const refreshUnreadCount = async () => {
       const { data, error } = await supabase.rpc("list_my_conversations");
@@ -609,30 +691,68 @@ export default function HomePage() {
       if (active) setUnreadMessagesCount(total);
     };
 
-    void refreshUnreadCount();
-    const onVisibilityChange = () => {
-      if (document.visibilityState === "visible") void refreshUnreadCount();
+    const validateSessionAndRefresh = async () => {
+      if (!active || validating) return;
+      validating = true;
+      try {
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError || !sessionData.session?.access_token) {
+          clearRealtimeAccess();
+          return;
+        }
+        await supabase.realtime.setAuth(sessionData.session.access_token);
+        const { data: sessionIsActive, error: validationError } = await supabase.rpc("session_is_active");
+        if (validationError || sessionIsActive !== true) {
+          clearRealtimeAccess();
+          return;
+        }
+        await refreshUnreadCount();
+      } catch (error) {
+        console.error("Could not validate discovery session; closing Realtime access", error);
+        clearRealtimeAccess();
+      } finally {
+        validating = false;
+      }
     };
-    window.addEventListener("focus", refreshUnreadCount);
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") void validateSessionAndRefresh();
+    };
+    window.addEventListener("focus", validateSessionAndRefresh);
     document.addEventListener("visibilitychange", onVisibilityChange);
-    // Keep the badge fresh even if a Realtime notification is missed.
-    const fallbackTimer = window.setInterval(() => {
-      if (document.visibilityState === "visible") void refreshUnreadCount();
+    // Revalidate the database-backed session, not only the JWT signature.
+    const sessionTimer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void validateSessionAndRefresh();
     }, 10000);
 
+    authSubscription = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") clearRealtimeAccess();
+    }).data.subscription;
+
     void (async () => {
-      const { data } = await supabase.auth.getSession();
-      if (!active || !data.session?.access_token) return;
-      await supabase.realtime.setAuth(data.session.access_token);
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (!active || sessionError || !sessionData.session?.access_token) {
+        clearRealtimeAccess();
+        return;
+      }
+      await supabase.realtime.setAuth(sessionData.session.access_token);
+      const { data: sessionIsActive, error: validationError } = await supabase.rpc("session_is_active");
+      if (!active) return;
+      if (validationError || sessionIsActive !== true) {
+        clearRealtimeAccess();
+        return;
+      }
+      await refreshUnreadCount();
       if (!active) return;
       channel = supabase
         .channel("inbox:" + viewerProfileId, { config: { private: true } })
         .on("broadcast", { event: "message" }, () => { void refreshUnreadCount(); })
         .on("broadcast", { event: "conversation_started" }, () => { void refreshUnreadCount(); })
         .subscribe((status) => {
+          if (!active) return;
           if (status === "SUBSCRIBED") {
             void refreshUnreadCount();
-          } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+          } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
             console.warn("Unread message Realtime channel status:", status);
           }
         });
@@ -642,9 +762,10 @@ export default function HomePage() {
 
     return () => {
       active = false;
-      window.clearInterval(fallbackTimer);
-      window.removeEventListener("focus", refreshUnreadCount);
+      window.clearInterval(sessionTimer);
+      window.removeEventListener("focus", validateSessionAndRefresh);
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      authSubscription?.unsubscribe();
       if (channel) void supabase.removeChannel(channel);
     };
   }, [viewerProfileId]);
@@ -736,6 +857,34 @@ export default function HomePage() {
     } finally {
       setIsActing(false);
     }
+  }
+
+  async function superLikeProfile() {
+    const profile = profiles[profileIndex];
+    if (!profile || viewerProfileId === null || isActing) return;
+    setIsActing(true);
+    setActionNotice("");
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.rpc("send_super_like", { p_target_profile_id: profile.profile_id });
+      if (error) throw error;
+      setActionNotice("");
+      window.dispatchEvent(new Event("incluna:interactions-changed"));
+      animateRemoveCurrentProfile(profile.profile_id);
+    } catch (error) {
+      console.error("Could not send Super Like", error);
+      setActionNotice(error instanceof Error && error.message.includes("No Super Likes available")
+        ? "You have no Super Likes remaining. Purchase options will be available soon."
+        : "Could not send your Super Like. Please try again.");
+    } finally {
+      setIsActing(false);
+    }
+  }
+
+  function messageProfile() {
+    const profile = profiles[profileIndex];
+    if (!profile || viewerProfileId === null || isActing) return;
+    setDirectMessageProfile(profile);
   }
 
   async function searchProfiles(nextValues = filterValues) {
@@ -843,6 +992,7 @@ export default function HomePage() {
           <Link className="nav-link" href="/matches"><span>♡</span> Matches</Link>
           <Link className="nav-link" href="/curtidas-recebidas"><span>↙</span> People Who Like You</Link>
           <Link className="nav-link" href="/curtidas-enviadas"><span>↗</span> Likes sent</Link>
+          <Link className="nav-link" href="/super-likes"><span>★</span> Super Likes</Link>
           <Link className="nav-link" href="/pessoas-bloqueadas"><span>⊘</span> Blocked people</Link>
         </nav>
 
@@ -928,41 +1078,42 @@ export default function HomePage() {
         <div className={"mobile-discovery-controls" + (mobilePanel ? " mobile-panel-open mobile-panel-" + mobilePanel : "")}>
           {mobilePanel === null ? (
             <>
-              <button type="button" aria-label="Open pages" onClick={() => setMobilePanel("pages")}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.7" /></svg></button>
+              <button type="button" aria-label="Open pages" aria-expanded={false} onClick={() => setMobilePanel("pages")}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.7" /></svg>
+              </button>
               <span className="mobile-incluna-mark"><BrandMark /></span>
-              <button type="button" aria-label="Open menu" onClick={() => setMobilePanel("settings")}>☰</button>
+              <button type="button" aria-label="Open filters" aria-expanded={false} onClick={() => setMobilePanel("filters")}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
+              </button>
             </>
           ) : (
             <div className="mobile-panel-heading">
-              <strong>{mobilePanel === "pages" ? "Pages" : mobilePanel === "filters" ? "Filters" : "Menu"}</strong>
-              <button type="button" aria-label="Close menu" onClick={() => setMobilePanel(null)}>×</button>
+              <strong>{mobilePanel === "pages" ? "Pages" : "Filters"}</strong>
+              <button type="button" aria-label="Close panel" onClick={() => setMobilePanel(null)}>×</button>
             </div>
           )}
           {mobilePanel === "pages" && (
-            <nav className="mobile-card-menu" aria-label="Pages" onClick={(event) => { if (event.target === event.currentTarget) setMobilePanel(null); }}>
-              <button type="button" onClick={() => setMobilePanel(null)}>◈ Discover</button>
+            <nav className="mobile-card-menu" aria-label="Pages">
+              <Link href="/">◈ Discover</Link>
               <Link href="/recomendacoes">✧ Recommendations</Link>
               <Link href="/perfis-passados">↶ Passed profiles</Link>
               <Link href="/matches">♡ Matches</Link>
               <Link href="/curtidas-recebidas">↙ People Who Like You</Link>
               <Link href="/curtidas-enviadas">↗ Likes sent</Link>
+              <Link href="/super-likes">★ Super Likes</Link>
               <Link href="/pessoas-bloqueadas">⊘ Blocked people</Link>
-            </nav>
-          )}
-          {mobilePanel === "settings" && (
-            <nav className="mobile-card-menu" aria-label="Menu" onClick={(event) => { if (event.target === event.currentTarget) setMobilePanel(null); }}>
-              <button type="button" className="mobile-filter-shortcut" onClick={() => setMobilePanel("filters")}>⌘ Filters</button>
+              <div className="mobile-card-menu-section-label">Quick access</div>
+              <Link href="/apoie">♡ Support</Link>
               <Link href="/chat">✉ Messages</Link>
-              <Link href="/perfil">↗ Profile</Link>
-              <Link href="/configuracoes">⚙ Account settings</Link>
-              <Link className="mobile-donation-link" href="/apoie">♡ Apoiar</Link>
-              <form action={signOut} className="mobile-signout-form"><button type="submit">↪ Sign out</button></form>
+              <Link href="/perfil">♙ Profile</Link>
+              <Link href="/configuracoes">⚙ Account Settings</Link>
             </nav>
           )}
         </div>
         <header className="topbar">
           <div className="breadcrumb"><Link href="/" className="breadcrumb-home">Incluna</Link> <span>/</span> Discover</div>
           <div className="topbar-right">
+            <SuperLikesBalance />
             <div className="messages-nav-group">{unreadMessagesCount > 0 && <span className="messages-unread-badge" aria-label={`${unreadMessagesCount} unread messages`} aria-live="polite">{unreadMessagesCount > 99 ? "99+" : unreadMessagesCount}</span>}<Link className="messages-link" href="/chat" aria-label={unreadMessagesCount > 0 ? `Messages, ${unreadMessagesCount} unread` : "Messages"} title="Open chat">Messages <span aria-hidden="true">✉</span></Link></div>
             <DonationNavLink />
             <Link className="profile-link" href="/perfil">Profile <span>↗</span></Link>
@@ -1030,7 +1181,7 @@ export default function HomePage() {
             })()}
           </section>
 
-          <ProfileSwitcher ownProfileId={viewerProfileId} onRemoveProfile={removeProfileFromDiscovery} viewerIsDiscoverable={viewerIsDiscoverable} likedYou={likedYouProfileIds.includes(profiles[profileIndex]?.profile_id ?? -1)} profile={profiles[profileIndex] ?? null} previousProfile={profiles[profileIndex - 1] ?? null} nextProfile={profiles[profileIndex + 1] ?? null} profileCount={profiles.length} profileIndex={profileIndex} hasSearched={hasSearched} photoPaths={photoPathsByProfile[profiles[profileIndex]?.profile_id ?? -1] ?? []} previousPhotoPath={photoPathsByProfile[profiles[profileIndex - 1]?.profile_id ?? -1]?.[0] ?? null} nextPhotoPath={photoPathsByProfile[profiles[profileIndex + 1]?.profile_id ?? -1]?.[0] ?? null} activePhotoIndex={activePhotoIndex} isActing={isActing} canLike={viewerProfileId !== null} actionNotice={actionNotice} onChangeProfile={changeProfile} onChangePhoto={setActivePhotoIndex} onLike={() => void likeProfile()} onPass={passProfile} />
+          <ProfileSwitcher ownProfileId={viewerProfileId} onRemoveProfile={removeProfileFromDiscovery} viewerIsDiscoverable={viewerIsDiscoverable} likedYou={likedYouProfileIds.includes(profiles[profileIndex]?.profile_id ?? -1)} profile={profiles[profileIndex] ?? null} previousProfile={profiles[profileIndex - 1] ?? null} nextProfile={profiles[profileIndex + 1] ?? null} profileCount={profiles.length} profileIndex={profileIndex} hasSearched={hasSearched} photoPaths={photoPathsByProfile[profiles[profileIndex]?.profile_id ?? -1] ?? []} previousPhotoPath={photoPathsByProfile[profiles[profileIndex - 1]?.profile_id ?? -1]?.[0] ?? null} nextPhotoPath={photoPathsByProfile[profiles[profileIndex + 1]?.profile_id ?? -1]?.[0] ?? null} activePhotoIndex={activePhotoIndex} isActing={isActing} canLike={viewerProfileId !== null} actionNotice={actionNotice} onChangeProfile={changeProfile} onChangePhoto={setActivePhotoIndex} onLike={() => void likeProfile()} onPass={passProfile} onSuperLike={() => void superLikeProfile()} onMessage={messageProfile} />
           <ProfileInformation profile={profiles[profileIndex] ?? null} viewerProfileData={viewerProfileData} />
 
           <div className="lower-sections">
@@ -1043,6 +1194,12 @@ export default function HomePage() {
           </footer>
         </div>
       </div>
+      {directMessageProfile && <DirectMessageModal
+        profileId={directMessageProfile.profile_id}
+        profileName={typeof directMessageProfile.public_data.Name === "string" && directMessageProfile.public_data.Name.trim() ? directMessageProfile.public_data.Name.trim() : "this person"}
+        onClose={() => setDirectMessageProfile(null)}
+        onSent={(kind) => { setDirectMessageProfile(null); setActionNotice(kind === "message" ? "Message sent to your Match." : "Message request sent. They can accept it to start a conversation."); }}
+      />}
     </main>
   );
 }

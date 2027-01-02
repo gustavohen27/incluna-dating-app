@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import { listOwnedStoragePaths } from "./storage_inventory.ts";
 import { AccountDeletionError, deleteAccountData } from "./account_deletion.ts";
 import { retryOnLockTimeout } from "./deletion_lock.ts";
+import { readBoundedJson } from "./request_body.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -21,6 +22,8 @@ function jsonResponse(status: number, body: Record<string, unknown>) {
   });
 }
 
+const MAX_DELETE_REQUEST_BYTES = 4 * 1024;
+
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -35,22 +38,31 @@ Deno.serve(async (request: Request) => {
     return jsonResponse(401, { error: "Authentication required" });
   }
 
-  let parsedBody: unknown;
-  try {
-    parsedBody = await request.json();
-  } catch {
-    return jsonResponse(400, { error: "Invalid JSON body" });
+  const contentType = request.headers.get("content-type")
+    ?.split(";")[0]
+    .trim()
+    .toLowerCase();
+  if (contentType !== "application/json") {
+    return jsonResponse(415, { error: "Submit the confirmation as JSON" });
+  }
+
+  const parsedBody = await readBoundedJson(request, MAX_DELETE_REQUEST_BYTES);
+  if (!parsedBody.ok) {
+    return jsonResponse(
+      parsedBody.status,
+      { error: parsedBody.status === 413 ? "Request body is too large" : "Invalid JSON body" },
+    );
   }
 
   if (
-    parsedBody === null ||
-    typeof parsedBody !== "object" ||
-    Array.isArray(parsedBody)
+    parsedBody.value === null ||
+    typeof parsedBody.value !== "object" ||
+    Array.isArray(parsedBody.value)
   ) {
     return jsonResponse(400, { error: "JSON body must be an object" });
   }
 
-  const body = parsedBody as { confirmation?: unknown };
+  const body = parsedBody.value as { confirmation?: unknown };
   const confirmation = typeof body.confirmation === "string"
     ? body.confirmation.trim().toLowerCase()
     : "";

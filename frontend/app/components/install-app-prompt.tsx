@@ -17,6 +17,7 @@ function isIosDevice() {
 export function InstallAppPrompt() {
   const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null);
   const [isIos, setIsIos] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const [isStandalone, setIsStandalone] = useState(true);
   const [showIosHelp, setShowIosHelp] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -25,15 +26,23 @@ export function InstallAppPrompt() {
     const standalone =
       window.matchMedia("(display-mode: standalone)").matches ||
       (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    const mobileQuery = window.matchMedia("(max-width: 720px)");
+    const updateDeviceType = () => {
+      setIsMobile(
+        mobileQuery.matches ||
+        /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+      );
+    };
 
     setIsStandalone(standalone);
     setIsIos(isIosDevice());
+    updateDeviceType();
+    mobileQuery.addEventListener("change", updateDeviceType);
 
     const handleBeforeInstall = (event: Event) => {
       event.preventDefault();
       setInstallEvent(event as InstallPromptEvent);
     };
-
     const handleInstalled = () => {
       setIsStandalone(true);
       setInstallEvent(null);
@@ -42,14 +51,15 @@ export function InstallAppPrompt() {
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstall);
     window.addEventListener("appinstalled", handleInstalled);
-
     return () => {
+      mobileQuery.removeEventListener("change", updateDeviceType);
       window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
       window.removeEventListener("appinstalled", handleInstalled);
     };
   }, []);
 
   if (isStandalone || dismissed || (!installEvent && !isIos)) return null;
+  if (!isMobile && !installEvent) return null;
 
   async function installApp() {
     if (installEvent) {
@@ -57,29 +67,44 @@ export function InstallAppPrompt() {
         await installEvent.prompt();
         await installEvent.userChoice;
       } finally {
-        // The browser prompt event can only be used once, even when dismissed.
         setInstallEvent(null);
       }
       return;
     }
-
     setShowIosHelp((visible) => !visible);
   }
 
   return (
-    <aside className="install-app-prompt" aria-label="Install Incluna">
-      <button type="button" className="install-app-dismiss" onClick={() => setDismissed(true)} aria-label="Dismiss install prompt">×</button>
+    <aside
+      className={"install-app-prompt " + (isMobile ? "is-mobile" : "is-desktop")}
+      aria-label="Install Incluna"
+    >
+      <button
+        className="install-app-dismiss"
+        type="button"
+        onClick={() => setDismissed(true)}
+        aria-label="Dismiss install prompt"
+        title="Dismiss"
+      >
+        ×
+      </button>
       <div className="install-app-copy">
-        <strong>Tenha o Incluna no seu celular</strong>
-        <span>Adicione à tela inicial para abrir como um aplicativo.</span>
+        <strong>
+          {isMobile ? "Get Incluna on your phone" : "Install Incluna on your desktop"}
+        </strong>
+        <span>
+          {isMobile
+            ? "Add Incluna to your home screen for an app-like experience."
+            : "Install Incluna for quick access from your desktop."}
+        </span>
         {showIosHelp && (
           <span className="install-app-help">
-            No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.
+            In Safari, tap Share, then choose “Add to Home Screen”.
           </span>
         )}
       </div>
-      <button type="button" onClick={installApp}>
-        {installEvent ? "Instalar" : showIosHelp ? "Fechar" : "Como instalar"}
+      <button type="button" className="install-app-action" onClick={installApp}>
+        {installEvent ? "Install app" : showIosHelp ? "Hide instructions" : "How to install"}
       </button>
     </aside>
   );
