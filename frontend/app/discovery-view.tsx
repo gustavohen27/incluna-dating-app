@@ -71,10 +71,16 @@ function MultiSelectFilter({
     <div className={"discovery-multi-select " + (isOpen ? "open" : "")}>
       <div className="discovery-multi-select-box">
         {selected.map((option) => (
-          <span className="discovery-selected-chip" key={option}>
+          <button
+            type="button"
+            className="discovery-multi-select-option discovery-selected-option selected"
+            key={option}
+            aria-pressed="true"
+            aria-label={"Remove " + (optionLabels?.[option] ?? option)}
+            onClick={() => onToggle(option)}
+          >
             {optionLabels?.[option] ?? option}
-            <button type="button" onClick={() => onToggle(option)} aria-label={"Remove " + (optionLabels?.[option] ?? option)}>×</button>
-          </span>
+          </button>
         ))}
         <button
           type="button"
@@ -84,7 +90,7 @@ function MultiSelectFilter({
           onClick={() => setIsOpen((open) => !open)}
         >
           {!selected.length && <span className="discovery-multi-select-trigger-label">Select...</span>}
-          <span className="discovery-multi-select-trigger-icon" aria-hidden="true">+</span>
+          <span className="discovery-multi-select-trigger-icon" aria-hidden="true">{isOpen ? "−" : "+"}</span>
         </button>
       </div>
       {isOpen && (
@@ -104,7 +110,6 @@ function MultiSelectFilter({
                   aria-pressed={active}
                   onClick={() => onToggle(option)}
                 >
-                  <span className="discovery-option-indicator" aria-hidden="true">{active ? "✓" : ""}</span>
                   {optionLabels?.[option] ?? option}
                 </button>
               );
