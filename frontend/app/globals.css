@@ -6523,3 +6523,13 @@ body{background:var(--paper)}
     color: #fff;
   }
 }
+
+
+/* On the mobile Filters panel, let the title scroll away with the form. */
+@media (max-width: 720px) {
+  .app-shell .sidebar.mobile-filter-open .filter-heading {
+    position: static;
+    top: auto;
+    z-index: auto;
+  }
+}
